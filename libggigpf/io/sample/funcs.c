@@ -161,48 +161,83 @@ int GPF_<sample>_close(struct gpf_handle_opio_t *opio)
 
 
 
-
-int GPF_<sample>_setcurrframe(struct gpf_handle_opio_t *opio, int num_frame)
+int GPF_<sample>_timestamp(struct gpf_handle_opio_t *opio,
+			struct timeval *tv, int whence)
 {
-	int rc = GGI_OK;
 	struct <sample>gpf_priv *priv;
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = <sample>_PRIV(opio);
 
-#warning set the framenumber here
+	switch (whence & GPF_SEEK_OPMASK) {
+	case GPF_SEEK_GET:
+		switch (whence & GPF_SEEK_POSMASK) {
 
-	return rc;
-}	/* GPF_<sample>_setcurrframe */
+		/* case GPF_SEEK_REL and GPF_SEEK_ABS are
+		 * already handled in libgpf/gpf/gpf.c
+		 */
+		case GPF_SEEK_LAST:
+			if (LIBGPF_IO_ISINPUT(opio)) {
+				memcpy(tv, &opio->last_ts,
+					sizeof(struct timeval));
+				return GGI_OK;
+			}	/* if */
+			if (LIBGPF_IO_ISOUTPUT(opio)) {
+				return GGI_ENOMATCH;
+			}	/* if */
+			return GGI_ENOMATCH;
 
+		case GPF_SEEK_END:
 
-int GPF_<sample>_getcurrframe(struct gpf_handle_opio_t *opio, int *num_frame)
-{
-	int rc = GGI_OK;
-	struct <sample>gpf_priv *priv;
+			/* Return the value GPF_SEEK_END - tv seconds,
+			 * where GPF_SEEK_END is the last timestamp
+			 * of a video (for example). tv is simply the
+			 * given parameter.
+			 * If this is not possible, then just fail here
+			 * and return GGI_ENOMATCH.
+			 *
+			 * Hint: Use _gpf_ts_sub() to do the subtraction.
+			 */
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = <sample>_PRIV(opio);
+			FIXME("%s:%s:%i: GPF_SEEK_GET | GPF_SEEK_END "
+				"not implemented\n",
+				DEBUG_INFO);
+			return GGI_ENOMATCH;
 
+		}	/* switch */
+		break;
 
-#warning return the current frame number being processed here
+	case GPF_SEEK_SET:
 
-	return rc;
-}	/* GPF_<sample>_getcurrframe */
+		switch (whence & GPF_SEEK_POSMASK) {
+		case GPF_SEEK_REL:
+			FIXME("%s:%s:%i: GPF_SEEK_SET | GPF_SEEK_REL "
+				"not implemented\n",
+				DEBUG_INFO);
+			break;
+		case GPF_SEEK_ABS:
+			FIXME("%s:%s:%i: GPF_SEEK_SET | GPF_SEEK_ABS "
+				"not implemented\n",
+				DEBUG_INFO);
+			break;
 
+		case GPF_SEEK_LAST:
+			FIXME("%s:%s:%i: GPF_SEEK_SET | GPF_SEEK_LAST "
+				"not implemented\n",
+				DEBUG_INFO);
+			break;
+		case GPF_SEEK_END:
+			FIXME("%s:%s:%i: GPF_SEEK_SET | GPF_SEEK_END "
+				"not implemented\n",
+				DEBUG_INFO);
+			break;
+		}	/* switch */
+		break;
+	}	/* switch */
 
-int GPF_<sample>_getnumframes(struct gpf_handle_opio_t *opio, int *num_frames)
-{
-	int rc = GGI_OK;
-	struct <sample>gpf_priv *priv;
+	return GGI_ENOMATCH;
+}	/* GPF_<sample>_timestamp */
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = <sample>_PRIV(opio);
-
-#warning return the total number of frames
-
-	return rc;
-}	/* GPF_<sample>_getnumframes */
 
 
 
@@ -352,12 +387,10 @@ int GPF_<sample>_setup_input(gpf_handle_t handle,
 	int rc;
 	size_t data_size;
 	struct <sample>gpf_priv *priv = NULL;
-	struct gpf_pipeline_t *pipeline = NULL;
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(pipe != NULL);
 
-	pipeline = handle->pipeline;
 	priv = <sample>_PRIV(handle->opio_input);
 
 	LIB_ASSERT(PIPE_READBUF(pipe) == NULL);
@@ -381,9 +414,22 @@ int GPF_<sample>_setup_input(gpf_handle_t handle,
 		sizeof(struct gpf_pixelformat_t));
 	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->nr;
 
+	/* Set up some internal function pointers, if necessary
+	 */
 
 	data_size = pipe->width * pipe->height * <bytes_per_pixel>;
 	LIB_ASSERT(data_size > 0);
+
+	/* set total amount of transfering timestamps */
+	LIBGPF_TS_CLEAR(&LIBGPF_TS_TOTAL(handle));
+	LIBGPF_TS_TOTAL(handle).tv_sec = ;    /* -1 means unknown */
+
+	/* set transfer rate
+	 * if no timestamps are available then using 1 second as 
+	 * 1 frame is recommended
+	 */
+	LIBGPF_TS_CLEAR(&LIBGPF_TS_TRANSFER(handle));
+	LIBGPF_TS_TRANSFER(handle).tv_sec = ;
 
 	/* the amount of memory, that we have to transfer */
 	rc = _gpf_alloc_readbuf(pipe, data_size);
@@ -446,7 +492,8 @@ int GPF_<sample>_setup_output(gpf_handle_t handle,
 		sizeof(struct gpf_pixelformat_t));
 	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT)->nr;
 
-
+	/* Set up some internal function pointers, if necessary
+	 */
 
 	if (!GPF_PPM_perform_conversion(priv)) {
 		GPFDPRINT("io-<sample> (output): performs no conversion\n");

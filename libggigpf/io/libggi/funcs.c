@@ -69,10 +69,75 @@ int GPF_LIBGGI_timestamp(struct gpf_handle_opio_t *opio,
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
-	FIXME("%s:%s:%i: stub\n");
+	switch (whence & GPF_SEEK_OPMASK) {
+	case GPF_SEEK_GET:
+		switch (whence & GPF_SEEK_POSMASK) {
+
+		/* case GPF_SEEK_REL and GPF_SEEK_ABS are
+		 * already handled in libgpf/gpf/gpf.c
+		 */
+		case GPF_SEEK_LAST:
+			if (LIBGPF_IO_ISINPUT(opio)) {
+				memcpy(tv, &opio->last_ts,
+					sizeof(struct timeval));
+				return GGI_OK;
+			}	/* if */
+			if (LIBGPF_IO_ISOUTPUT(opio)) {
+				return GGI_ENOMATCH;
+			}	/* if */
+			return GGI_ENOMATCH;
+
+		case GPF_SEEK_END:
+
+			/* Return the result of GPF_SEEK_END - tv seconds,
+			 * where GPF_SEEK_END is the timestamp
+			 * of the last frame. tv is simply the
+			 * given parameter. If the result is negative
+			 * then fail by returning GGI_ENOMATCH
+			 *
+			 * Hint: Use _gpf_ts_sub() to do the subtraction.
+			 */
+
+			FIXME("%s:%s:%i: GPF_SEEK_GET | GPF_SEEK_END "
+				"not implemented\n",
+				DEBUG_INFO);
+			return GGI_ENOMATCH;
+
+		}	/* switch */
+		break;
+
+	case GPF_SEEK_SET:
+
+		switch (whence & GPF_SEEK_POSMASK) {
+		case GPF_SEEK_REL:
+			FIXME("%s:%s:%i: GPF_SEEK_SET | GPF_SEEK_REL "
+				"not implemented\n",
+				DEBUG_INFO);
+			break;
+		case GPF_SEEK_ABS:
+			FIXME("%s:%s:%i: GPF_SEEK_SET | GPF_SEEK_ABS "
+				"not implemented\n",
+				DEBUG_INFO);
+			break;
+
+		case GPF_SEEK_LAST:
+			FIXME("%s:%s:%i: GPF_SEEK_SET | GPF_SEEK_LAST "
+				"not implemented\n",
+				DEBUG_INFO);
+			break;
+		case GPF_SEEK_END:
+			FIXME("%s:%s:%i: GPF_SEEK_SET | GPF_SEEK_END "
+				"not implemented\n",
+				DEBUG_INFO);
+			break;
+		}	/* switch */
+		break;
+	}	/* switch */
 
 	return GGI_ENOMATCH;
 }	/* GPF_LIBGGI_timestamp */
+
+
 
 #if 0
 int GPF_LIBGGI_setcurrframe(struct gpf_handle_opio_t *opio,
@@ -235,9 +300,21 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 		sizeof(struct gpf_pixelformat_t));
 	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->nr;
 
+	/* Set up some internal function pointers, if necessary
+	 */
 
 	data_size = pipe->width * pipe->height * ByPP(priv->pf.size);
 	LIB_ASSERT(data_size > 0);
+
+	/* set total amount of transfering timestamps */
+	LIBGPF_TS_CLEAR(&LIBGPF_TS_TOTAL(handle));
+	LIBGPF_TS_TOTAL(handle).tv_sec = -1;	/* -1 means unknown */
+	FIXME("%s:%s:%i: use number of frames here instead of -1\n",
+		DEBUG_INFO);
+
+	/* set transfer rate (1 second means 1 frame) */
+	LIBGPF_TS_CLEAR(&LIBGPF_TS_TRANSFER(handle));
+	LIBGPF_TS_TRANSFER(handle).tv_sec = 1;
 
 	/* the amount of memory, that we have to transfer */
 	rc = _gpf_alloc_readbuf(pipe, data_size);
@@ -299,6 +376,8 @@ int GPF_LIBGGI_setup_output(gpf_handle_t handle,
 		sizeof(struct gpf_pixelformat_t));
 	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT)->nr;
 
+	/* Set up some internal function pointers, if necessary
+	 */
 
 	if (!GPF_LIBGGI_perform_conversion(priv)) {
 		GPFDPRINT("io-libggi (output): performs no conversion\n");

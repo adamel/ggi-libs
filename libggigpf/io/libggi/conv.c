@@ -185,6 +185,10 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(gpf_handle_t handle,
 	GPFDPRINT_TRANSFER("io-libggi (output): %i bytes in read buffer (minus cached bytes)\n",
 			PIPE_WRITEBUFPOS(pipe->prev));
 
+	FIXME("%s:%s:%i: When interframe delay not exceeded,"
+		" then give control back to application here\n",
+		DEBUG_INFO);
+
 	tmp_size = transfer_size;
 	PIPE_READBUFPOS(pipe) = 0;
 	while (tmp_size > 0) {

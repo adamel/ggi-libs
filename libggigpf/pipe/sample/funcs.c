@@ -30,8 +30,10 @@
 
 ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 				struct gpf_pipeline_item_t *pipe,
-				size_t transfer_size)
+				struct timeval *transfered_timestamps)
 {
+        size_t transfer_size;
+        size_t frame_size;
 	struct gpf_pipeline_t *pipeline;
 	struct <sample>gpf_priv *priv;
 	size_t data_size;
@@ -47,6 +49,10 @@ ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 
 
 	LIB_ASSERT(pipe->prev != NULL);
+
+	/* convert timeval to bytes to transfer */
+	frame_size = pipe->width * pipe->height * ByPP(priv->pf_input.size);
+	transfer_size = _gpf_gettransfersize(frame_size, transfered_timestamps);
 
         GET_PIPE_TRANSFERSIZE;
         LIMIT_TRANSFERSIZE;
@@ -65,6 +71,15 @@ ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 	writesize = pipe->width * pipe->height * <bytes_per_pixel>;
 
 	LIB_ASSERT(PIPE_READBUFSIZE(pipe) >= priv->input_data_size);
+
+	if ((ByPP(priv->pf_input.size) == ByPP(priv->pf_output.size))
+	  || (ByPP(priv->pf_input.size) == sizeof(ggi_color)))
+	{
+		write_size = transfer_size;
+	} else {
+		write_size = transfer_size * ByPP(priv->pf_output.size)
+					/ ByPP(priv->pf_input.size);
+	}	/* if */
 
 	rc = _gpf_realloc_writebuf(pipe, write_size);
 	if (rc != GGI_OK) {
