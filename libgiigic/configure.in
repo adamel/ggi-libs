@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.10 2002/12/18 00:16:05 cegger Exp $
+dnl $Id: configure.in,v 1.11 2002/12/18 09:50:12 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -117,7 +117,8 @@ CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
 if test "x$use_debug" = "xyes"; then
   AC_DEFINE(DEBUG)
   if test "$ac_cv_prog_gcc" = "yes"; then
-    CFLAGS="$CFLAGS -g -W -Wall"
+    CFLAGS="$CFLAGS -g -Wall -Wpointer-arith -Wsign-compare"
+    CFLAGS="$CFLAGS -Wno-uninitialized -Wstrict-prototypes"
   fi
 fi
 
