@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.6 1999/05/13 19:20:42 becka Exp $
+/* $Id: cheat.c,v 1.1.1.1 2001/04/22 19:03:40 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.
@@ -46,10 +46,10 @@
 
 struct cheatpress
 { 
-  int numkeys;
-  uint32 seed;
-  uint32 check1;
-  uint32 keybuf[MAXKEYS];
+	int numkeys;
+	uint32 seed;
+	uint32 check1;
+	uint32 keybuf[MAXKEYS];
 };
 
 static gic_recognizerdriver mycontrols;
@@ -57,17 +57,20 @@ static gic_recognizerdriver mycontrols;
 uint32 crc_add(uint32 oldval,uint32 add,uint32 poly)
 {
 	int x;
-	for(x=0;x<32;x++,add<<=1) {
-		if ( (oldval&CRC_TOPMASK) != (add&CRC_TOPMASK) ) {
-			oldval<<=1;
-			oldval^=poly;
-		} else 
-			oldval<<=1;
+
+	for(x = 0; x < 32; x++, add <<= 1) {
+		if ( (oldval & CRC_TOPMASK) != (add & CRC_TOPMASK) ) {
+			oldval <<= 1;
+			oldval ^= poly;
+		} else {
+			oldval <<= 1;
+		}
 	}
 	return oldval;
 }
 
-static int chkcheat(gic_handle_t hand, struct cheatpress *kp,uint32 newlabel,gic_feature *feature,int recnum)
+static int chkcheat(gic_handle_t hand, struct cheatpress *kp,
+		uint32 newlabel,gic_feature *feature,int recnum)
 {
 	uint32 crc1,crc2;
 	int x;
@@ -83,19 +86,18 @@ static int chkcheat(gic_handle_t hand, struct cheatpress *kp,uint32 newlabel,gic
 	memmove(&kp->keybuf[0],&kp->keybuf[1],(kp->numkeys-1)*sizeof(kp->keybuf[0]));
 	kp->keybuf[kp->numkeys-1]=newlabel;
 	
-	crc1=crc2=CRC_INIT;
+	crc1 = crc2 = CRC_INIT;
 	
-	for(x=0;x<kp->numkeys;x++)
-	{
+	for(x = 0; x < kp->numkeys; x++) {
 		crc1=crc_add(crc1,kp->keybuf[x],POLY1);
 		crc2=crc_add(crc2,kp->keybuf[x],POLY2);
 	}
-	crc1=crc_add(crc1,kp->seed,POLY1);
-	crc2=crc_add(crc2,kp->seed,POLY2);
+	crc1 = crc_add(crc1,kp->seed,POLY1);
+	crc2 = crc_add(crc2,kp->seed,POLY2);
 
-	if (crc1==kp->check1) {
-		if (crc2<GIC_STATE_MIN) crc2=-crc2;
-		while(crc2>GIC_STATE_MAX) crc2-=GIC_STATE_MAX;
+	if (crc1 == kp->check1) {
+		if ((signed)crc2 < GIC_STATE_MIN) crc2 = -crc2;
+		while(crc2 > GIC_STATE_MAX) crc2 -= GIC_STATE_MAX;
 		gicFeatureActivate(hand, feature,crc2,GIC_FLAG_PULSE,recnum);
 		return 1;
 	}
@@ -103,12 +105,13 @@ static int chkcheat(gic_handle_t hand, struct cheatpress *kp,uint32 newlabel,gic
 	return 0;
 }
 
-static int cheat_check(gic_handle_t hand, gic_recognizer *ctrl,gii_event *event,gic_feature *feature,int recnum)
+static int cheat_check(gic_handle_t hand, gic_recognizer *ctrl,
+		gii_event *event,gic_feature *feature,int recnum)
 {
 	GICDPRINT_LIBS("Cheat: Check with %p,%p.\n",ctrl,event);
 	switch(event->any.type) {
-		case evKeyPress:
-			return chkcheat(hand, ctrl->privdata,event->key.label,feature,recnum);
+	case evKeyPress:
+		return chkcheat(hand, ctrl->privdata,event->key.label,feature,recnum);
 	}
 	return 0;
 }
