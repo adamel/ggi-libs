@@ -33,8 +33,6 @@
 #include <string.h>
 
 
-#define SUBLIB_NAMELENGTH	512
-
 enum gpf_pipe_sublib_t {
 
 	GPF_SUBLIB_RAW		= 0,
@@ -123,7 +121,8 @@ static int _gpfCheckPipe(gpf_handle_t handle, char *pipe_modul,
 
 
 	/* add "pipe-" prefix to string */
-	sprintf(pipe_modul, "pipe-%s2%s", sublibname[input_sublib], sublibname[output_sublib]);
+	snprintf(pipe_modul, GGI_MAX_APILEN, "pipe-%s2%s",
+		sublibname[input_sublib], sublibname[output_sublib]);
 
 	fprintf(stderr, "%s:%s:%i: pipe_modul: %s\n", DEBUG_INFO, pipe_modul);
 
@@ -439,7 +438,7 @@ va_list _gpfArgs2valist(void *dummy, ...)
 int _gpfOpenPipe(gpf_handle_t hnd)
 {
 	struct gpf_handle_pipe_t *pipe = NULL;
-	char pipe_modul[SUBLIB_NAMELENGTH];
+	char pipe_modul[GGI_MAX_APILEN];
 	int input_flags, output_flags;
 	va_list dl_args;
 
