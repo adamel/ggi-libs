@@ -167,144 +167,194 @@ static void   key_free_pvtdata(gic_recognizer *ctrl)
 	return;
 }
 
-static int    key_get_name(gic_recognizer *ctrl,char *string,int maxlen)
+static char *name_of_key(uint32 value, int is_label, int want_short)
+{
+	static char namebuf[40];
+
+	if (GII_KTYP(value) == GII_KT_LATIN1) {
+
+		int c = GII_KVAL(value);
+
+		switch(value) {
+			case GIIUC_BackSpace: return "<BS>";
+			case GIIUC_Tab:       return "<Tab>";
+			case GIIUC_Linefeed:  return "<LF>";
+			case GIIUC_Return:    return "<CR>";
+			case GIIUC_Escape:    return "<Esc>";
+			case GIIUC_Delete:    return "<Del>";
+			case GIIUC_Space:     return "<Space>";
+			case GIIUC_NoBreakSpace: return "<NBSP>";
+		}
+
+		if (c < 32) {
+			sprintf(namebuf, " ^%c", c+64);
+			return namebuf;
+		}
+
+		if (((0x21 <= c) && (c <= 0x7e)) ||
+		    ((0xA1 <= c) && (c <= 0xff))) {
+			sprintf(namebuf, " %c", c);
+			return namebuf;
+		}
+
+	} else if (GII_KTYP(value) == GII_KT_FN) {
+		sprintf(namebuf, "<F%d>", GII_KVAL(value));
+		return namebuf;
+	
+	} else if (GII_KTYP(value) == GII_KT_SHIFT) {
+
+		if (is_label) switch (value) {
+			case GIIK_ShiftL: return "<ShiftLeft>";
+			case GIIK_ShiftR: return "<ShiftRight>";
+			case GIIK_CtrlL:  return "<CtrlLeft>";
+			case GIIK_CtrlR:  return "<CtrlRight>";
+			case GIIK_AltL:   return "<AltLeft>";
+			case GIIK_AltR:   return "<AltRight>";
+			case GIIK_MetaL:  return "<MetaLeft>";
+			case GIIK_MetaR:  return "<MetaRight>";
+			case GIIK_SuperL: return "<SuperLeft>";
+			case GIIK_SuperR: return "<SuperRight>";
+			case GIIK_HyperL: return "<HyperLeft>";
+			case GIIK_HyperR: return "<HyperRight>";
+			case GIIK_TopL:   return "<TopLeft>";
+			case GIIK_TopR:   return "<TopRight>";
+			case GIIK_FrontL: return "<FrontLeft>";
+			case GIIK_FrontR: return "<FrontRight>";
+			default: break;
+
+		} else switch (value) {
+			case GIIK_Shift:  return "<Shift>";
+			case GIIK_Ctrl:   return "<Ctrl>";
+			case GIIK_Alt:    return "<Alt>";
+			case GIIK_Meta:   return "<Meta>";
+			case GIIK_Super:  return "<Super>";
+			case GIIK_Hyper:  return "<Hyper>";
+			case GIIK_Top:    return "<Top>";
+			case GIIK_Front:  return "<Front>";
+			default: break;
+		}
+
+	} else switch(value) {
+
+		case GIIUC_BackSpace: return "<BS>";
+		case GIIK_CapsLock:   return "<Caps>";
+		case GIIK_NumLock:    return "<NumLock>";
+		case GIIK_ScrollLock: return "<ScrLock>";
+		case GIIK_ScrollForw: return "<ScrForward>";
+		case GIIK_ScrollBack: return "<ScrBack>";
+
+		case GIIK_Undo:       return "<Undo>";
+		case GIIK_Redo:       return "<Redo>";
+		case GIIK_Menu:       return "<Menu>";
+		case GIIK_Cancel:     return "<Cancel>";
+		case GIIK_PrintScreen: return "<PrtScr>";
+		case GIIK_Execute:    return "<Exec>";
+		case GIIK_Find:       return "<Find>";
+		case GIIK_Begin:      return "<Begin>";
+		case GIIK_Clear:      return "<Clear>";
+		case GIIK_Insert:     return "<Insert>";
+		case GIIK_Select:     return "<Select>";
+		case GIIK_Macro:      return "<Macro>";
+		case GIIK_Help:       return "<Help>";
+		case GIIK_Do:         return "<Do>";
+		case GIIK_Pause:      return "<Stop>";
+		case GIIK_ModeSwitch: return "<ModeSwch>";
+
+		case GIIK_Up:         return "<Up>";
+		case GIIK_Down:       return "<Down>";
+		case GIIK_Left:       return "<Left>";
+		case GIIK_Right:      return "<Right>";
+		case GIIK_PageUp:     return "<PageUp>";
+		case GIIK_PageDown:   return "<PageDown>";
+		case GIIK_Home:       return "<Home>";
+		case GIIK_End:        return "<End>";
+
+		case GIIK_P0:         return "<KP0>";
+		case GIIK_P1:         return "<KP1>";
+		case GIIK_P2:         return "<KP2>";
+		case GIIK_P3:         return "<KP3>";
+		case GIIK_P4:         return "<KP4>";
+		case GIIK_P5:         return "<KP5>";
+		case GIIK_P6:         return "<KP6>";
+		case GIIK_P7:         return "<KP7>";
+		case GIIK_P8:         return "<KP8>";
+		case GIIK_P9:         return "<KP9>";
+		case GIIK_PA:         return "<KPA>";
+		case GIIK_PB:         return "<KPB>";
+		case GIIK_PC:         return "<KPC>";
+		case GIIK_PD:         return "<KPD>";
+		case GIIK_PE:         return "<KPE>";
+		case GIIK_PF:         return "<KPF>";
+
+		case GIIK_PPlus:      return "<KP+>";
+		case GIIK_PMinus:     return "<KP->";
+		case GIIK_PStar:      return "<KP*>";
+		case GIIK_PSlash:     return "<KP/>";
+		case GIIK_PEnter:     return "<KP Enter>";
+		case GIIK_PComma:     return "<KP,>";
+		case GIIK_PDot:       return "<KP.>";
+		case GIIK_PPlusMinus: return "<KP+/->";
+		case GIIK_PParenLeft: return "<KP(>";
+		case GIIK_PParenRight: return "<KP)>";
+		case GIIK_PSpace:     return "<KP Space>";
+		case GIIK_PTab:       return "<KP Tab>";
+		case GIIK_PBegin:     return "<KP Begin>";
+		case GIIK_PInsert:    return "<KP Insert>";
+		case GIIK_PEqual:     return "<KP=>";
+		case GIIK_PSeparator: return "<KP Sep>";
+		case GIIK_PHash:      return "<KP#>";
+
+		case GIIK_PF0:        return "<KPF0>";
+		case GIIK_PF1:        return "<KPF1>";
+		case GIIK_PF2:        return "<KPF2>";
+		case GIIK_PF3:        return "<KPF3>";
+		case GIIK_PF4:        return "<KPF4>";
+		case GIIK_PF5:        return "<KPF6>";
+		case GIIK_PF6:        return "<KPF6>";
+		case GIIK_PF7:        return "<KPF7>";
+		case GIIK_PF8:        return "<KPF8>";
+		case GIIK_PF9:        return "<KPF9>";
+
+		default: break;
+	}
+
+	/* Last resort, use hex value... */
+
+	sprintf(namebuf, "_%4x", value);
+
+	return namebuf;
+}
+
+static int key_get_name(gic_recognizer *ctrl,char *string,int maxlen)
 {
 	struct keypress *keyp=ctrl->privdata;
 	char hlpstr[30];
+	int shrt=(maxlen < 10);
 
-	switch(keyp->mode)
-	{ case LABEL :	*hlpstr='L';break;
-	  case BUTTON:	*hlpstr='B';break;
-	  case SYMBOL:	*hlpstr='S';break;
-	  default:	break;
+	switch(keyp->mode) {
+
+	    case LABEL:  
+		sprintf(hlpstr, "L%s", name_of_key(keyp->value, 1, shrt));
+		break;
+
+	    case SYMBOL: 
+		*hlpstr='S'; 
+		sprintf(hlpstr, "S%s", name_of_key(keyp->value, 0, shrt));
+		break;
+
+	    case BUTTON:
+		if (shrt) {
+			sprintf(hlpstr, "B%d", keyp->value);
+		} else {
+			sprintf(hlpstr, "Button%d", keyp->value);
+		}
+		break;
+
+	    default:
+	    	return -1;
 	}
-	if (GII_KTYP(keyp->value)==GII_KT_LATIN1) {
-		sprintf(hlpstr+1," %c",GII_KVAL(keyp->value));
-		if (GII_KVAL(keyp->value)<32) {
-			sprintf(hlpstr+1,"^%c",GII_KVAL(keyp->value)+64);
-		}
-		switch(keyp->value) {
-			case GIIUC_BackSpace	: strcpy(hlpstr+1,"<--");break;
-			case GIIUC_Tab		: strcpy(hlpstr+1,"<->");break;
-			case GIIUC_Linefeed	: strcpy(hlpstr+1,"<LF>");break;
-			case GIIUC_Return	: strcpy(hlpstr+1,"<CR>");break;
-			case GIIUC_Escape	: strcpy(hlpstr+1,"<Esc>");break;
-			case GIIUC_Delete	: strcpy(hlpstr+1,"<Del>");break;
-		}
-	} else if (GII_KTYP(keyp->value)==GII_KT_FN) {
-		sprintf(hlpstr+1,"<F%d>",GII_KVAL(keyp->value));
-	} else {
-		sprintf(hlpstr+1,"%4x",keyp->value);
-		switch(keyp->value) {
-			case GIIUC_BackSpace	: strcpy(hlpstr+1,"<--");break;
-			case GIIK_CapsLock	: strcpy(hlpstr+1,"<Caps>");break;
-			case GIIK_NumLock	: strcpy(hlpstr+1,"<NumLock>");break;
-			case GIIK_ScrollLock	: strcpy(hlpstr+1,"<ScrLock>");break;
-			case GIIK_ScrollForw	: strcpy(hlpstr+1,"<ScrForward>");break;
-			case GIIK_ScrollBack	: strcpy(hlpstr+1,"<ScrBack>");break;
 
-			case GIIK_Undo		: strcpy(hlpstr+1,"<Undo>");break;
-			case GIIK_Redo		: strcpy(hlpstr+1,"<Redo>");break;
-			case GIIK_Menu		: strcpy(hlpstr+1,"<Menu>");break;
-			case GIIK_Cancel	: strcpy(hlpstr+1,"<Cancel>");break;
-			case GIIK_PrintScreen	: strcpy(hlpstr+1,"<PrtScr>");break;
-			case GIIK_Execute	: strcpy(hlpstr+1,"<Exec>");break;
-			case GIIK_Find		: strcpy(hlpstr+1,"<Find>");break;
-			case GIIK_Begin		: strcpy(hlpstr+1,"<Begin>");break;
-			case GIIK_Clear		: strcpy(hlpstr+1,"<Clear>");break;
-			case GIIK_Insert	: strcpy(hlpstr+1,"<Insert>");break;
-			case GIIK_Select	: strcpy(hlpstr+1,"<Select>");break;
-			case GIIK_Macro		: strcpy(hlpstr+1,"<Macro>");break;
-			case GIIK_Help		: strcpy(hlpstr+1,"<Help>");break;
-			case GIIK_Do		: strcpy(hlpstr+1,"<Do>");break;
-			case GIIK_Pause		: strcpy(hlpstr+1,"<Stop>");break;
-			case GIIK_ModeSwitch	: strcpy(hlpstr+1,"<ModeSwitch>");break;
-
-			case GIIK_Up		: strcpy(hlpstr+1,"<Up>");break;
-			case GIIK_Down		: strcpy(hlpstr+1,"<Down>");break;
-			case GIIK_Left		: strcpy(hlpstr+1,"<Left>");break;
-			case GIIK_Right		: strcpy(hlpstr+1,"<Right>");break;
-			case GIIK_PageUp	: strcpy(hlpstr+1,"<PageUp>");break;
-			case GIIK_PageDown	: strcpy(hlpstr+1,"<PageDown>");break;
-			case GIIK_Home		: strcpy(hlpstr+1,"<Home>");break;
-			case GIIK_End		: strcpy(hlpstr+1,"<End>");break;
-
-			case GIIK_P0		: strcpy(hlpstr+1,"<KP0>");break;
-			case GIIK_P1		: strcpy(hlpstr+1,"<KP1>");break;
-			case GIIK_P2		: strcpy(hlpstr+1,"<KP2>");break;
-			case GIIK_P3		: strcpy(hlpstr+1,"<KP3>");break;
-			case GIIK_P4		: strcpy(hlpstr+1,"<KP4>");break;
-			case GIIK_P5		: strcpy(hlpstr+1,"<KP5>");break;
-			case GIIK_P6		: strcpy(hlpstr+1,"<KP6>");break;
-			case GIIK_P7		: strcpy(hlpstr+1,"<KP7>");break;
-			case GIIK_P8		: strcpy(hlpstr+1,"<KP8>");break;
-			case GIIK_P9		: strcpy(hlpstr+1,"<KP9>");break;
-			case GIIK_PA		: strcpy(hlpstr+1,"<KPA>");break;
-			case GIIK_PB		: strcpy(hlpstr+1,"<KPB>");break;
-			case GIIK_PC		: strcpy(hlpstr+1,"<KPC>");break;
-			case GIIK_PD		: strcpy(hlpstr+1,"<KPD>");break;
-			case GIIK_PE		: strcpy(hlpstr+1,"<KPE>");break;
-			case GIIK_PF		: strcpy(hlpstr+1,"<KPF>");break;
-
-			case GIIK_PPlus		: strcpy(hlpstr+1,"<KP+>");break;
-			case GIIK_PMinus	: strcpy(hlpstr+1,"<KP->");break;
-			case GIIK_PStar		: strcpy(hlpstr+1,"<KP*>");break;
-			case GIIK_PSlash	: strcpy(hlpstr+1,"<KP/>");break;
-			case GIIK_PEnter	: strcpy(hlpstr+1,"<KP Enter>");break;
-			case GIIK_PComma	: strcpy(hlpstr+1,"<KP,>");break;
-			case GIIK_PDot		: strcpy(hlpstr+1,"<KP.>");break;
-			case GIIK_PPlusMinus	: strcpy(hlpstr+1,"<KP+/->");break;
-			case GIIK_PParenLeft	: strcpy(hlpstr+1,"<KP(>");break;
-			case GIIK_PParenRight	: strcpy(hlpstr+1,"<KP)>");break;
-			case GIIK_PSpace	: strcpy(hlpstr+1,"<KP Space>");break;
-			case GIIK_PTab		: strcpy(hlpstr+1,"<KP Tab>");break;
-			case GIIK_PBegin	: strcpy(hlpstr+1,"<KP Begin>");break;
-			case GIIK_PInsert	: strcpy(hlpstr+1,"<KP Insert>");break;
-			case GIIK_PEqual	: strcpy(hlpstr+1,"<KP=>");break;
-			case GIIK_PSeparator	: strcpy(hlpstr+1,"<KP Sep>");break;
-			case GIIK_PHash		: strcpy(hlpstr+1,"<KP#>");break;
-
-			case GIIK_PF0		: strcpy(hlpstr+1,"<KPF0>");break;
-			case GIIK_PF1		: strcpy(hlpstr+1,"<KPF1>");break;
-			case GIIK_PF2		: strcpy(hlpstr+1,"<KPF2>");break;
-			case GIIK_PF3		: strcpy(hlpstr+1,"<KPF3>");break;
-			case GIIK_PF4		: strcpy(hlpstr+1,"<KPF4>");break;
-			case GIIK_PF5		: strcpy(hlpstr+1,"<KPF6>");break;
-			case GIIK_PF6		: strcpy(hlpstr+1,"<KPF6>");break;
-			case GIIK_PF7		: strcpy(hlpstr+1,"<KPF7>");break;
-			case GIIK_PF8		: strcpy(hlpstr+1,"<KPF8>");break;
-			case GIIK_PF9		: strcpy(hlpstr+1,"<KPF9>");break;
-
-#if 0	/* We will need to differentiate labe/symbol here */
-			case GIIK_Shift		: strcpy(hlpstr+1,"<Shift>");break;
-			case GIIK_Ctrl		: strcpy(hlpstr+1,"<Ctrl>");break;
-			case GIIK_Alt		: strcpy(hlpstr+1,"<Alt>");break;
-			case GIIK_Meta		: strcpy(hlpstr+1,"<Meta>");break;
-			case GIIK_Super		: strcpy(hlpstr+1,"<Super>");break;
-			case GIIK_Hyper		: strcpy(hlpstr+1,"<Hyper>");break;
-			case GIIK_Top		: strcpy(hlpstr+1,"<Top>");break;
-			case GIIK_Front		: strcpy(hlpstr+1,"<Front>");break;
-#endif
-
-			case GIIK_ShiftL	: strcpy(hlpstr+1,"<ShiftLeft>");break;
-			case GIIK_ShiftR	: strcpy(hlpstr+1,"<ShiftRight>");break;
-			case GIIK_CtrlL		: strcpy(hlpstr+1,"<CtrlLeft>");break;
-			case GIIK_CtrlR		: strcpy(hlpstr+1,"<CtrlRight>");break;
-			case GIIK_AltL		: strcpy(hlpstr+1,"<AltLeft>");break;
-			case GIIK_AltR		: strcpy(hlpstr+1,"<AltRight>");break;
-			case GIIK_MetaL		: strcpy(hlpstr+1,"<MetaLeft>");break;
-			case GIIK_MetaR		: strcpy(hlpstr+1,"<MetaRight>");break;
-			case GIIK_SuperL	: strcpy(hlpstr+1,"<SuperLeft>");break;
-			case GIIK_SuperR	: strcpy(hlpstr+1,"<SuperRight>");break;
-			case GIIK_HyperL	: strcpy(hlpstr+1,"<HyperLeft>");break;
-			case GIIK_HyperR	: strcpy(hlpstr+1,"<HyperRight>");break;
-			case GIIK_TopL		: strcpy(hlpstr+1,"<TopLeft>");break;
-			case GIIK_TopR		: strcpy(hlpstr+1,"<TopRight>");break;
-			case GIIK_FrontL	: strcpy(hlpstr+1,"<FrontLeft>");break;
-			case GIIK_FrontR	: strcpy(hlpstr+1,"<FrontRight>");break;
-		}
-	}
-	strncpy(string,hlpstr,maxlen);
+	strncpy(string, hlpstr, maxlen);
 	return 0;
 }
 
