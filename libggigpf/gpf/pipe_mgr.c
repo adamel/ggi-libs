@@ -491,7 +491,7 @@ ssize_t _gpfPipelineItemWrite(struct gpf_pipeline_t *pipeline,
 	{
 		if (_realloc) {
 			void *buf_tmp;
-			buf_tmp = realloc(&PIPELINE_WRITEBUF(pipeline),
+			buf_tmp = realloc(PIPELINE_WRITEBUF(pipeline),
 				write_buf_size + pipeline->write_buf_pos - writesize);
 			if (buf_tmp == NULL) {
 				goto norealloc;
