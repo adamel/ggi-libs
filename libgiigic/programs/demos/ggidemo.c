@@ -1,4 +1,4 @@
-/*
+/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
  * ggidemo.c - written in 1999 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGIC's functions and can be used as a

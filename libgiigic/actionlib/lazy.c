@@ -1,4 +1,4 @@
-/*
+/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
  * lazy.c - Author 1999 Andreas Beck   becka@ggi-project.org
  *
  * This is an example action library for the very lazy. It implements the

@@ -1,4 +1,4 @@
-/*
+/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
  * confmgrdemo.c
  *
  * 1999 Andrew Apted  <andrew@ggi-project.org>

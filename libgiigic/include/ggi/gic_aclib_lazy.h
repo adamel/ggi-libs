@@ -1,4 +1,4 @@
-/*
+/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
  * lazy.h - (c) 1999 Andreas Beck   becka@ggi-project.org
  *
  *   This software is placed in the public domain and can be used freely

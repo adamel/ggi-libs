@@ -1,3 +1,4 @@
+/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $ */
 unsigned char coded_smallfont[] =
 
 	"x@x@x@x@x@x@x@x@x@x@x@x@x@x@x@x@x@x@x@x@x@x@x@x@x@x@x@x@r@eAg@jAu@"

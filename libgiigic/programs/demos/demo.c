@@ -1,4 +1,4 @@
-/*
+/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
  * demo.c - Author 1999 Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGII's functions and can be used as a
