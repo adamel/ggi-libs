@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.4 2004/05/07 11:49:24 pekberg Exp $
+/* $Id: keys.c,v 1.5 2004/10/16 21:25:11 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -44,7 +44,42 @@ struct keypress {
 
 static char modemap[NUM_MODES] = "LBS";
 
-extern gic_recognizerdriver mycontrols;
+
+static int key_check(gic_handle_t hand, gic_recognizer *ctrl,
+		gii_event *event,gic_feature *feature,int recnum);
+
+static int key_get_name(gic_handle_t hand, gic_recognizer *ctrl,
+		char *string,size_t maxlen);
+
+static int key_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+			char *string,int maxlen);
+
+static int key_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+			const char *string);
+
+static void key_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl);
+
+static int key_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event);
+
+static int key_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
+			gic_recognizer *ctrl2);
+
+static int key_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,
+				gic_recognizer **opposite);
+
+
+static gic_recognizerdriver mycontrols= {
+	"Key",
+	key_check,
+	key_get_name,
+	key_write_pvtdata,
+	key_read_pvtdata,
+	key_free_pvtdata,
+	key_train,
+	key_check_conflict,
+	key_get_opposite,
+};
+
 
 static int chkkey(struct keypress *kp,gii_event *event)
 {
@@ -65,7 +100,8 @@ static int chkkey(struct keypress *kp,gii_event *event)
 	return 0;
 }
 
-static int key_check(gic_handle_t hand, gic_recognizer *ctrl,gii_event *event,gic_feature *feature,int recnum)
+static int key_check(gic_handle_t hand, gic_recognizer *ctrl,
+		gii_event *event,gic_feature *feature,int recnum)
 {
 	GICDPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 	switch(event->any.type) {
@@ -125,7 +161,7 @@ static struct trainingstate {
 #define CONFIDENCE(percent)  \
 	(GIC_STATE_MIN + (GIC_STATE_MAX-GIC_STATE_MIN)/100 * (percent))
 
-static int    key_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
+static int key_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
 {
 	struct keypress kp;
 	int rc;
@@ -185,7 +221,8 @@ static int    key_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *even
  * value is the appropriate value of the corresponding field.
  */
  
-static int    key_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,char *string,int maxlen)
+static int key_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+			char *string,int maxlen)
 {
 	struct keypress *keyp=ctrl->privdata;
 
@@ -197,7 +234,8 @@ static int    key_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,char *st
 	return 0;
 }
 
-static int    key_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,const char *string)
+static int key_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+			const char *string)
 {
 	struct keypress *keyp;
 	char hlp;
@@ -216,7 +254,7 @@ static int    key_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,const cha
 	return 0;
 }
 
-static void   key_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
+static void key_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
 {
 	struct keypress *keyp=ctrl->privdata;
 
@@ -419,7 +457,8 @@ static int key_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string,siz
 	return 0;
 }
 
-static int    key_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gic_recognizer *ctrl2)
+static int key_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
+			gic_recognizer *ctrl2)
 {
 	struct keypress *keyp =ctrl ->privdata;
 	struct keypress *keyp2=ctrl2->privdata;
@@ -433,22 +472,11 @@ static int    key_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gic_rec
 	return GIC_C_NOCONFLICT;
 }
 
-static int key_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
+static int key_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,
+				gic_recognizer **opposite)
 {
 	return -1;	/* FIXME */
 }
-
-static gic_recognizerdriver mycontrols= {
-	"Key",
-	key_check,
-	key_get_name,
-	key_write_pvtdata,
-	key_read_pvtdata,
-	key_free_pvtdata,
-	key_train,
-	key_check_conflict,
-	key_get_opposite,
-};
 
 
 EXPORTFUNC

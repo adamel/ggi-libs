@@ -1,4 +1,4 @@
-/* $Id: mousebutton.c,v 1.4 2004/05/07 11:49:24 pekberg Exp $
+/* $Id: mousebutton.c,v 1.5 2004/10/16 21:25:11 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrButtonPress Events.
@@ -39,7 +39,43 @@ typedef struct mousebutton_data
   
 } MouseButtonData;
 
-extern gic_recognizerdriver mycontrols;
+
+static int mbutton_check(gic_handle_t hand, gic_recognizer *ctrl,gii_event *event,
+			gic_feature *feature,int recnum);
+
+static int mbutton_get_name(gic_handle_t hand, gic_recognizer *ctrl,
+			char *string,size_t maxlen);
+
+static int mbutton_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+			char *string,int maxlen);
+
+static int mbutton_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+				const char *string);
+
+static void mbutton_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl);
+
+static int mbutton_train(gic_handle_t hand, gic_recognizer **ctrl, gii_event *event);
+
+static int mbutton_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
+			gic_recognizer *ctrl2);
+
+static int mbutton_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,
+			gic_recognizer **opposite);
+
+
+
+static gic_recognizerdriver mycontrols =
+{
+	"MouseButton",
+	mbutton_check,
+	mbutton_get_name,
+	mbutton_write_pvtdata,
+	mbutton_read_pvtdata,
+	mbutton_free_pvtdata,
+	mbutton_train,
+	mbutton_check_conflict,
+	mbutton_get_opposite
+};
 
 
 static int getbutton(gic_handle_t hand, gic_recognizer *ctrl, gii_event *event,gic_feature *feature,int recnum)
@@ -59,7 +95,8 @@ static int getbutton(gic_handle_t hand, gic_recognizer *ctrl, gii_event *event,g
 	return 1;
 }
 
-static int mbutton_check(gic_handle_t hand, gic_recognizer *ctrl,gii_event *event,gic_feature *feature,int recnum)
+static int mbutton_check(gic_handle_t hand, gic_recognizer *ctrl,gii_event *event,
+			gic_feature *feature,int recnum)
 {
 	GICDPRINT_LIBS("MouseButton: Check with %p,%p.\n",ctrl,event);
 
@@ -158,7 +195,8 @@ static int mbutton_train(gic_handle_t hand, gic_recognizer **ctrl, gii_event *ev
 	return rc;
 }
  
-static int mbutton_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,char *string,int maxlen)
+static int mbutton_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+			char *string,int maxlen)
 {
 	MouseButtonData *but = ctrl->privdata;
 
@@ -172,7 +210,8 @@ static int mbutton_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,char *s
 	return 0;
 }
 
-static int mbutton_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,const char *string)
+static int mbutton_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+				const char *string)
 {
 	MouseButtonData *but;
 
@@ -197,7 +236,8 @@ static void mbutton_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
 	return;
 }
 
-static int mbutton_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string,size_t maxlen)
+static int mbutton_get_name(gic_handle_t hand, gic_recognizer *ctrl,
+			char *string,size_t maxlen)
 {
 	MouseButtonData *but = ctrl->privdata;
 
@@ -219,7 +259,8 @@ static int mbutton_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string
 	return 0;
 }
 
-static int mbutton_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gic_recognizer *ctrl2)
+static int mbutton_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
+			gic_recognizer *ctrl2)
 {
 	MouseButtonData *but1 = ctrl ->privdata;
 	MouseButtonData *but2 = ctrl2->privdata;
@@ -239,24 +280,11 @@ static int mbutton_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gic_re
 	return GIC_C_NOCONFLICT;
 }
 
-static int mbutton_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
+static int mbutton_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,
+			gic_recognizer **opposite)
 {
 	return -1;	/* FIXME */
 }
-
-
-static gic_recognizerdriver mycontrols =
-{
-	"MouseButton",
-	mbutton_check,
-	mbutton_get_name,
-	mbutton_write_pvtdata,
-	mbutton_read_pvtdata,
-	mbutton_free_pvtdata,
-	mbutton_train,
-	mbutton_check_conflict,
-	mbutton_get_opposite
-};
 
 
 EXPORTFUNC

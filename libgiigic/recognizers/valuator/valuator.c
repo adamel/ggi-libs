@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.4 2004/05/07 11:49:25 pekberg Exp $
+/* $Id: valuator.c,v 1.5 2004/10/16 21:13:43 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -40,7 +40,45 @@ struct valuator
   sint32 min,max;
 };
 
-extern gic_recognizerdriver mycontrols;
+
+static int valuator_check(gic_handle_t hand, gic_recognizer *ctrl,
+		gii_event *event,gic_feature *feature,int recnum);
+
+static int valuator_get_name(gic_handle_t hand, gic_recognizer *ctrl,
+			char *string,size_t maxlen);
+
+static int valuator_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+				char *string,int maxlen);
+
+static int valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+				const char *string);
+
+static void valuator_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl);
+
+static int valuator_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event);
+
+static int valuator_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
+			gic_recognizer *ctrl2);
+
+static int valuator_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,
+			gic_recognizer **opposite);
+
+
+
+static gic_recognizerdriver mycontrols= {
+	"Valuator",
+	valuator_check,
+	valuator_get_name,
+	valuator_write_pvtdata,
+	valuator_read_pvtdata,
+	valuator_free_pvtdata,
+	valuator_train,
+	valuator_check_conflict,
+	valuator_get_opposite
+};
+
+
+
 
 #define sign(x) ( x > 0 ? 1 : -1 )
 #define abs(x)  ( x > 0 ? x : -x )
@@ -164,7 +202,7 @@ static int valuator_register(gic_handle_t hand, gic_recognizer **ctrl,gii_event 
 	return 1;
 }
 
-static int    valuator_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
+static int valuator_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
 {
 	int rc;
 	GICDPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
@@ -190,7 +228,8 @@ static int    valuator_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event 
  * axisnumber min max (hex, 8 digits) device (string)
  */
  
-static int    valuator_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,char *string,int maxlen)
+static int valuator_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+				char *string,int maxlen)
 {
 	struct valuator *valuatorp=ctrl->privdata;
 	gii_cmddata_getdevinfo devinfo;
@@ -220,7 +259,8 @@ static int    valuator_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,cha
 	return 0;
 }
 
-static int valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,const char *string)
+static int valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+				const char *string)
 {
 	struct valuator *valuatorp;
 	char _devname[20],axisname[20];
@@ -271,7 +311,7 @@ static int valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,const c
 	return 0;
 }
 
-static void   valuator_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
+static void valuator_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
 {
 	struct valuator *valuatorp=ctrl->privdata;
 
@@ -305,7 +345,7 @@ static int valuator_get_name(gic_handle_t hand, gic_recognizer *ctrl,
 	return 0;
 }
 
-static int    valuator_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gic_recognizer *ctrl2)
+static int valuator_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gic_recognizer *ctrl2)
 {
 	struct valuator *valuatorp =ctrl ->privdata;
 	struct valuator *valuatorp2=ctrl2->privdata;
@@ -328,22 +368,11 @@ static int    valuator_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gi
 	return GIC_C_NOCONFLICT;
 }
 
-static int valuator_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
+static int valuator_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,
+			gic_recognizer **opposite)
 {
 	return -1;	/* FIXME */
 }
-
-static gic_recognizerdriver mycontrols= {
-	"Valuator",
-	valuator_check,
-	valuator_get_name,
-	valuator_write_pvtdata,
-	valuator_read_pvtdata,
-	valuator_free_pvtdata,
-	valuator_train,
-	valuator_check_conflict,
-	valuator_get_opposite
-};
 
 
 EXPORTFUNC

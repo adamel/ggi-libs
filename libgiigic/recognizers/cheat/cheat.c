@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.4 2004/05/07 11:49:24 pekberg Exp $
+/* $Id: cheat.c,v 1.5 2004/10/16 21:25:11 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.
@@ -52,7 +52,43 @@ struct cheatpress
 	uint32 keybuf[MAXKEYS];
 };
 
-extern gic_recognizerdriver mycontrols;
+static int cheat_check(gic_handle_t hand, gic_recognizer *ctrl,
+		gii_event *event,gic_feature *feature,int recnum);
+
+static int cheat_get_name(gic_handle_t hand, gic_recognizer *ctrl,
+		char *string,size_t maxlen);
+
+static int cheat_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+			char *string,int maxlen);
+
+static int cheat_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+			const char *string);
+
+static void cheat_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl);
+
+static int cheat_train(gic_handle_t hand, gic_recognizer **ctrl,
+		gii_event *event);
+
+static int cheat_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
+		gic_recognizer *ctrl2);
+
+static int cheat_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,
+		gic_recognizer **opposite);
+
+
+
+static gic_recognizerdriver mycontrols = {
+	"Cheat",
+	cheat_check,
+	cheat_get_name,
+	cheat_write_pvtdata,
+	cheat_read_pvtdata,
+	cheat_free_pvtdata,
+	cheat_train,
+	cheat_check_conflict,
+	cheat_get_opposite,
+};
+
 
 static uint32 crc_add(uint32 oldval,uint32 add,uint32 poly)
 {
@@ -183,7 +219,8 @@ static int    cheat_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *ev
  * value is the appropriate value of the corresponding field.
  */
  
-static int    cheat_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,char *string,int maxlen)
+static int cheat_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+			char *string,int maxlen)
 {
 	struct cheatpress *cheatp=ctrl->privdata;
 
@@ -195,7 +232,8 @@ static int    cheat_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,char *
 	return 0;
 }
 
-static int    cheat_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,const char *string)
+static int cheat_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+			const char *string)
 {
 	struct cheatpress *cheatp;
 
@@ -205,7 +243,7 @@ static int    cheat_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,const c
 	return 0;
 }
 
-static void   cheat_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
+static void cheat_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
 {
 	struct cheatpress *cheatp=ctrl->privdata;
 
@@ -223,27 +261,17 @@ static int cheat_get_name(gic_handle_t hand, gic_recognizer *ctrl,
 	return 0;
 }
 
-static int cheat_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gic_recognizer *ctrl2)
+static int cheat_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
+		gic_recognizer *ctrl2)
 {
 	return GIC_C_NOCONFLICT;	/* Cheats never conflict - well, we can't check it :-)  */
 }
 
-static int cheat_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
+static int cheat_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,
+		gic_recognizer **opposite)
 {
 	return -1;	/* Cheats have no natural opposite */
 }
-
-static gic_recognizerdriver mycontrols= {
-	"Cheat",
-	cheat_check,
-	cheat_get_name,
-	cheat_write_pvtdata,
-	cheat_read_pvtdata,
-	cheat_free_pvtdata,
-	cheat_train,
-	cheat_check_conflict,
-	cheat_get_opposite,
-};
 
 
 EXPORTFUNC
