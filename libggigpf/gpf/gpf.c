@@ -200,6 +200,7 @@ int gpfGetProperties(gpf_handle_t handle, struct gpf_properties_t *props)
 ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
 {
 	ssize_t rc = 0;
+	size_t tmp;
 	size_t bytes_transfered, sum_bytes_transfered;
 	struct gpf_pipeline_item_t *prev_pipe = NULL;
 
@@ -232,6 +233,13 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI
 			cbI(handle->pipeline->current_transfer,
 				handle->pipeline->total_transfer);
 		}	/* if */
+
+		tmp = handle->pipeline->read_buf;
+		handle->pipeline->write_buf = handle->pipeline->read_buf;
+		handle->pipeline->read_buf = tmp;
+
+		handle->pipeline->read_buf_pos = 0;
+		handle->pipeline->write_buf_pos = 0;
 
 		sum_bytes_transfered += bytes_transfered;
 		prev_pipe = handle->pipe_index;

@@ -136,7 +136,7 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	rc = GPFinit(pipe, args, ap);
 	if (rc != GGI_OK) goto exit;
 
-	rc = _gpfRGBA_do_setup_color_info(pipe);
+	rc = _gpfRGBA_do_setup_color_info(hnd);
 	if (rc != GGI_OK) goto exit;
 
 
@@ -154,8 +154,6 @@ static int GPFclose(struct gpf_pipeline_item_t *pipe,
 	GPFDPRINT_LIBS("GPFclose(%p, %p) called for rgba sublib\n",
 			pipe, dlh);
 
-
-	if (RGBA_PRIV(pipe)->buf_conv) free(RGBA_PRIV(pipe)->buf_conv);
 	free(LIBGPF_PIPE_PRIVATE(pipe));
 
 	LIBGPF_PIPE_PRIVATE(pipe) = NULL;

@@ -161,14 +161,10 @@ struct gpf_pipeline_item_t {
 
 
 typedef ssize_t (GPFpipe_read)(struct gpf_pipeline_t *pipeline,
-				struct gpf_pipeline_item_t *prev_pipe,
-				struct gpf_pipeline_item_t *curr_pipe,
-				size_t size);
+				int cache);
 
 typedef ssize_t (GPFpipe_write)(struct gpf_pipeline_t *pipeline,
-				struct gpf_pipeline_item_t *curr_pipe,
-				struct gpf_pipeline_item_t *next_pipe,
-				size_t size);
+				int _realloc);
 
 
 #define GPF_VERSION_HANDLE_PIPELINE	GPF_VERSION_MK(1)
@@ -184,11 +180,19 @@ struct gpf_pipeline_t {
 	GPFpipe_read		*read;
 	GPFpipe_write		*write;
 
-	/* two buffers;
+	/* two buffers for transfering the data
+	 * through the pipeline
 	 */
 	void *buf[2];
-	size_t buf0_size, buf1_size;
+	size_t buf_size[2];
+	size_t read_buf_pos, write_buf_pos;
 	int read_buf, write_buf;
+
+	/* one buffer for conversion purpose only
+	 * - only used by the sublibs themself
+	 */
+	void *buf_conv;
+	size_t buf_conv_size;
 
 
 	/* resolution in pixels */

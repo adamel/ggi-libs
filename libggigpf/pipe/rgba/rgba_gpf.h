@@ -45,14 +45,17 @@ GPFpipe_TransferNextStreamBlock	GPF_RGBA_transfernextstreamblock;
 
 struct rgbagpf_priv;
 
-typedef int (DoConversion)(gpf_handle_t handle,
-			void *buf_input, void *buf_output,
+typedef int (DoConversion)(struct gpf_pipeline_t *pipeline,
+			struct gpf_pipeline_item_t *prev_pipe,
+			struct gpf_pipeline_item_t *curr_pipe,
+			struct gpf_pipeline_item_t *next_pipe,
 			size_t buf_size);
 
-typedef int (GPF_map)(struct rgbagpf_priv *rgba, char *buf_map,
-			const char *buf_in, size_t buf_size, size_t conv_size);
-typedef int (GPF_unmappixel)(struct rgbagpf_priv *rgba, char *buf,
-			char *buf_out, size_t buf_size, size_t conv_size);
+typedef int (GPF_map)(struct rgbagpf_priv *rgba,
+			char *buf_map,
+			size_t input_size, size_t output_size);			
+typedef int (GPF_unmappixel)(struct rgbagpf_priv *rgba, char *buf_unmap,
+			size_t input_size, size_t output_size);
 
 
 
@@ -92,10 +95,6 @@ typedef struct {
 struct rgbagpf_priv {
 	struct gpf_pixelformat_t pf_input;
 	struct gpf_pixelformat_t pf_output;
-	char *buf_conv;
-	char *buf_cache;
-	size_t buf_cache_size;
-
 
 	GPF_map		*domap;
 	GPF_unmappixel	*dounmap;

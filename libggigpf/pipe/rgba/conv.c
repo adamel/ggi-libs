@@ -32,93 +32,69 @@
 	(((shift) >= 0) ? (val) << (shift) : (val) >> -(shift))
 
 
-static int _gpfRGBA_conv_raw(gpf_handle_t handle,
-			void *buf_input, void *buf_output,
-			size_t buf_size)
+static int _gpfRGBA_conv_raw(struct gpf_pipeline_t *pipeline,
+                        struct gpf_pipeline_item_t *prev_pipe,
+                        struct gpf_pipeline_item_t *curr_pipe,
+                        struct gpf_pipeline_item_t *next_pipe,
+                        size_t buf_size)
 {
+	int rc;
 	GPFDPRINT_PIPE("%s:%s:%i: called - do nothing\n", DEBUG_INFO);
 
 	/* used to do raw data transfer, which is possible,
 	 * when input and output uses the same colorformat.
 	 */
 
-	if (buf_input != buf_output) {
-		GPFDPRINT_PIPE("%s:%s:%i: copy buffer\n", DEBUG_INFO);
-		memcpy(buf_output, buf_input, buf_size);
+	rc = pipeline->read(pipeline, 1 /* cache */);
+
+	if (rc != GGI_OK) {
+		GPFDPRINT_PIPE("%s:%s:%i: error after reading - rc: %i\n",
+				DEBUG_INFO, rc);
+		return rc;
+	}	/* if */
+
+	rc = pipeline->write(pipeline, 1 /* realloc */);
+
+	if (rc != GGI_OK) {
+		GPFDPRINT_PIPE("%s:%s:%i: error after writing - rc: %i\n",
+				DEBUG_INFO, rc);
 	}	/* if */
 
 	return GGI_OK;
 }	/* _gpfRGBA_conv_raw */
 
 
-static int _gpfRGBA_conv_rgba2rgba(gpf_handle_t handle,
-			void *buf_input, void *buf_output,
-			size_t buf_size)
+
+static int _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
+                        struct gpf_pipeline_item_t *prev_pipe,
+                        struct gpf_pipeline_item_t *curr_pipe,
+                        struct gpf_pipeline_item_t *next_pipe,
+                        size_t buf_size)
 {
 	struct rgbagpf_priv *priv;
-	char *buf;
-	size_t conv_size;
+	size_t readbytes;
+	size_t writebytes;
 
-	priv = RGBA_PRIV(handle);
+	priv = RGBA_PRIV(curr_pipe);
+
+	LIB_ASSERT(pipeline->buf_conv_size == curr_pipe->input->buf_size);
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 
 
-	if (buf_input != buf_output) {
-		GPFDPRINT_PIPE("%s:%s:%i: copy buffer\n", DEBUG_INFO);
-		memcpy(buf_output, buf_input, buf_size);
-	}	/* if */
+	while ((readbytes = pipeline->read(pipeline, 1 /* cache */)) > 0) {
+		LIB_ASSERT(readbytes == pipeline->buf_conv_size);
 
-	buf = buf_output;
-	conv_size = priv->pf_input.size;
+		priv->dounmap(priv, pipeline->buf_conv,
+				curr_pipe->input->buf_size,
+				pipeline->buf_conv_size);
+		priv->domap(priv, pipeline->buf_conv,
+				pipeline->buf_conv_size,
+				curr_pipe->output->buf_size);
 
-	if (priv->buf_cache_size > 0) {
-		size_t size;
-
-		size = conv_size - priv->buf_cache_size;
-		LIB_ASSERT(size > 0);
-
-		memcpy(priv->buf_cache + priv->buf_cache_size,
-			buf, size);
-		buf += size;
-		buf_size -= size;
-
-
-		priv->dounmap(priv, priv->buf_cache, priv->buf_conv,
-				buf_size, conv_size);
-		priv->domap(priv, priv->buf_conv, buf,
-				buf_size, conv_size);
-
-		/* better to crash hard here than
-		 * let broken error-handling
-		 * continue to run
-		 */
-		free(priv->buf_cache);
-		priv->buf_cache_size = 0;
-	}	/* if */
-
-	while (buf_size > 0) {
-		priv->dounmap(priv, buf, priv->buf_conv,
-				buf_size, conv_size);
-		priv->domap(priv, priv->buf_conv, buf,
-				buf_size, conv_size);
-
-		buf_size -= conv_size;
-		buf += conv_size;
-
-		if (buf_size < conv_size) {
-			priv->buf_cache = malloc(conv_size);
-			if (!priv->buf_cache) {
-				goto err0;
-			}	/* if */
-
-			memcpy(priv->buf_cache, buf, buf_size);
-			priv->buf_cache_size = buf_size;
-			return GGI_OK;
-		}	/* if */
+		writebytes = pipeline->write(pipeline, 1 /* realloc */);
 	}	/* while */
 
-	priv->buf_cache_size = 0;
 	return GGI_OK;
 
 err0:

@@ -29,67 +29,75 @@
 
 
 ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
-				struct gpf_pipeline_item_t *prev,
-				struct gpf_pipeline_item_t *curr,
-				struct gpf_pipeline_item_t *next)
+				struct gpf_pipeline_item_t *prev_pipe,
+				struct gpf_pipeline_item_t *curr_pipe,
+				struct gpf_pipeline_item_t *next_pipe)
 {
+	struct gpf_pipeline_t *pipeline;
 	struct rgbagpf_priv *priv;
-	size_t buf_size;
+	size_t data_size;
+	void *buf_tmp;
 	int rc;
 
+
+	pipeline = handle->pipeline;
+
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = RGBA_PRIV(curr);
+	priv = RGBA_PRIV(curr_pipe);
 
 	GPFDPRINT_PIPE("%s:%s:%i: ok, stream is not stopped, so proceed\n",
 			DEBUG_INFO);
 
-	buf_size = handle->pipe->buf_input_size;
-	if (handle->pipe->buf_input_size > handle->pipe->buf_output_size) {
-		buf_size = handle->pipe->buf_output_size;
+
+	/* the amount of memory, that we have to transfer */
+	data_size = pipeline->buf_size[pipeline->read_buf];
+	LIB_ASSERT(data_size > 0);
+
+	/* The size to make the conversion possible */
+	if (curr_pipe->input->buf_size > curr_pipe->output->buf_size) {
+		pipeline->buf_conv_size = curr_pipe->input->buf_size;
+	} else {
+		pipeline->buf_conv_size = curr_pipe->output->buf_size;
 	}	/* if */
-	if (handle->pipe->buf_input_size < handle->pipe->buf_output_size) {
-		buf_size = handle->pipe->buf_input_size;
+
+	buf_tmp = realloc(pipeline->buf_conv, pipeline->buf_conv_size);
+	if (buf_tmp == NULL) {
+		rc = GGI_ENOMEM;
+		return rc;
 	}	/* if */
+	pipeline->buf_conv = buf_tmp;
+
+
+	LIB_ASSERT(pipeline->buf_size[pipeline->read_buf]
+			>= curr_pipe->input->buf_size);
+
+#warning Downsize the write buffer to data_size, if GPF_PIPE_OPT4MEMORY flag is set
+	if (pipeline->buf_size[pipeline->write_buf] < data_size) {
+		buf_tmp = realloc(pipeline->buf[pipeline->write_buf],
+				data_size);
+		if (buf_tmp == NULL) {
+			rc = GGI_ENOMEM;
+			return rc;
+		}	/* if */
+		pipeline->buf[pipeline->write_buf] = buf_tmp;
+		pipeline->buf_size[pipeline->write_buf] = data_size;
+	}	/* if */
+
 
 	GPFDPRINT_PIPE("%s:%s:%i: input/output buf-size (%i), "
 			"used buf_size (%i)\n",
 			DEBUG_INFO,
-			handle->pipe->buf_input_size,
-			handle->pipe->buf_output_size,
-			buf_size);
+			curr_pipe->input->buf_size,
+			curr_pipe->output->buf_size,
+			data_size);
 
 
-	rc = handle->opio_input->read(handle, handle->opio_input,
-				handle->pipe->buf_input,
-				buf_size);
-
-	if (rc != GGI_OK) {
-		GPFDPRINT_PIPE("%s:%s:%i: error after reading - rc: %i\n",
-				DEBUG_INFO, rc);
-		return rc;
-	}	/* if */
-
-
-	/* copy's data from buf_input -> buf_output,
-	 * if buf_input != buf_output
-	 */
-	rc = priv->doconversion(handle,
-			handle->pipe->buf_input,
-			handle->pipe->buf_output,
-			buf_size);
+	rc = priv->doconversion(pipeline,
+				prev_pipe, curr_pipe, next_pipe,
+				data_size);
 
 	if (rc != GGI_OK) {
 		GPFDPRINT_PIPE("%s:%s:%i: error after conversion - rc: %i\n",
-				DEBUG_INFO, rc);
-	}	/* if */
-
-
-	rc = handle->opio_output->write(handle, handle->opio_output,
-				handle->pipe->buf_output,
-				buf_size);
-
-	if (rc != GGI_OK) {
-		GPFDPRINT_PIPE("%s:%s:%i: error after writing - rc: %i\n",
 				DEBUG_INFO, rc);
 	}	/* if */
 

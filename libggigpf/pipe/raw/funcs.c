@@ -35,7 +35,8 @@ ssize_t GPF_RAW_transfernextstreamblock(gpf_handle_t handle,
 {
 	struct gpf_pipeline_t *pipeline = NULL;
 	struct rawgpf_priv *priv;
-	size_t buf_size;
+	size_t data_size;
+	void *buf_tmp;
 	int rc;
 
 
@@ -47,19 +48,40 @@ ssize_t GPF_RAW_transfernextstreamblock(gpf_handle_t handle,
 	GPFDPRINT_PIPE("%s:%s:%i: ok, stream is not stopped, so proceed\n",
 			DEBUG_INFO);
 
-#warning Reallocate Buffer-Sizes, when GPF_PIPE_OPT4MEMORY flag is set
 
-	buf_size = curr_pipe->input->buf_size;
+	/* the amount of memory, that we have to transfer */
+	data_size = pipeline->buf_size[pipeline->read_buf];
+	LIB_ASSERT(data_size > 0);
 
-	LIB_ASSERT(curr_pipe->input->buf_size == curr_pipe->output->buf_size);
-	LIB_ASSERT(pipeline->buf0_size >= buf_size);
-	LIB_ASSERT(pipeline->buf1_size >= buf_size);
-
+	/* The size to make the conversion possible */
 	if (curr_pipe->input->buf_size > curr_pipe->output->buf_size) {
-		buf_size = curr_pipe->output->buf_size;
+		pipeline->buf_conv_size = curr_pipe->input->buf_size;
+	} else {
+		pipeline->buf_conv_size = curr_pipe->output->buf_size;
 	}	/* if */
-	if (curr_pipe->output->buf_size < curr_pipe->output->buf_size) {
-		buf_size = curr_pipe->input->buf_size;
+
+
+	buf_tmp = realloc(pipeline->buf_conv, pipeline->buf_conv_size);
+	if (buf_tmp == NULL) {
+		rc = GGI_ENOMEM;
+		return rc;
+	}	/* if */
+	pipeline->buf_conv = buf_tmp;
+
+
+	LIB_ASSERT(pipeline->buf_size[pipeline->read_buf]
+			>= curr_pipe->input->buf_size);
+
+#warning Downsize the write buffer to data_size, if GPF_PIPE_OPT4MEMORY flag is set
+	if (pipeline->buf_size[pipeline->write_buf] < data_size) {
+		buf_tmp = realloc(pipeline->buf[pipeline->write_buf],
+				data_size);
+		if (buf_tmp == NULL) {
+			rc = GGI_ENOMEM;
+			return rc;
+		}	/* if */
+		pipeline->buf[pipeline->write_buf] = buf_tmp;
+		pipeline->buf_size[pipeline->write_buf] = data_size;
 	}	/* if */
 
 	GPFDPRINT_PIPE("%s:%s:%i: input/output buf-size (%i), "
@@ -67,21 +89,17 @@ ssize_t GPF_RAW_transfernextstreamblock(gpf_handle_t handle,
 			DEBUG_INFO,
 			curr_pipe->input->buf_size,
 			curr_pipe->output->buf_size,
-			buf_size);
+			data_size);
 
 
-	rc = pipeline->read(pipeline, prev_pipe, curr_pipe,
-				buf_size);
-
+	rc = pipeline->read(pipeline, 1 /* cache */);
 	if (rc != GGI_OK) {
 		GPFDPRINT_PIPE("%s:%s:%i: leave after reading - rc: %i\n",
 				DEBUG_INFO, rc);
 		return rc;
 	}	/* if */
 
-	rc = pipeline->write(pipeline, curr_pipe, next_pipe,
-				buf_size);
-
+	rc = pipeline->write(pipeline, 1 /* realloc */);
 	if (rc != GGI_OK) {
 		GPFDPRINT_PIPE("%s:%s:%i: leave after writing - rc: %i\n",
 				DEBUG_INFO, rc);

@@ -263,6 +263,113 @@ int _gpfInfoListUnconnect(struct gpf_infolist_t *item)
 
 
 /********************************
+ * Pipeline Item Helpers
+ */
+
+ssize_t _gpfPipelineItemRead(struct gpf_pipeline_t *pipeline,
+				int cache)
+{
+	ssize_t readbytes = 0;
+	size_t read_buf_size;
+	char *bufc;
+
+	LIB_ASSERT(pipeline != NULL);
+
+	bufc = (char *)pipeline->buf[pipeline->read_buf];
+	bufc += pipeline->read_buf_pos;
+
+	read_buf_size = pipeline->buf_size[pipeline->read_buf];
+
+	if ((pipeline->read_buf_pos + pipeline->buf_conv_size)
+		>= read_buf_size)
+	{
+		if (cache) {
+			/* EOS case */
+			return 0;
+		}	/* if */
+
+		readbytes = read_buf_size - pipeline->read_buf_pos - 1;
+		LIB_ASSERT(readbytes >= 0);
+		if (readbytes == 0) {
+			/* EOS case */
+			return 0;
+		}	/* if */
+
+		pipeline->read_buf_pos += readbytes;
+		memcpy(pipeline->buf_conv, bufc, readbytes);
+		return readbytes;
+	}	/* if */
+
+	readbytes = pipeline->buf_conv_size;
+	pipeline->read_buf_pos += readbytes;
+	memcpy(pipeline->buf_conv, bufc, readbytes);
+
+	return readbytes;
+}	/* _gpfPipelineItemRead */
+
+
+ssize_t _gpfPipelineItemWrite(struct gpf_pipeline_t *pipeline,
+				int _realloc)
+{
+	ssize_t writebytes;
+	size_t write_buf_size;
+	char *bufc;
+
+	LIB_ASSERT(pipeline != NULL);
+
+	bufc = (char *)pipeline->buf[pipeline->write_buf];
+	bufc += pipeline->write_buf_pos;
+
+	write_buf_size = pipeline->buf_size[pipeline->write_buf];
+
+	if ((pipeline->write_buf_pos + pipeline->buf_conv_size)
+		>= write_buf_size)
+	{
+		if (_realloc) {
+			bufc = realloc(pipeline->buf[pipeline->write_buf],
+				write_buf_size + pipeline->buf_conv_size);
+			if (bufc == NULL) {
+				goto norealloc;
+			}	/* if */
+
+			pipeline->buf[pipeline->write_buf] = bufc;
+			pipeline->buf_size[pipeline->write_buf]
+				+= pipeline->buf_conv_size;
+
+			writebytes = pipeline->buf_conv_size;
+			pipeline->write_buf_pos += writebytes;
+			memcpy(bufc, pipeline->buf_conv, writebytes);
+
+			return writebytes;
+		}	/* if */
+
+norealloc:
+		writebytes = write_buf_size - pipeline->write_buf_pos - 1;
+		LIB_ASSERT(writebytes >= 0);
+
+		if (writebytes == 0) {
+			/* EOS case */
+			return 0;
+		}	/* if */
+
+		pipeline->write_buf_pos += writebytes;
+		memcpy(bufc, pipeline->buf_conv, writebytes);
+		return writebytes;
+	}	/* if */
+
+	writebytes = pipeline->buf_conv_size;
+	pipeline->write_buf_pos += writebytes;
+	memcpy(bufc, pipeline->buf_conv, writebytes);
+
+	return writebytes;
+}	/* _gpfPipelineItemWrite */
+
+
+
+
+
+
+/********************************
  * Pipeline Items
  */
 
@@ -511,7 +618,6 @@ int _gpfPipelineItemFindString(char *pipe_string,
 
 	return 0;
 }	/* _gpfPipelineItemFindString */
-
 
 
 
@@ -998,6 +1104,12 @@ int _gpfPipelineSetup(gpf_handle_t handle)
 		rc = GGI_ENODEVICE;
 		goto exit;
 	}	/* if */
+
+
+#warning Allocate pipeline->buf[]s here
+
+	pipeline->read = _gpfPipelineItemRead;
+	pipeline->write = _gpfPipelineItemWrite;
 
 	handle->pipeline = pipeline;
 	LIB_ASSERT(handle->pipeline->total_transfer > 0);
