@@ -114,7 +114,7 @@ int main(void)
 		fprintf(stderr, "Unable to initialize LibGGI\n");
 		exit(1);
 	}	/* if */
-	
+
 	/* Initialize libGPF */
 	if (gpfInit() != 0) {
 		ggiPanic("Unable to initialize LibGPF\n");
@@ -133,10 +133,10 @@ int main(void)
 	/* This fails on non palletted modes, but we ignore this here.
 	 */
 	ggiSetColorfulPalette(vis);
-	
+
 	/* Turn on asynchronous mode (which should always be used) */
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
-	
+
 
 	/* Try the API functions */
 	do_demo(vis);
