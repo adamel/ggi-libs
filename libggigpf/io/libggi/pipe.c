@@ -43,6 +43,8 @@ static int _LIBGGI_getinfonr(int chain)
 }	/* _LIBGGI_getinfonr */
 
 
+
+
 /* fills in the information of pixelformats it can handle
  * from the input
  */
@@ -53,7 +55,6 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 	struct libggigpf_priv *priv;
 	const ggi_pixelformat *ggi_pf = NULL;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 
@@ -63,25 +64,6 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 		sizeof(struct gpf_pixelformat_t));
 	item->pf.cf = GPF_CF_RGBA;
 	item->pf.flags = GPF_PIPE_DF_RGBA;
-
-	item->pf.size = GT_SIZE(priv->mode.graphtype);
-	item->pf.depth = GT_DEPTH(priv->mode.graphtype);
-
-	item->pf.type.rgba.red_mask = ggi_pf[0].red_mask;
-	item->pf.type.rgba.red_shift = ggi_pf[0].red_shift;
-	item->pf.type.rgba.green_mask = ggi_pf[0].green_mask;
-	item->pf.type.rgba.green_shift = ggi_pf[0].green_shift;
-	item->pf.type.rgba.blue_mask = ggi_pf[0].blue_mask;
-	item->pf.type.rgba.blue_shift = ggi_pf[0].blue_shift;
-	item->pf.type.rgba.alpha_mask = ggi_pf[0].alpha_mask;
-	item->pf.type.rgba.alpha_shift = ggi_pf[0].alpha_shift;
-
-	item->memory_usage = item->pf.size
-				* priv->mode.virt.x
-				* priv->mode.virt.y;
-
-	/* algorithm with a linear runtime */
-	item->runtime = item->memory_usage * 1.0;
 
 	item->nr = nr;
 
@@ -93,24 +75,28 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 
 		GPFDPRINT_TARGET("%s:%s:%i: native format\n", DEBUG_INFO);
 
+		item->pf.size = GT_SIZE(priv->mode.graphtype);
+		item->pf.depth = GT_DEPTH(priv->mode.graphtype);
+
 		if (GT_SCHEME(priv->mode.graphtype) == GT_GREYSCALE) {
 			item->pf.flags |= GPF_PIPE_DF_GREYSCALE;
 		}	/* if */
 
-		switch (GT_SIZE(priv->mode.graphtype)) {
-		case 1:
-		case 2:
-		case 4:
-		case 8:
-		case 16:
-		case 24:
-			item->pf.type.rgba.alpha_mask = 0;
-			item->pf.type.rgba.alpha_shift = 0;
-			break;
+		item->pf.type.rgba.red_mask = ggi_pf[0].red_mask;
+		item->pf.type.rgba.red_shift = ggi_pf[0].red_shift;
+		item->pf.type.rgba.green_mask = ggi_pf[0].green_mask;
+		item->pf.type.rgba.green_shift = ggi_pf[0].green_shift;
+		item->pf.type.rgba.blue_mask = ggi_pf[0].blue_mask;
+		item->pf.type.rgba.blue_shift = ggi_pf[0].blue_shift;
+		item->pf.type.rgba.alpha_mask = ggi_pf[0].alpha_mask;
+		item->pf.type.rgba.alpha_shift = ggi_pf[0].alpha_shift;
 
-		default:
-			break;
-		}	/* switch */
+		item->memory_usage = item->pf.size
+					* priv->mode.virt.x
+					* priv->mode.virt.y;
+
+		/* algorithm with a linear runtime */
+		item->runtime = item->memory_usage * 1.0;
 		break;
 
 	case 1:
@@ -133,13 +119,9 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 
 
 		item->pf.type.rgba.red_mask = 0xFFFF;
-		item->pf.type.rgba.red_shift = 0;
 		item->pf.type.rgba.green_mask = 0xFFFF;
-		item->pf.type.rgba.green_shift = 0;
 		item->pf.type.rgba.blue_mask = 0xFFFF;
-		item->pf.type.rgba.blue_shift = 0;
 		item->pf.type.rgba.alpha_mask = 0xFFFF;
-		item->pf.type.rgba.alpha_shift = 0;
 
 		break;
 
@@ -153,9 +135,10 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 }	/* _LIBGGI_fillinfo_input */
 
 
+
 /* fills in the information of pixelformats it can offer
  */
-#define _LIBGGI_fillinfo_output _LIBGGI_fillinfo_input
+#define _LIBGGI_fillinfo_output	_LIBGGI_fillinfo_input
 
 
 
@@ -166,8 +149,6 @@ static void _LIBGGI_fillinfo(struct gpf_handle_opio_t *opio,
 {
 	LIB_ASSERT(opio != NULL);
 	LIB_ASSERT(item != NULL);
-
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 	switch (chain) {
 	case INFOLIST_INPUT:
@@ -193,8 +174,6 @@ static struct gpf_infolist_t *_LIBGGI_getInfolist(
 	struct gpf_infolist_t *head = NULL;
 	struct gpf_infolist_t *item = NULL;
 
-
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 	LIB_ASSERT(opio != NULL);
 
@@ -237,8 +216,6 @@ int GPF_LIBGGI_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 	int rc = GGI_OK;
 
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
-
 	pipe = opio->pipe;
 
 	LIB_ASSERT(pipe != NULL);
@@ -246,6 +223,9 @@ int GPF_LIBGGI_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 	switch (opio->type) {
 	case GPF_DLTYPE_INPUT:
 		LIB_ASSERT(pipe->output_head == NULL);
+
+		GPFDPRINT_TARGET("%s:%s:%i: get infolist of the input target\n",
+				DEBUG_INFO);
 
 		/* This target interacts as an input, so we need the
 		 * information, what it offers...
@@ -260,6 +240,9 @@ int GPF_LIBGGI_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 
 	case GPF_DLTYPE_OUTPUT:
 		LIB_ASSERT(pipe->input_head == NULL);
+
+		GPFDPRINT_TARGET("%s:%s:%i: get infolist of the output target\n",
+				DEBUG_INFO);
 
 		/* This target interacts as an output, so we need the
 		 * information, what it can handle from the input.

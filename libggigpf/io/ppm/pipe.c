@@ -61,13 +61,6 @@ static void _PPM_fillinfo_input(struct gpf_handle_opio_t *opio,
 	item->pf.cf = GPF_CF_RGBA;
 	item->pf.flags = GPF_PIPE_DF_RGBA;
 
-	item->pf.type.rgba.red_shift = 0;
-	item->pf.type.rgba.green_shift = 0;
-	item->pf.type.rgba.blue_shift = 0;
-	item->pf.type.rgba.alpha_mask = 0x0000;
-	item->pf.type.rgba.alpha_shift = 0;
-
-
 
 	switch (nr) {
 	case 0:
@@ -168,12 +161,6 @@ static void _PPM_fillinfo_output(struct gpf_handle_opio_t *opio,
 
 	item->pf.cf = GPF_CF_RGBA;
 	item->pf.flags = GPF_PIPE_DF_RGBA;
-
-	item->pf.type.rgba.red_shift = 0;
-	item->pf.type.rgba.green_shift = 0;
-	item->pf.type.rgba.blue_shift = 0;
-	item->pf.type.rgba.alpha_mask = 0x0000;
-	item->pf.type.rgba.alpha_shift = 0;
 
 	switch (nr) {
 	case 0:
