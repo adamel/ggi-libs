@@ -627,8 +627,8 @@ int  _gpfPipelineItemFits(struct gpf_pipeline_item_t *source,
 	index_sink = _gpfInfoListGetMarkPos(sink,
 				PIPELINEITEM_FITS, INFOLIST_OUTPUT);
 
-	if (index_src == NULL) index_src = source->input_head;
-	if (index_sink == NULL) index_sink = sink->output_head;
+	if (index_src == NULL) index_src = source->output_head;
+	if (index_sink == NULL) index_sink = sink->input_head;
 
 	while (index_src != NULL) {
 		while (index_sink != NULL) {
@@ -1246,9 +1246,13 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 
 
 	found = 0;
-	for_each_pipeline_item_c(pipeline, item_idx->next != NULL, item_idx) {
+	item_idx = pipeline->item_head;
+	while (item_idx->next != NULL) {
 		found = _gpfPipelineItemFits(item_idx, item_idx->next);
-		if (found) continue;
+		if (found) {
+			item_idx = item_idx->next;
+			continue;
+		}	/* if */
 
 		pipe = _gpfPipelineFindSuitableItem(pipeline,
 						item_idx, item_idx->next);
@@ -1269,7 +1273,16 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 			break;
 		}	/* if */
 
+		_gpfInfoListClearMarkPos(source,
+				PIPELINEITEM_FITS, INFOLIST_INPUT);
+		_gpfInfoListClearMarkPos(sink,
+				PIPELINEITEM_FITS, INFOLIST_OUTPUT);
+
 		pipe->getinfolist(pipe);
+
+		/* don't go one step ahead to force a recheck,
+		 * that the found sublib actually fits
+		 */
 	}	/* for */
 
 	if (!found) goto err1;
