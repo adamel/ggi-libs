@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.13 2003/11/27 20:07:44 cegger Exp $
+dnl $Id: configure.in,v 1.14 2004/05/08 23:21:36 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -52,9 +52,6 @@ use_debug=$enableval)
 dnl Support the --with-extra-libs and --with-extra-includes command line
 dnl options to 'configure'.
 GGI_EXTRA_PATHS
-
-dnl Thread autodetection. Sets $THREADLIBS
-GGI_THREADLIBS
 
 
 dnl ========================================================================
