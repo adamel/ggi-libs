@@ -23,6 +23,15 @@ gic:      Feature "boss" "boss"
 gic:        Recognizer "Key"
 gic:          "S 0042"
 gic:        Recognizer END
+gic:        Recognizer "Key"
+gic:          "S 0043"
+gic:        Recognizer END
+gic:        Recognizer "Key"
+gic:          "S 0044"
+gic:        Recognizer END
+gic:        Recognizer "Key"
+gic:          "S 0045"
+gic:        Recognizer END
 gic:        Action "boss"
 gic:        Action END
 gic:      Feature END
@@ -40,6 +49,9 @@ gic:    Control "Turning" "turn"
 gic:      Feature "up" "up"
 gic:        Recognizer "Key"
 gic:          "L e032"
+gic:        Recognizer END
+gic:        Recognizer "Key"
+gic:          "S 0048"
 gic:        Recognizer END
 gic:        Action "turn_up"
 gic:        Action END
@@ -61,6 +73,9 @@ gic:      Feature END
 gic:      Feature "right" "right"
 gic:        Recognizer "Key"
 gic:          "L e035"
+gic:        Recognizer END
+gic:        Recognizer "Key"
+gic:          "S 004b"
 gic:        Recognizer END
 gic:        Action "turn_right"
 gic:        Action END
