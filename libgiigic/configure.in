@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.24 2004/05/28 09:34:39 pekberg Exp $
+dnl $Id: configure.in,v 1.25 2004/06/06 07:18:25 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -80,18 +80,6 @@ AC_CHECK_HEADERS(ggi/gg.h ggi/gii.h)
 
 
 dnl ========================================================================
-dnl Checks for typedefs, structures, and compiler characteristics.
-
-AC_C_CONST
-AC_C_INLINE
-AC_HEADER_TIME
-
-GGI_DLLEXT
-
-dnl Thread autodetection. Sets $THREADLIBS
-GGI_THREADLIBS
-
-dnl ========================================================================
 dnl LibGII must be built
 
 if test "x$ac_cv_header_ggi_gii_h" != "xyes"; then
@@ -115,13 +103,22 @@ CC="$save_CC"
 dnl ========================================================================
 dnl Checks for optional libraries and headers
 
+ggi_missing_part=no
+dnl Testing libs should use libtool but doesn't - grrrr!
+dnl This isn't a problem during the build because libtool is always used.
+dnl Wish I could use $LIBTOOL, but it is written for Makefile use.
 save_CC="$CC"
 CC="$SHELL ./libtool $CC"
-AC_CHECK_LIB(ggi,ggiInit,use_libggi=yes,use_libggi=no)
+AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
 CC="$save_CC"
-AM_CONDITIONAL(USE_LIBGGI, test "$use_libggi" = "yes")
 
-AC_MSG_CHECKING(wether to build demos depending on libggi)
+if test "$ac_cv_header_ggi_ggi_h" != "yes" -o \
+        "$ggi_missing_part" = "yes" ; then
+	use_libggi=no
+fi
+AM_CONDITIONAL([USE_LIBGGI], test "$use_libggi" = "yes")
+
+AC_MSG_CHECKING([wether to build demos depending on libggi])
 AC_MSG_RESULT($use_libggi)
 
 
