@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.42 2003/05/09 22:09:13 cegger Exp $
+dnl $Id: configure.in,v 1.43 2003/07/16 17:55:17 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -369,7 +369,7 @@ if test "x$use_debug" = "xyes"; then
     CFLAGS="$CFLAGS -Wconversion"
 
     # Super advanced (only used for building releases)
-    CFLAGS="$CFLAGS -Werror"
+    # CFLAGS="$CFLAGS -Werror"
   fi
 fi
 
