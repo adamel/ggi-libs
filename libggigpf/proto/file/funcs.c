@@ -61,8 +61,10 @@ int GPF_FILE_close(struct gpf_handle_opio_t *opio)
 	priv = FILE_PRIV(opio);
 
 	rc = opio->opproto->flush(opio);
-	LIB_ASSERT(rc == GGI_OK);
-#warning Handle rc < 0 appropriately
+	if (rc < 0) {
+		/* An error occured */
+		return rc;
+	}	/* if */
 
 	rc = close(priv->fd);
 	if (rc == -1) rc = errno;
