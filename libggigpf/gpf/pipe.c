@@ -33,10 +33,34 @@
 #include <string.h>
 
 
-static int _gpfCheckPipe(gpf_handle_t handle, char **pipe_modul)
+#define SUBLIB_NAMELENGTH	512
+
+enum gpf_pipe_sublib_t {
+
+	GPF_SUBLIB_RAW		= 0,
+	GPF_SUBLIB_VIS		= 1,
+	GPF_SUBLIB_RGBA		= 2,
+	GPF_SUBLIB_YUV		= 3,
+
+	GPF_SUBLIB_MAXNUM	= 4,
+};
+
+static char *sublibname[GPF_SUBLIB_MAXNUM] = {
+
+	"raw",
+	"vis",
+	"rgba",
+	"yuv",
+};
+
+
+static int _gpfCheckPipe(gpf_handle_t handle, char **pipe_modul,
+			int *input_colorflags, int *output_colorflags)
 {
-	int input_color, output_color;
 	int rc;
+
+	enum gpf_pipe_sublib_t input_sublib, output_sublib;
+
 
 	LIB_ASSERT(pipe_modul != NULL);
 	LIB_ASSERT(pipe_modul[0] == NULL);
@@ -50,20 +74,63 @@ static int _gpfCheckPipe(gpf_handle_t handle, char **pipe_modul)
 	 */
 	rc = handle->opio_input->pipe_colorquery(handle,
 					handle->opio_input,
-					&input_color);
+					input_colorflags);
 	LIB_ASSERT(rc == GGI_OK);
 
 	/* then the output
 	 */
 	rc = handle->opio_output->pipe_colorquery(handle, 
 					handle->opio_output,
-					&output_color);
+					output_colorflags);
 	LIB_ASSERT(rc == GGI_OK);
 
 
-	pipe_modul[0] = "pipe-raw";
+	fprintf(stderr, "%s:%s:%i: flags (0x%X, 0x%X)\n",
+			DEBUG_INFO,
+			input_colorflags[0], output_colorflags[0]);
+
+
+	pipe_modul[0] = calloc(1, SUBLIB_NAMELENGTH);
+	if (!pipe_modul[0]) {
+		rc = GGI_ENOMEM;
+		goto err0;
+	}	/* if */
+
+
+
+	if ((input_colorflags[0] & GPF_PIPE_CF_RGBA_MASK)
+	   || (input_colorflags[0] & GPF_PIPE_CF_BGRA_MASK))
+	{
+		input_sublib = GPF_SUBLIB_RGBA;
+	} else if (input_colorflags[0] & GPF_PIPE_CF_YUV_MASK) {
+		input_sublib = GPF_SUBLIB_YUV;
+	} else {
+		input_sublib = GPF_SUBLIB_RAW;
+	}	/* if */
+
+
+
+	if ((output_colorflags[0] & GPF_PIPE_CF_RGBA_MASK)
+	   || (output_colorflags[0] & GPF_PIPE_CF_BGRA_MASK))
+	{
+		output_sublib = GPF_SUBLIB_RGBA;
+	} else if (output_colorflags[0] & GPF_PIPE_CF_YUV_MASK) {
+		output_sublib = GPF_SUBLIB_YUV;
+	} else {
+		output_sublib = GPF_SUBLIB_RAW;
+	}	/* if */
+
+
+
+	/* add "pipe-" prefix to string */
+	sprintf(pipe_modul[0], "pipe-%s2%s", sublibname[input_sublib], sublibname[output_sublib]);
+
+	fprintf(stderr, "%s:%s:%i: pipe_modul: %s\n", DEBUG_INFO, pipe_modul[0]);
 
 	return GGI_OK;
+
+err0:
+	return rc;
 }	/* _gpfCheckPipe */
 
 
@@ -365,6 +432,7 @@ int _gpfOpenPipe(gpf_handle_t hnd)
 {
 	struct gpf_handle_pipe_t *pipe = NULL;
 	char *pipe_modul = NULL;
+	int input_flags, output_flags;
 	int rc;
 
 	LIB_ASSERT(hnd != NULL);
@@ -385,7 +453,7 @@ int _gpfOpenPipe(gpf_handle_t hnd)
 		goto err0;
 	}	/* if */
 
-	rc = _gpfCheckPipe(hnd, &pipe_modul);
+	rc = _gpfCheckPipe(hnd, &pipe_modul, &input_flags, &output_flags);
 	if (rc != GGI_OK) {
 		goto err1;
 	}	/* if */

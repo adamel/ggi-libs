@@ -17,5 +17,9 @@ proto-http			proto/http.@DLLEXT@
 proto-ftp			proto/ftp.@DLLEXT@
 proto-tcp			proto/tcp.@DLLEXT@
 proto-udp			proto/udp.@DLLEXT@
-pipe-vis2vis			pipe/vis2vis.@DLLEXT@
+pipe-vis2vis			pipe/vis.@DLLEXT@
+pipe-vis2rgba			pipe/vis.@DLLEXT@
+pipe-rgba2vis			pipe/vis.@DLLEXT@
 pipe-raw			pipe/raw.@DLLEXT@
+pipe-raw2raw			pipe/raw.@DLLEXT@
+pipe-rgba2rgba			pipe/rgba.@DLLEXT@
