@@ -1,0 +1,220 @@
+/*
+ * (c) 1998 Andreas Beck for The GGI project
+ * 
+ * This LibGIC module is a very simple parser keyboard cheats.
+ *
+ */
+
+#include <ggi/gic.h>
+#include <ggi/internal/gic_debug.h>
+
+/* The first poly is CRC-32, which is AFAIK known good.
+ * The second is its bitreverse. Does that raise a simple method to
+ * calculate the CRC2 from the CRC1 ? Any maths people out there ?
+ */
+#define POLY1	0x04c11db7
+#define POLY2	0xdb710641
+
+#define CRC_INIT    0xffffffff
+#define CRC_TOPMASK 0x80000000
+
+#define MAXKEYS 32
+
+struct cheatpress
+{ 
+  int numkeys;
+  uint32 seed;
+  uint32 check1;
+  uint32 keybuf[MAXKEYS];
+};
+
+static gic_recognizerdriver mycontrols;
+
+uint32 crc_add(uint32 oldval,uint32 add,uint32 poly)
+{
+	int x;
+	for(x=0;x<32;x++,add<<=1) {
+		if ( (oldval&CRC_TOPMASK) != (add&CRC_TOPMASK) ) {
+			oldval<<=1;
+			oldval^=poly;
+		} else 
+			oldval<<=1;
+	}
+	return oldval;
+}
+
+static gic_state chkcheat(struct cheatpress *kp,uint32 newlabel)
+{
+	uint32 crc1,crc2;
+	int x;
+
+	DPRINT_LIBS("Cheat: cheatEvent L%04x,B%04xS%04x [want %c,%04x].\n",
+		event->cheat.label,event->cheat.button,event->cheat.sym,
+		modemap[kp->mode],kp->value);
+
+	/* Copy up the key-remember array. 
+	 */
+	memmove(&kp->keybuf[0],&kp->keybuf[1],(kp->numkeys-1)*sizeof(kp->keybuf[0]));
+	kp->keybuf[kp->numkeys-1]=newlabel;
+	
+	crc1=crc2=CRC_INIT;
+	
+	for(x=0;x<kp->numkeys;x++)
+	{
+		crc1=crc_add(crc1,kp->keybuf[x],POLY1);
+		crc2=crc_add(crc2,kp->keybuf[x],POLY2);
+	}
+	crc1=crc_add(crc1,kp->seed,POLY1);
+	crc2=crc_add(crc2,kp->seed,POLY2);
+
+	if (crc1==kp->check1) {
+		if (crc2<GIC_STATE_MIN) crc2=-crc2;
+		while(crc2>GIC_STATE_MAX) crc2-=GIC_STATE_MAX;
+		return crc2;
+	}
+
+	return GIC_NOACTION;
+}
+
+static gic_state cheat_check(gic_recognizer *ctrl,gii_event *event)
+{
+	DPRINT_LIBS("Cheat: Check with %p,%p.\n",ctrl,event);
+	switch(event->any.type) {
+		case evKeyPress:
+			return chkcheat(ctrl->privdata,event->key.label);
+	}
+	return GIC_NOACTION;
+}
+
+static struct cheatpress trainingstate;
+
+static int cheat_register(gic_recognizer **ctrl)
+{
+	gic_recognizer *rl;
+	struct cheatpress *mkp;
+
+	for(rl=*ctrl;rl!=NULL;rl=rl->next) {
+		if (rl->driver==&mycontrols) {	/* We always attach one control max */
+			/* Update, we _must_ be better. */
+			memcpy(rl->privdata,&trainingstate,sizeof(trainingstate));
+			return 1;
+		}
+	}
+	
+	if (NULL==(rl =malloc(sizeof(gic_recognizer )))) return -1;
+	if (NULL==(mkp=malloc(sizeof(struct cheatpress)))) { free(rl); return -1;}
+	
+	memcpy(mkp,&trainingstate,sizeof(trainingstate));
+	rl->driver=&mycontrols;
+	rl->confidence=GIC_STATE_MIN;	/* We are pretty unlikely to be meant */
+	rl->privdata=mkp;
+	gicRecognizerTrainAdd(ctrl,rl);
+	return 1;
+}
+
+static int    cheat_train(gic_recognizer **ctrl,gii_event *event)
+{
+	int x;
+
+	DPRINT_LIBS("Cheat: Training with %p,%p.\n",ctrl,event);
+
+	if (event) {
+		DPRINT_LIBS("Cheat: Analyzing event ...\n");
+		if (event->any.type==evKeyPress) {	/* O.K. remember the press */
+			if (trainingstate.numkeys<MAXKEYS) {
+				trainingstate.keybuf[trainingstate.numkeys++]=
+					event->key.label;
+				trainingstate.check1=CRC_INIT;
+				for(x=0;x<trainingstate.numkeys;x++) {
+					trainingstate.check1=
+						crc_add(trainingstate.check1,
+							trainingstate.keybuf[x],POLY1);
+				}
+				trainingstate.check1=
+					crc_add(trainingstate.check1,
+						trainingstate.seed,POLY1);
+			}
+			DPRINT_LIBS("Cheat: %2d %08x %08x\n",trainingstate.numkeys,
+				trainingstate.seed,trainingstate.check1);
+			return cheat_register(ctrl);
+		}
+	} else {
+		trainingstate.numkeys=0;
+		DPRINT_LIBS("Cheat: Initialized training state.\n");
+	}
+	return 0;
+}
+
+/*
+ * Privatedata format is :
+ * len (dez,2 digits) seed check1 (hex, 8 digits)
+ * modes are : KeyLabel (0), Keycode (1), KeySymbol (2)
+ * value is the appropriate value of the corresponding field.
+ */
+ 
+static int    cheat_write_pvtdata(gic_recognizer *ctrl,char *string,int maxlen)
+{
+	struct cheatpress *cheatp=ctrl->privdata;
+
+	if (maxlen<20) {
+		*string='\0';return -1;
+	}
+	sprintf(string,"%2d %08x %08x",cheatp->numkeys,cheatp->seed,cheatp->check1);
+
+	return 0;
+}
+
+static int    cheat_read_pvtdata(gic_recognizer *ctrl,const char *string)
+{
+	struct cheatpress *cheatp;
+
+	cheatp=ctrl->privdata=malloc(sizeof(struct cheatpress));
+	sscanf(string,"%d %x %x",&cheatp->numkeys,&cheatp->seed,&cheatp->check1);
+
+	return 0;
+}
+
+static void   cheat_free_pvtdata(gic_recognizer *ctrl)
+{
+	struct cheatpress *cheatp=ctrl->privdata;
+
+	free(cheatp);ctrl->privdata=NULL;
+	
+	return;
+}
+
+static int    cheat_get_name(gic_recognizer *ctrl,char *string,int maxlen)
+{
+/*	struct cheatpress *cheatp=ctrl->privdata;*/
+
+	strncpy(string,"CHEAT",maxlen);
+	return 0;
+}
+
+static int    cheat_check_conflict(gic_recognizer *ctrl,gic_recognizer *ctrl2)
+{
+	return GIC_C_NOCONFLICT;	/* Cheats never conflict - well, we can't check it :-)  */
+}
+
+int	cheat_get_opposite (gic_recognizer *recognizer,gic_recognizer **opposite)
+{
+	return -1;	/* Cheats have no natural opposite */
+}
+
+static gic_recognizerdriver mycontrols= {
+	"Cheat",
+	cheat_check,
+	cheat_get_name,
+	cheat_write_pvtdata,
+	cheat_read_pvtdata,
+	cheat_free_pvtdata,
+	cheat_train,
+	cheat_check_conflict,
+	cheat_get_opposite,
+};
+
+int cheat_init(void)
+{
+	trainingstate.seed=rand();
+	return gicRecognizerDriverRegister(&mycontrols);
+}

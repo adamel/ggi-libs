@@ -63,7 +63,7 @@ static int keys_register(gic_recognizer **ctrl,struct keypress *kp,gic_state sta
 	rl->confidence=state;
 	rl->privdata=mkp;
 	gicRecognizerTrainAdd(ctrl,rl);
-	return 0;
+	return 1;
 }
 
 static struct trainingstate {
@@ -73,9 +73,11 @@ static struct trainingstate {
 static int    key_train(gic_recognizer **ctrl,gii_event *event)
 {
 	struct keypress kp;
+	int rc;
 
 	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
 
+	rc=0;
 	if (event) {
 		DPRINT_LIBS("Keys: Analyzing event ...\n");
 		switch(event->any.type) {
@@ -91,21 +93,21 @@ static int    key_train(gic_recognizer **ctrl,gii_event *event)
 				    trainingstate.label != GIIK_VOID) {
 					kp.mode=LABEL;
 					kp.value=event->key.label;
-					keys_register(ctrl,&kp,GIC_STATE_MAX);
+					rc+=keys_register(ctrl,&kp,GIC_STATE_MAX);
 					DPRINT_LIBS("Keys: Would register label mode ...\n");
 				}
 				if (trainingstate.sym == event->key.sym &&
 				    trainingstate.sym != GIIK_VOID) {
 					kp.mode=SYMBOL;
 					kp.value=event->key.sym;
-					keys_register(ctrl,&kp,GIC_STATE_MAX-1);
+					rc+=keys_register(ctrl,&kp,GIC_STATE_MAX-1);
 					DPRINT_LIBS("Keys: Would register symbol mode ...\n");
 				}
 				if (trainingstate.button == event->key.button &&
 				    trainingstate.button != GIIK_VOID) {
 					kp.mode=BUTTON;
 					kp.value=event->key.button;
-					keys_register(ctrl,&kp,GIC_STATE_MAX-2);
+					rc+=keys_register(ctrl,&kp,GIC_STATE_MAX-2);
 					DPRINT_LIBS("Keys: Would register button mode ...\n");
 				}
 		}
@@ -115,7 +117,7 @@ static int    key_train(gic_recognizer **ctrl,gii_event *event)
 		trainingstate.button=GIIK_VOID;
 		DPRINT_LIBS("Keys: Initialized training state.\n");
 	}
-	return 0;
+	return rc;
 }
 
 /*
@@ -320,6 +322,11 @@ static int    key_check_conflict(gic_recognizer *ctrl,gic_recognizer *ctrl2)
 	return GIC_C_NOCONFLICT;
 }
 
+int	key_get_opposite (gic_recognizer *recognizer,gic_recognizer **opposite)
+{
+	return -1;	/* FIXME */
+}
+
 static gic_recognizerdriver mycontrols= {
 	"Key",
 	key_check,
@@ -328,7 +335,8 @@ static gic_recognizerdriver mycontrols= {
 	key_read_pvtdata,
 	key_free_pvtdata,
 	key_train,
-	key_check_conflict
+	key_check_conflict,
+	key_get_opposite,
 };
 
 int key_init(void)

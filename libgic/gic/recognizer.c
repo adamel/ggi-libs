@@ -60,6 +60,8 @@ int	gicRecognizerWrite (gic_recognizer *recognizer,FILE *where)
 int	gicRecognizerTrain(gic_recognizer **recognizerlist,gii_event *event)
 {
 	gic_recognizer *listitem,*lastitem;
+	int rc=0;
+	int rc1;
 
 	if (event==NULL) {	/* Start a new training sequence. */
 
@@ -74,10 +76,12 @@ int	gicRecognizerTrain(gic_recognizer **recognizerlist,gii_event *event)
 	}
 	for(listitem=all_recognizers;listitem!=NULL;listitem=listitem->next)
 	{
-		listitem->driver->
+		rc1=listitem->driver->
 			train(recognizerlist,event);
+		if (rc1<0) return rc1;
+		else rc+=rc1;
 	}
-	return 0;
+	return rc;
 }
 
 int	gicRecognizerTrainAdd(gic_recognizer **recognizerlist,gic_recognizer *newone)
@@ -106,4 +110,9 @@ int	gicRecognizerFindConflict(gic_recognizer *recognizer, gic_recognizer *compar
 int	gicRecognizerGetName	 (gic_recognizer *recognizer, char *string, int maxlen)
 {
 	return recognizer->driver->get_name(recognizer,string,maxlen);
+}
+
+int	gicRecognizerGetOpposite (gic_recognizer *recognizer,gic_recognizer **opposite)
+{
+	return recognizer->driver->get_opposite(recognizer,opposite);
 }

@@ -64,6 +64,7 @@ typedef struct gic_recognizerdriver {
 
 	int	  (*train)         (struct gic_recognizer **ctrl,gii_event *event);
 	int	  (*check_conflict)(struct gic_recognizer *ctrl,struct gic_recognizer *otherctrl);
+	int	  (*get_opposite)  (struct gic_recognizer *recognizer,struct gic_recognizer **opposite);
 
 } gic_recognizerdriver;
 

@@ -97,7 +97,7 @@ static int relmouse_register(gic_recognizer **ctrl)
 		if (rl->driver==&mycontrols) {	/* We always attach one control max */
 			/* Update, we _must_ be better. */
 			memcpy(rl->privdata,&kp,sizeof(kp));
-			return 0;
+			return 1;
 		}
 	}
 	
@@ -109,13 +109,15 @@ static int relmouse_register(gic_recognizer **ctrl)
 	rl->confidence=GIC_STATE_MIDDLE;	/* FIXME ! */
 	rl->privdata=mkp;
 	gicRecognizerTrainAdd(ctrl,rl);
-	return 0;
+	return 1;
 }
 
 static int    relmouse_train(gic_recognizer **ctrl,gii_event *event)
 {
+	int rc;
 	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
 
+	rc=0;
 	if (event) {
 		DPRINT_LIBS("Keys: Analyzing event ...\n");
 		if (event->any.type==evPtrRelative) {	/* O.K. match. Remember the stats */
@@ -136,8 +138,8 @@ static int    relmouse_train(gic_recognizer **ctrl,gii_event *event)
 			if (trainingstate.minw>event->pmove.wheel)
 				trainingstate.minw =event->pmove.wheel;
 			DPRINT_LIBS("Keys: Remembering last pressed relmouse ...\n");
-			relmouse_register(ctrl);
-			return 0;
+			rc+=relmouse_register(ctrl);
+			return rc;
 		}
 	} else {
 		trainingstate.maxx=
@@ -150,7 +152,7 @@ static int    relmouse_train(gic_recognizer **ctrl,gii_event *event)
 		trainingstate.minw=0;
 		DPRINT_LIBS("Keys: Initialized training state.\n");
 	}
-	return 0;
+	return rc;
 }
 
 /*
@@ -234,6 +236,11 @@ static int    relmouse_check_conflict(gic_recognizer *ctrl,gic_recognizer *ctrl2
 	return GIC_C_NOCONFLICT;
 }
 
+int	relmouse_get_opposite (gic_recognizer *recognizer,gic_recognizer **opposite)
+{
+	return -1;	/* FIXME */
+}
+
 static gic_recognizerdriver mycontrols= {
 	"RelMouse",
 	relmouse_check,
@@ -242,7 +249,8 @@ static gic_recognizerdriver mycontrols= {
 	relmouse_read_pvtdata,
 	relmouse_free_pvtdata,
 	relmouse_train,
-	relmouse_check_conflict
+	relmouse_check_conflict,
+	relmouse_get_opposite
 };
 
 int relmouse_init(void)

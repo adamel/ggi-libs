@@ -61,7 +61,7 @@ static int mbutton_register(gic_recognizer **ctrl,MouseButtonData *but,gic_state
 	
 	gicRecognizerTrainAdd(ctrl,new_rec);
 	
-	return 0;
+	return 1;
 }
 
 
@@ -71,8 +71,10 @@ static struct trainingstate {
 
 static int mbutton_train(gic_recognizer **ctrl, gii_event *event)
 {
+	int rc;
 	DPRINT_LIBS("MouseButton: Training with %p,%p.\n",ctrl,event);
 
+	rc=0;
 	if (event == NULL) {
 
 		trainingstate.got_button = -1;
@@ -101,15 +103,15 @@ static int mbutton_train(gic_recognizer **ctrl, gii_event *event)
 
 		but.button = trainingstate.got_button;
 
-		mbutton_register(ctrl, &but, GIC_STATE_MAX);
+		rc+=mbutton_register(ctrl, &but, GIC_STATE_MAX);
 
 		DPRINT_LIBS("MouseButton: Registered button %d ...\n",
 			    trainingstate.got_button);
 		
-		return 0;
+		return rc;
 	}
 
-	return 0;
+	return rc;
 }
  
 static int mbutton_write_pvtdata(gic_recognizer *ctrl,char *string,int maxlen)
@@ -184,6 +186,12 @@ static int mbutton_check_conflict(gic_recognizer *ctrl,gic_recognizer *ctrl2)
 	return GIC_C_NOCONFLICT;
 }
 
+int	mbutton_get_opposite (gic_recognizer *recognizer,gic_recognizer **opposite)
+{
+	return -1;	/* FIXME */
+}
+
+
 static gic_recognizerdriver mycontrols =
 {
 	"MouseButton",
@@ -193,7 +201,8 @@ static gic_recognizerdriver mycontrols =
 	mbutton_read_pvtdata,
 	mbutton_free_pvtdata,
 	mbutton_train,
-	mbutton_check_conflict
+	mbutton_check_conflict,
+	mbutton_get_opposite
 };
 
 int mousebutton_init(void)

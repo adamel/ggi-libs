@@ -41,6 +41,7 @@ int    	gicRecognizerTrain	 (gic_recognizer **recognizerlist,gii_event *event);
 int	gicRecognizerTrainAdd	 (gic_recognizer **recognizerlist,gic_recognizer *newone);
 int	gicRecognizerFindConflict(gic_recognizer *recognizer, gic_recognizer *compare_to);
 int	gicRecognizerGetName	 (gic_recognizer *recognizer, char *string, int maxlen);
+int	gicRecognizerGetOpposite (gic_recognizer *recognizer,gic_recognizer **opposite);
 
 /*
  * Stage 5B: Actions

@@ -72,6 +72,21 @@ void turn_action(gic_actionlist *action,gic_feature *feature,int newstate)
 	ggiFlush(vis);
 }
 
+#define CHEATCOOKIE 0x68b9d7f0
+
+void cheat_action(gic_actionlist *action,gic_feature *feature,int newstate)
+{
+#if 0
+	printf("Cheat: %08x\n",newstate);  /* Use that to find out the cookie ... */
+#endif
+	if (newstate!=CHEATCOOKIE) return;
+
+	ggiSetGCBackground(vis,black);
+	ggiSetGCForeground(vis,white);
+	ggiPuts(vis,rand()%(sx-80),rand()%(sy-10),"Cheater !");
+	ggiFlush(vis);
+}
+
 /* Programming model 2: Changing some global state variables.
  * This is not too nice, but simple and effective.
  */
@@ -93,6 +108,7 @@ void action_setstate(gic_actionlist *action,gic_feature *feature,int newstate)
 
 gic_actionlist actionmapping[]= {
 	{NULL,"boss",		boss_action,	NULL},
+	{NULL,"cheat",		cheat_action,	NULL},
 	{NULL,"turn_up",	turn_action,	&directions[UP]},
 	{NULL,"turn_down",	turn_action,	&directions[DOWN]},
 	{NULL,"turn_left",	turn_action,	&directions[LEFT]},
@@ -129,6 +145,7 @@ void training(gic_context *context,char *Control,char *Feature)
 		sprintf(buffer,"Binding %d: %-40s",numold,buffer2);
 		ggiPuts(vis,10,70+10*numold,buffer);
 	}
+	ggiFlush(vis);
 
 	trainresult=NULL;
 	retrain:
@@ -138,6 +155,17 @@ void training(gic_context *context,char *Control,char *Feature)
 	do {
 		ggiEventRead(vis,&event,emAll);
 		error=gicRecognizerTrain(&trainresult,&event);
+		sprintf(buffer,"Traning RC = %4d",error);
+		ggiPuts(vis,10,50,buffer);
+		if (error>0) {
+			
+			for(numold=0,trainremain=trainresult;trainremain;numold++,trainremain=trainremain->next) {
+				gicRecognizerGetName(trainremain,buffer2,sizeof(buffer2));
+				sprintf(buffer,"Train %d: %-37s",numold,buffer2);
+				ggiPuts(vis,sx/2,70+10*numold,buffer);
+			}
+		}
+		ggiFlush(vis);
 	} while(event.any.type!=evKeyPress || event.key.sym!=GIIUC_Escape );
 
 	if (trainresult) {
@@ -234,9 +262,16 @@ int main(void)
 	 */
 	gicInit();
 
-	/* Read in the config file. Yes it is that simple.
+	/* Read in the config file. It it is not there, create it from the
+	 * compiled in default. Yes - it is that simple.
 	 */
 	config=fopen("ggidemo.gic","r");
+	if (!config) {
+		config=fopen("ggidemo.gic","w");
+		gicWriteDefaultConfig(config);
+		fclose(config);
+		config=fopen("ggidemo.gic","r");
+	}
 	head=gicHeadRead(config);
 	fclose(config);
 
