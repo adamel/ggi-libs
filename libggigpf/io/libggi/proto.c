@@ -164,7 +164,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 				if (size_bypp < width) width = size_bypp;
 
 				fprintf(stderr, "%s:%s:%i: A offset: (%i,%i), width: %lu, size_bypp: %lu\n",
-					DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, size_bypp);
+					DEBUG_INFO, priv->read_xoffset, priv->read_yoffset,
+					(unsigned long)width, (unsigned long)size_bypp);
 
 				ggiGetBox(priv->vis, priv->read_xoffset,
 					priv->read_yoffset,
@@ -177,7 +178,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 				priv->read_xoffset += width;
 
 				fprintf(stderr, "%s:%s:%i: A offset: (%i,%i), width: %lu, size_bypp: %lu\n",
-					DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, size_bypp);
+					DEBUG_INFO, priv->read_xoffset, priv->read_yoffset,
+					(unsigned long)width, (unsigned long)size_bypp);
 
 				LIMIT_X(priv->read_xoffset, priv->read_yoffset,
 					priv->mode.virt.x);
@@ -187,7 +189,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 				LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
 
 				fprintf(stderr, "%s:%s:%i: A offset: (%i,%i), width: %lu, size_bypp: %lu\n",
-					DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, size_bypp);
+					DEBUG_INFO, priv->read_xoffset, priv->read_yoffset,
+					(unsigned long)width, (unsigned long)size_bypp);
 
 				if (size_bypp == 0) break;
 			} while ((priv->write_xoffset + size_bypp) <= (unsigned)opio->pipeitem->width);
@@ -195,7 +198,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 
 
 		fprintf(stderr, "%s:%s:%i: B offset: (%i,%i), width: %lu, height: %lu, size_bypp: %lu\n",
-			DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, height, size_bypp);
+			DEBUG_INFO, priv->read_xoffset, priv->read_yoffset,
+			(unsigned long)width, (unsigned long)height, (unsigned long)size_bypp);
 
 		width = priv->mode.virt.x;
 		height = size_bypp / width;
@@ -206,7 +210,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		}	/* if */
 
 		fprintf(stderr, "%s:%s:%i: B offset: (%i,%i), width: %lu, height: %lu, size_bypp: %lu\n",
-			DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, height, size_bypp);
+			DEBUG_INFO, priv->read_xoffset, priv->read_yoffset,
+			(unsigned long)width, (unsigned long)height, (unsigned long)size_bypp);
 
 		ggiGetBox(priv->vis, priv->read_xoffset, priv->read_yoffset,
 				(int)width, (int)height, read_buf);
@@ -216,7 +221,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		priv->read_yoffset += (height-1);
 
 		fprintf(stderr, "%s:%s:%i: B offset: (%i,%i), width: %lu, height: %lu, size_bypp: %lu\n",
-			DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, height, size_bypp);
+			DEBUG_INFO, priv->read_xoffset, priv->read_yoffset,
+			(unsigned long)width, (unsigned long)height, (unsigned long)size_bypp);
 
 		LIMIT_X(priv->read_xoffset, priv->read_yoffset,
 			priv->mode.virt.x);
@@ -226,18 +232,21 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
 
 		fprintf(stderr, "%s:%s:%i: B offset: (%i,%i), width: %lu, height: %lu, size_bypp: %lu\n",
-			DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, height, size_bypp);
+			DEBUG_INFO, priv->read_xoffset, priv->read_yoffset,
+			(unsigned long)width, (unsigned long)height, (unsigned long)size_bypp);
 
 		if (size_bypp > 0) {
 			fprintf(stderr, "%s:%s:%i: C offset: (%i,%i), width: %lu, size_bypp: %lu\n",
-				DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, size_bypp);
+				DEBUG_INFO, priv->read_xoffset, priv->read_yoffset,
+				(unsigned long)width, (unsigned long)size_bypp);
 
 			LIB_ASSERT(size_bypp < (unsigned)priv->mode.virt.x);
 			width = priv->mode.virt.x - priv->read_xoffset;
 			if (size_bypp < width) width = size_bypp;
 
 			fprintf(stderr, "%s:%s:%i: C offset: (%i,%i), width: %lu, size_bypp: %lu\n",
-				DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, size_bypp);
+				DEBUG_INFO, priv->read_xoffset, priv->read_yoffset,
+				(unsigned long)width, (unsigned long)size_bypp);
 
 			ggiGetHLine(priv->vis,
 				priv->read_xoffset, priv->read_yoffset,
@@ -250,7 +259,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 			priv->read_xoffset += width;
 
 			fprintf(stderr, "%s:%s:%i: C offset: (%i,%i), width: %lu, size_bypp: %lu\n",
-				DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, size_bypp);
+				DEBUG_INFO, priv->read_xoffset, priv->read_yoffset,
+				(unsigned long)width, (unsigned long)size_bypp);
 
 			LIMIT_X(priv->read_xoffset, priv->read_yoffset,
 				priv->mode.virt.x);
@@ -260,7 +270,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 			LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
 
 			fprintf(stderr, "%s:%s:%i: C offset: (%i,%i), width: %lu, size_bypp: %lu\n",
-				DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, size_bypp);
+				DEBUG_INFO, priv->read_xoffset, priv->read_yoffset,
+				(unsigned long)width, (unsigned long)size_bypp);
 		}	/* if */
 
 		LIB_ASSERT(size_bypp == 0);
