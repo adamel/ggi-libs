@@ -622,8 +622,7 @@ int main_menu(gic_handle_t hand, gic_context *menucon)
 		}
 		ggiFlush(vis);	/* O.K. - make it seen. */
 
-		if (ggiEventPoll(vis,emAll,NULL))	/* Wait for an event. */
-		{	
+		if (ggiEventPoll(vis,emAll,NULL)) {	/* Wait for an event. */
 			/* Note, that waiting with a NULL timeout is not actually
 			 * what the lazy recognizer is designed for, but for a menu 
 			 * that shouldn't matter.
@@ -640,35 +639,35 @@ int main_menu(gic_handle_t hand, gic_context *menucon)
 			 * act accordingly. All decisions here are binary,
 			 * so we just compare to GIC_STATE_MIDDLE.
 			 */
-			if (gicActionLazyGetstate(&menu_next)>GIC_STATE_MIDDLE) {
+			if (gicActionLazyGetstate(&menu_next) > GIC_STATE_MIDDLE) {
 				if (curpos<NUMMMENPT-1) curpos++;
 			}
 
-			if (gicActionLazyGetstate(&menu_prev)>GIC_STATE_MIDDLE) {
-						if (curpos) curpos--;
+			if (gicActionLazyGetstate(&menu_prev) > GIC_STATE_MIDDLE) {
+				if (curpos) curpos--;
 			}
-			if (gicActionLazyGetstate(&menu_activate)>GIC_STATE_MIDDLE) {
-						switch(curpos) {
-							case 0: /* trainme */
-								err = gicConfigManager(&my_cfmgr_info);
-								if (err<0) {
-									fprintf(stderr, "ERROR (%d) from config manager.\n", err);
-								} else switch(err) {
-									case CONFMGR_SAVE:
-										printf("Would save config here.\n");
-										break;
-									case CONFMGR_CANCEL:
-										printf("Would reload config here.\n");
-										break;
-								}
-								reset=1; 
-								/* We probably missed the release of the menu_activate ... 
-								 * and we might have to redraw ...
-								 */
-								break;
-							case 1: rc=0;break;
-							case 2: rc=1;break;
-						}
+			if (gicActionLazyGetstate(&menu_activate) > GIC_STATE_MIDDLE) {
+				switch(curpos) {
+				case 0: /* trainme */
+					err = gicConfigManager(&my_cfmgr_info);
+					if (err < 0) {
+						fprintf(stderr, "ERROR (%d) from config manager.\n", err);
+					} else switch(err) {
+					case CONFMGR_SAVE:
+						printf("Would save config here.\n");
+						break;
+					case CONFMGR_CANCEL:
+						printf("Would reload config here.\n");
+						break;
+					}
+					reset = 1; 
+					/* We probably missed the release of the menu_activate ... 
+					 * and we might have to redraw ...
+					 */
+					break;
+				case 1: rc = 0; break;
+				case 2: rc = 1; break;
+				}
 			}
 			if (gicActionLazyGetstate(&menu_break)>GIC_STATE_MIDDLE) {
 				rc=0;
@@ -727,33 +726,33 @@ int directions[LAST]={XPLUS,XMINUS,YPLUS,YMINUS,ZPLUS,ZMINUS,ZOOMIN,ZOOMOUT,STOP
 void turn_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
 	switch(*((int *)action->privdata)) {
-		case XPLUS:
-			turn_add(1,2,-M_PI/180.0*newstate/GIC_STATE_MAX);
-			break;
-		case XMINUS:
-			turn_add(1,2, M_PI/180.0*newstate/GIC_STATE_MAX);
-			break;
-		case YPLUS:
-			turn_add(0,2,-M_PI/180.0*newstate/GIC_STATE_MAX);
-			break;
-		case YMINUS:
-			turn_add(0,2, M_PI/180.0*newstate/GIC_STATE_MAX);
-			break;
-		case ZPLUS:
-			turn_add(0,1,-M_PI/180.0*newstate/GIC_STATE_MAX);
-			break;
-		case ZMINUS:
-			turn_add(0,1, M_PI/180.0*newstate/GIC_STATE_MAX);
-			break;
-		case ZOOMIN:
-			scale(1.01);
-			break;
-		case ZOOMOUT:
-			scale(1.0/1.01);
-			break;
-		case STOP:
-			stop_speed();
-			break;
+	case XPLUS:
+		turn_add(1,2,-M_PI/180.0*newstate/GIC_STATE_MAX);
+		break;
+	case XMINUS:
+		turn_add(1,2, M_PI/180.0*newstate/GIC_STATE_MAX);
+		break;
+	case YPLUS:
+		turn_add(0,2,-M_PI/180.0*newstate/GIC_STATE_MAX);
+		break;
+	case YMINUS:
+		turn_add(0,2, M_PI/180.0*newstate/GIC_STATE_MAX);
+		break;
+	case ZPLUS:
+		turn_add(0,1,-M_PI/180.0*newstate/GIC_STATE_MAX);
+		break;
+	case ZMINUS:
+		turn_add(0,1, M_PI/180.0*newstate/GIC_STATE_MAX);
+		break;
+	case ZOOMIN:
+		scale(1.01);
+		break;
+	case ZOOMOUT:
+		scale(1.0/1.01);
+		break;
+	case STOP:
+		stop_speed();
+		break;
 	}
 }
 
@@ -1174,8 +1173,7 @@ int main(int argc, char **argv)
 
 		tv.tv_sec=tv.tv_usec=0;
 
-		while(ggiEventPoll(vis,emAll,&tv))
-		{
+		while(ggiEventPoll(vis,emAll,&tv)) {
 			/* LibGIC is designed to get input from gii_events. In case you 
 			 * are not using LibGII for input (why ?), you'll need to convert
 			 * to LibGII event format. The recognizers need to understand
@@ -1205,42 +1203,40 @@ int main(int argc, char **argv)
 			 * we parse a few events ourselves. No need for
 			 * overkill - right ?
 			 */
-			if (event.any.type==evKeyPress)
-			{
-				switch(event.key.sym)
-				{
-					case '0':
-						globalstate.autoactive=0;
-						active_face=0;
-						break;
-					case '1':
-						globalstate.autoactive=0;
-						active_face=1;
-						break;
-					case '2':
-						globalstate.autoactive=0;
-						active_face=2;
-						break;
-					case '3':
-						globalstate.autoactive=0;
-						active_face=3;
-						break;
-					case '4':
-						globalstate.autoactive=0;
-						active_face=4;
-						break;
-					case '5':
-						globalstate.autoactive=0;
-						active_face=5;
-						break;
-					case 'f':
-					case 'F':
-						printf("FPS:%f\n",(double)frcnt/(clock()-clk+1.0)*CLOCKS_PER_SEC);
-						clk=clock();frcnt=0;
-						break;
-					default:
-						// printf("Unknown command key 0x%x\n",event.key.sym);
-						break;
+			if (event.any.type==evKeyPress) {
+				switch(event.key.sym) {
+				case '0':
+					globalstate.autoactive=0;
+					active_face=0;
+					break;
+				case '1':
+					globalstate.autoactive=0;
+					active_face=1;
+					break;
+				case '2':
+					globalstate.autoactive=0;
+					active_face=2;
+					break;
+				case '3':
+					globalstate.autoactive=0;
+					active_face=3;
+					break;
+				case '4':
+					globalstate.autoactive=0;
+					active_face=4;
+					break;
+				case '5':
+					globalstate.autoactive=0;
+					active_face=5;
+					break;
+				case 'f':
+				case 'F':
+					printf("FPS:%f\n",(double)frcnt/(clock()-clk+1.0)*CLOCKS_PER_SEC);
+					clk=clock();frcnt=0;
+					break;
+				default:
+					// printf("Unknown command key 0x%x\n",event.key.sym);
+					break;
 				}
 			} 
 		}
@@ -1249,8 +1245,7 @@ int main(int argc, char **argv)
 		}
 		ggiFlush(vis);
 		frcnt++;
-		if (frame>=0)
-			ggiSetWriteFrame(vis,frame=!frame);
+		if (frame >= 0) ggiSetWriteFrame(vis,frame=!frame);
         	ggiSetGCForeground(vis, black);
         	ggiFillscreen(vis);
 	}
