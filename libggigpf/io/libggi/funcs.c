@@ -55,7 +55,23 @@ int GPF_LIBGGI_selectimage(gpf_handle_t handle,
 	priv = LIBGGI_PRIV(opio);
 
 
-	return GGI_OK;
+	if (opio->type & GPF_DLTYPE_INPUT) {
+		int rc;
+
+		rc = ggiSetReadFrame(priv->vis, num_image);
+		ggiSetDisplayFrame(priv->vis, num_image);
+		return rc;
+	}	/* if */
+
+	if (opio->type & GPF_DLTYPE_OUTPUT) {
+		int rc;
+
+		rc = ggiSetWriteFrame(priv->vis, num_image);
+		ggiSetDisplayFrame(priv->vis, num_image);
+		return rc;
+	}	/* if */
+
+	return GGI_ENODEVICE;
 }	/* GPF_LIBGGI_selectimage */
 
 
@@ -68,7 +84,17 @@ int GPF_LIBGGI_getselectedimage(gpf_handle_t handle,
 	priv = LIBGGI_PRIV(opio);
 
 
-	return GGI_OK;
+	if (opio->type & GPF_DLTYPE_INPUT) {
+		*num_image = ggiGetReadFrame(priv->vis);
+		return (*num_image > 0) ? GGI_OK : GGI_ENODEVICE;
+	}	/* if */
+
+	if (opio->type & GPF_DLTYPE_OUTPUT) {
+		*num_image = ggiGetWriteFrame(priv->vis);
+		return (*num_image > 0) ? GGI_OK : GGI_ENODEVICE;
+	}	/* if */
+
+	return GGI_ENODEVICE;
 }	/* GPF_LIBGGI_getselectedimage */
 
 
@@ -80,8 +106,7 @@ int GPF_LIBGGI_getnumimages(gpf_handle_t handle,
 	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
-
-	return GGI_OK;
+	return priv->mode.frames;
 }	/* GPF_LIBGGI_getnumimages */
 
 
@@ -95,6 +120,7 @@ int GPF_LIBGGI_startstream(gpf_handle_t handle,
 	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
+	handle->started = 1;
 
 	return GGI_OK;
 }	/* GPF_LIBGGI_startstream */
@@ -108,6 +134,7 @@ int GPF_LIBGGI_stopstream(gpf_handle_t handle,
 	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
+	handle->started = 0;
 
 	return GGI_OK;
 }	/* GPF_LIBGGI_stopstream */
@@ -124,5 +151,15 @@ int GPF_LIBGGI_donextstreamdatablock(gpf_handle_t handle,
 	priv = LIBGGI_PRIV(opio);
 
 
-	return GGI_OK;
+	if (gpfIsStopped(handle)) return GGI_OK;
+
+	if (opio->type & GPF_DLTYPE_INPUT) {
+		return opio->opproto->read(handle, opio, priv->buf, priv->bufsize);
+	}	/* if */
+
+	if (opio->type & GPF_DLTYPE_OUTPUT) {
+		return opio->opproto->write(handle, opio, priv->buf, priv->bufsize);
+	}	/* if */
+
+	return GGI_ENODEVICE;
 }	/* GPF_LIBGGI_donextstreamdatablock */

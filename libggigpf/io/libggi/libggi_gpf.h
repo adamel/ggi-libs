@@ -70,6 +70,9 @@ struct libggigpf_priv {
 
 	int read_xoffset, read_yoffset;
 	int write_xoffset, write_yoffset;
+
+	void *buf;
+	size_t bufsize;
 };
 
 #define LIBGGI_PRIV(io)		\

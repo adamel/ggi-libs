@@ -175,6 +175,8 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	priv->target[0] = '\0';
 	priv->read_xoffset = priv->read_yoffset = 0;
 	priv->write_xoffset = priv->write_yoffset = 0;
+	priv->buf = NULL;
+	priv->bufsize = 0;
 
 	memset(&(priv->mode), GGI_AUTO, sizeof(ggi_mode));
 

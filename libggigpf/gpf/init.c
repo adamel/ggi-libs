@@ -243,6 +243,8 @@ static int vgpfOpenInput(gpf_handle_t *handle, char *input,
 		_gpfHandles.handle = hnd;
 		_gpfHandles.handles++;
 		ggUnlock(_gpfHandles.mutex);
+
+		handle[0]->started = 0;
 	}	/* if */
 
 	if (hnd->opio_output == NULL) {
@@ -335,6 +337,8 @@ static int vgpfOpenOutput(gpf_handle_t *handle, char *output,
 		_gpfHandles.handle = hnd;
 		_gpfHandles.handles++;
 		ggUnlock(_gpfHandles.mutex);
+
+		handle[0]->started = 0;
 	}	/* if */
 
 	if (hnd->opio_output == NULL) {
