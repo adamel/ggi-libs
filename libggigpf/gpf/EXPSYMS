@@ -39,5 +39,5 @@ gpfSetFlags
 gpfGetFlags
 gpfDataMgrPipeSetup
 gpfDataMgrPipeFinish
-gpfDataConsumer
-gpfDataProducer
+gpfDataMgrConsumer
+gpfDataMgrProducer
