@@ -143,13 +143,13 @@ int gpfGetFileInfo(gpf_handle_t handle, struct gpf_fileinfo_t **info);
 
 
 
-typedef void (*gpfIndicatorCallback)(int current, int total);
+typedef void (*gpfIndicatorCallback)(size_t current, size_t total);
 
 
 int gpfStartStream(gpf_handle_t handle);
 int gpfStopStream(gpf_handle_t handle);
 
-int gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI);
+ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI);
 
 int gpfIsStopped(gpf_handle_t handle);
 int gpfIsEOS(gpf_handle_t handle);

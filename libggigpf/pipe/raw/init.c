@@ -48,7 +48,7 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 	memset(priv, 0, sizeof(struct rawgpf_priv));
 
-	hnd->transfernextstreamblock = GPF_RAW_transfernextstreamblock;
+	pipe->transfernextstreamblock = GPF_RAW_transfernextstreamblock;
 
 	*dlret = (GPF_DL_OPPIPE);
 	return GGI_OK;

@@ -88,6 +88,7 @@ int gpfStartStream(gpf_handle_t handle)
 		gpfStopStream(handle);
 	} else {
 		handle->started = 1;
+		handle->pipe_index = handle->pipeline->item_head;
 		GPFDPRINT_CORE("%s:%s:%i: stream started\n",
 			DEBUG_INFO);
 	}	/* if */
@@ -193,3 +194,51 @@ int gpfGetProperties(gpf_handle_t handle, struct gpf_properties_t *props)
 
 	return GGI_OK;
 }	/* gpfGetProperties */
+
+
+
+ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
+{
+	ssize_t rc = 0;
+	size_t bytes_transfered, sum_bytes_transfered;
+
+	if (gpfIsStopped(handle)) {
+		/* stream is stopped/hasn't started */
+		return 0;
+	}	/* if */
+
+	sum_bytes_transfered = 0;
+	while (handle->pipe_index != NULL) {
+		bytes_transfered = handle->pipe_index->transfernextstreamblock(handle);
+		if (bytes_transfered < 0) {
+			/* error occured */
+			rc = bytes_transfered;
+			fprintf(stderr, "unexpected conversion error: %i\n",
+				rc);
+			fprintf(stderr, "transfer stopped\n");
+			gpfStopStream(handle);
+			goto exit;
+		}	/* if */
+
+		LIB_ASSERT(bytes_transfered > 0);
+
+		handle->pipeline->current_transfer += bytes_transfered;
+
+		/* status indicator */
+		if (cbI != NULL) {
+			cbI(handle->pipeline->current_transfer,
+				handle->pipeline->total_transfer);
+		}	/* if */
+
+		sum_bytes_transfered += bytes_transfered;
+		handle->pipe_index = handle->pipe_index->next;
+	}	/* while */
+
+	if (handle->pipe_index == NULL) {
+		handle->pipe_index = handle->pipeline->item_head;
+	}	/* if */
+	rc = sum_bytes_transfered;
+exit:
+	return rc;
+}	/* gpfDoNextStreamDataBlock */
+

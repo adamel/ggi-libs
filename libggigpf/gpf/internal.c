@@ -170,8 +170,6 @@ static void _gpf_init_allops(gpf_handle_t hnd, int initall)
 
 		_gpf_init_pipe(hnd->pipeline);
 		hnd->pipeline->head.version = GPF_VERSION_HANDLE_PIPELINE;
-
-		hnd->transfernextstreamblock = (void *)_default_error;
 	}	/* if */
 }	/* _gpf_init_allops */
 

@@ -119,7 +119,8 @@ struct gpf_handle_opproto_t {
 
 
 
-
+/* communication with the conversion module */
+typedef ssize_t (GPFpipe_TransferNextStreamBlock)(struct gpf_pipeline_item_t *pipe);
 
 typedef int (GPFpipe_getinfolist)(struct gpf_pipeline_item_t *pipe,
 				struct gpf_pipeline_item_t *pipe_prev,
@@ -135,10 +136,21 @@ struct gpf_pipeline_item_t {
 	gpf_dlhandle_l  *dlhandle;
 
 	struct gpf_pipeline_item_t *next;
-	struct gpf_infolist_t *incoming_head;
-	struct gpf_infolist_t *outgoing_head;
+	struct gpf_infolist_t *input_head;
+	struct gpf_infolist_t *output_head;
+
+	/* selected item for fast access */
+	struct gpf_infolist_t *input;
+	struct gpf_infolist_t *output;
 
 	GPFpipe_getinfolist     *getinfolist;
+	GPFpipe_TransferNextStreamBlock   *transfernextstreamblock;
+
+	/* runtime */
+	double runtime;
+
+	/* memory usage */
+	size_t buf_size;
 
 	/* sublib specific data */
 	void *pipepriv;
@@ -154,10 +166,23 @@ struct gpf_pipeline_t {
 	/* head of the list */
 	struct gpf_pipeline_item_t *item_head;
 
+#if 0
 	int type;
+#endif
+
+	/* two buffers;
+	 */
+	void *buf[2];
+	size_t buf0_size, buf1_size;
+	int read_buf, write_buf;
+
 
 	/* resolution in pixels */
 	int width, height;
+
+	/* tranfer state */
+	size_t current_transfer;
+	size_t total_transfer;
 };
 
 
@@ -254,11 +279,6 @@ struct gpf_handle_opio_t {
 
 
 
-/* communication with the conversion module */
-typedef int (GPFpipe_TransferNextStreamBlock)(gpf_handle_t handle,
-				gpfIndicatorCallback cbI);
-
-
 #define GPF_VERSION_HANDLE		GPF_VERSION_MK(1)
 struct gpf_handle {
 	unsigned int	version;
@@ -280,9 +300,8 @@ struct gpf_handle {
 	struct gpf_handle_opio_t *opio_input;
 	struct gpf_handle_opio_t *opio_output;
 
-	GPFpipe_TransferNextStreamBlock   *transfernextstreamblock;
-
 	struct gpf_pipeline_t *pipeline;
+	struct gpf_pipeline_item_t *pipe_index;
 };
 
 

@@ -110,34 +110,34 @@ static int _gpfCompareYCBCR(const struct gpf_pixelformat_t *pf_src,
 
 
 
-static int _gpfCompareEntries(struct gpf_infolist_t *incoming,
-			struct gpf_infolist_t *outgoing)
+static int _gpfCompareEntries(struct gpf_infolist_t *input,
+			struct gpf_infolist_t *output)
 {
-	LIB_ASSERT(incoming != NULL);
-	LIB_ASSERT(outgoing != NULL);
+	LIB_ASSERT(input != NULL);
+	LIB_ASSERT(output != NULL);
 
-	if (incoming->pf.cf != outgoing->pf.cf) return 0;
+	if (input->pf.cf != output->pf.cf) return 0;
 
 	/* Now we can assume, that the colorspaces
 	 * are identical.
 	 */
-	switch (incoming->pf.cf) {
+	switch (input->pf.cf) {
 	case GPF_CF_RAW:
 		break;
 
 	case GPF_CF_RGBA:
-		return _gpfCompareRGBA(&incoming->pf, &outgoing->pf);
+		return _gpfCompareRGBA(&input->pf, &output->pf);
 
 	case GPF_CF_YUV:
-		return _gpfCompareYUV(&incoming->pf, &outgoing->pf);
+		return _gpfCompareYUV(&input->pf, &output->pf);
 		break;
 
 	case GPF_CF_YIQ:
-		return _gpfCompareYIQ(&incoming->pf, &outgoing->pf);
+		return _gpfCompareYIQ(&input->pf, &output->pf);
 		break;
 
 	case GPF_CF_YCbCr:
-		return _gpfCompareYCBCR(&incoming->pf, &outgoing->pf);
+		return _gpfCompareYCBCR(&input->pf, &output->pf);
 		break;
 
 	default:
@@ -153,16 +153,112 @@ static int _gpfCompareEntries(struct gpf_infolist_t *incoming,
 
 
 
+
+
 /********************************
  * InfoList
  */
 
-int _gpfInfoListDestroy(struct gpf_pipeline_item_t *pipeitem)
+struct gpf_infolist_t *_gpfInfoListCreate(void)
 {
-	LIB_ASSERT(pipeitem != NULL);
+	struct gpf_infolist_t *item = NULL;
 
-#warning Implement
+	item = calloc(1, sizeof(struct gpf_infolist_t));
+
+	return item;
+}	/* _gpfInfoListCreate */
+
+
+int _gpfInfoListDestroy(struct gpf_infolist_t **head)
+{
+	struct gpf_infolist_t *index = NULL;
+	struct gpf_infolist_t *tmp = NULL;
+
+	LIB_ASSERT(head != NULL);
+
+	index = head[0];
+	while (index != NULL) {
+		tmp = index->next;
+
+		if (index->linkto_head != NULL) {
+			_gpfInfoListUnconnect(index);
+		}	/* if */
+
+		free(index);
+		index = tmp;
+	}	/* while */
+
+	head[0] = NULL;
+	return GGI_OK;
 }	/* _gpfInfoListDestroy */
+
+
+int _gpfInfoListAppend(struct gpf_infolist_t *head,
+			struct gpf_infolist_t *item)
+{
+	struct gpf_infolist_t *index = NULL;
+
+	LIB_ASSERT(item != NULL);
+	LIB_ASSERT(head != NULL);
+
+	_gpfInfoListGotoLastOne(head, index);
+	LIB_ASSERT(index != NULL);
+	LIB_ASSERT(index->next == NULL);
+
+	index->next = item;
+
+	return GGI_OK;
+}	/* _gpfInfoListAppend */
+
+
+int _gpfInfoListConnect(struct gpf_infolist_t *input_item,
+			struct gpf_infolist_t *output_item)
+{
+	struct gpf_infolist_link_t *index = NULL;
+
+	if (input_item->linkto_head == NULL) {
+		input_item->linkto_head = calloc(1,
+				sizeof(struct gpf_infolist_link_t));
+		if (!input_item) return GGI_ENOMEM;
+
+		input_item->linkto_head->linkto = output_item;
+		return GGI_OK;
+	}	/* if */
+
+	/* goto last element */
+	for (index = input_item->linkto_head;
+				index->next != NULL;
+				index = index->next);
+
+	index->next = calloc(1, sizeof(struct gpf_infolist_link_t));
+	if (!index->next) return GGI_ENOMEM;
+
+	index->linkto = output_item;
+
+	return GGI_OK;
+}	/* _gpfInfoListConnect */
+
+
+int _gpfInfoListUnconnect(struct gpf_infolist_t *item)
+{
+	struct gpf_infolist_link_t *index = NULL;
+	struct gpf_infolist_link_t *tmp = NULL;
+
+	index = item->linkto_head;
+	while (index != NULL) {
+		tmp = index->next;
+		free(index);
+		index = tmp;
+	}	/* while */
+
+	item->linkto_head = NULL;
+	
+	return GGI_OK;
+}	/* _gpfInfoListUnconnect */
+
+
+
+
 
 
 
@@ -187,11 +283,17 @@ int _gpfPipelineItemDestroy(struct gpf_pipeline_item_t **pipeitem)
 	LIB_ASSERT(pipeitem != NULL);
 	LIB_ASSERT(pipeitem[0] != NULL);
 
-	rc = _gpfInfoListDestroy(pipeitem[0]);
+	rc = _gpfInfoListDestroy(&(pipeitem[0]->input_head));
 	if (rc != GGI_OK) {
 		/* an error occured */
 		goto exit;
 	}	/* if */
+	rc = _gpfInfoListDestroy(&(pipeitem[0]->output_head));
+	if (rc != GGI_OK) {
+		/* an error occured */
+		goto exit;
+	}	/* if */
+
 
 	free(pipeitem[0]);
 	pipeitem[0] = NULL;
@@ -270,7 +372,7 @@ double _gpfPipelineItemGetRuntime(struct gpf_pipeline_item_t *pipe)
 {
 	LIB_ASSERT(pipe != NULL);
 
-#warning Return the runtime of the pipe
+	return pipe->runtime;
 }	/* _gpfPipelineItemGetRuntime */
 
 
@@ -278,7 +380,7 @@ size_t _gpfPipelineItemGetMemoryUsage(struct gpf_pipeline_item_t *pipe)
 {
 	LIB_ASSERT(pipe != NULL);
 
-#warning Return the memory usage of the pipe
+	return pipe->buf_size;
 }	/* _gpfPipelineItemGetMemoryUsage */
 
 
@@ -294,8 +396,8 @@ int  _gpfPipelineItemFits(struct gpf_pipeline_item_t *source,
 	LIB_ASSERT(source != NULL);
 	LIB_ASSERT(sink != NULL);
 
-	for_each_infolist_outgoing(source, index_src) {
-		for_each_infolist_incoming(sink, index_sink) {
+	for_each_infolist_output(source, index_src) {
+		for_each_infolist_input(sink, index_sink) {
 
 			found = _gpfCompareEntries(index_src, index_sink);
 			if (found) {
@@ -346,10 +448,10 @@ int _gpfPipelineItemFindString(char *pipe_string,
 	LIB_ASSERT(next != NULL);
 
 
-	for_each_infolist_outgoing(prev, prev_idx) {
+	for_each_infolist_output(prev, prev_idx) {
 
 		pf_output = &prev_idx->pf;
-		for_each_infolist_incoming(next, next_idx) {
+		for_each_infolist_input(next, next_idx) {
 
 			if (!_gpfCompareEntries(next_idx, prev_idx)) {
 				continue;
@@ -898,6 +1000,7 @@ int _gpfPipelineSetup(gpf_handle_t handle)
 	}	/* if */
 
 	handle->pipeline = pipeline;
+	LIB_ASSERT(handle->pipeline->total_transfer > 0);
 
 exit:
 	return rc;

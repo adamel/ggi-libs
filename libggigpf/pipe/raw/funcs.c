@@ -28,40 +28,53 @@
 #include "raw_gpf.h"
 
 
-int GPF_RAW_transfernextstreamblock(gpf_handle_t handle,
-                                gpfIndicatorCallback cbI)
+ssize_t GPF_RAW_transfernextstreamblock(gpf_handle_t handle,
+					struct gpf_pipeline_item_t *prev,
+					struct gpf_pipeline_item_t *curr,
+					struct gpf_pipeline_item_t *next)
 {
+	struct gpf_pipeline_t *pipeline = NULL;
+	struct gpf_pipeline_item_t *pipe = NULL;
 	struct rawgpf_priv *priv;
 	size_t buf_size;
 	int rc;
 
-	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = RAW_PRIV(handle);
 
-	if (gpfIsEOS(handle)) gpfStopStream(handle);
-	if (gpfIsStopped(handle)) return GGI_OK;
+	pipe = curr;
+	pipeline = handle->pipeline;
+
+	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
+	priv = RAW_PRIV(pipe);
 
 	GPFDPRINT_PIPE("%s:%s:%i: ok, stream is not stopped, so proceed\n",
 			DEBUG_INFO);
 
-	buf_size = handle->pipe->buf_input_size;
-	if (handle->pipe->buf_input_size > handle->pipe->buf_output_size) {
-		buf_size = handle->pipe->buf_output_size;
+#warning Reallocate Buffer-Sizes, when GPF_PIPE_OPT4MEMORY flag is set
+
+	buf_size = pipe->input->buf_size;
+
+	LIB_ASSERT(pipe->input->buf_size == pipe->output->buf_size);
+	LIB_ASSERT(pipeline->buf0_size >= buf_size);
+	LIB_ASSERT(pipeline->buf1_size >= buf_size);
+
+	if (pipe->input->buf_size > pipe->output->buf_size) {
+		buf_size = pipe->output->buf_size;
 	}	/* if */
-	if (handle->pipe->buf_input_size < handle->pipe->buf_output_size) {
-		buf_size = handle->pipe->buf_input_size;
+	if (pipe->output->buf_size < pipe->output->buf_size) {
+		buf_size = pipe->input->buf_size;
 	}	/* if */
 
 	GPFDPRINT_PIPE("%s:%s:%i: input/output buf-size (%i), "
 			"used buf_size (%i)\n",
 			DEBUG_INFO,
-			handle->pipe->buf_input_size,
-			handle->pipe->buf_output_size,
+			pipe->input->buf_size,
+			pipe->output->buf_size,
 			buf_size);
 
 
-	rc = handle->opio_input->read(handle, handle->opio_input,
-				handle->pipe->buf_input,
+	rc = pipeline->read(handle, handle->opio_input,
+				pipeline->buf[pipeline->read_buf],
+				pipeline->width, pipeline->height,
 				buf_size);
 
 	if (rc != GGI_OK) {
@@ -75,8 +88,9 @@ int GPF_RAW_transfernextstreamblock(gpf_handle_t handle,
 			handle->pipe->buf_input, buf_size);
 	}	/* if */
 
-	rc = handle->opio_output->write(handle, handle->opio_output,
-				handle->pipe->buf_output,
+	rc = pipeline->write(handle, handle->opio_output,
+				pipeline->buf[pipeline->write_buf],
+				pipeline->width, pipeline->height,
 				buf_size);
 
 	if (rc != GGI_OK) {

@@ -28,18 +28,17 @@
 #include "rgba_gpf.h"
 
 
-int GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
-                                gpfIndicatorCallback cbI)
+ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
+				struct gpf_pipeline_item_t *prev,
+				struct gpf_pipeline_item_t *curr,
+				struct gpf_pipeline_item_t *next)
 {
 	struct rgbagpf_priv *priv;
 	size_t buf_size;
 	int rc;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = RGBA_PRIV(handle);
-
-	if (gpfIsEOS(handle)) gpfStopStream(handle);
-	if (gpfIsStopped(handle)) return GGI_OK;
+	priv = RGBA_PRIV(curr);
 
 	GPFDPRINT_PIPE("%s:%s:%i: ok, stream is not stopped, so proceed\n",
 			DEBUG_INFO);

@@ -36,14 +36,22 @@
 struct gpf_pipeline_t;
 struct gpf_pipeline_item_t;
 
+struct gpf_infolist_t;
 
 
-typedef int (GPFlist_select)(struct gpf_pipeline_item_t *pipe);
+struct gpf_infolist_link_t {
+	struct gpf_infolist_link_t *next;
+	struct gpf_infolist_t *linkto;
+};
+
 
 struct gpf_infolist_t {
 	struct gpf_infolist_t *next;
 
-	GPFlist_select	*select;
+	/* only input connect to output
+	 * if this is an output, then it's always NULL
+	 */
+	struct gpf_infolist_link_t *linkto_head;
 
 	uint32 nr;	/* counting number */
 
@@ -60,22 +68,47 @@ struct gpf_infolist_t {
 };
 
 
-#define for_each_infolist_incoming_c(head, condition, index)	\
-		for (index = head->incoming_head; condition; index = index->next)
 
-#define for_each_infolist_incoming(head, index)		\
-		for_each_infolist_incoming_c(head, index != NULL, index)
+/* infolist
+ */
+#define for_each_infolist_c(head, condition, index)	\
+		for (index = head; condition; index = index->next)
+
+#define for_each_infolist(head, index)	\
+		for_each_infolist_c(head, index != NULL, index)
+
+#define _gpfInfoListGotoLastOne(head, index)	\
+		for_each_infolist_c(head, index->next != NULL, index);
+
+#define for_each_infolist_input_c(head, condition, index)	\
+		for_each_infolist_c(head->input_head, condition, index)
+
+#define for_each_infolist_input(head, index)		\
+		for_each_infolist_input_c(head, index != NULL, index)
+
+#define for_each_infolist_output_c(head, condition, index)	\
+		for_each_infolist_c(head->output_head, condition, index)
+
+#define for_each_infolist_output(head, index)		\
+		for_each_infolist_output_c(head, index != NULL, index)
 
 
-#define for_each_infolist_outgoing_c(head, condition, index)	\
-		for (index = head->outgoing_head; condition; index = index->next)
+struct gpf_infolist_t *_gpfInfoListCreate(void);
+int _gpfInfoListDestroy(struct gpf_infolist_t **head);
 
-#define for_each_infolist_outgoing(head, index)		\
-		for_each_infolist_outgoing_c(head, index != NULL, index)
+int _gpfInfoListAppend(struct gpf_infolist_t *head,
+			struct gpf_infolist_t *item);
+
+int _gpfInfoListConnect(struct gpf_infolist_t *item1,
+			struct gpf_infolist_t *item2);
+
+int _gpfInfoListUnconnect(struct gpf_infolist_t *item);
 
 
 
 
+/* pipeline items
+ */
 #define for_each_pipeline_item_c(head, condition, index)	\
 		for (index = head->item_head; condition; index = index->next)
 
@@ -85,6 +118,32 @@ struct gpf_infolist_t {
 #define _gpfPipelineItemGotoLastOne(head, index)	\
 		for_each_pipeline_item_c(head, index->next != NULL, index);
 
+struct gpf_pipeline_item_t *_gpfPipelineItemCreate(void);
+
+int _gpfPipelineItemDestroy(struct gpf_pipeline_item_t **pipeitem);
+
+int _gpfPipelineItemAppend(struct gpf_pipeline_t *pipeline,
+                        struct gpf_pipeline_item_t *pipeitem);
+
+int _gpfPipelineItemInsert(struct gpf_pipeline_item_t *item,
+                        struct gpf_pipeline_item_t *pipe);
+
+int _gpfPipelineItemRemove(struct gpf_pipeline_item_t *item,
+			struct gpf_pipeline_item_t *pipe);
+
+int _gpfPipelineItemIsEqual(struct gpf_pipeline_item_t *pipe1,
+			struct gpf_pipeline_item_t *pipe2);
+
+
+
+
+
+
+
+
+
+/* pipeline
+ */
 #define for_each_pipeline_c(head, condition, index)		\
 		for (index = head; condition; index = index->next)
 
@@ -94,12 +153,6 @@ struct gpf_infolist_t {
 #define _gpfPipelineGotoLastOne(head, index)	\
 		for_each_pipeline_c(head, index->next != NULL, index);
 
-
-
-
-
-
-/* pipelines */
 int _gpfPipelineSetup(gpf_handle_t handle);
 int _gpfPipelineShutdown(gpf_handle_t handle);
 
@@ -129,27 +182,6 @@ struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(gpf_handle_t handle,
 int  _gpfPipelineRemoveItem(struct gpf_pipeline_t *pipeline,
 			struct gpf_pipeline_item_t *pipe);
 
-
-
-
-
-
-/* pipe items/elements */
-struct gpf_pipeline_item_t *_gpfPipelineItemCreate(void);
-
-int _gpfPipelineItemDestroy(struct gpf_pipeline_item_t **pipeitem);
-
-int _gpfPipelineItemAppend(struct gpf_pipeline_t *pipeline,
-                        struct gpf_pipeline_item_t *pipeitem);
-
-int _gpfPipelineItemInsert(struct gpf_pipeline_item_t *item,
-                        struct gpf_pipeline_item_t *pipe);
-
-int _gpfPipelineItemRemove(struct gpf_pipeline_item_t *item,
-			struct gpf_pipeline_item_t *pipe);
-
-int _gpfPipelineItemIsEqual(struct gpf_pipeline_item_t *pipe1,
-			struct gpf_pipeline_item_t *pipe2);
 
 
 
