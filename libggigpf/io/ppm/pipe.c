@@ -72,10 +72,12 @@ static void _PPM_fillinfo_input(struct gpf_handle_opio_t *opio,
 		item->pf.depth = 24;
 		item->pf.size = 24;
 
-		item->pf.type.rgba.red_mask = 0xFF0000;
+		item->pf.type.rgba.red_mask = 0x0000FF;
+		item->pf.type.rgba.red_shift = 0;
 		item->pf.type.rgba.green_mask = 0x00FF00;
-		item->pf.type.rgba.blue_mask = 0x0000FF;
-
+		item->pf.type.rgba.red_shift = 8;
+		item->pf.type.rgba.blue_mask = 0xFF0000;
+		item->pf.type.rgba.red_shift = 16;
 
 		item->memory_usage = ByPP(item->pf.size)
 				* priv->width * priv->height;
@@ -172,9 +174,12 @@ static void _PPM_fillinfo_output(struct gpf_handle_opio_t *opio,
 		item->pf.depth = 24;
 		item->pf.size = 24;
 
-		item->pf.type.rgba.red_mask = 0xFF0000;
+		item->pf.type.rgba.red_mask = 0x0000FF;
+		item->pf.type.rgba.red_shift = 0;
 		item->pf.type.rgba.green_mask = 0x00FF00;
-		item->pf.type.rgba.blue_mask = 0x0000FF;
+		item->pf.type.rgba.green_shift = 8;
+		item->pf.type.rgba.blue_mask = 0xFF0000;
+		item->pf.type.rgba.blue_shift = 16;
 
 
 		item->memory_usage = ByPP(item->pf.size)
