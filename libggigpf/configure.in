@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.24 2002/01/12 16:23:15 cegger Exp $
+dnl $Id: configure.in,v 1.25 2002/01/27 15:33:13 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -26,6 +26,7 @@ dnl Targets
 build_ppm_target="auto"
 build_gstreamer_target="no"
 build_libggi_target="auto"
+#build_sample_target="auto"
 
 dnl Protocolls
 build_target_proto="auto"
@@ -34,10 +35,12 @@ build_tcp_proto="no"
 build_udp_proto="no"
 build_http_proto="no"
 build_ftp_proto="no"
+#build_sample_proto="auto"
 
 dnl pipes
 build_raw_pipe="yes"
 build_rgba_pipe="auto"
+#build_sample_pipe="auto"
 
 
 
@@ -225,6 +228,15 @@ else
   AC_MSG_RESULT(yes)
 fi
 
+#AC_MSG_CHECKING(if we should build sample      target)
+#if test "x$build_sample_target" = "xno"; then
+#  AC_MSG_RESULT(no)
+#else
+#  IOSUBDIRS="$IOSUBDIRS sample"
+#  build_sample_target="yes"
+#  AC_MSG_RESULT(yes)
+#fi
+
 
 dnl ========================================================================
 dnl Check for protocolls
@@ -283,6 +295,15 @@ else
   AC_MSG_RESULT(yes)
 fi
 
+#AC_MSG_CHECKING(if we should build sample      protocol)
+#if test "x$build_sample_proto" = "xno"; then
+#  AC_MSG_RESULT(no)
+#else
+#  PROTOSUBDIRS="$PROTOSUBDIRS sample"
+#  build_sample_proto="yes"
+#  AC_MSG_RESULT(yes)
+#fi
+
 
 dnl ========================================================================
 dnl Check for pipes (conversion sublibs)
@@ -304,6 +325,15 @@ else
   build_rgba_pipe="yes"
   AC_MSG_RESULT(yes)
 fi
+
+#AC_MSG_CHECKING(if we should build sample      pipe)
+#if test "x$build_sample_pipe" = "xno"; then
+#  AC_MSG_RESULT(no)
+#else
+#  PIPESUBDIRS="$PIPESUBDIRS sample"
+#  build_sample_pipe="yes"
+#  AC_MSG_RESULT(yes)
+#fi
 
 
 
@@ -369,12 +399,15 @@ gpf/Makefile
 proto/Makefile
 proto/target/Makefile
 proto/file/Makefile
+dnl proto/sample/Makefile
 io/Makefile
 io/libggi/Makefile
 io/ppm/Makefile
+dnl io/sample/Makefile
 pipe/Makefile
 pipe/raw/Makefile
 pipe/rgba/Makefile
+dnl pipe/sample/Makefile
 demos/Makefile
 doc/Makefile
 doc/man/Makefile
