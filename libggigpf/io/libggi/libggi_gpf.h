@@ -28,6 +28,8 @@
 #include <ggi/internal/gpf.h>
 #include <ggi/internal/gpf_debug.h>
 
+#include <string.h>
+
 
 /*
  *      "exported" Function prototypes
@@ -49,7 +51,7 @@ GPFio_DoNextStreamDataBlock	GPF_LIBGGI_donextstreamdatablock;
 /* Structure holding private data.
  */
 struct libggigpf_priv {
-        void *dummy;
+	ggi_visual_t vis;
 };
 
 #define LIBGGI_PRIV(io)		\

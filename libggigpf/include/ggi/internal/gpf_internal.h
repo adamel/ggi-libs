@@ -32,10 +32,24 @@
 #include <ggi/internal/gpf.h>
 
 
+/* Internal parsing functions
+ */
+
+int _gpfParseArgs(const char *args, void **argptr, ...);
+
+int _gpfParseProtocol(const char *argf, void *argptr,
+		char *protocol, char *proto_argf, void **proto_argptr);
+
 /* Returns the pointer pointing to the next argument of the last
  * one in fmt.
  */
 void *_gpfGetLastArg(char *fmt, ...);
+
+
+
+
+/* Internal open/close functions
+ */
 
 
 int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
@@ -44,26 +58,34 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 int _gpfCloseTarget(gpf_handle_t hnd, int type);
 
 
-int _gpfParseProtocol(const char *argf, void *argptr,
-		char *protocol, char *proto_argf, void **proto_argptr);
-
-
 int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		const char *protocol, const char *argf, void *argptr);
 
 int _gpfCloseProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio);
 
 
+
+
+/* handle creation/destruction
+ */
+
 gpf_handle_t _gpfNewHandle(void);
 int _gpfDestroyHandle(gpf_handle_t hnd);
 
 
+
+/* helper functions
+ */
 
 void _gpf_mem_error(void);
 void *_gpf_malloc(size_t siz);
 void *_gpf_calloc(size_t siz);
 void *_gpf_realloc(void *ptr, size_t siz);
 
+
+
+/* convenient macros
+ */
 
 
 #define GPF_MAXPARAM_LEN       512

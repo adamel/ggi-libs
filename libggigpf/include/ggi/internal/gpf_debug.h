@@ -55,8 +55,9 @@ __END_DECLS
 #define GPFDEBUG_CORE		(1<<1)	/*   2 */
 #define GPFDEBUG_READ		(1<<2)	/*   4 */
 #define GPFDEBUG_WRITE		(1<<3)	/*   8 */
-#define GPFDEBUG_MISC		(1<<4)	/*  16 */
-#define GPFDEBUG_LIBS		(1<<5)	/*  32 */
+#define GPFDEBUG_TARGET		(1<<4)	/*  16 */
+#define GPFDEBUG_PROTO		(1<<5)	/*  32 */
+#define GPFDEBUG_LIBS		(1<<6)	/*  64 */
 
 #define GPFDEBUG_ALL	0xffffffff
 
@@ -75,19 +76,21 @@ __END_DECLS
 #ifdef __GNUC__
 
 #ifdef DEBUG
-#define GPFDPRINT(args...)	   if (_gpfDebugState) { ggDPrintf(_gpfDebugSync, "LibGPF",args); }
-#define GPFDPRINT_CORE(args...)   if (_gpfDebugState & GPFDEBUG_CORE) { ggDPrintf(_gpfDebugSync,"LibGPF",args); }
-#define GPFDPRINT_READ(args...)   if (_gpfDebugState & GPFDEBUG_READ) { ggDPrintf(_gpfDebugSync,"LibGPF",args); }
+#define GPFDPRINT(args...)	  if (_gpfDebugState) { ggDPrintf(_gpfDebugSync, "LibGPF",args); }
+#define GPFDPRINT_CORE(args...)	  if (_gpfDebugState & GPFDEBUG_CORE) { ggDPrintf(_gpfDebugSync,"LibGPF",args); }
+#define GPFDPRINT_READ(args...)	  if (_gpfDebugState & GPFDEBUG_READ) { ggDPrintf(_gpfDebugSync,"LibGPF",args); }
 #define GPFDPRINT_WRITE(args...)  if (_gpfDebugState & GPFDEBUG_WRITE) { ggDPrintf(_gpfDebugSync,"LibGPF"args); }
-#define GPFDPRINT_MISC(args...)   if (_gpfDebugState & GPFDEBUG_MISC) { ggDPrintf(_gpfDebugSync,"LibGPF",args); }
-#define GPFDPRINT_LIBS(args...)   if (_gpfDebugState & GPFDEBUG_LIBS) { ggDPrintf(_gpfDebugSync,"LibGPF",args); }
+#define GPFDPRINT_TARGET(args...) if (_gpfDebugState & GPFDEBUG_TARGET) { ggDPrintf(_gpfDebugSync,"LibGPF",args); }
+#define GPFDPRINT_PROTO(args...)  if (_gpfDebugState & GPFDEBUG_PROTO) { ggDPrintf(_gpfDebugSync,"LibGPF",args); }
+#define GPFDPRINT_LIBS(args...)	  if (_gpfDebugState & GPFDEBUG_LIBS) { ggDPrintf(_gpfDebugSync,"LibGPF",args); }
 
 #else /* DEBUG */
 #define GPFDPRINT(args...)		do{}while(0)
 #define GPFDPRINT_CORE(args...)		do{}while(0)
 #define GPFDPRINT_READ(args...)		do{}while(0)
 #define GPFDPRINT_WRITE(args...)	do{}while(0)
-#define GPFDPRINT_MISC(args...)		do{}while(0)
+#define GPFDPRINT_TARGET(args...)	do{}while(0)
+#define GPFDPRINT_PROTO(args...)	do{}while(0)
 #define GPFDPRINT_LIBS(args...)		do{}while(0)
 
 #endif /* DEBUG */
@@ -156,10 +159,10 @@ static inline void GPFDPRINT_WRITE(const char *form,...)
 #endif
 }
 
-static inline void GPFDPRINT_MISC(const char *form,...)
+static inline void GPFDPRINT_TARGET(const char *form,...)
 {
 #ifdef DEBUG
-	if (_ggiDebugState & GGIDEBUG_MISC) {
+	if (_ggiDebugState & GGIDEBUG_TARGET) {
 		va_list args;
 
 		fprintf(stderr, "GPF: ");
@@ -170,6 +173,22 @@ static inline void GPFDPRINT_MISC(const char *form,...)
 	}
 #endif
 }
+
+static inline void GPFDPRINT_PROTO(const char *form,...)
+{
+#ifdef DEBUG
+	if (_ggiDebugState & GGIDEBUG_PROTO) {
+		va_list args;
+
+		fprintf(stderr, "GPF: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_gpfDebugSync) fflush(stderr);
+	}
+#endif
+}
+
 
 static inline void GPFDPRINT_LIBS(const char *form,...)
 {

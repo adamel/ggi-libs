@@ -41,7 +41,7 @@
 
 static int _default_error(void)
 {
-	GPFDPRINT_MISC("_default_error() called\n");
+	GPFDPRINT_CORE("_default_error() called\n");
 	return GGI_ENOFUNC;
 }	/* _default_error */
 
@@ -160,36 +160,6 @@ static void mangle_variable(char *str)
                 else *str='_';
         }       /* for */
 }       /* mangle_variable */
-
-
-
-void *_gpfGetLastArg(char *fmt, ...)
-{
-	char *str;
-	void *arg = NULL;
-	va_list ap;
-
-	va_start(ap, fmt);
-
-	for (str = fmt; *str; str++) {
-		if (*str != '%') continue;
-		str++;
-		if (!(*str)) continue;
-
-		switch (*str) {
-		case 'p':	/* pointer */
-			arg = va_arg(ap, void *);
-		default:
-			continue;			
-		}	/* switch */
-	}	/* for */
-
-	/* Go to next arg */
-	arg = va_arg(ap, void *);
-	va_end(ap);
-
-	return arg;
-}	/* _gpfGetLastArg */
 
 
 
@@ -330,53 +300,6 @@ int _gpfCloseTarget(gpf_handle_t hnd, int type)
 
 	return rc;
 }	/* _gpfCloseTarget */
-
-
-int _gpfParseProtocol(const char *argf, void *argptr,
-		char *protocol, char *proto_argf, void **proto_argptr)
-{
-	char *str;
-
-	LIB_ASSERT(protocol != NULL);
-	LIB_ASSERT(proto_argf != NULL);
-	LIB_ASSERT(proto_argptr != NULL);
-
-
-	GPFDPRINT_CORE("%s:%s:%i: Parse Protocol (argf: %s)\n",
-			DEBUG_INFO, argf);
-
-
-	do {
-		if (argf != NULL) {
-			str = strchr(argf, ':');
-		}	/* if */
-
-		if (argf == NULL || str == NULL) {
-			/* default protocol */
-			strcpy(protocol, "target");
-			break;
-		} 	/* if */
-
-		if (str[0] == '/') {
-			/* protocol identified */
-			memcpy(protocol, argf, str - argf - 1);
-			str[0] = '\0';
-			str++;		
-
-			GPFDPRINT_CORE("%s:%s:%i: Protocol (%s, %s)\n",
-				DEBUG_INFO, protocol[0], argf);
-		}	/* if */
-
-	} while (0);
-
-	if (argf != NULL) {
-		memcpy(proto_argf, argf, strlen(argf) + 1);
-	}	/* if */
-
-	proto_argptr[0] = (argptr != NULL) ? argptr : NULL;
-
-	return GGI_OK;
-}	/* _gpfParseProtocol */
 
 
 int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
