@@ -1,0 +1,10 @@
+INCLUDES = -DBUILDING_LIBGPF  -I$(top_srcdir)/include $(extra_includes)
+libgpf_la_LIBADD = -lggi -lgg
+
+lib_LTLIBRARIES = libgpf.la
+
+libgpf_la_SOURCES = init.c stubs.c dl.c module.c
+libgpf_la_LDFLAGS = $(extra_libraries) -version-info 1:0 -no-undefined \
+	-export-symbols $(srcdir)/EXPSYMS
+
+EXTRA_DIST = EXPSYMS

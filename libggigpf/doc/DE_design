@@ -1,0 +1,201 @@
+Hi !
+
+> Hast du schon mit der Implementierung der libgpf (gpf =
+> generell picture format) angefangen?
+
+Nein - das API gefaellt mir noch nicht.
+
+> Mir ist gerade langweilig. D.h. ich wuerde gerne da etwas helfen.
+
+Hilfst Du mir ueber das API nachdenken ?
+
+Mein Problem ist folgendes:
+
+Ich will _kein_ grosses Array mit Bild drin halten muessen.
+> D.h. du willst es _nicht_ im einem einzigen Block lesen ...
+
+Genau - ich dachte eigentlich an einen Callback, weil ich dann nicht selber
+irgendwelche Schleifen schnitzen muss, bin mir da aber nicht mehr so sicher.
+
+Read geht so ganz gut, aber write ...
+
+
+Wenn irgend moeglich, will ich "on-the-fly" umkodieren koennen.
+
+> ... sondern entweder zeilenweise oder in vielen kleinen Bloecken einlesen,
+> oder?
+
+Ja. Wobei "zeilenweise" relativ ist. Ich kann mir bei bestimmten Formaten
+auch spaltenweise und blockweise vorstellen ...
+
+
+Fuer Laden gefaellt mir das Interface einigermassen: Waehrend des
+Ladevorgangs kriege ich einfach Rechtecke mit Daten an den Kopf geworfen.
+
+Die muss ich dann halt so speichern/beharken, wie ich will.
+
+JPG wuerde z.B. 8x8 grosse Rechtecke mit Folge links/oben -> rechts/unten
+senden (oder ganze 8 Zeilen-Bloecke). PPM vermutlich einzelne Zeilen, etc.
+
+> Oder vielleicht so, wie es die libjpeg macht:
+>
+>        unsigned int w,h,bpp;
+>        unsigned char *c;
+>
+>        struct jpeg_decompress_struct cinfo;
+>
+>        ...
+>
+>        w=cinfo.output_width;
+>        h=cinfo.output_height;
+>        bpp=cinfo.output_components;
+>
+>        while (cinfo.output_scanline<cinfo.output_height)
+>        {
+>                jpeg_read_scanlines(&cinfo,&c,1);
+>                c+= (w) * (bpp);
+>        }
+>
+> Ich meine zuerst die Daten in kleinen Bloecken einlesen und
+> dekodiert/dekomprimiert in einen kleinen Puffer abspeichern. Dann so wie
+> in dieser while-Schleife die Daten rgb-Tubel-weise auslesen, und man kann
+> dann gleich beim speichern sowas machen wie:
+>
+> >       while write(handle,buffer,read(handle2,buffer,bufsize));
+>
+> Klar?
+
+
+
+Das Speichern passt mir nicht. Ich will sowas machen koennen wie
+
+        while write(handle,buffer,read(handle2,buffer,bufsize));
+
+also so, wie man Dateien kopiert: mit kleinem Puffer und Calls bis es passt.
+
+Probleme:
+
+Mit dem jetzigen Ansatz kann ich ja nicht gleichzeitig read und write am
+laufen haben, ausser mit Threads oder aehnlichem Overkill.
+
+Eine Moeglichkeit waere sowas wie Read/WriteNextTile(), das den Callback
+_genau_1x aufruft.
+
+Fuer write waere mir aber ggf. sowieso am liebsten, nicht mit callback zu
+werkeln, sondern da sowieso sowas wie
+
+writeNextTile(file,x,y,w,h,void *buffer)
+
+zu machen. Ideen ?
+
+> Solange ich aber keinen Status habe, inwieweit die Arbeit von
+> vorangegangen ist, kann ich nichts tun.
+
+Lass uns erstmal was planen. Ich will das 1x _richtig_ haben. Die existenten
+Libs machen mich alle krank mit der Unix-typischen "Speicher haben wir doch
+genug" Mentalitaet.
+
+Das klappt mit einem banalen A4-300dpi-Farbscan naemlich schon nicht mehr.
+Das sind schon 25MB. Und mein Scanner kann 1200 dpi (400MB) ...
+
+> Du hast ja nen Vorschlag auf der ML eingereicht, wie die API aussehen
+> koennte. Diesen Vorschlag hab ich nochmal ein bisschen ausgeweitet.
+
+Ja. Hab' ich erstmal eingebaut. Muss aber denke ich noch geaendert werden.
+Am besten wohl auch mit dem Read (zwecks wegen Konsistenz).
+
+Hmm - wie waere jeweils:
+
+gpfStartReadImage(...)
+gpfReadNextTile();
+gpfStartWriteImage(...)
+gpfWriteNextTile();
+
+Mit Wrappern, die das in Schleife aufrufen, bis das Bild fertig ist a la:
+
+gpfReadImage(...) {
+        gpfStartReadImage(...);
+        while(0==(rc=gpfReadNextTile()));
+        return rc;
+}
+
+> Ich meine zuerst die Daten in kleinen Bloecken einlesen und
+> dekodiert/dekomprimiert in einen kleinen Puffer abspeichern. Dann so wie
+> in dieser while-Schleife die Daten rgb-Tubel-weise auslesen, und man kann
+> dann gleich beim speichern sowas machen wie:
+
+> >     while write(handle,buffer,read(handle2,buffer,bufsize));
+> Klar?
+
+Logisch. Siehe meinen Vorschlag weiter unten. Was hast Du von dem (
+StartRead/WriteImage, Read/WriteNextTile) gehalten ?
+
+
+
+> Nun, ich denke, dass sich dein Vorschlag gut in mein Konzept einbauen
+> laesst das ich mir so vorstelle (siehe dazu noch weiter unten):
+>
+>
+> +--------------+
+> |  High-Level  |
+> |  Interface   |
+> +--------------+
+> |  Low-Level   |
+> |  Interface   |
+> |              |
+> +------+-------+
+> |  C   |       |
+> +------+       |
+> |  A   |   B   |
+> |      |       |
+> +------+-------+
+>
+>
+> Die erste Schicht (Hight-Level-Interface) ist ein allgemeines Interface,
+> welches die herkoemmlichen Routinen bereitstellt, in der alles in einem
+> Block gemacht wird (STOP! Bitte erst weiterlesen, bevor Kritik...) :
+>
+> gpfReadImage(...)
+> gpfWriteImage(...)
+> gpfConvert(...)
+>
+> Es ist nicht immer so, dass ein Bild gleich beim Laden in ein anderes
+> Format wieder gespeichert werden muss. Beispiel: Laden von Texturen, die
+> von 3dtk gerendert werden.
+>
+> Die zweite Schicht (Low-Level-Interface) ist ein allgemeines Interface,
+> dass _nur_ mit (unkomprimierten/dekodierten) rgb-tupeln (in variabler
+> Anzahl, um evtl. den Lese-/Schreibvorgang nicht "unendlich" langsam zu
+> machen) arbeiten kann.
+
+Jo. Ich denke es waere ganz nett, wenn man so eine Art "Maxpixel" Argument
+geben koennte, das sagt, wie viele Pixel man beim Laden maximal gleichzeitig
+sehen will.
+ 
+> Die Applikation ist in der Lage, nicht nur das High-Level-Interface
+> zu nutzen (siehe oben), sondern auch dieses Low-Level-Interface zu nutzen.
+> Damit ist man in der Lage, sowas wie
+> 
+> while write(handle,buffer,read(handle2,buffer,bufsize));
+> 
+> in der Applikation zu realisieren, wobei "buffer" die rgb-tupeln und
+> "bufsize" die Anzahl der rgb-tupeln enthaelt.
+> 
+> 
+> A und B sind zwei verschiedene Libs (z.B. libjpeg und libtiff), die bei
+> Bedarf via dlopen und dlclose hinzugefuegt/entfernt werden. Dabei
+> muessen diese Libs die Moeglichkeit bieten, die Daten in einzelnen oder in
+> einer bestimmten Anzahl an rgb-Tupeln and das Low-Level-Interface zu
+> uebergeben bzw. von dem Low-Level-Interface zu akzeptieren.
+> 
+> Ist das nicht der Fall (in meiner Skizze ist das bei A der Fall), muss via
+> dlopen noch ein auf A zugeschnittener Wrapper (in der Skizze ist das C)
+> dazwischen gelegt werden. Wenn die Lib das dagegen beherrscht (in meiner
+> Skizze ist das bei B der Fall), ist dagegen _kein_ Wrapper erforderlich...
+
+Hmm - ja - macht vermutlich Sinn. Ist auch trivial, weil diese Libs dann eh'
+gleich ein ganzes Image zur Verfuegung stellen. Das muss man dann halt
+hinnehmen und so lange Teile davon auslesen und zurueckgeben, wie noch was
+da ist.
+ 
+> Und: _Dein_ Vorschlag passt IMHO in das Low-Level-Interface gut hinein.

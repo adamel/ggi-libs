@@ -1,0 +1,8 @@
+# Mapping file for suggest-strings to libraries
+.root: @ggi_libdir@/ggi/gpf
+#
+# suggest_name			library_name			versions
+# ------------			------------------------	--------
+# Displays
+
+fileformat-native-gpf		fileformats/native_gpf.@DLLEXT@
