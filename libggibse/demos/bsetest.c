@@ -1,4 +1,4 @@
-/* $Id: bsetest.c,v 1.2 2003/05/05 14:17:51 cegger Exp $
+/* $Id: bsetest.c,v 1.3 2003/07/14 17:04:29 cegger Exp $
 ******************************************************************************
 
    Test program for the "BSE" i.e. BobSpriteEmusprite extension.
@@ -105,9 +105,9 @@ static int do_demo(ggi_visual_t vis)
 	bob    = ggiBseCreateBob(vis, 50,50, GT_AUTO);
 
 	printf("objects are: sprite: %p (%s), bob: %p\n",
-		sprite,
+		(void *)sprite,
 		(sprite != NULL) ? (ggiBseIsSpriteEmulated(sprite) ? "emulated" : "real") : "NULL",
-		bob);
+		(void *)bob);
 
 	if (!ggiBseIsSpriteEmulated(sprite)) {
 		ggiBseSetImage(sprite, vis, 10,10, NULL);
