@@ -1,4 +1,4 @@
-/* $Id: recognizer.c,v 1.4 2003/08/03 22:31:46 cegger Exp $
+/* $Id: recognizer.c,v 1.5 2004/10/16 17:58:47 cegger Exp $
 ******************************************************************************
 
    LibGIC - Recognizers
@@ -26,6 +26,8 @@
 */
 
 #include <string.h>
+
+#include <ggi/gg.h>
 #include <ggi/internal/gic.h>
 
 int _gicRecognizerDriverRegister(gic_handle_t hand,
