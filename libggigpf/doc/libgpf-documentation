@@ -1153,8 +1153,88 @@ to _gpfPipelineFindOptimal().
 
 
 
-The transfer
-------------
+The transfer (overview)
+-----------------------
+
+The transfer happens within gpfTransferNextStreamBlock() and is part of
+LibGPF's base lib, too. It is in the gpf.c file.
+
+In this stage, the pipeline is already initialized. That means, the
+pipeline knows the size (width/height) of the _input_ stream (from the
+input target) and two buffer are allocated - one for the input and one for
+the output.
+
+gpfTransferNextStreamBlock() goes through the whole pipeline. For each
+pipeline item, the handle->pipe_index->transfernextstreamblock function
+pointer is called. This reads the data from the input buffer, converts and
+writes it to the output buffer.
+
+The transfernextstreamblock callback function returns the bytes being
+transfered. Negative values indicates an occured error. The
+handle->pipe_index points _always_ to the current pipeline item. It is
+required that that is static data in order to be able to continue the data
+transfer later, when the transfer (was) stopped by any reason.
+
+Then an internal transfer counter is updated and a "callback Indicator"
+will be called, if non-NULL. The callback Indicator is a function pointer
+set by the user.
+
+Then the input and output buffer are swapped, so that the output buffer
+will be the input buffer for the next pipeline element.
+
+After finishing the loop, the whole transfer should be finished and the
+transfer is stopped.
+
+That is actually everything what happens in the base lib. Everything else
+is handled inside the target/pipe sublib. So open questions should be
+answered there. Read on.
+
+
+
+The transfer - in a target sublib
+---------------------------------
+
+Here we have to distinguish two cases: a) when the target acts as the
+input and b) when the target acts as the output.
+
+a) In the setup routine, it allocates as much memory as needed for both
+the input and the output buffer to read the data from the protocol,
+convert it - if needed/required - and to write it to the output.
+
+transfernextstreamblock reads the data from the protocol using the
+handle->opio_input->read function pointer and writes the data to the
+output buffer using the handle->pipeline->write function pointer. Between
+these two io operations, the conversion is performed, if needed/necessary.
+Where and how the conversion actually happens differs from target to
+target. That way of implementation is fully up to the target developer(s).
+
+b) In the setup routine, it can assume that the input buffer is non-NULL
+and that the size is correct. Only the output buffer may be resized to be
+able to write the data through the protocol - also after the conversion,
+if performed.
+
+transfernextstreamblock reads the data from the input buffer through the
+handle->pipeline->read function pointer and writes the data through the
+protocol using the handle->opio_output->write function pointer. Where and
+how the conversion happens is the same as in a).
+
+
+
+The transfer - in a pipe sublib
+-------------------------------
+
+In the setup routine, it can assume that the input buffer is non-NULL and
+that the size is correct. Only the output buffer may be resized to be able
+to write the converted data to the output buffer. Further, everything gets
+finally prepared to get the conversion working (setting up the bitshifts,
+etc...).
+
+transfernextstreamblock reads the data from the input buffer through the
+handle->pipeline->read function pointer, performs the data conversion and
+writes the data to the output buffer using the handle->pipeline->write
+function pointer. Where and how the conversion happens is fully up the the
+pipe sublib developer.
+
 
 
 The internal data structure
