@@ -45,10 +45,10 @@ static int do_demo(ggi_visual_t vis)
 
 	ggiGetMode(vis, &mode);
 
+	mode.size.x = mode.size.y = GGI_AUTO;
 	mode.graphtype = GT_16BIT;
 	ggiCheckMode(vismem, &mode);
 	ggiSetMode(vismem, &mode);
-
 
 
 	handle = gpfOpen("libggi","-vis=%p", 
