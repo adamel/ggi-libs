@@ -109,7 +109,7 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 		goto err1;
 	}	/* if */
 
-	LIB_ASSERT(pipe->writebytes == rc);
+	LIB_ASSERT(pipe->writebytes == (unsigned)rc);
 	if (rc > 0) {
 		/* Proceed to next pipe */
 		hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->next;

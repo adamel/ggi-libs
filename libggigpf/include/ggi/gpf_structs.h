@@ -203,8 +203,8 @@ struct gpf_ycbcr_format_t {
 };
 
 struct gpf_pixelformat_t {
-	int		depth;		/* Number of significant bits */
-	int		size;		/* Physical size in bits */
+	unsigned int	depth;		/* Number of significant bits */
+	unsigned int	size;		/* Physical size in bits */
 
 	enum gpf_colorformat_t cf;
 	int flags;	/* for internal use - no meaning otherwise */
