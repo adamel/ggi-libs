@@ -23,7 +23,7 @@ static ggi_visual_t vis;
 static ggi_mode     mode;
 
 static ggi_color black     = { 0x0000, 0x0000, 0x0000 };
-static ggi_color dk_grey   = { 0x2a2a, 0x2a2a, 0x2a2a };
+static ggi_color dk_grey   = { 0x4444, 0x4444, 0x4444 };
 static ggi_color grey      = { 0x5555, 0x5555, 0x5555 };
 static ggi_color white     = { 0xaaaa, 0xaaaa, 0xaaaa };
 static ggi_color br_white  = { 0xffff, 0xffff, 0xffff };
