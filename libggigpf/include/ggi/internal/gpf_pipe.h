@@ -178,9 +178,11 @@ int _gpfPipelineDestroy(struct gpf_pipeline_t **pipeline_head,
 			struct gpf_pipeline_t *execpt_pipeline);
 
 
-struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
-					struct gpf_pipeline_t *head);
-struct gpf_pipeline_t *_gpfPipelineFindOptimal(gpf_handle_t handle);
+struct gpf_pipeline_t *_gpfPipelineFind(
+				struct gpf_handle_pipeline_t *hnd_pipeline,
+				struct gpf_pipeline_t *head);
+struct gpf_pipeline_t *_gpfPipelineFindOptimal(gpf_handle_t handle,
+				struct gpf_handle_pipeline_t *hnd_pipeline);
 
 int _gpfPipelineIsEqual(struct gpf_pipeline_t *pipeline1,
 			struct gpf_pipeline_t *pipeline2);

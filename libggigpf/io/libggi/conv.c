@@ -29,9 +29,11 @@
 
 
 
-ssize_t GPF_LIBGGI_transfernextstreamblock_input(gpf_handle_t handle,
-					struct gpf_pipeline_item_t *pipe,
-					struct timeval *transfered_timestamps)
+ssize_t GPF_LIBGGI_transfernextstreamblock_input(
+				gpf_handle_t handle,
+				struct gpf_handle_pipeline_t *hnd_pipeline,
+				struct gpf_pipeline_item_t *pipe,
+				struct timeval *transfered_timestamps)
 {
 	ssize_t rc;
 	size_t transfer_size;
@@ -42,13 +44,14 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(gpf_handle_t handle,
 	struct timeval seekend;
 
 	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipe != NULL);
 
 	GPFDPRINT_TRANSFER("io-libggi (input): used in handle: %p, pipe: %p\n",
 			handle, pipe);
 
-	pipeline = handle->pipeline;
-	opio = handle->opio_input;
+	pipeline = hnd_pipeline->pipeline;
+	opio = hnd_pipeline->opio_input;
 	priv = LIBGGI_PRIV(opio);
 
 	LIB_ASSERT(PIPE_READBUF(pipe) != NULL);
@@ -88,7 +91,7 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(gpf_handle_t handle,
 	rc = opio->read(opio, (PIPE_READBUF(pipe) + PIPE_READCACHESIZE(pipe)),
 			transfer_size - PIPE_READCACHESIZE(pipe));
 	if ((rc == 0) && (PIPE_READCACHESIZE(pipe) == 0)) {
-		handle->pipe_index = NULL;
+		hnd_pipeline->pipe_index = NULL;
 		goto exit;
 	}	/* if */
 	if (rc < 0) {
@@ -119,7 +122,7 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(gpf_handle_t handle,
 	}	/* if */
 	PIPE_READBUFPOS(pipe) = 0;
 
-	handle->pipe_index = handle->pipe_index->next;
+	hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->next;
 
 exit:
 	pipe->buf_conv = NULL;
@@ -130,9 +133,11 @@ exit:
 
 
 
-ssize_t GPF_LIBGGI_transfernextstreamblock_output(gpf_handle_t handle,
-					struct gpf_pipeline_item_t *pipe,
-					struct timeval *transfered_timestamps)
+ssize_t GPF_LIBGGI_transfernextstreamblock_output(
+				gpf_handle_t handle,
+				struct gpf_handle_pipeline_t *hnd_pipeline,
+				struct gpf_pipeline_item_t *pipe,
+				struct timeval *transfered_timestamps)
 {
 	ssize_t rc;
 	size_t write_size;
@@ -144,13 +149,14 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(gpf_handle_t handle,
 	struct libggigpf_priv *priv = NULL;
 
 	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipe != NULL);
 
 	GPFDPRINT_TRANSFER("io-libggi (output): used in handle: %p, pipe: %p\n",
 			handle, pipe);
 
-	pipeline = handle->pipeline;
-	opio = handle->opio_output;
+	pipeline = hnd_pipeline->pipeline;
+	opio = hnd_pipeline->opio_output;
 	priv = LIBGGI_PRIV(opio);
 
 	LIB_ASSERT(PIPE_READBUF(pipe) != NULL);
@@ -175,12 +181,12 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(gpf_handle_t handle,
 	GET_TARGET_TRANSFERSIZE;
 	LIMIT_TRANSFERSIZE;
 
-	if ((GT_ByPP(priv->mode.graphtype) == ByPP(priv->pf.size))
-	  || (ByPP(priv->pf.size) == sizeof(ggi_color)))
+	if ((GT_ByPP(priv->mode.graphtype) == PF_ByPP(priv->pf.size))
+	  || (PF_ByPP(priv->pf.size) == sizeof(ggi_color)))
 	{
 		write_size = transfer_size;
 	} else {
-		write_size = transfer_size * ByPP(priv->pf.size)
+		write_size = transfer_size * PF_ByPP(priv->pf.size)
 				/ GT_ByPP(priv->mode.graphtype);
 	}	/* if */
 
@@ -239,7 +245,7 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(gpf_handle_t handle,
 	}	/* if */
 
 	if (PIPE_WRITEBUFPOS(pipe->prev) <= pipe->writebytes) {
-		handle->pipe_index = handle->pipe_index->prev;
+		hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->prev;
 		pipe->readbytes = pipe->writebytes = 0;
 	}	/* if */
 

@@ -109,7 +109,7 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 		item->pf.type.rgba.alpha_mask = ggi_pf[0].alpha_mask;
 		item->pf.type.rgba.alpha_shift = ggi_pf[0].alpha_shift;
 
-		item->memory_usage = ByPP(item->pf.size)
+		item->memory_usage = PF_ByPP(item->pf.size)
 					* priv->mode.virt.x
 					* priv->mode.virt.y;
 
@@ -126,7 +126,7 @@ palette_only:
 		item->pf.depth = sizeof(ggi_color) * 8;
 		item->pf.size = sizeof(ggi_color) * 8;
 
-		item->memory_usage = ByPP(item->pf.size)
+		item->memory_usage = PF_ByPP(item->pf.size)
 				* priv->mode.virt.x
 				* priv->mode.virt.y;
 

@@ -28,6 +28,7 @@
 #include <ggi/internal/gpf.h>
 #include <ggi/internal/gpf_debug.h>
 #include <ggi/internal/gpf_helpers.h>
+#include <ggi/internal/gpf_internal.h>
 
 #include <string.h>
 
@@ -43,26 +44,40 @@ int gpfIsStopped(gpf_handle_t handle)
 
 int gpfStartStream(gpf_handle_t handle)
 {
-	GPF_APPASSERT(handle != NULL, "Invalid handle! Please gpfOpen() it properly.\n");
+	int idx;
+
+	GPF_APPASSERT(handle != NULL,
+			"Invalid handle! Please gpfOpen() it properly.\n");
 
 	if (gpfIsEOS(handle)) {
 		GPFDPRINT("gpfStartStream: End Of Stream reached - stop transfer!\n");
 		gpfStopStream(handle);
 	} else {
 		handle->started = 1;
+
 		ggCurTime(&LIBGPF_TS_MARK(handle));
 
-		if ((handle->pipe_index != NULL)
-		  && (handle->props.flags & GPF_TIMESTAMP_CONTINUE))
-		{
-			/* we continue here and do not restart */
-			GPFDPRINT("gpfStreamStart: stream transfer continues\n");
-			return GGI_OK;
-		}	/* if */
+		for_each_handle_pipeline(handle, idx) {
 
-		handle->pipe_lasttransfer = NULL;
-		handle->pipe_index = handle->pipeline->item_head;
-		GPFDPRINT("gpfStreamStart: stream transfer (re)started\n");
+			LIBGPF_SKIP_CLOSED_PIPELINE(handle, idx);
+
+			if ((LIBGPF_PIPELINE(handle, idx)->pipe_index != NULL)
+			  && (handle->props.flags & GPF_TIMESTAMP_CONTINUE))
+			{
+				/* we continue here and do not restart */
+				GPFDPRINT("gpfStreamStart: stream transfer continues on pipeline %i\n",
+					idx);
+				continue;
+			}	/* if */
+
+			LIBGPF_PIPELINE(handle, idx)->pipe_lasttransfer = NULL;
+			LIBGPF_PIPELINE(handle, idx)->pipe_index
+			   = LIBGPF_PIPELINE(handle, idx)->pipeline->item_head;
+
+			GPFDPRINT("gpfStreamStart: stream transfer (re)started on pipeline %i\n",
+				idx);
+		}	/* for */
+
 	}	/* if */
 
 	return GGI_OK;
@@ -82,18 +97,32 @@ int gpfStopStream(gpf_handle_t handle)
 int gpfIsEOS(gpf_handle_t handle)
 {
 	int is_eos;
+	int idx;
 
-	GPF_APPASSERT(handle != NULL, "Invalid handle! Please gpfOpen() it properly.\n");
+	GPF_APPASSERT(handle != NULL,
+		"Invalid handle! Please gpfOpen() it properly.\n");
 
-	is_eos = handle->opio_input->opproto->eos(handle->opio_input);
-	GPFDPRINT_CORE("gpfIsEOS: input stream %s\n",
-			(is_eos) ? "reached End Of Stream" : "can continue");
-	if (is_eos) return is_eos;
+	for_each_handle_input(handle, idx) {
 
-	is_eos = handle->opio_output->opproto->eos(handle->opio_output);
-	GPFDPRINT_CORE("gpfIsEOS: output stream %s\n",
-			(is_eos) ? "reached End Of Stream" : "can continue");
-	if (is_eos) return is_eos;
+		LIBGPF_SKIP_CLOSED_INPUT(handle, idx);
+
+		is_eos = LIBGPF_INPUT(handle, idx)->opproto->eos(LIBGPF_INPUT(handle, idx));
+		GPFDPRINT_CORE("gpfIsEOS: input stream (%i) %s\n",
+			idx, (is_eos) ? "reached End Of Stream" : "can continue");
+
+		if (is_eos) return is_eos;
+	}	/* for */
+
+	for_each_handle_output(handle, idx) {
+
+		LIBGPF_SKIP_CLOSED_OUTPUT(handle, idx);
+
+		is_eos = LIBGPF_OUTPUT(handle, idx)->opproto->eos(LIBGPF_OUTPUT(handle, idx));
+		GPFDPRINT_CORE("gpfIsEOS: output stream (%i) %s\n",
+			idx, (is_eos) ? "reached End Of Stream" : "can continue");
+
+		if (is_eos) return is_eos;
+	}	/* for */
 
 	return GGI_OK;
 }	/* gpfIsEOS */
@@ -180,6 +209,8 @@ int gpfGetProperties(gpf_handle_t handle, struct gpf_properties_t *props)
  */
 int gpfTimeStamp(gpf_handle_t handle, struct timeval *tv, int whence)
 {
+	int idx;
+
 	/* check for validity */
 	switch (whence & GPF_SEEK_OPMASK) {
 	case 0:
@@ -204,20 +235,23 @@ int gpfTimeStamp(gpf_handle_t handle, struct timeval *tv, int whence)
 				/* get current position relative to last
 				 * available timestamp
 				 */
-				handle->opio_input->timestamp(
-					handle->opio_input,
+				LIBGPF_INPUT(handle, 0)->timestamp(
+					LIBGPF_INPUT(handle, 0),
 					tv, GPF_SEEK_GET | GPF_SEEK_LAST);
-				_gpf_ts_sub(tv, tv, &LIBGPF_TS_CURRENT(handle));
+				_gpf_ts_sub(tv, tv,
+					&LIBGPF_TS_CURRENT(handle));
 				return GGI_OK;
+
 			} else if (whence & GPF_SEEK_END) {
 				/* get current position relative to the
 				 * end
 				 */
-				handle->opio_input->timestamp(
-					handle->opio_input,
+				LIBGPF_INPUT(handle, 0)->timestamp(
+					LIBGPF_INPUT(handle, 0),
 					tv, GPF_SEEK_GET | GPF_SEEK_END);
 				_gpf_ts_sub(tv, tv, &LIBGPF_TS_CURRENT(handle));
 				return GGI_OK;
+
 			}	/* if */
 
 			/* else get the relative timestamp position
@@ -243,15 +277,17 @@ int gpfTimeStamp(gpf_handle_t handle, struct timeval *tv, int whence)
 		case GPF_SEEK_LAST:
 get_seek_last_abs:
 			/* this information can only come from
-			 * the input target
+			 * the (first) input target
 			 */
-			return handle->opio_input->timestamp(handle->opio_input,
-				tv, GPF_SEEK_GET | GPF_SEEK_LAST);
+			return LIBGPF_INPUT(handle, 0)->timestamp(
+					LIBGPF_INPUT(handle, 0),
+					tv, GPF_SEEK_GET | GPF_SEEK_LAST);
 
 		case GPF_SEEK_END:
 get_seek_end_abs:
-			return handle->opio_input->timestamp(handle->opio_input,
-				tv, GPF_SEEK_GET | GPF_SEEK_END);
+			return LIBGPF_INPUT(handle, 0)->timestamp(
+					LIBGPF_INPUT(handle, 0),
+					tv, GPF_SEEK_GET | GPF_SEEK_END);
 		}	/* switch */
 
 		return GGI_ENOMATCH;
@@ -264,21 +300,33 @@ get_seek_end_abs:
 		/* First inform the targets about the change
 		 */
 
-		handle->opio_input->timestamp(handle->opio_input,
-			&old_tv, GPF_SEEK_GET | GPF_SEEK_ABS);
+		for_each_handle_input(handle, idx) {
 
-		rc = handle->opio_input->timestamp(handle->opio_input,
-						tv, whence);
-		if (rc != GGI_OK) return rc;
+			LIBGPF_SKIP_CLOSED_INPUT(handle, idx);
+
+			LIBGPF_INPUT(handle, idx)->timestamp(
+				LIBGPF_INPUT(handle, idx),
+				&old_tv, GPF_SEEK_GET | GPF_SEEK_ABS);
+
+			rc = LIBGPF_INPUT(handle, idx)->timestamp(
+				LIBGPF_INPUT(handle, idx), tv, whence);
+			if (rc < GGI_OK) return rc;
+		}	/* for */
 
 
-		rc = handle->opio_output->timestamp(handle->opio_output,
-						tv, whence);
-		if (rc != GGI_OK) {
-			rc = handle->opio_input->timestamp(handle->opio_input,
+		for_each_handle_output(handle, idx) {
+
+			LIBGPF_SKIP_CLOSED_OUTPUT(handle, idx);
+
+			rc = LIBGPF_OUTPUT(handle, idx)->timestamp(
+				LIBGPF_OUTPUT(handle, idx), tv, whence);
+			if (rc < GGI_OK) {
+				rc = LIBGPF_INPUT(handle, idx)->timestamp(
+					LIBGPF_INPUT(handle, idx),
 					&old_tv, GPF_SEEK_SET | GPF_SEEK_ABS);
-			return rc;
-		}	/* if */
+				return rc;
+			}	/* if */
+		}	/* for */
 
 		/* Then do it
 		 */
@@ -288,17 +336,24 @@ get_seek_end_abs:
 					&LIBGPF_TS_CURRENT(handle),
 					tv);
 			break;
+
 		case GPF_SEEK_ABS:
 			LIBGPF_TS_CURRENT(handle) = *tv;
 			break;
 
 		case GPF_SEEK_LAST:
-			return handle->opio_input->timestamp(handle->opio_input,
+			rc = LIBGPF_INPUT(handle, 0)->timestamp(
+				LIBGPF_INPUT(handle, 0),
 				&LIBGPF_TS_CURRENT(handle),
 				GPF_SEEK_GET | GPF_SEEK_LAST);
+			if (rc < GGI_OK) {
+				return rc;
+			}	/* if */
+
 		case GPF_SEEK_END:
 			LIBGPF_TS_CURRENT(handle) = LIBGPF_TS_TOTAL(handle);
 			break;
+
 		}	/* switch */
 
 		return GGI_OK;
@@ -319,6 +374,7 @@ int gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
 	struct gpf_pipeline_item_t *pipe_tmp;
 	struct timeval transfer_timestamps;
 	struct timeval tmp, sum;
+	int idx;
 
 
 	GPFDPRINT_TRANSFER("gpfTransferNextStreamBlock(%p, %p) called\n",
@@ -368,29 +424,41 @@ int gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
 	tmp = transfer_timestamps;
 	while (LIBGPF_TS_ISSET(&transfer_timestamps)) {
 
-		pipe_tmp = handle->pipe_index;
-		rc = handle->pipe_index->transfernextstreamblock(
-					handle, handle->pipe_index,
-					&tmp);
-		handle->pipe_lasttransfer = pipe_tmp;
+		for_each_handle_pipeline(handle, idx) {
 
-		if (handle->pipe_index == NULL) {
-			gpfStopStream(handle);
-			fprintf(stderr, "%s:%s:%i: transfer stopped!\n",
-				DEBUG_INFO);
-			goto exit;
-		}	/* if */
+			LIBGPF_SKIP_CLOSED_PIPELINE(handle, idx);
 
-		if (rc < 0) {
-			/* error occured */
-			fprintf(stderr, "unexpected conversion error: %i\n",
-				rc);
-			fprintf(stderr, "transfer stopped\n");
-			gpfStopStream(handle);
+			pipe_tmp = LIBGPF_PIPELINE(handle, idx)->pipe_index;
+			rc = LIBGPF_PIPELINE(handle, idx)->pipe_index->transfernextstreamblock(
+				handle, LIBGPF_PIPELINE(handle, idx),
+				LIBGPF_PIPELINE(handle, idx)->pipe_index,
+				&tmp);
+			LIBGPF_PIPELINE(handle, idx)->pipe_lasttransfer
+				 = pipe_tmp;
 
-			handle->pipe_index = handle->pipeline->item_head;
-			goto exit;
-		}	/* if */
+			if (LIBGPF_PIPELINE(handle, idx)->pipe_index == NULL) {
+				gpfStopStream(handle);
+				fprintf(stderr, "%s:%s:%i: transfer stopped!\n",
+					DEBUG_INFO);
+				goto exit;
+			}	/* if */
+
+			if (rc < 0) {
+				/* error occured */
+				fprintf(stderr, "unexpected conversion error: %i\n",
+					rc);
+				fprintf(stderr, "transfer stopped\n");
+				gpfStopStream(handle);
+
+				LIBGPF_PIPELINE(handle, idx)->pipe_index
+					= LIBGPF_PIPELINE(handle, idx)->pipeline->item_head;
+				goto exit;
+			}	/* if */
+		}	/* for */
+
+
+		FIXME("%s:%s:%i: use correct transfer_timestamps value here\n",
+			DEBUG_INFO);
 
 		_gpf_ts_add(&sum, &sum, &tmp);
 		_gpf_ts_sub(&transfer_timestamps,

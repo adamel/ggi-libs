@@ -34,7 +34,9 @@
 
 
 int GPF_<sample>_setup(gpf_handle_t handle,
-		struct gpf_pipeline_item_t *pipe)
+		struct gpf_handle_pipeline_t *hnd_pipeline,
+		struct gpf_pipeline_item_t *pipe,
+		int pipeline_channel)
 {
 	struct <sample>gpf_priv *priv;
 

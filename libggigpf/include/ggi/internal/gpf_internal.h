@@ -48,14 +48,15 @@ int _gpfGetLastArg(const char *fmt, va_list *ap);
 
 
 
+
 /* Internal open/close functions
  */
 
 
-int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
+int _gpfOpenTarget(gpf_handle_t hnd, int *idx, const char *target,
 		const char *argf, va_list ap, int type);
 
-int _gpfCloseTarget(gpf_handle_t hnd, int type);
+int _gpfCloseTarget(gpf_handle_t hnd, int idx, int type);
 
 
 int _gpfOpenProtocol(struct gpf_handle_opio_t *opio,
@@ -70,12 +71,34 @@ int _gpfClosePipe(struct gpf_pipeline_item_t **pipe);
 
 
 
+/* Internal pipeline binding functions
+ */
+
+int _gpfHandlePipelineCreate(gpf_handle_t hnd);
+
+int _gpfHandlePipelineBind(gpf_handle_t hnd, int src_idx, int dst_idx,
+			int pipeline_idx);
+
+
 
 /* handle creation/destruction
  */
 
 gpf_handle_t _gpfNewHandle(void);
 int _gpfDestroyHandle(gpf_handle_t hnd);
+
+
+/* Loops
+ */
+
+#define for_each_handle_pipeline(handle, idx)	\
+	for (idx = 0; idx < handle->num_pipelines; idx++)
+
+#define for_each_handle_input(handle, idx)	\
+	for (idx = 0; idx < handle->num_inputs; idx++)
+
+#define for_each_handle_output(handle, idx)	\
+	for (idx = 0; idx < handle->num_outputs; idx++)
 
 
 #endif	/* _GPF_INTERNAL_INTERNAL_H */

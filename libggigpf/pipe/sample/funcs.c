@@ -29,6 +29,7 @@
 
 
 ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
+				struct gpf_handle_pipeline_t *hnd_pipeline,
 				struct gpf_pipeline_item_t *pipe,
 				struct timeval *transfered_timestamps)
 {
@@ -42,7 +43,11 @@ ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 	ssize_t rc;
 
 
-	pipeline = handle->pipeline;
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(hnd_pipeline != NULL);
+	LIB_ASSERT(pipe != NULL);
+
+	pipeline = hnd->pipeline;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = <sample>_PRIV(pipe);
@@ -51,7 +56,7 @@ ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 	LIB_ASSERT(pipe->prev != NULL);
 
 	/* convert timeval to bytes to transfer */
-	frame_size = pipe->width * pipe->height * ByPP(priv->pf_input.size);
+	frame_size = pipe->width * pipe->height * PF_ByPP(priv->pf_input.size);
 	transfer_size = _gpf_gettransfersize(frame_size, transfered_timestamps);
 
         GET_PIPE_TRANSFERSIZE;
@@ -72,13 +77,13 @@ ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 
 	LIB_ASSERT(PIPE_READBUFSIZE(pipe) >= priv->input_data_size);
 
-	if ((ByPP(priv->pf_input.size) == ByPP(priv->pf_output.size))
-	  || (ByPP(priv->pf_input.size) == sizeof(ggi_color)))
+	if ((PF_ByPP(priv->pf_input.size) == PF_ByPP(priv->pf_output.size))
+	  || (PF_ByPP(priv->pf_input.size) == sizeof(ggi_color)))
 	{
 		write_size = transfer_size;
 	} else {
-		write_size = transfer_size * ByPP(priv->pf_output.size)
-					/ ByPP(priv->pf_input.size);
+		write_size = transfer_size * PF_ByPP(priv->pf_output.size)
+					/ PF_ByPP(priv->pf_input.size);
 	}	/* if */
 
 	rc = _gpf_realloc_writebuf(pipe, write_size);
@@ -105,11 +110,11 @@ ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 	LIB_ASSERT(pipe->writebytes == rc);
 	if (rc > 0) {
 		/* Proceed to next pipe */
-		handle->pipe_index = handle->pipe_index->next;
+		hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->next;
 	}	/* if */
 	if (rc == 0) {
 		/* Get more data from input */
-		handle->pipe_index = handle->pipe_index->prev;
+		hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->prev;
 	}	/* if */
 
 	return rc;

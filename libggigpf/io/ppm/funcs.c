@@ -112,7 +112,7 @@ static int open4output(struct gpf_handle_opio_t *opio,
 
 	priv->width = opio->pipe->width = pipe->prev->width;
 	priv->height = opio->pipe->height = pipe->prev->height;
-	priv->bypp = ByPP(opio->pipe->size);
+	priv->bypp = PF_ByPP(opio->pipe->size);
 
 	switch (priv->bypp) {
 	case 3:
@@ -311,7 +311,7 @@ write:
 
 	priv->width = opio->pipe->width;
 	priv->height = opio->pipe->height;
-	priv->bypp = ByPP(opio->pipe->size);
+	priv->bypp = PF_ByPP(opio->pipe->size);
 
 exit:
 	LIB_ASSERT(rc == GGI_OK);
@@ -530,7 +530,9 @@ static int GPF_PPM_perform_conversion(struct ppmgpf_priv *priv)
 
 
 int GPF_PPM_setup_input(gpf_handle_t handle,
-			struct gpf_pipeline_item_t *pipe)
+			struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipe,
+			int pipeline_channel)
 {
 	int rc;
 	size_t data_size;
@@ -538,9 +540,10 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 
 
 	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipe != NULL);
 
-	priv = PPM_PRIV(handle->opio_input);
+	priv = PPM_PRIV(hnd_pipeline->opio_input);
 
 	LIB_ASSERT(PIPE_READBUF(pipe) == NULL);
 	LIB_ASSERT(PIPE_WRITEBUF(pipe) == NULL);
@@ -562,7 +565,7 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	priv->is_frame_finished = _ppm_input_is_frame_finished;
 	priv->readbytes = 0;
 
-	data_size = pipe->width * pipe->height * ByPP(priv->pf.size);
+	data_size = pipe->width * pipe->height * PF_ByPP(priv->pf.size);
 	LIB_ASSERT(data_size > 0);
 
 	/* set total amount of transfering timestamps */
@@ -605,9 +608,9 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 
 	LIB_ASSERT(priv->width > 0);
 	LIB_ASSERT(priv->height > 0);
-	LIB_ASSERT(ByPP(priv->pf.size) > 0);
+	LIB_ASSERT(PF_ByPP(priv->pf.size) > 0);
 
-	priv->bufsize = priv->width * priv->height * ByPP(priv->pf.size);
+	priv->bufsize = priv->width * priv->height * PF_ByPP(priv->pf.size);
 	priv->buf = calloc(1, priv->bufsize);
 	if (!priv->buf) {
 		priv->bufsize = 0;
@@ -637,15 +640,18 @@ err0:
 
 
 int GPF_PPM_setup_output(gpf_handle_t handle,
-			struct gpf_pipeline_item_t *pipe)
+			struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipe,
+			int pipeline_channel)
 {
 	int rc;
 	struct ppmgpf_priv *priv = NULL;
 
 	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipe != NULL);
 
-	priv = PPM_PRIV(handle->opio_output);
+	priv = PPM_PRIV(hnd_pipeline->opio_output);
 
 	GPFDPRINT("io-ppm (output): setting it up to act as output target\n");
 
@@ -669,7 +675,7 @@ int GPF_PPM_setup_output(gpf_handle_t handle,
 	}	/* if */
 
 
-	rc = open4output(handle->opio_output, pipe, priv);
+	rc = open4output(hnd_pipeline->opio_output, pipe, priv);
 
 
 	return rc;

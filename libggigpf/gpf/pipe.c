@@ -108,3 +108,72 @@ int _gpfClosePipe(struct gpf_pipeline_item_t **pipe)
 	return rc;
 }	/* _gpfClosePipe */
 
+
+
+/* Pipeline Binding functions
+ */
+
+int _gpfHandlePipelineCreate(gpf_handle_t hnd)
+{
+	int idx;
+	struct gpf_handle_pipeline_t *tmp = NULL;
+
+
+	LIB_ASSERT(hnd != NULL);
+
+	tmp = realloc(hnd->pipeline,
+			(hnd->num_pipelines+1) *
+			sizeof(struct gpf_handle_pipeline_t));
+
+	if (tmp == NULL) {
+		/* not enough memory */
+		idx = GGI_ENOMEM;
+	}	/* if */
+
+	hnd->pipeline = tmp;
+	idx = hnd->num_pipelines;
+	hnd->num_pipelines++;
+
+	LIBGPF_PIPELINE(hnd, idx)->opio_input = NULL;
+	LIBGPF_PIPELINE(hnd, idx)->opio_output = NULL;
+
+	LIBGPF_PIPELINE(hnd, idx)->pipeline = NULL;
+	LIBGPF_PIPELINE(hnd, idx)->pipe_index = NULL;
+	LIBGPF_PIPELINE(hnd, idx)->pipe_lasttransfer = NULL;
+
+	return idx;
+}	/* _gpfHandlePipelineCreate */
+
+
+#if 0
+int _gpfHandlePipelineDestroy(gpf_handle_t hnd)
+{
+
+
+}	/* _gpfHandlePipelineDestroy */
+#endif
+
+
+int _gpfHandlePipelineBind(gpf_handle_t hnd, int src_idx, int dst_idx,
+			int pipeline_idx)
+{
+	struct gpf_handle_pipeline_t *hnd_pipeline = NULL;
+
+
+	LIB_ASSERT(hnd != NULL);
+	LIB_ASSERT(src_idx >= 0 && src_idx < hnd->num_inputs);
+	LIB_ASSERT(dst_idx >= 0 && dst_idx < hnd->num_outputs);
+	LIB_ASSERT(pipeline_idx >= 0 && pipeline_idx < hnd->num_pipelines);
+	LIB_ASSERT(LIBGPF_INPUT(hnd, src_idx) != NULL);
+	LIB_ASSERT(LIBGPF_OUTPUT(hnd, dst_idx) != NULL);
+
+
+	hnd_pipeline = LIBGPF_PIPELINE(hnd, pipeline_idx);
+
+	LIB_ASSERT(hnd_pipeline != NULL);
+
+	hnd_pipeline->opio_input = LIBGPF_INPUT(hnd, src_idx);
+	hnd_pipeline->opio_output = LIBGPF_OUTPUT(hnd, dst_idx);
+
+	return GGI_OK;
+}	/* _gpfHandlePipelineBind */

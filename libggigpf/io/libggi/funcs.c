@@ -301,7 +301,9 @@ static int GPF_LIBGGI_perform_conversion(struct libggigpf_priv *priv)
 
 
 int GPF_LIBGGI_setup_input(gpf_handle_t handle,
-			struct gpf_pipeline_item_t *pipe)
+			struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipe,
+			int pipeline_channel)
 {
 	int rc;
 	size_t data_size;
@@ -310,10 +312,11 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 
 
 	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipe != NULL);
 
-	pipeline = handle->pipeline;
-	priv = LIBGGI_PRIV(handle->opio_input);
+	pipeline = hnd_pipeline->pipeline;
+	priv = LIBGGI_PRIV(hnd_pipeline->opio_input);
 
 	GPFDPRINT("io-libggi (input): setting it up to act as input target\n");
 
@@ -334,7 +337,7 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	/* Set up some internal function pointers, if necessary
 	 */
 
-	data_size = pipe->width * pipe->height * ByPP(priv->pf.size);
+	data_size = pipe->width * pipe->height * PF_ByPP(priv->pf.size);
 	LIB_ASSERT(data_size > 0);
 
 	/* set total amount of transfering timestamps */
@@ -385,16 +388,19 @@ err0:
 
 
 int GPF_LIBGGI_setup_output(gpf_handle_t handle,
-			struct gpf_pipeline_item_t *pipe)
+			struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipe,
+			int pipeline_channel)
 {
 	struct libggigpf_priv *priv = NULL;
 	struct gpf_pipeline_t *pipeline = NULL;
 
 	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipe != NULL);
 
-	pipeline = handle->pipeline;
-	priv = LIBGGI_PRIV(handle->opio_output);
+	pipeline = hnd_pipeline->pipeline;
+	priv = LIBGGI_PRIV(hnd_pipeline->opio_output);
 
 	GPFDPRINT("io-libggi (output): setting it up to act as output target\n");
 

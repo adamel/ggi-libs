@@ -382,16 +382,19 @@ static int GPF_<sample>_perform_conversion(struct <sample>gpf_priv *priv)
 
 
 int GPF_<sample>_setup_input(gpf_handle_t handle,
-			struct gpf_pipeline_item_t *pipe)
+			struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipe,
+			int pipeline_channel)
 {
 	int rc;
 	size_t data_size;
 	struct <sample>gpf_priv *priv = NULL;
 
 	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipe != NULL);
 
-	priv = <sample>_PRIV(handle->opio_input);
+	priv = <sample>_PRIV(hnd_pipeline->opio_input);
 
 	LIB_ASSERT(PIPE_READBUF(pipe) == NULL);
 	LIB_ASSERT(PIPE_WRITEBUF(pipe) == NULL);
@@ -472,16 +475,19 @@ err0:
 
 
 int GPF_<sample>_setup_output(gpf_handle_t handle,
-			struct gpf_pipeline_item_t *pipe)
+			struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipe,
+			int pipeline_channel)
 {
 	struct <sample>gpf_priv *priv = NULL;
 	struct gpf_pipeline_t *pipeline = NULL;
 
 	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipe != NULL);
 
-	pipeline = handle->pipeline;
-	priv = <sample>_PRIV(handle->opio_output);
+	pipeline = hnd_pipeline->pipeline;
+	priv = <sample>_PRIV(hnd_pipeline->opio_output);
 
 	GPFDPRINT("io-<sample> (output): setting it up to act as output target\n");
 

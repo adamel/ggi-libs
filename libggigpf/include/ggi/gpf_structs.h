@@ -84,6 +84,13 @@ enum gpf_flags {
 };
 
 
+#if 0
+struct gpf_channel_t {
+
+	/* number of channels */
+	int channels;
+};
+#endif
 
 struct gpf_properties_t {
 	uint32 flags;

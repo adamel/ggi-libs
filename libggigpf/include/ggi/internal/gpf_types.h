@@ -91,6 +91,51 @@ enum gpf_pipe_dataformats_t {
 /* convenient macros
  */
 
+
+/* handle macros */
+
+/* common */
+#define LIBGPF_PIPELINE(hnd, idx)	(&(hnd)->pipeline[idx])
+#define LIBGPF_INPUT(hnd, idx)		((hnd)->opio_input[idx])
+#define LIBGPF_OUTPUT(hnd, idx)		((hnd)->opio_output[idx])
+
+#define LIBGPF_SKIP_CLOSED_INPUT(hnd, idx)	\
+	if (LIBGPF_INPUT(hnd, idx) == NULL) continue
+#define LIBGPF_SKIP_CLOSED_OUTPUT(hnd, idx)	\
+	if (LIBGPF_OUTPUT(hnd, idx) == NULL) continue
+#define LIBGPF_SKIP_CLOSED_PIPELINE(hnd, idx)	\
+	if (LIBGPF_PIPELINE(hnd, idx) == NULL) continue
+
+
+/* properties */
+#define LIBGPF_PROPS(hnd)		((hnd)->props)
+#define LIBGPF_RATIO(hnd)		(LIBGPF_PROPS(hnd).speed_memory_ratio)
+#define LIBGPF_RATE(hnd)		(LIBGPF_PROPS(hnd).transfer_rate)
+
+/* dltype flags */
+#define LIBGPF_FLAGS(hnd)		(LIBGPF_PROPS(hnd).flags)
+
+/* pipe macros */
+#define LIBGPF_PIPE_PRIVATE(pipe)	((pipe)->pipepriv)
+#define LIBGPF_PIPE_DLHANDLE(pipe)	((pipe)->dlhandle)
+
+/* proto macros */
+#define LIBGPF_PROTO_PRIVATE(io)	(LIBGPF_PIPE_PRIVATE((io)->opproto->pipe))
+#define LIBGPF_PROTO_DLHANDLE(io)	(LIBGPF_PIPE_DLHANDLE((io)->opproto->pipe))
+
+/* io macros */
+#define LIBGPF_IO_PRIVATE(io)		(LIBGPF_PIPE_PRIVATE((io)->pipe))
+#define LIBGPF_IO_DLHANDLE(io)		(LIBGPF_PIPE_DLHANDLE((io)->pipe))
+
+#define LIBGPF_IO_MARK_EOS(io)		(io)->opproto->is_eos = 1
+#define LIBGPF_IO_UNMARK_EOS(io)	(io)->opproto->is_eos = 0
+#define LIBGPF_IO_IS_EOS(io)		(io)->opproto->is_eos
+
+#define LIBGPF_IO_ISINPUT(io)		((io)->type & GPF_DLTYPE_INPUT)
+#define LIBGPF_IO_ISOUTPUT(io)		((io)->type & GPF_DLTYPE_OUTPUT)
+
+
+
 /* timestamps */
 #define LIBGPF_TS_ISSET(ts)		((ts)->tv_sec || (ts)->tv_usec)
 #define LIBGPF_TS_CMP(ts1, ts2, cmp)	(((ts1)->tv_sec cmp (ts2)->tv_sec) ||	\
@@ -108,10 +153,10 @@ enum gpf_pipe_dataformats_t {
 #define LIBGPF_TS_CLEAR(ts)		(ts)->tv_sec = (ts)->tv_usec = 0;
 
 
-#define LIBGPF_TS_TRANSFER(handle)	(handle)->pipeline->transfer_timestamps
-#define LIBGPF_TS_CURRENT(handle)	(handle)->pipeline->current_timestamp
-#define LIBGPF_TS_TOTAL(handle)		(handle)->pipeline->total_timestamps
-#define LIBGPF_TS_MARK(handle)		(handle)->pipeline->tv_mark
+#define LIBGPF_TS_TRANSFER(handle)	(handle)->transfer_timestamps
+#define LIBGPF_TS_CURRENT(handle)	(handle)->current_timestamp
+#define LIBGPF_TS_TOTAL(handle)		(handle)->total_timestamps
+#define LIBGPF_TS_MARK(handle)		(handle)->tv_mark
 
 
 
@@ -123,8 +168,8 @@ enum gpf_pipe_dataformats_t {
 #define LIBGPF_PF_YIQ(pf)		LIBGPF_PF_TYPE(pf).yiq
 #define LIBGPF_PF_YCBCR(pf)		LIBGPF_PF_TYPE(pf).ycbcr
 
-#define ByPP(size)			((size) / 8)
-#define LIBGPF_PF_ByPP(pf)		(ByPP(pf->size))
+#define PF_ByPP(size)			((size) / 8)
+#define LIBGPF_PF_ByPP(pf)		(PF_ByPP(pf->size))
 
 
 /* pipeline macros */
@@ -146,7 +191,7 @@ enum gpf_pipe_dataformats_t {
 
 
 #define GET_TARGET_TRANSFERSIZE					\
-	if (PIPE_ISLASTTRANSFER(handle, pipe)) {		\
+	if (PIPE_ISLASTTRANSFER(hnd_pipeline, pipe)) {		\
 		transfer_size = PIPE_READCACHESIZE(pipe);	\
 	} else {						\
 		if (PIPE_WRITEBUFPOS(pipe->prev) >= transfer_size) {	\
@@ -159,14 +204,15 @@ enum gpf_pipe_dataformats_t {
 
 
 #define GET_PIPE_TRANSFERSIZE					\
-	if (PIPE_ISLASTTRANSFER(handle, pipe->prev)) {		\
+	if (PIPE_ISLASTTRANSFER(hnd_pipeline, pipe->prev)) {	\
 		transfer_size = pipe->prev->writebytes		\
 				+ PIPE_READCACHESIZE(pipe);	\
 	} else {						\
 		if (PIPE_READCACHESIZE(pipe) > 0) {		\
 			transfer_size = PIPE_READCACHESIZE(pipe);	\
 		} else {					\
-			handle->pipe_index = handle->pipe_index->prev;	\
+			hnd_pipeline->pipe_index =		\
+				hnd_pipeline->pipe_index->prev;	\
 			return 0;				\
 		}	/* if */				\
 	}	/* if */
@@ -201,41 +247,13 @@ enum gpf_pipe_dataformats_t {
 		(pipe->readbytes - pipe->writebytes)), size);	\
 	PIPE_WRITECACHESIZE(pipe) = size;
 
-#define PIPE_ISLASTTRANSFER(handle, pipe)			\
-	((handle)->pipe_lasttransfer == (pipe))
+#define PIPE_ISLASTTRANSFER(hnd_pipeline, pipe)			\
+	((hnd_pipeline)->pipe_lasttransfer == (pipe))
 
-#define PIPELINEITEM_MARK(pipe, chain)	pipe->mark[PIPELINEITEM_FITS][chain]
-#define PIPELINEITEM_STRMARK(pipe, chain)	pipe->mark[PIPELINEITEM_FINDSTRING][chain]
+#define PIPELINEITEM_MARK(pipe, chain)		\
+	pipe->mark[PIPELINEITEM_FITS][chain]
+#define PIPELINEITEM_STRMARK(pipe, chain)	\
+	pipe->mark[PIPELINEITEM_FINDSTRING][chain]
 
-
-
-/* handle macros */
-
-/* properties */
-#define LIBGPF_PROPS(hnd)		((hnd)->props)
-#define LIBGPF_RATIO(hnd)		(LIBGPF_PROPS(hnd).speed_memory_ratio)
-#define LIBGPF_RATE(hnd)		(LIBGPF_PROPS(hnd).transfer_rate)
-
-/* dltype flags */
-#define LIBGPF_FLAGS(hnd)		(LIBGPF_PROPS(hnd).flags)
-
-/* pipe macros */
-#define LIBGPF_PIPE_PRIVATE(pipe)	((pipe)->pipepriv)
-#define LIBGPF_PIPE_DLHANDLE(pipe)	((pipe)->dlhandle)
-
-/* proto macros */
-#define LIBGPF_PROTO_PRIVATE(io)	(LIBGPF_PIPE_PRIVATE((io)->opproto->pipe))
-#define LIBGPF_PROTO_DLHANDLE(io)	(LIBGPF_PIPE_DLHANDLE((io)->opproto->pipe))
-
-/* io macros */
-#define LIBGPF_IO_PRIVATE(io)		(LIBGPF_PIPE_PRIVATE((io)->pipe))
-#define LIBGPF_IO_DLHANDLE(io)		(LIBGPF_PIPE_DLHANDLE((io)->pipe))
-
-#define LIBGPF_IO_MARK_EOS(io)		(io)->opproto->is_eos = 1
-#define LIBGPF_IO_UNMARK_EOS(io)	(io)->opproto->is_eos = 0
-#define LIBGPF_IO_IS_EOS(io)		(io)->opproto->is_eos
-
-#define LIBGPF_IO_ISINPUT(io)		((io)->type & GPF_DLTYPE_INPUT)
-#define LIBGPF_IO_ISOUTPUT(io)		((io)->type & GPF_DLTYPE_OUTPUT)
 
 #endif	/* _GPF_INTERNAL_TYPES_H */

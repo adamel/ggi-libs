@@ -28,9 +28,11 @@
 #include "ppm_gpf.h"
 
 
-int GPF_PPM_transfernextstreamblock_input(gpf_handle_t handle,
-					struct gpf_pipeline_item_t *pipe,
-					struct timeval *transfered_timestamps)
+int GPF_PPM_transfernextstreamblock_input(
+			gpf_handle_t handle,
+			struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipe,
+			struct timeval *transfered_timestamps)
 {
 	ssize_t rc;
 	size_t transfer_size;
@@ -46,8 +48,8 @@ int GPF_PPM_transfernextstreamblock_input(gpf_handle_t handle,
 	GPFDPRINT_TRANSFER("io-ppm (input): used in handle %p, pipe: %p\n",
 			handle, pipe);
 
-	pipeline = handle->pipeline;
-	opio = handle->opio_input;
+	pipeline = hnd_pipeline->pipeline;
+	opio = hnd_pipeline->opio_input;
 	priv = PPM_PRIV(opio);
 
 	LIB_ASSERT(PIPE_READBUF(pipe) != NULL);
@@ -91,7 +93,7 @@ int GPF_PPM_transfernextstreamblock_input(gpf_handle_t handle,
 			transfer_size - PIPE_READCACHESIZE(pipe));
 	if ((rc == 0) && (PIPE_READCACHESIZE(pipe) == 0)) {
 		GPFDPRINT_TRANSFER("io-ppm (input): There's no more data to read\n");
-		handle->pipe_index = NULL;
+		hnd_pipeline->pipe_index = NULL;
 		goto exit;
 	}	/* if */
 	if (rc < 0) {
@@ -129,7 +131,7 @@ int GPF_PPM_transfernextstreamblock_input(gpf_handle_t handle,
 	}	/* if */
 	PIPE_READBUFPOS(pipe) = 0;
 
-	handle->pipe_index = handle->pipe_index->next;
+	hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->next;
 
 exit:
 	pipe->buf_conv = NULL;
@@ -140,9 +142,11 @@ exit:
 
 
 
-int GPF_PPM_transfernextstreamblock_output(gpf_handle_t handle,
-					struct gpf_pipeline_item_t *pipe,
-					struct timeval *transfered_timestamps)
+int GPF_PPM_transfernextstreamblock_output(
+			gpf_handle_t handle,
+			struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipe,
+			struct timeval *transfered_timestamps)
 {
 	ssize_t rc;
 	size_t tmp_size;
@@ -153,13 +157,14 @@ int GPF_PPM_transfernextstreamblock_output(gpf_handle_t handle,
 	struct ppmgpf_priv *priv = NULL;
 
 	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipe != NULL);
 
 	GPFDPRINT_TRANSFER("io-ppm (output): uses handle: %p, pipe: %p\n",
 			handle, pipe);
 
-	pipeline = handle->pipeline;
-	opio = handle->opio_output;
+	pipeline = hnd_pipeline->pipeline;
+	opio = hnd_pipeline->opio_output;
 	priv = PPM_PRIV(opio);
 
 	LIB_ASSERT(PIPE_READBUF(pipe) != NULL);
@@ -237,7 +242,7 @@ int GPF_PPM_transfernextstreamblock_output(gpf_handle_t handle,
 	}	/* if */
 
 	if (PIPE_WRITEBUFPOS(pipe->prev) <= pipe->writebytes) {
-		handle->pipe_index = handle->pipe_index->prev;
+		hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->prev;
 		pipe->readbytes = pipe->writebytes = 0;
 	}	/* if */
 

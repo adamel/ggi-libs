@@ -28,9 +28,11 @@
 #include "<sample>_gpf.h"
 
 
-ssize_t GPF_<sample>_transfernextstreamblock_input(gpf_handle_t handle,
-					struct gpf_pipeline_item_t *pipe,
-					struct timeval *transfered_timestamps)
+ssize_t GPF_<sample>_transfernextstreamblock_input(
+				gpf_handle_t handle,
+				struct gpf_handle_pipeline_t *hnd_pipeline,
+				struct gpf_pipeline_item_t *pipe,
+				struct timeval *transfered_timestamps)
 {
 	ssize_t rc;
 	size_t transfer_size;
@@ -40,13 +42,14 @@ ssize_t GPF_<sample>_transfernextstreamblock_input(gpf_handle_t handle,
 	struct <sample>gpf_priv *priv = NULL;
 
 	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipe != NULL);
 
 	GPFDPRINT_TRANSFER("io-<sample> (input): used in handle: %p, pipe: %p\n",
 			handle, pipe);
 
-	pipeline = handle->pipeline;
-	opio = handle->opio_input;
+	pipeline = hnd_pipeline->pipeline;
+	opio = hnd_pipeline->opio_input;
 	priv = <sample>_PRIV(opio);
 
 	LIB_ASSERT(PIPE_READBUF(pipe) != NULL);
@@ -80,7 +83,7 @@ ssize_t GPF_<sample>_transfernextstreamblock_input(gpf_handle_t handle,
 	rc = opio->read(opio, (PIPE_READBUF(pipe) + PIPE_READCACHESIZE(pipe)),
 			transfer_size - PIPE_READCACHESIZE(pipe));
 	if ((rc == 0) && (PIPE_READCACHESIZE(pipe) == 0)) {
-		handle->pipe_index = NULL;
+		hnd_pipeline->pipe_index = NULL;
 		goto exit;
 	}	/* if */
 	if (rc < 0) {
@@ -111,7 +114,7 @@ ssize_t GPF_<sample>_transfernextstreamblock_input(gpf_handle_t handle,
 	}	/* if */
 	PIPE_READBUFPOS(pipe) = 0;
 
-	handle->pipe_index = handle->pipe_index->next;
+	hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->next;
 
 exit:
 	pipe->buf_conv = NULL;
@@ -122,9 +125,11 @@ exit:
 
 
 
-ssize_t GPF_<sample>_transfernextstreamblock_output(gpf_handle_t handle,
-					struct gpf_pipeline_item_t *pipe,
-					struct timeval *transfered_timestamps)
+ssize_t GPF_<sample>_transfernextstreamblock_output(
+				gpf_handle_t handle,
+				struct gpf_handle_pipeline_t *hnd_pipeline,
+				struct gpf_pipeline_item_t *pipe,
+				struct timeval *transfered_timestamps)
 {
 	ssize_t rc;
 	size_t tmp_size;
@@ -135,13 +140,14 @@ ssize_t GPF_<sample>_transfernextstreamblock_output(gpf_handle_t handle,
 	struct <sample>gpf_priv *priv = NULL;
 
 	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipe != NULL);
 
 	GPFDPRINT_TRANSFER("io-libggi (output): used in handle: %p, pipe: %p\n",
 			handle, pipe);
 
-	pipeline = handle->pipeline;
-	opio = handle->opio_output;
+	pipeline = hnd_pipeline->pipeline;
+	opio = hnd_pipeline->opio_output;
 	priv = <sample>_PRIV(opio);
 
 	LIB_ASSERT(PIPE_READBUF(pipe) != NULL);
@@ -215,7 +221,7 @@ ssize_t GPF_<sample>_transfernextstreamblock_output(gpf_handle_t handle,
 	}	/* if */
 
 	if (PIPE_WRITEBUFPOS(pipe->prev) <= pipe->writebytes) {
-		handle->pipe_index = handle->pipe_index->prev;
+		hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->prev;
 		pipe->readbytes = pipe->writebytes = 0;
 	}	/* if */
 

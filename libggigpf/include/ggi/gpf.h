@@ -96,8 +96,10 @@ typedef struct gpf_handle *gpf_handle_t;
 gpf_handle_t gpfOpen(const char *input, const char *inputargf,
 		     const char *output, const char *outputargf, ...);
 
-int gpfOpenInput(gpf_handle_t *handle, const char *input, const char *argf, ...);
-int gpfOpenOutput(gpf_handle_t *handle, const char *output, const char *argf, ...);
+int gpfOpenInput(gpf_handle_t *handle, int *idx, const char *input,
+		const char *argf, ...);
+int gpfOpenOutput(gpf_handle_t *handle, int *idx, const char *output,
+		const char *argf, ...);
 
 
 /* Sets up the pipeline. It fails, when no pipeline couldn't be set up.
@@ -110,8 +112,8 @@ int gpfPipelineSetup(gpf_handle_t handle);
  */
 int gpfClose (gpf_handle_t handle);
 
-int gpfCloseInput(gpf_handle_t handle);
-int gpfCloseOutput(gpf_handle_t handle);
+int gpfCloseInput(gpf_handle_t handle, int idx);
+int gpfCloseOutput(gpf_handle_t handle, int idx);
 
 
 #define GPF_DLTYPE_INPUT	0x01

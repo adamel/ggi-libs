@@ -47,6 +47,8 @@ int _gpf_realloc_writebuf(struct gpf_pipeline_item_t *pipe, size_t siz);
 int _gpf_free_writebuf(struct gpf_pipeline_item_t *pipe);
 
 
+
+
 /* timestamp helpers
  */
 
@@ -75,7 +77,6 @@ int _gpf_ts_limit(struct timeval *result, const struct timeval *ts,
 		const struct timeval *maxlimit);
 
 int _gpf_ts_seekend_is_known(const struct timeval *seekend);
-
 
 
 #endif	/* _GPF_INTERNAL_HELPERS_H */

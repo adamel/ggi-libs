@@ -192,7 +192,7 @@ void gpfPanic(const char *format,...)
 
 /* Opens a handle.
  */
-static int vgpfOpenInput(gpf_handle_t *handle, const char *input,
+static int vgpfOpenInput(gpf_handle_t *handle, int *idx, const char *input,
 			const char *argf, va_list ap)
 {
 	gpf_handle_t hnd;
@@ -233,7 +233,7 @@ static int vgpfOpenInput(gpf_handle_t *handle, const char *input,
 	}	/* if */
 
 	/* Try the target.. */
-	rc = _gpfOpenTarget(hnd, input, argf, ap, GPF_DLTYPE_INPUT);
+	rc = _gpfOpenTarget(hnd, idx, input, argf, ap, GPF_DLTYPE_INPUT);
 	if (rc != GGI_OK) {
 		GPFDPRINT_CORE("%s:%s:%i: _gpfOpenTarget failed opening "
 				" the input target (error code: %i)\n",
@@ -281,21 +281,29 @@ err0:
 	return rc;
 }	/* vgpfOpenInput */
 
-int gpfOpenInput(gpf_handle_t *handle, const char *input,
+
+int gpfOpenInput(gpf_handle_t *handle, int *idx, const char *input,
 		const char *argf, ...)
 {
 	int rc;
 	va_list ap;
 
+	if (handle == NULL) {
+		/* we require that two targets are already
+		 * opened by gpfOpen()
+		 */
+		return GGI_ENOMATCH;
+	}	/* if */
+
 	va_start(ap, argf);
-	rc = vgpfOpenInput(handle, input, argf, ap);
+	rc = vgpfOpenInput(handle, idx, input, argf, ap);
 	va_end(ap);
 
 	return rc;
 }	/* gpfOpenInput */
 
 
-static int vgpfOpenOutput(gpf_handle_t *handle, const char *output,
+static int vgpfOpenOutput(gpf_handle_t *handle, int *idx, const char *output,
 			 const char *argf, va_list ap)
 {
 	gpf_handle_t hnd;
@@ -335,7 +343,7 @@ static int vgpfOpenOutput(gpf_handle_t *handle, const char *output,
 	}	/* if */
 
 	/* Try the target.. */
-	rc = _gpfOpenTarget(hnd, output, argf, ap, GPF_DLTYPE_OUTPUT);
+	rc = _gpfOpenTarget(hnd, idx, output, argf, ap, GPF_DLTYPE_OUTPUT);
 	if (rc != GGI_OK) {
 		GPFDPRINT_CORE("%s:%s:%i: _gpfOpenTarget failed opening "
 				" the output target (error code: %i)\n",
@@ -382,14 +390,21 @@ err0:
 }	/* vgpfOpenOutput */
 
 
-int gpfOpenOutput(gpf_handle_t *handle, const char *output,
+int gpfOpenOutput(gpf_handle_t *handle, int *idx, const char *output,
 		const char *argf, ...)
 {
 	int rc;
 	va_list ap;
 
+	if (handle == NULL) {
+		/* we require that two targets are already
+		 * opened by gpfOpen()
+		 */
+		return GGI_ENOMATCH;
+	}	/* if */
+
 	va_start(ap, argf);
-	rc = vgpfOpenOutput(handle, output, argf, ap);
+	rc = vgpfOpenOutput(handle, idx, output, argf, ap);
 	va_end(ap);
 
 	return rc;
@@ -406,35 +421,51 @@ gpf_handle_t gpfOpen(const char *input, const char *inputargf,
 	gpf_handle_t hnd = NULL;
 	int rc;
 
+	int idx1, idx2;
+	int pipeline_idx;
+
 
 	GPFDPRINT_CORE("gpfOpen(%s, %s, %s, %s) called\n",
 			input, inputargf, output, outputargf);
 
 	va_start(ap, outputargf);
 
-	rc = vgpfOpenInput(&hnd, input, inputargf, ap);
+	rc = vgpfOpenInput(&hnd, &idx1, input, inputargf, ap);
 	if (rc != GGI_OK) {
 		goto err0;
 	}	/* if */
 
+	LIB_ASSERT(idx1 == 0);
+
 	_gpfGetLastArg(inputargf, &ap);
 
-	rc = vgpfOpenOutput(&hnd, output, outputargf, ap);
+	rc = vgpfOpenOutput(&hnd, &idx2, output, outputargf, ap);
 	if (rc != GGI_OK) {
 		goto err1;
 	}	/* if */
-	
+
+	LIB_ASSERT(idx2 == 0);
+
 	va_end(ap);
 
+	pipeline_idx = _gpfHandlePipelineCreate(hnd);
+	if (pipeline_idx < 0) {
+		/* not enough memory */
+		goto err2;
+	}	/* if */
+
+	_gpfHandlePipelineBind(hnd, idx1, idx2, pipeline_idx);
 
 	GPFDPRINT_CORE("gpfOpen: returning %p\n", hnd);
 
 	return hnd;
 
-err1:
-	rc = _gpfCloseTarget(hnd, GPF_DLTYPE_INPUT);
+err2:
+	rc = _gpfCloseTarget(hnd, idx2, GPF_DLTYPE_OUTPUT);
 	LIB_ASSERT(rc == GGI_OK);
-
+err1:
+	rc = _gpfCloseTarget(hnd, idx1, GPF_DLTYPE_INPUT);
+	LIB_ASSERT(rc == GGI_OK);
 err0:
 	GPFDPRINT_CORE("gpfOpen: failure\n");
 	return NULL;
@@ -444,7 +475,7 @@ err0:
 
 
 
-int gpfCloseInput(gpf_handle_t handle)
+int gpfCloseInput(gpf_handle_t handle, int idx)
 {
 	int rc;
 
@@ -454,8 +485,8 @@ int gpfCloseInput(gpf_handle_t handle)
 		goto exit;
 	}	/* if */
 
-	rc =_gpfCloseTarget(handle, GPF_DLTYPE_INPUT);
-        LIB_ASSERT(rc == GGI_OK);
+	rc =_gpfCloseTarget(handle, idx, GPF_DLTYPE_INPUT);
+	LIB_ASSERT(rc == GGI_OK);
 
 	if (!gpfIsOpened(handle, GPF_DLTYPE_OUTPUT)) {
 		rc = gpfClose(handle);
@@ -467,7 +498,7 @@ exit:
 }	/* gpfCloseInput */
 
 
-int gpfCloseOutput(gpf_handle_t handle)
+int gpfCloseOutput(gpf_handle_t handle, int idx)
 {
 	int rc;
 
@@ -477,7 +508,7 @@ int gpfCloseOutput(gpf_handle_t handle)
 		goto exit;
 	}	/* if */
 
-        rc = _gpfCloseTarget(handle, GPF_DLTYPE_OUTPUT);
+        rc = _gpfCloseTarget(handle, idx, GPF_DLTYPE_OUTPUT);
         LIB_ASSERT(rc == GGI_OK);
 
 	if (!gpfIsOpened(handle, GPF_DLTYPE_INPUT)) {

@@ -50,33 +50,33 @@ static ssize_t _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 	conv_bytes = buf_size;
 	while (conv_bytes > 0) {
 		readbytes = pipeline->read(pipe,
-					ByPP(priv->pf_input.size),
+					PF_ByPP(priv->pf_input.size),
 					buf_size);
 		if (readbytes == 0) break;	/* ready ? */
 
-		if (readbytes < ByPP(priv->pf_input.size)) {
+		if (readbytes < PF_ByPP(priv->pf_input.size)) {
 			GPFDPRINT_TRANSFER("pipe-rgba: (after reading) read position at %i, "
 					"write position at %i, cache %i byte(s)\n",
 				PIPE_READBUFPOS(pipe), PIPE_WRITEBUFPOS(pipe), conv_bytes);
 			PIPE_READCACHEDATA(pipe, conv_bytes);
 			goto exit;
 		}	/* if */
-		LIB_ASSERT(readbytes == ByPP(priv->pf_input.size));
+		LIB_ASSERT(readbytes == PF_ByPP(priv->pf_input.size));
 
 		pipe->readbytes += readbytes;
 
 		priv->dounmap(priv, pipe->buf_conv,
-				ByPP(priv->pf_input.size),
+				PF_ByPP(priv->pf_input.size),
 				pipe->buf_conv_size);
 
 		priv->domap(priv, pipe->buf_conv,
 				pipe->buf_conv_size,
-				ByPP(priv->pf_output.size));
+				PF_ByPP(priv->pf_output.size));
 
 		writebytes = pipeline->write(pipe,
-				ByPP(priv->pf_output.size),
+				PF_ByPP(priv->pf_output.size),
 				PIPE_WRITEBUFSIZE(pipe));
-		if (writebytes < ByPP(priv->pf_output.size)) {
+		if (writebytes < PF_ByPP(priv->pf_output.size)) {
 			GPFDPRINT_TRANSFER("pipe-rgba: (after reading) read position at %i, "
 					"write position at %i, cache %i byte(s)\n",
 				PIPE_READBUFPOS(pipe), PIPE_WRITEBUFPOS(pipe), conv_bytes);
@@ -84,7 +84,7 @@ static ssize_t _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 			goto exit;
 		}	/* if */
 
-		LIB_ASSERT(writebytes == ByPP(priv->pf_output.size));
+		LIB_ASSERT(writebytes == PF_ByPP(priv->pf_output.size));
 
 		pipe->writebytes += readbytes;
 		conv_bytes -= readbytes;
@@ -439,7 +439,9 @@ static int calc_nbits(ggi_pixel mask)
 
 
 int GPF_RGBA_setup(gpf_handle_t handle,
-		struct gpf_pipeline_item_t *pipe)
+		struct gpf_handle_pipeline_t *hnd_pipeline,
+		struct gpf_pipeline_item_t *pipe,
+		int pipeline_channel)
 {
 	struct rgbagpf_priv *priv;
 	color_greypriv *col_greypriv;

@@ -31,6 +31,7 @@
 
 /* Forward declaration */
 struct gpf_handle_opio_t;
+struct gpf_handle_pipeline_t;
 
 
 #define HAVE_STRUCT_GPF
@@ -107,8 +108,9 @@ struct gpf_handle_opproto_t {
 
 /* communication with the conversion module */
 typedef int (GPFpipe_TransferNextStreamBlock)(gpf_handle_t handle,
-					struct gpf_pipeline_item_t *pipe,
-					struct timeval *transfered_timestamps);
+				struct gpf_handle_pipeline_t *hnd_pipeline,
+				struct gpf_pipeline_item_t *pipe,
+				struct timeval *transfered_timestamps);
 
 
 typedef int (GPFpipe_getinfolist)(struct gpf_pipeline_item_t *pipe);
@@ -116,7 +118,9 @@ typedef int (GPFpipe_getformat)(struct gpf_pipeline_item_t *pipe,
 				struct gpf_pipeline_item_t *from_pipe,
 				int chain);
 typedef int (GPFpipe_setup)(gpf_handle_t handle,
-				struct gpf_pipeline_item_t *pipe);
+				struct gpf_handle_pipeline_t *hnd_pipeline,
+				struct gpf_pipeline_item_t *pipe,
+				int pipeline_channel);
 
 
 #define PIPELINEITEM_FITS		0
@@ -209,23 +213,7 @@ struct gpf_pipeline_t {
 
 	GPFpipe_read		*read;
 	GPFpipe_write		*write;
-
-	/* how much to timestamps to transfer */
-	struct timeval transfer_timestamps;
-
-	/* tranfer state */
-	struct timeval current_timestamp;
-
-	/* only to be filled out by the input target */
-	struct timeval total_timestamps;
-
-	/* helper variable to determine how long the application
-	 * break the transfer. This is used to eventually skip
-	 * some timestamps then.
-	 */
-	struct timeval tv_mark;
 };
-
 
 
 
@@ -294,6 +282,17 @@ struct gpf_handle_opio_t {
 };
 
 
+struct gpf_handle_pipeline_t {
+
+	struct gpf_handle_opio_t *opio_input;
+	struct gpf_handle_opio_t *opio_output;
+
+	struct gpf_pipeline_t *pipeline;
+	struct gpf_pipeline_item_t *pipe_index;
+	struct gpf_pipeline_item_t *pipe_lasttransfer;
+};
+
+
 
 #define GPF_VERSION_HANDLE		GPF_VERSION_MK(1)
 struct gpf_handle {
@@ -302,17 +301,36 @@ struct gpf_handle {
 	void		*mutex;		/* Lock when changing.. */
 	gpf_handle_t	next;		/* Next one in the list... */
 
+
 	struct gpf_properties_t props;
 
 	/* true, when started, false, when stopped */
 	int started;
 
-	struct gpf_handle_opio_t *opio_input;
-	struct gpf_handle_opio_t *opio_output;
+	int num_inputs;
+	int num_outputs;
 
-	struct gpf_pipeline_t *pipeline;
-	struct gpf_pipeline_item_t *pipe_index;
-	struct gpf_pipeline_item_t *pipe_lasttransfer;
+	struct gpf_handle_opio_t **opio_input;
+	struct gpf_handle_opio_t **opio_output;
+
+	int num_pipelines;
+	struct gpf_handle_pipeline_t *pipeline;
+
+
+	/* how much to timestamps to transfer */
+	struct timeval transfer_timestamps;
+
+	/* tranfer state */
+	struct timeval current_timestamp;
+
+	/* only to be filled out by the input target */
+	struct timeval total_timestamps;
+
+	/* helper variable to determine how long the application
+	 * break the transfer. This is used to eventually skip
+	 * some timestamps then.
+	 */
+	struct timeval tv_mark;
 };
 
 

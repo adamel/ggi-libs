@@ -1459,8 +1459,9 @@ err0:
 }	/* _gpfPipelineClone */
 
 
-struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
-					struct gpf_pipeline_t *head)
+struct gpf_pipeline_t *_gpfPipelineFind(
+				struct gpf_handle_pipeline_t *hnd_pipeline,
+				struct gpf_pipeline_t *head)
 {
 	int rc;
 	int found;
@@ -1473,7 +1474,7 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 	struct gpf_pipeline_item_t *pipe = NULL;
 
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(hnd_pipeline != NULL);
 
 	if (head == NULL) {
 		GPFDPRINT_PIPEMGR("Try to build the first pipeline\n");
@@ -1492,7 +1493,8 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 		 * it can offer as its "output".
 		 */
 
-		rc = handle->opio_input->pipe_getinfolist(handle->opio_input);
+		rc = hnd_pipeline->opio_input->pipe_getinfolist(
+						hnd_pipeline->opio_input);
 		LIB_ASSERT(rc == GGI_OK);
 		if (rc != GGI_OK) {
 			goto err1;
@@ -1503,19 +1505,20 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 		 * it can handle as its "input".
 		 */
 
-		rc = handle->opio_output->pipe_getinfolist(handle->opio_output);
+		rc = hnd_pipeline->opio_output->pipe_getinfolist(
+						hnd_pipeline->opio_output);
 		LIB_ASSERT(rc == GGI_OK);
 		if (rc != GGI_OK) {
 			goto err1;
 		}	/* if */
 
-		source = _gpfPipelineItemClone(handle->opio_input->pipe);
+		source = _gpfPipelineItemClone(hnd_pipeline->opio_input->pipe);
 		if (!source) {
 			rc = GGI_ENOMEM;
 			goto err2;
 		}	/* if */
 
-		sink = _gpfPipelineItemClone(handle->opio_output->pipe);
+		sink = _gpfPipelineItemClone(hnd_pipeline->opio_output->pipe);
 		if (!sink) {
 			rc = GGI_ENOMEM;
 			goto err3;
@@ -1636,16 +1639,17 @@ err0:
 
 
 
-struct gpf_pipeline_t *_gpfPipelineFindOptimal(gpf_handle_t handle)
+struct gpf_pipeline_t *_gpfPipelineFindOptimal(gpf_handle_t handle,
+				struct gpf_handle_pipeline_t *hnd_pipeline)
 {
 	int rc;
 	struct gpf_pipeline_t *head = NULL;
 	struct gpf_pipeline_t *pipeline = NULL;
 
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(hnd_pipeline != NULL);
 
-	head = _gpfPipelineFind(handle, NULL);
+	head = _gpfPipelineFind(hnd_pipeline, NULL);
 	if (head == NULL) {
 		GPFDPRINT_PIPEMGR("no pipeline found! Transfer impossible!\n");
 		/* very bad: absolutely no pipeline found
@@ -1655,7 +1659,7 @@ struct gpf_pipeline_t *_gpfPipelineFindOptimal(gpf_handle_t handle)
 	}	/* if */
 
 	do {
-		pipeline = _gpfPipelineFind(handle, head);
+		pipeline = _gpfPipelineFind(hnd_pipeline, head);
 		if (pipeline != NULL) {
 			LIB_ASSERT(pipeline->next == NULL);
 			_gpfPipelineAppend(head, pipeline);
@@ -1692,11 +1696,13 @@ struct gpf_pipeline_t *_gpfPipelineFindOptimal(gpf_handle_t handle)
 int gpfPipelineSetup(gpf_handle_t handle)
 {
 	int rc = GGI_OK;
+	struct gpf_handle_pipeline_t *hnd_pipeline = NULL;
 	struct gpf_pipeline_t *pipeline = NULL;
 	struct gpf_pipeline_item_t *index = NULL;
+	int idx;
 
 	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(handle->pipeline == NULL);
+	LIB_ASSERT(handle->pipeline != NULL);
 
 	if ((handle->opio_output == NULL)
 	   || (handle->opio_input == NULL))
@@ -1705,36 +1711,55 @@ int gpfPipelineSetup(gpf_handle_t handle)
 		goto err0;
 	}	/* if */
 
-	pipeline = _gpfPipelineFindOptimal(handle);
-	if (!pipeline) {
-		rc = GGI_ENOMATCH;
-		goto err0;
-	}	/* if */
+	for_each_handle_pipeline(handle, idx) {
 
-	LIB_ASSERT(pipeline != NULL);
-	LIB_ASSERT(handle->pipeline == NULL);
+		hnd_pipeline = LIBGPF_PIPELINE(handle, idx);
 
-	pipeline->read = _gpfPipelineItemRead;
-	pipeline->write = _gpfPipelineItemWrite;
-
-	handle->pipeline = pipeline;
-	handle->pipe_index = handle->pipeline->item_head;
-
-	GPFDPRINT_PIPEMGR("initalize pipeline\n");
-	for_each_pipeline_item(pipeline, index) {
-		rc = index->setup(handle, index);
-		if (rc < 0) {
+		if ((hnd_pipeline->opio_output == NULL)
+		   || (hnd_pipeline->opio_input == NULL))
+		{
+			GPFDPRINT_PIPEMGR("pipeline %i incorrectly prepared\n",
+					idx);
+			rc = GGI_ENOMATCH;
 			goto err1;
 		}	/* if */
 
-		_gpfInfoListDestroy(&index->input_head);
-		_gpfInfoListDestroy(&index->output_head);
+		pipeline = _gpfPipelineFindOptimal(handle, hnd_pipeline);
+		if (!pipeline) {
+			rc = GGI_ENOMATCH;
+			goto err1;
+		}	/* if */
 
-		_gpfInfoListClearMarkPos(index, PIPELINEITEM_FITS, INFOLIST_INPUT);
-		_gpfInfoListClearMarkPos(index, PIPELINEITEM_FITS, INFOLIST_OUTPUT);
-		_gpfInfoListClearMarkPos(index, PIPELINEITEM_FINDSTRING, INFOLIST_INPUT);
-		_gpfInfoListClearMarkPos(index, PIPELINEITEM_FINDSTRING, INFOLIST_OUTPUT);
+		LIB_ASSERT(pipeline != NULL);
+		LIB_ASSERT(hnd_pipeline->pipeline == NULL);
+
+		pipeline->read = _gpfPipelineItemRead;
+		pipeline->write = _gpfPipelineItemWrite;
+
+		hnd_pipeline->pipeline = pipeline;
+		hnd_pipeline->pipe_index = hnd_pipeline->pipeline->item_head;
+
+		GPFDPRINT_PIPEMGR("initalize pipeline\n");
+		for_each_pipeline_item(pipeline, index) {
+			rc = index->setup(handle, hnd_pipeline, index, idx);
+			if (rc < 0) {
+				goto err2;
+			}	/* if */
+
+			_gpfInfoListDestroy(&index->input_head);
+			_gpfInfoListDestroy(&index->output_head);
+
+			_gpfInfoListClearMarkPos(index,
+				PIPELINEITEM_FITS, INFOLIST_INPUT);
+			_gpfInfoListClearMarkPos(index,
+				PIPELINEITEM_FITS, INFOLIST_OUTPUT);
+			_gpfInfoListClearMarkPos(index,
+				PIPELINEITEM_FINDSTRING, INFOLIST_INPUT);
+			_gpfInfoListClearMarkPos(index,
+				PIPELINEITEM_FINDSTRING, INFOLIST_OUTPUT);
+		}	/* for */
 	}	/* for */
+
 
 	LIB_ASSERT(LIBGPF_TS_ISSET(&LIBGPF_TS_TOTAL(handle)));
 
@@ -1745,8 +1770,10 @@ int gpfPipelineSetup(gpf_handle_t handle)
 
 	return GGI_OK;
 
-err1:
+err2:
 	_gpfPipelineDestroy(&pipeline, NULL);
+err1:
+	_gpfPipelineShutdown(handle);
 err0:
 	return rc;
 }	/* gpfPipelineSetup */
@@ -1754,12 +1781,22 @@ err0:
 
 int _gpfPipelineShutdown(gpf_handle_t handle)
 {
-	int rc;
+	int rc = GGI_OK;
+	int idx;
+	struct gpf_handle_pipeline_t *hnd_pipeline = NULL;
+
 	LIB_ASSERT(handle != NULL);
 
-	rc = _gpfPipelineDestroy(&(handle->pipeline), NULL);
-	LIB_ASSERT(rc == GGI_OK);
-	LIB_ASSERT(handle->pipeline == NULL);
+	for_each_handle_pipeline(handle, idx) {
+
+		LIBGPF_SKIP_CLOSED_PIPELINE(handle, idx);
+
+		hnd_pipeline = LIBGPF_PIPELINE(handle, idx);
+		rc = _gpfPipelineDestroy(&(hnd_pipeline->pipeline), NULL);
+
+		LIB_ASSERT(rc == GGI_OK);
+		LIB_ASSERT(handle->pipeline == NULL);
+	}	/* for */
 
 	GPFDPRINT_PIPEMGR("%s:%s:%i: pipeline management shutdown finished\n",
 			DEBUG_INFO);

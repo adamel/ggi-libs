@@ -137,7 +137,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		read_buf = (char *)malloc(size);
 		if (!read_buf) return GGI_ENOMEM;
 
-		size /= ByPP(priv->pf.size);
+		size /= PF_ByPP(priv->pf.size);
 
 		base_buf = (char *)read_buf;
 	} else {
@@ -456,14 +456,14 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 
 	}	/* switch */
 
-	rc = (size_bypp_total - size_bypp) * ByPP(priv->pf.size);
+	rc = (size_bypp_total - size_bypp) * PF_ByPP(priv->pf.size);
 	GPFDPRINT_PROTO("%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 
 	if (priv->doconv) {
 		size_t size_bypp, conv_size;
 
 		read_buf = base_buf;
-		size_bypp = ByPP(priv->pf.size);
+		size_bypp = PF_ByPP(priv->pf.size);
 		conv_size = size_bypp_total;
 
 		GPFDPRINT_PROTO("%s:%s:%i: priv->pf.size: %i, size_bypp: %i\n",
@@ -516,7 +516,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 		base_buf = (char *)write_buf;
 
-		size_bypp = ByPP(priv->pf.size);
+		size_bypp = PF_ByPP(priv->pf.size);
 		conv_size = size_bypp_total;
 
 		GPFDPRINT_PROTO("%s:%s:%i: priv->pf.size: %i, size_bypp: %i\n",
@@ -531,7 +531,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 			((ggi_color *)buf)++;
 		}	/* while */
 
-		size /= ByPP(priv->pf.size);
+		size /= PF_ByPP(priv->pf.size);
 
 		size_bypp_total = size / GT_ByPP(priv->mode.graphtype);
 		size_bypp = size_bypp_total;
@@ -870,7 +870,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 	}	/* switch */
 
-	rc = (size_bypp_total - size_bypp) * ByPP(priv->pf.size);
+	rc = (size_bypp_total - size_bypp) * PF_ByPP(priv->pf.size);
 
 	if (priv->doconv) {
 		free(base_buf);
