@@ -77,7 +77,7 @@ static void _PPM_fillinfo_input(struct gpf_handle_opio_t *opio,
 		item->pf.type.rgba.blue_mask = 0x0000FF;
 
 
-		item->memory_usage = item->pf.size
+		item->memory_usage = ByPP(item->pf.size)
 				* priv->width * priv->height;
 
 		switch (priv->bypp) {
@@ -105,15 +105,15 @@ static void _PPM_fillinfo_input(struct gpf_handle_opio_t *opio,
 		 * we can always provide RGB_FFF, because we can
 		 * scale the colors up, if necessary
 		 */
-		item->pf.depth = 3 * 2;		/* rgb * 2 */
-		item->pf.size = 3 * 2;		/* rgb * 2 */
+		item->pf.depth = 24 * 2;	/* rgb * 2 */
+		item->pf.size = 24 * 2;		/* rgb * 2 */
 
 		item->pf.type.rgba.red_mask = 0xFFFF;
 		item->pf.type.rgba.green_mask = 0xFFFF;
 		item->pf.type.rgba.blue_mask = 0xFFFF;
 
 
-		item->memory_usage = item->pf.size
+		item->memory_usage = ByPP(item->pf.size)
 				* priv->width * priv->height;
 
 		switch (priv->bypp) {
@@ -177,7 +177,7 @@ static void _PPM_fillinfo_output(struct gpf_handle_opio_t *opio,
 		item->pf.type.rgba.blue_mask = 0x0000FF;
 
 
-		item->memory_usage = item->pf.size
+		item->memory_usage = ByPP(item->pf.size)
 				* priv->width * priv->height;
 
 		/* Assumed: priv->bypp == 1 */
@@ -194,15 +194,15 @@ static void _PPM_fillinfo_output(struct gpf_handle_opio_t *opio,
 		 * we can always provide RGB_FFF, because we can
 		 * scale the colors up, if necessary
 		 */
-		item->pf.depth = sizeof(ggi_color);
-		item->pf.size = sizeof(ggi_color);
+		item->pf.depth = 24 * 2;
+		item->pf.size = 24 * 2;
 
 		item->pf.type.rgba.red_mask = 0xFFFF;
 		item->pf.type.rgba.green_mask = 0xFFFF;
 		item->pf.type.rgba.blue_mask = 0xFFFF;
 
 
-		item->memory_usage = item->pf.size
+		item->memory_usage = ByPP(item->pf.size)
 				* priv->width * priv->height;
 
 		/* Assumed: priv->bypp == 2 */
