@@ -473,7 +473,7 @@ int GPF_RGBA_setup(gpf_handle_t handle,
 		col_truepriv->blue_nbits_input	= calc_nbits(priv->pf_input.type.rgba.blue_mask);
 
 		fprintf(stderr, "%s:%s:%i: input: tot (r: 0x%X, g: 0x%X, b: 0x%X), unmap (r: 0x%X, g: 0x%X, b: 0x%X), "
-				"mask (r: 0x%X, g: 0x%X, b: 0x%X), nbits (r: 0x%X, g: 0x%X, b: 0x%X)\n",
+			"mask (r: 0x%X, g: 0x%X, b: 0x%X), nbits (r: 0x%X, g: 0x%X, b: 0x%X)\n",
 			DEBUG_INFO,
 			redtot_input, greentot_input, bluetot_input,
 
@@ -542,8 +542,8 @@ int GPF_RGBA_setup(gpf_handle_t handle,
 		col_truepriv->blue_nbits_output	= calc_nbits(priv->pf_output.type.rgba.blue_mask);
 
 		fprintf(stderr, "%s:%s:%i: output: tot (r: 0x%X, g: 0x%X, b: 0x%X), map (r: 0x%X, g: 0x%X, b: 0x%X), "
-				"mask (r: 0x%X, g: 0x%X, b: 0x%X)\n", DEBUG_INFO,
-			redtot_input, greentot_input, bluetot_input,
+			"mask (r: 0x%X, g: 0x%X, b: 0x%X)\n", DEBUG_INFO,
+			redtot_output, greentot_output, bluetot_output,
 
 			col_truepriv->red_map_output,
 			col_truepriv->green_map_output,
