@@ -395,7 +395,7 @@ static int _PPM_connectinfolist(struct gpf_infolist_t *input_head,
 #endif
 
 
-int GPF_PPM_getinfolist(struct gpf_pipeline_item_t *pipe)
+int GPF_PPM_pipe_getinfolist(struct gpf_pipeline_item_t *pipe)
 {
 	int rc = GGI_OK;
 
@@ -424,5 +424,5 @@ err1:
 	_gpfInfoListDestroy(&pipe->input_head);
 err0:
 	return rc;
-}	/* GPF_PPM_getinfolist */
+}	/* GPF_PPM_pipe_getinfolist */
 

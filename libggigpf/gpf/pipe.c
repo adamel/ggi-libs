@@ -339,14 +339,14 @@ va_list _gpfArgs2valist(void *dummy, ...)
 
 
 
-struct gpf_pipeline_item_t *_gpfOpenPipe(gpf_handle_t handle,
+struct gpf_pipeline_item_t *_gpfOpenPipe(struct gpf_handle_opio_t *opio,
 					const char *pipe_string)
 {
 	struct gpf_pipeline_item_t *pipe = NULL;
 
 	int rc;
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(opio != NULL);
 	LIB_ASSERT(pipe_string != NULL);
 
 	GPFDPRINT_CORE("%s:%s:%i: load pipe\n", DEBUG_INFO);
@@ -357,7 +357,7 @@ struct gpf_pipeline_item_t *_gpfOpenPipe(gpf_handle_t handle,
 		goto err0;
 	}	/* if */
 
-	rc = _gpfOpenDL(handle, pipe, pipe_string, "",
+	rc = _gpfOpenDL(opio, pipe, pipe_string, "",
 			NULL, GPF_DLTYPE_LOCAL);
 	if (rc == GGI_OK) {
 		goto err1;

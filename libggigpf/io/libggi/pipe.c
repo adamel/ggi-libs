@@ -387,7 +387,7 @@ static int _LIBGGI_connectinfolist(struct gpf_infolist_t *input_head,
 
 
 
-int GPF_LIBGGI_getinfolist(struct gpf_pipeline_item_t *pipe)
+int GPF_LIBGGI_pipe_getinfolist(struct gpf_pipeline_item_t *pipe)
 {
 	int rc = GGI_OK;
 
@@ -416,4 +416,4 @@ err1:
 	_gpfInfoListDestroy(&pipe->input_head);
 err0:
 	return rc;
-}	/* GPF_LIBGGI_getinfolist */
+}	/* GPF_LIBGGI_pipe_getinfolist */

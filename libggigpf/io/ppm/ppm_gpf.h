@@ -45,11 +45,7 @@ GPFio_getnumframes		GPF_PPM_getnumframes;
 GPFio_read			GPF_PPM_read;
 GPFio_write			GPF_PPM_write;
 
-GPFio_pipe_bufquery		GPF_PPM_pipe_bufquery;
-GPFio_pipe_bufcheck		GPF_PPM_pipe_bufcheck;
-
-GPFio_pipe_colorquery		GPF_PPM_pipe_colorquery;
-
+GPFio_pipe_getinfolist		GPF_PPM_pipe_getinfolist;
 
 
 enum ppm_opmode_t {

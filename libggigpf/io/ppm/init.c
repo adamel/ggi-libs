@@ -118,7 +118,7 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 
 
 
-static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+static int GPFopen(struct gpf_handle_opio_t *opio,
 		   struct gpf_pipeline_item_t *pipe,
 		   struct gpf_dlhandle *dlh, const char *args,
 		   va_list ap, uint32 *dlret)
@@ -126,14 +126,14 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	int rc;
 	struct ppmgpf_priv *priv;
 
-	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for ppm sublib\n",
-		hnd, dlh, args ? args : "(NULL)", ap, dlret);
+	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for ppm sublib\n",
+		opio, pipe, dlh, args ? args : "(NULL)", ap, dlret);
 
-	LIBGPF_PIPE_PRIVATE(pipe) = malloc(sizeof(struct ppmgpf_priv));
-	if (LIBGPF_PIPE_PRIVATE(pipe) == NULL) return GGI_ENOMEM;
+	LIBGPF_IO_PRIVATE(opio) = malloc(sizeof(struct ppmgpf_priv));
+	if (LIBGPF_IO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
 
 
-	priv = PPM_PRIV(pipe);
+	priv = PPM_PRIV(opio);
 
 	memset(priv, 0, sizeof(struct ppmgpf_priv));
 	priv->opmode = OPMODE_FRAME;
@@ -151,10 +151,7 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		opio->read = GPF_PPM_read;
 		opio->write = GPF_PPM_write;
 
-		opio->pipe_bufquery = GPF_PPM_pipe_bufquery;
-		opio->pipe_bufcheck = GPF_PPM_pipe_bufcheck;
-
-		opio->pipe_colorquery = GPF_PPM_pipe_colorquery;
+		opio->pipe_getinfolist = GPF_PPM_pipe_getinfolist;
 	}	/* if */
 
 	*dlret = (GPF_DL_OPIO);

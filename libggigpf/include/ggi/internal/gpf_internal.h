@@ -58,13 +58,13 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 int _gpfCloseTarget(gpf_handle_t hnd, int type);
 
 
-int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+int _gpfOpenProtocol(struct gpf_handle_opio_t *opio,
 		const char *protocol, const char *argf, va_list ap);
 
-int _gpfCloseProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio);
+int _gpfCloseProtocol(struct gpf_handle_opio_t *opio);
 
 
-struct gpf_pipeline_item_t *_gpfOpenPipe(gpf_handle_t handle,
+struct gpf_pipeline_item_t *_gpfOpenPipe(struct gpf_handle_opio_t *opio,
 					const char *pipe_string);
 
 int _gpfClosePipe(struct gpf_pipeline_item_t **pipe);

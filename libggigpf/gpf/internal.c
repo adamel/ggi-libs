@@ -139,10 +139,7 @@ static void *_gpf_init_opio(struct gpf_handle_opio_t *io)
 
 	io->doio = (void *)_default_error;
 
-	io->pipe_bufquery = (void *)_default_error;
-	io->pipe_bufcheck = (void *)_default_error;
-
-	io->pipe_colorquery = (void *)_default_error;
+	io->pipe_getinfolist = (void *)_default_error;
 
 	return &(io->head);
 }	/* _gpf_init_opio */
@@ -225,7 +222,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 	}	/* if */
 
 
-	GPFDPRINT_CORE("Loading target %s\n", target);
+	GPFDPRINT_CORE("Loading target %s\n",  target);
 
 	do {
 		char *tmp;
@@ -258,7 +255,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 			strncpy(tmp, target, strlen(target));
 		}	/* if */
 
-		rc = _gpfOpenDL(hnd, io->pipe, tmp, argf, ap, type);
+		rc = _gpfOpenDL(io, io->pipe, tmp, argf, ap, type);
 		free(tmp);
 		if (rc != GGI_OK) {
 			goto err2;
@@ -269,7 +266,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 	/* If protocol == NULL || proto_args == NULL, then
 	 * _gpfOpenProtocol fails always here
 	 */
-	rc = _gpfOpenProtocol(hnd, io, protocol, proto_argf, proto_ap);
+	rc = _gpfOpenProtocol(io, protocol, proto_argf, proto_ap);
 	if (rc != GGI_OK) {
 		rc = GGI_ENOMEM;
 		goto err3;
@@ -289,7 +286,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 	LIB_ASSERT(io->opproto != NULL);
 
 
-	rc = io->open(hnd, io);
+	rc = io->open(io);
 	if (rc != GGI_OK) {
 		goto err2;
 	}	/* if */
@@ -314,7 +311,7 @@ err0:
 int _gpfCloseTarget(gpf_handle_t hnd, int type)
 {
 	int rc = GGI_OK;
-	struct gpf_handle_opio_t **target = NULL;
+	struct gpf_handle_opio_t **opio = NULL;
 	gpf_dlhandle_l *dlh = NULL;
 
 
@@ -331,8 +328,8 @@ int _gpfCloseTarget(gpf_handle_t hnd, int type)
 			return GGI_OK;
 		}	/* if */
 
-		dlh = LIBGPF_IO_DLHANDLE(hnd->opio_input);
-		target = &(hnd->opio_input);
+		opio = &(hnd->opio_input);
+		dlh = LIBGPF_IO_DLHANDLE(opio[0]);
 	}	/* if */
 	if (type & GPF_DLTYPE_OUTPUT) {
 		if (hnd->opio_output == NULL) {
@@ -340,8 +337,8 @@ int _gpfCloseTarget(gpf_handle_t hnd, int type)
 			return GGI_OK;
 		}	/* if */
 
-		dlh = LIBGPF_IO_DLHANDLE(hnd->opio_output);
-		target = &(hnd->opio_output);
+		opio = &(hnd->opio_output);
+		dlh = LIBGPF_IO_DLHANDLE(opio[0]);
 	}	/* if */
 
 	if (dlh == NULL) {
@@ -349,37 +346,36 @@ int _gpfCloseTarget(gpf_handle_t hnd, int type)
 		return GGI_OK;
 	}	/* if */
 
-	LIB_ASSERT(target[0] != NULL);
-	target[0]->close(hnd, target[0]);
+	LIB_ASSERT(opio[0] != NULL);
+	opio[0]->close(opio[0]);
 
 	do {
 		GPFDPRINT_CORE("Close protocol\n");
-		rc = _gpfCloseProtocol(hnd, target[0]);
+		rc = _gpfCloseProtocol(opio[0]);
 		if (rc != GGI_OK) {
 			break;
 		}	/* if */
 
-		GPFDPRINT_CORE("Close target %p\n", target);
-		rc = _gpfCloseDL(target[0]->pipe);
+		GPFDPRINT_CORE("Close target %p\n", opio);
+		rc = _gpfCloseDL(opio[0]->pipe);
 		if (rc != GGI_OK) {
 			break;
 		}	/* if */
 
-		free(target[0]);
-		target[0] = NULL;
+		free(opio[0]);
+		opio[0] = NULL;
 	} while (0);
 
 	return rc;
 }	/* _gpfCloseTarget */
 
 
-int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+int _gpfOpenProtocol(struct gpf_handle_opio_t *opio,
 		const char *protocol, const char *argf, va_list ap)
 {
 	struct gpf_handle_opproto_t *proto = NULL;
 	int rc;
 
-	LIB_ASSERT(hnd != NULL);
 	LIB_ASSERT(opio != NULL);
 
 	if (protocol == NULL) {
@@ -403,7 +399,7 @@ int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	opio->opproto = proto;
 
 
-	GPFDPRINT_CORE("Loading protocols for %s\n", protocol);
+	GPFDPRINT_CORE("Loading protocol: %s\n", protocol);
 
 	do {
 		char *tmp;
@@ -427,7 +423,7 @@ int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 			strncpy(tmp, protocol, strlen(protocol));
 		}	/* if */
 
-		rc = _gpfOpenDL(hnd, opio->opproto->pipe, tmp,
+		rc = _gpfOpenDL(opio, opio->opproto->pipe, tmp,
 				argf, ap, GPF_DLTYPE_LOCAL);
 		free(tmp);
 		if (rc != GGI_OK) {
@@ -452,11 +448,10 @@ err0:
 }	/* _gpfOpenProtocol */
 
 
-int _gpfCloseProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio)
+int _gpfCloseProtocol(struct gpf_handle_opio_t *opio)
 {
 	int rc = GGI_OK;
 
-	LIB_ASSERT(hnd != NULL);
 	LIB_ASSERT(opio != NULL);
 	LIB_ASSERT(opio->opproto != NULL);
 
@@ -493,7 +488,6 @@ gpf_handle_t _gpfNewHandle(void)
 	handle->opio_output = NULL;
 	handle->started = 0;
 	handle->mutex_valid = 0;
-	handle->cur_frame = 1;
 
 	LIBGPF_FLAGS(handle) = 0;
 

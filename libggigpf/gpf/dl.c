@@ -102,11 +102,10 @@ static int _gpfLoadDL(const char *filename, const char *symprefix,
 }	/* _gpfLoadDL */
 
 
-int _gpfAddDL(gpf_handle_t hnd, struct gpf_pipeline_item_t *pipe,
+int _gpfAddDL(struct gpf_handle_opio_t *opio, struct gpf_pipeline_item_t *pipe,
 		const char *name, const char *args,
 		va_list ap, int type)
 {
-	struct gpf_handle_opio_t *opio = NULL;
 	gpf_dlhandle_l *tmp;
 	gpf_dlhandle *dlh;
 	const char *filename;
@@ -128,17 +127,9 @@ int _gpfAddDL(gpf_handle_t hnd, struct gpf_pipeline_item_t *pipe,
 
 	dlh->pipe = pipe;
 
-	if (type & GPF_DLTYPE_INPUT) {
-		opio = hnd->opio_input;
-	}	/* if */
-
-	if (type & GPF_DLTYPE_OUTPUT) {
-		opio = hnd->opio_output;
-	}	/* if */
-
-	err = dlh->open(hnd, opio, pipe, dlh, args, ap, &dlret);
+	err = dlh->open(opio, pipe, dlh, args, ap, &dlret);
 	GPFDPRINT_LIBS("%d = dlh->open(%p, %p, %p, \"%s\", %p, %d) - %s\n",
-			err, hnd, pipe, dlh, args ? args : "(null)",
+			err, opio, pipe, dlh, args ? args : "(null)",
 			ap, dlret, filename);
 	if (err) {
 		ggFreeModule(dlh->handle);
@@ -180,10 +171,10 @@ int _gpfAddDL(gpf_handle_t hnd, struct gpf_pipeline_item_t *pipe,
 
 
 
-int _gpfOpenDL(gpf_handle_t hnd, struct gpf_pipeline_item_t *pipe,
+int _gpfOpenDL(struct gpf_handle_opio_t *opio, struct gpf_pipeline_item_t *pipe,
 		const char *name, const char *args, va_list ap, int type)
 {
-	return _gpfAddDL(hnd, pipe, name, args, ap, type);
+	return _gpfAddDL(opio, pipe, name, args, ap, type);
 }	/* _gpfOpenDL */
 
 

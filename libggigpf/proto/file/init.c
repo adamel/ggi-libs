@@ -54,7 +54,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 
 
 
-static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+static int GPFopen(struct gpf_handle_opio_t *opio,
 		   struct gpf_pipeline_item_t *pipe,
 		   struct gpf_dlhandle *dlh, const char *args,
 		   va_list ap, uint32 *dlret)
@@ -63,8 +63,8 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	struct filegpf_priv *priv;
 
 
-	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for file sublib\n",
-		hnd, dlh, args ? args : "(NULL)", ap, dlret);
+	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for file sublib\n",
+		opio, pipe, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIBGPF_PROTO_PRIVATE(opio) = malloc(sizeof(struct filegpf_priv));
 	if (LIBGPF_PROTO_PRIVATE(opio) == NULL) return GGI_ENOMEM;

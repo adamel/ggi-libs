@@ -194,6 +194,9 @@ struct gpf_pipeline_t {
 	/* resolution in pixels */
 	int width, height;
 
+	/* current frame-number */
+	int cur_frame;
+
 	/* tranfer state */
 	size_t current_transfer;
 	size_t total_transfer;
@@ -203,54 +206,30 @@ struct gpf_pipeline_t {
 
 
 
-typedef int (GPFio_open)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio);
-typedef int (GPFio_close)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio);
+typedef int (GPFio_open)(struct gpf_handle_opio_t *opio);
+typedef int (GPFio_close)(struct gpf_handle_opio_t *opio);
 
-typedef int (GPFio_setcurrframe)(gpf_handle_t handle,
-				struct gpf_handle_opio_t *opio,
+typedef int (GPFio_setcurrframe)(struct gpf_handle_opio_t *opio,
 				int num_frame);
-typedef int (GPFio_getcurrframe)(gpf_handle_t handle,
-				struct gpf_handle_opio_t *opio,
+typedef int (GPFio_getcurrframe)(struct gpf_handle_opio_t *opio,
 				int *num_frame);
-typedef int (GPFio_getnumframes)(gpf_handle_t handle,
-				struct gpf_handle_opio_t *opio,
+typedef int (GPFio_getnumframes)(struct gpf_handle_opio_t *opio,
 				int *num_frames);
 
-typedef ssize_t (GPFio_read)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
+typedef ssize_t (GPFio_read)(struct gpf_handle_opio_t *opio,
 			void *buf, size_t size);
-typedef ssize_t (GPFio_write)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
+typedef ssize_t (GPFio_write)(struct gpf_handle_opio_t *opio,
 			void *buf, size_t size);
 
 
 /* called by the target protocol */
-typedef int (GPFio_doio)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
+typedef int (GPFio_doio)(struct gpf_handle_opio_t *opio,
 			const char *args, va_list ap);
 
 
 
 
 
-
-/* communication with the conversion module */
-typedef void *(GPFio_pipe_bufquery)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
-			size_t *size, int *flags);
-
-typedef int (GPFio_pipe_bufcheck)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
-			const void *buf, size_t size,
-			int *flags);
-
-typedef int (GPFio_pipe_colorquery)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
-			struct gpf_pixelformat_t *pf,
-			const struct gpf_pixelformat_t *pf_input,
-			const struct gpf_pixelformat_t *pf_output);
 
 typedef int (GPFio_pipe_getinfolist)(struct gpf_pipeline_item_t *pipe);
 
@@ -282,11 +261,7 @@ struct gpf_handle_opio_t {
 	GPFio_doio		*doio;
 
 	/* used to determine pipe sublib that most fits */
-	GPFio_pipe_bufquery	*pipe_bufquery;
-	GPFio_pipe_bufcheck	*pipe_bufcheck;
-
-	GPFio_pipe_colorquery	*pipe_colorquery;
-	GPFio_pipe_getinfolist	*getinfolist;
+	GPFio_pipe_getinfolist	*pipe_getinfolist;
 };
 
 
@@ -302,9 +277,6 @@ struct gpf_handle {
 
 
 	struct gpf_fileinfo_t fileinfo;
-
-	/* current frame-number */
-	int cur_frame;
 
 	/* true, when started, false, when stopped */
 	int started;

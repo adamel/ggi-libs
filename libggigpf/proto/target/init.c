@@ -29,15 +29,15 @@
 #include <ggi/internal/gpf_internal.h>
 
 
-static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+static int GPFopen(struct gpf_handle_opio_t *opio,
 		   struct gpf_pipeline_item_t *pipe,
 		   struct gpf_dlhandle *dlh, const char *args,
 		   va_list ap, uint32 *dlret)
 {
 	int rc;
 
-	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for target sublib\n",
-		hnd, dlh, args ? args : "(NULL)", ap, dlret);
+	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for target sublib\n",
+		opio, pipe, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIB_ASSERT(pipe != NULL);
 	LIB_ASSERT(opio->opproto != NULL);
@@ -48,7 +48,7 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 	opio->opproto->is_eos = 0;
 
-	rc = opio->doio(hnd, opio, args, ap);
+	rc = opio->doio(opio, args, ap);
 
 	GPFDPRINT_LIBS("leave target sublib\n");
 

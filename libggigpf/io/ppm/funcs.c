@@ -33,7 +33,7 @@
 #include <ctype.h>
 
 
-int GPF_PPM_open(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
+int GPF_PPM_open(struct gpf_handle_opio_t *opio)
 {
 	int rc = GGI_OK;
 	int flags = 0;
@@ -60,7 +60,7 @@ int GPF_PPM_open(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
 	goto exit;
 
 read:
-	rc = opio->opproto->open(handle, opio, flags);
+	rc = opio->opproto->open(opio, flags);
 	if (rc != GGI_OK) {
 		goto err0;
 	}	/* if */
@@ -68,7 +68,7 @@ read:
 
 #define READSTR	\
 	do {								\
-		rc = opio->opproto->read_str(handle, opio,		\
+		rc = opio->opproto->read_str(opio,			\
 					buf, MAX_LINELEN);		\
 		if (rc < 0) {						\
 			/* read error occured */			\
@@ -119,7 +119,7 @@ read:
 
 
 write:
-	rc = opio->opproto->open(handle, opio, flags);
+	rc = opio->opproto->open(opio, flags);
 	if (rc != GGI_OK) {
 		goto err0;
 	}	/* if */
@@ -137,7 +137,7 @@ write:
 			priv->width, priv->height, priv->depth);
 	}	/* if */
 
-	rc = opio->opproto->write_str(handle, opio, buf, MAX_LINELEN);
+	rc = opio->opproto->write_str(opio, buf, MAX_LINELEN);
 
 	goto exit;
 
@@ -148,7 +148,7 @@ exit:
 
 err1:
 	fprintf(stderr, "%s:%s:%i: err1\n", DEBUG_INFO);
-	opio->opproto->close(handle, opio);
+	opio->opproto->close(opio);
 err0:
 	fprintf(stderr, "%s:%s:%i: err0\n", DEBUG_INFO);
 	GPFDPRINT_TARGET("%s:%s:%i: leave with rc: %i\n",
@@ -157,18 +157,17 @@ err0:
 }	/* GPF_PPM_open */
 
 
-int GPF_PPM_close(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
+int GPF_PPM_close(struct gpf_handle_opio_t *opio)
 {
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
-	return opio->opproto->close(handle, opio);
+	return opio->opproto->close(opio);
 }	/* GPF_PPM_close */
 
 
 
 
-int GPF_PPM_setcurrframe(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio, int num_frame)
+int GPF_PPM_setcurrframe(struct gpf_handle_opio_t *opio, int num_frame)
 {
 	struct ppmgpf_priv *priv;
 

@@ -150,7 +150,7 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 
 
 
-static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+static int GPFopen(struct gpf_handle_opio_t *opio,
 		   struct gpf_pipeline_item_t *pipe,
 		   struct gpf_dlhandle *dlh, const char *args,
 		   va_list ap, uint32 *dlret)
@@ -158,20 +158,27 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	int rc;
 	struct libggigpf_priv *priv;
 
-	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for libggi sublib\n",
-		hnd, dlh, args ? args : "(NULL)", ap, dlret);
+	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for libggi sublib\n",
+			opio, pipe, dlh, args ? args : "(NULL)", ap, dlret);
 
-	LIBGPF_PIPE_PRIVATE(pipe) = malloc(sizeof(struct libggigpf_priv));
-	if (LIBGPF_PIPE_PRIVATE(pipe) == NULL) return GGI_ENOMEM;
+	LIBGPF_IO_PRIVATE(opio) = malloc(sizeof(struct libggigpf_priv));
+	if (LIBGPF_IO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
 
+	fprintf(stderr, "check point A\n");
 
-	priv = LIBGGI_PRIV(pipe);
+	priv = LIBGGI_PRIV(opio);
+
+	fprintf(stderr, "check point B\n");
 
 	memset(priv, 0, sizeof(struct libggigpf_priv));
 	priv->opmode = OPMODE_FRAME;
 	memset(&(priv->mode), GGI_AUTO, sizeof(ggi_mode));
 
+	fprintf(stderr, "check point C\n");
+
 	rc = GPFinit(pipe, args, ap);
+
+	fprintf(stderr, "check point D\n");
 
 	if (rc == GGI_OK) {
 		opio->open = GPF_LIBGGI_open;
@@ -185,10 +192,7 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		opio->write = GPF_LIBGGI_write;
 		opio->doio = GPF_LIBGGI_doio;
 
-		opio->pipe_bufquery = GPF_LIBGGI_pipe_bufquery;
-		opio->pipe_bufcheck = GPF_LIBGGI_pipe_bufcheck;
-
-		opio->pipe_colorquery = GPF_LIBGGI_pipe_colorquery;
+		opio->pipe_getinfolist = GPF_LIBGGI_pipe_getinfolist;
 	}	/* if */
 
 	*dlret = (GPF_DL_OPIO);

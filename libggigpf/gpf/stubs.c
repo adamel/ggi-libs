@@ -32,24 +32,21 @@
  */
 int gpfSetCurrFrame(gpf_handle_t handle, int num_frame)
 {
-	return handle->opio_input->setcurrframe(handle,
-					handle->opio_input,
+	return handle->opio_input->setcurrframe(handle->opio_input,
 					num_frame);
 }	/* gpfSetCurrFrame */
 
 
 int gpfGetCurrFrame(gpf_handle_t handle, int *num_frame)
 {
-	return handle->opio_input->getcurrframe(handle,
-					handle->opio_input,
+	return handle->opio_input->getcurrframe(handle->opio_input,
 					num_frame);
 }	/* gpfGetCurrFrame */
 
 
 int gpfGetNumFrames(gpf_handle_t handle, int *num_frames)
 {
-	return handle->opio_input->getnumframes(handle,
-					handle->opio_input,
+	return handle->opio_input->getnumframes(handle->opio_input,
 					num_frames);
 }	/* gpfGetNumFrames */
 

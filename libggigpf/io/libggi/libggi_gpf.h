@@ -47,11 +47,7 @@ GPFio_write			GPF_LIBGGI_write;
 
 GPFio_doio			GPF_LIBGGI_doio;
 
-GPFio_pipe_bufquery		GPF_LIBGGI_pipe_bufquery;
-GPFio_pipe_bufcheck		GPF_LIBGGI_pipe_bufcheck;
-
-GPFio_pipe_colorquery		GPF_LIBGGI_pipe_colorquery;
-
+GPFio_pipe_getinfolist		GPF_LIBGGI_pipe_getinfolist;
 
 
 
