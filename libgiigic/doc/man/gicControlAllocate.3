@@ -1,4 +1,4 @@
-.TH "gicControlAllocate" 3 "2004-10-17" "libgiigic-current" GGI
+.TH "gicControlAllocate" 3 "2004-10-28" "libgiigic-current" GGI
 .SH NAME
 \fBgicControlAllocate\fR, \fBgicControlFree\fR, \fBgicControlAttachFeature\fR, \fBgicControlDetachFeature\fR, \fBgicControlLookupFeature\fR, \fBgicControlGetFeature\fR, \fBgicControlNumFeatures\fR, \fBgicControlGetName\fR, \fBgicControlWrite\fR, \fBgicControlRead\fR, \fBgicControlMapActions\fR, \fBgicControlFindConflict\fR, \fBgicControlHandleEvent\fR : Controls
 .SH SYNOPSIS
@@ -35,36 +35,46 @@ int gicControlHandleEvent(gic_handle_t hand,
 .fi
 
 .SH DESCRIPTION
-A gic_control is libgiigic's notion of a collection of things that control a
+A gic_control is LIBGIIGIC's notion of a collection of things that control a
 motion or similar.
 
 Usually applications do not need to handle this themselves.
 
-To allocate a new gic_control, call gicControlAllocate(). To free a
-context that is not needed anymore, call gicControlFree().
+To allocate a new gic_control, call \fBgicControlAllocate()\fR. To free a
+context that is not needed anymore, call \fBgicControlFree()\fR.
 
-gicControlAttachFeature() and gicControlDetachFeature() are used to
+\fBgicControlAttachFeature()\fR and \fBgicControlDetachFeature()\fR are used to
 attach and detach features from a control. Multiple features like
 up/down/left/right make up a control (like sliding).
 
-gicControlLookupFeature() and gicControlGetFeature() can be used to get
+\fBgicControlLookupFeature()\fR and \fBgicControlGetFeature()\fR can be used to get
 access to features attached to a control. The former accesses the features
-by name, the latter by number. You can use gicControlNumFeatures() to
+by name, the latter by number. You can use \fBgicControlNumFeatures()\fR to
 query for the number of controls.
 
-gicControlGetName() can be used to query for the name of a control.
+\fBgicControlGetName()\fR can be used to query for the name of a control.
 
-gicControlWrite() writes a description of the control given to the given
-file. It can be read back with gicContextRead() which will allocate and
-return a control if successful. Afterwards gicControlMapActions() should be
+\fBgicControlWrite()\fR writes a description of the control given to the given
+\fBfile\fR. It can be read back with \fBgicContextRead()\fR which will allocate and
+return a control if successful. Afterwards \fBgicControlMapActions()\fR should be
 called to reestablish the mapping between actions and callbacks.
 
-In learning-mode, gicControlFindConflict() is useful to check, if there are
+In learning-mode, \fBgicControlFindConflict()\fR is useful to check, if there are
 conflicting controls.
 
-You can feed events to gicControlHandleEvent() to activate the relevant
-callbacks. However, usually one uses gicContextHandleEvent().
-
-TODO Write something useful here
+You can feed events to \fBgicControlHandleEvent()\fR to activate the relevant
+callbacks. However, usually one uses \fBgicContextHandleEvent()\fR.
 .SH RETURN VALUE
+\fBgicControlRead()\fR and \fBgicControlAllocate()\fR return the read/allocated 
+context on return or NULL on failure.
+
+\fBgicControlAttachFeature()\fR, \fBgicControlDetachFeature()\fR, \fBgicControlWrite()\fR
+and \fBgicControlMapActions()\fR return \fB0\fR on success and an error code on failure.
+
+\fBgicControlLookupFeature()\fR and \fBgicControlGetFeature()\fR return the requested 
+feature or NULL on failure.
+
+\fBgicControlNumFeatures()\fR return the number of features attached to the 
+control.
 .SH SEE ALSO
+\fBgicContextRead(3)\fR

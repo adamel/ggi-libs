@@ -1,4 +1,4 @@
-.TH "gicFeatureMapActions" 3 "2004-10-17" "libgiigic-current" GGI
+.TH "gicFeatureMapActions" 3 "2004-10-28" "libgiigic-current" GGI
 .SH NAME
 \fBgicFeatureMapActions\fR, \fBgicFeatureFindConflict\fR : Feature mappings
 .SH SYNOPSIS
@@ -15,6 +15,10 @@ int gicFeatureFindConflict(gic_handle_t hand,
 .fi
 
 .SH DESCRIPTION
-TODO Write something useful here
+\fBgicFeatureMapActions()\fR is called to reestablish the connection between 
+the actions and the action callbacks.
+
+In learning-mode, \fBgicFeatureFindConflict()\fR is useful to check, if there are
+conflicting features.
 .SH RETURN VALUE
 .SH SEE ALSO
