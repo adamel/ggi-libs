@@ -105,7 +105,8 @@ struct gpf_handle_opproto_t {
 
 /* communication with the conversion module */
 typedef ssize_t (GPFpipe_TransferNextStreamBlock)(gpf_handle_t handle,
-					struct gpf_pipeline_item_t *pipe);
+					struct gpf_pipeline_item_t *pipe,
+					size_t transfer_size);
 
 
 typedef int (GPFpipe_getinfolist)(struct gpf_pipeline_item_t *pipe);

@@ -180,6 +180,7 @@ int gpfClearProperties(struct gpf_properties_t *props)
 
 int gpfSetProperties(gpf_handle_t handle, const struct gpf_properties_t *props)
 {
+	int flags;
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(props != NULL);
 
@@ -187,7 +188,18 @@ int gpfSetProperties(gpf_handle_t handle, const struct gpf_properties_t *props)
 		return GGI_EBUSY;
 	}	/* if */
 
-	memcpy(&(handle->props), props, sizeof(struct gpf_properties_t));
+	flags = props->flags;
+	if ((flags & GPF_FRAME_MASK) == 0) {
+		flags |= (LIBGPF_FLAGS(handle) & GPF_FRAME_MASK);
+	}	/* if */
+	if ((flags & GPF_PIPE_MASK) == 0) {
+		flags |= (LIBGPF_FLAGS(handle) & GPF_PIPE_MASK);
+	}	/* if */
+	if ((flags & GPF_RATE_MASK) == 0) {
+		flags |= (LIBGPF_FLAGS(handle) & GPF_RATE_MASK);
+	}	/* if */
+	memcpy(&(LIBGPF_PROPS(handle)), props, sizeof(struct gpf_properties_t));
+	LIBGPF_FLAGS(handle) = flags;
 
 	return GGI_OK;
 }	/* gpfSetProperties */
@@ -198,7 +210,7 @@ int gpfGetProperties(gpf_handle_t handle, struct gpf_properties_t *props)
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(props != NULL);
 
-	memcpy(props, &(handle->props), sizeof(struct gpf_properties_t));
+	memcpy(props, &(LIBGPF_PROPS(handle)), sizeof(struct gpf_properties_t));
 
 	return GGI_OK;
 }	/* gpfGetProperties */
@@ -210,6 +222,7 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
 {
 	struct timeval newtv, diff;
 	size_t transfer_size, transfer_time;
+	int transfer_rate;
 	ssize_t bytes_transfered, sum_bytes_transfered;
 
 
@@ -235,8 +248,28 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
 	transfer_time = diff.tv_sec * 1000 + diff.tv_usec / 1000;
 	if (transfer_time == 0) transfer_time = 1;	/* CPU too fast? */
 
-	transfer_size = transfer_time * 1000;
-	/* BTW: frames_per_second = 1000 / transfer_time; */
+	transfer_rate = (LIBGPF_RATE(handle) == 0) ? 1 : LIBGPF_RATE(handle);
+
+	switch (LIBGPF_FLAGS(handle) & GPF_RATE_MASK) {
+	case GPF_RATE_KBYTE:
+		transfer_rate *= 1024;
+		break;
+
+	case GPF_RATE_MBYTE:
+		transfer_rate *= 1024*1024;
+		break;
+
+	case GPF_RATE_KBIT:
+		transfer_rate *= 1024 / 8;
+		break;
+
+	case GPF_RATE_MBIT:
+		transfer_rate *= 1024 * 1024 / 8;
+		break;
+	}	/* switch */
+
+	transfer_size = transfer_time * transfer_rate;
+	/* BTW: bytes_per_second = 1000 / transfer_time; */
 
 	memcpy(&handle->tv, &newtv, sizeof(struct timeval));
 
@@ -245,13 +278,14 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
 			DEBUG_INFO, transfer_size);
 
 	bytes_transfered = handle->pipe_index->transfernextstreamblock(
-				handle, handle->pipe_index);
+					handle, handle->pipe_index,
+					transfer_size);
 	GPFDPRINT_CORE("%s:%s:%i: bytes transfered: %i\n",
 			DEBUG_INFO, bytes_transfered);
 	if (handle->pipe_index == NULL) {
 		gpfStopStream(handle);
 		fprintf(stderr, "%s:%s:%i: transfer stopped!\n",
-				DEBUG_INFO);
+			DEBUG_INFO);
 		goto exit;
 	}	/* if */
 

@@ -515,8 +515,7 @@ gpf_handle_t _gpfNewHandle(void)
 	handle->started = 0;
 	handle->mutex_valid = 0;
 
-	LIBGPF_FLAGS(handle) = GPF_FRAME_CONTINUE |
-		GPF_PIPE_OPT4SPEED | GPF_RATE_KBYTE;
+	gpfClearProperties(&handle->props);
 
 	_gpf_init_allops(handle, 0);
 

@@ -29,7 +29,8 @@
 
 
 ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
-				struct gpf_pipeline_item_t *pipe)
+				struct gpf_pipeline_item_t *pipe,
+				size_t transfer_size)
 {
 	struct gpf_pipeline_t *pipeline;
 	struct rgbagpf_priv *priv;

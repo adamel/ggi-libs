@@ -29,7 +29,8 @@
 
 
 ssize_t GPF_PPM_transfernextstreamblock_input(gpf_handle_t handle,
-					struct gpf_pipeline_item_t *pipe)
+					struct gpf_pipeline_item_t *pipe,
+					size_t transfer_size)
 {
 	ssize_t rc;
 	struct gpf_pipeline_t *pipeline = NULL;
@@ -83,7 +84,8 @@ ssize_t GPF_PPM_transfernextstreamblock_input(gpf_handle_t handle,
 
 
 ssize_t GPF_PPM_transfernextstreamblock_output(gpf_handle_t handle,
-					struct gpf_pipeline_item_t *pipe)
+					struct gpf_pipeline_item_t *pipe,
+					size_t transfer_size)
 {
 	ssize_t sum;
 	ssize_t rc;
