@@ -1,0 +1,18 @@
+panel background.ppm
+borders 20 20 460 460
+grid 46 24 13 20
+size 9 12
+bgpic iMac2.ppm
+layout
+2 2 2 2F2SFS2F2 2 
+                  
+  3 3 3 3F3 3 3 3 
+                  
+3 3 3 3f3f3 3 3   
+                  
+  3N3N3 3 3 3 3 3 
+                  
+3 3 3 3 3 3 3 3   
+                  
+  2 2 2 2 2 2 2 2 
+1N1 1 1F1N1F1N1F1 

@@ -1,0 +1,23 @@
+panel background.ppm
+borders 20 20 460 460
+grid 46 24 13 40
+size 9 11
+bgpic level1.ppm
+layout
+  1N1N1N1N1N1N1N   
+  2 2 2 2 2 2 2  
+1 1F1 1   1 1 1 1 
+  1 1 1   1 1 1   
+  1 1 1   1 1 1   
+  1 1 1   1 1 1   
+  1 1 1   1 1 1   
+  1 1 1   1 1 1   
+1 1 1 1   1 1 1 1F
+  2 2 2 2 2 2 2   
+  1 1 1 1 1 1 1   
+                          
+                            
+                            
+                            
+                            
+                            
