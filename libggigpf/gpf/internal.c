@@ -150,8 +150,8 @@ static void *_gpf_init_pipe(struct gpf_handle_pipe_t *pipe)
 	pipe->stopstream = (void *)_default_error;
 	pipe->donextstreamdatablock = (void *)_default_error;
 
-	pipe->pipe_check = (void *)_default_error;
-	pipe->pipe_create = (void *)_default_error;
+	pipe->check = (void *)_default_error;
+	pipe->create = (void *)_default_error;
 
 	return &(pipe->head);
 }	/* _gpf_init_pipe */
@@ -192,6 +192,13 @@ static void mangle_variable(char *str)
                 else *str='_';
         }       /* for */
 }       /* mangle_variable */
+
+
+static int _gpfDestroyPipe(gpf_handle_t handle)
+{
+	return GGI_OK;
+}	/* _gpfDestroyPipe */
+
 
 
 static int _gpfEstablishPipe(gpf_handle_t handle)
@@ -244,7 +251,7 @@ static int _gpfEstablishPipe(gpf_handle_t handle)
 			pipe->buf_input_size = pipe->buf_output_size;
 			pipe->input_flags = pipe->output_flags;
 
-			return GGI_OK;
+			goto establish;
 		} else {
 			goto query_input_target4buffer;
 		}	/* if */
@@ -280,7 +287,7 @@ query_input_target4buffer:
 				pipe->buf_output_size = pipe->buf_input_size;
 				pipe->output_flags = pipe->input_flags;
 
-				return GGI_OK;
+				goto establish;
 			} else {
 				goto alloc_output_buffer;
 			}	/* if */
@@ -327,7 +334,7 @@ alloc_input_buffer:
 	}	/* if */	
 
 	if (pipe->buf_output != NULL) {
-		return GGI_OK;
+		goto establish;
 	}	/* if */
 
 	rc = handle->opio_output->pipe_check(handle,
@@ -339,7 +346,7 @@ alloc_input_buffer:
 	if (rc == GGI_OK) {
 		pipe->buf_output = pipe->buf_input;
 		pipe->buf_output_size = pipe->buf_input_size;
-		return GGI_OK;
+		goto establish;
 	}	/* if */
 
 
@@ -373,19 +380,30 @@ alloc_output_buffer:
 			break;
 		}	/* if */
 
-		rc = GGI_ENOMEM;
+		return GGI_ENOMEM;
 	}	/* for */
 
+
+establish:
+
+	rc = handle->pipe->check(handle);
+	if (rc != GGI_OK) {
+		goto err0;
+	}	/* if */
+
+	rc = handle->pipe->create(handle);
+	if (rc != GGI_OK) {
+		goto err0;
+	}	/* if */
+
+
+	LIB_ASSERT(rc == GGI_OK);
+	return GGI_OK;
+
+err0:
+	_gpfDestroyPipe(handle);
 	return rc;
 }	/* _gpfEstablishPipe */
-
-
-static int _gpfDestroyPipe(gpf_handle_t handle)
-{
-	return GGI_OK;
-}	/* _gpfDestroyPipe */
-
-
 
 
 

@@ -47,8 +47,8 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 	memset(priv, 0, sizeof(struct autogpf_priv));
 
-	hnd->pipe->pipe_check = GPF_AUTO_check;
-	hnd->pipe->pipe_create = GPF_AUTO_create;
+	hnd->pipe->check = GPF_AUTO_check;
+	hnd->pipe->create = GPF_AUTO_create;
 
 	hnd->pipe->startstream = GPF_AUTO_startstream;
 	hnd->pipe->stopstream = GPF_AUTO_stopstream;

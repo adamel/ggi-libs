@@ -205,8 +205,8 @@ struct gpf_handle_pipe_t {
 	int output_flags;
 
 
-	GPFpipe_check			*pipe_check;
-	GPFpipe_create			*pipe_create;
+	GPFpipe_check			*check;
+	GPFpipe_create			*create;
 
 	GPFpipe_startstream		*startstream;
 	GPFpipe_stopstream		*stopstream;
