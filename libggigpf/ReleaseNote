@@ -7,17 +7,18 @@ Current state:
 
 It pipeline management is almost done.
 
-The gpftest demo transfers a blue rectangle drawn onto a memory visual to
-a default visual. RAW data transfer works. gpftest demonstrates that, when
-you use a 16bit video mode. You should see one red, one green, or blue and
-one white rectangle in the given order. On non-16bit modes, conversion is
+The gpftest demo transfers for rectangles - red, green, blue and white in
+the given order - drawn onto a memory visual to a default visual. RAW data
+transfer works. that, when you use a 16bit video mode. You should see
+that, when you use a 16bit display On non-16bit modes, conversion is
 enabled automatically. On RGBA-ordered displays, only the blue part works,
 the red and green part gets lost somehow. On ABGR-ordered displays, only
 the red part works. If you can consider, what could be wrong, I'd be glad
 to get your help.
 
 The image_viewer demo transfers the ggi_logo.ppm file onto a default
-visual. Only a blue pattern appears on the screen. On 16bit modes, it
+visual. Only a blue pattern appears on the screen on RGBA-ordered
+displays. ABGR-ordered displays shows a red pattern. On 16bit modes, it
 segfaults. If you can consider here, what could be wrong, I'd be glad to
 get your help.
 
