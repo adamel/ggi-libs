@@ -5,6 +5,9 @@
  *
  */
 
+#ifndef _LIBGIC_H
+#define _LIBGIC_H
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -135,3 +138,6 @@ gic_context    *gicHeadLookupContext	(gic_head *head,const char *name);
 int		gicHeadWrite		(gic_head *head,FILE *file);
 gic_head       *gicHeadRead		(FILE *file);
 int		gicHeadMapActions	(gic_head *head,gic_actionlist *actions);
+
+
+#endif /* _LIBGIC_H */
