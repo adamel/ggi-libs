@@ -726,6 +726,13 @@ static void boss_action(gic_handle_t hand, gic_actionlist *action,
 enum directions {XPLUS,XMINUS,YPLUS,YMINUS,ZPLUS,ZMINUS,ZOOMIN,ZOOMOUT,STOP,LAST};
 int directions[LAST]={XPLUS,XMINUS,YPLUS,YMINUS,ZPLUS,ZMINUS,ZOOMIN,ZOOMOUT,STOP};
 
+static void lazy_action(gic_handle_t hand, gic_actionlist *action,
+			gic_feature *feature, gic_state newstate,
+			gic_flag flag, int recnum)
+{
+	gicActionLazyAction(hand, action, feature, newstate, flag, recnum);
+}
+
 static void turn_action(gic_handle_t hand, gic_actionlist *action,
 			gic_feature *feature, gic_state newstate,gic_flag flag,int recnum)
 {
@@ -831,8 +838,8 @@ gic_actionlist actionmapping[]= {
 	/* The game context stuff */
 	{NULL,"boss",		boss_action,		NULL},
 	{NULL,"cheat",		cheat_action,		NULL},
-	{NULL,"strafe_left",	gicActionLazyAction,	&strafe_left},
-	{NULL,"strafe_right",	gicActionLazyAction,	&strafe_right},
+	{NULL,"strafe_left",	lazy_action,		&strafe_left},
+	{NULL,"strafe_right",	lazy_action,		&strafe_right},
 	{NULL,"turn_up",	turn_action,		&directions[XPLUS]},
 	{NULL,"turn_down",	turn_action,		&directions[XMINUS]},
 	{NULL,"turn_left",	turn_action,		&directions[YPLUS]},
@@ -849,10 +856,10 @@ gic_actionlist actionmapping[]= {
 	{NULL,"quit",		action_toggle,		&globalstate.quit},
 	{NULL,"menu",		action_toggle,		&globalstate.wantmenu},
 	/* The menu things */
-	{NULL,"menu_next",	gicActionLazyAction,	&menu_next},
-	{NULL,"menu_prev",	gicActionLazyAction,	&menu_prev},
-	{NULL,"menu_activate",	gicActionLazyAction,	&menu_activate},
-	{NULL,"menu_break",	gicActionLazyAction,	&menu_break},
+	{NULL,"menu_next",	lazy_action,		&menu_next},
+	{NULL,"menu_prev",	lazy_action,		&menu_prev},
+	{NULL,"menu_activate",	lazy_action,		&menu_activate},
+	{NULL,"menu_break",	lazy_action,		&menu_break},
 	{NULL,NULL,NULL,NULL}
 };
 

@@ -10,6 +10,7 @@
  */
 
 #include <ggi/gic.h>
+#include <ggi/gic-defs.h>
 
 #define MAXRECOGNIZERS 32
 
@@ -21,6 +22,8 @@ typedef struct gicActionLazyData {
 	gic_state	array[MAXRECOGNIZERS];
 } gicActionLazyData;
 
-void gicActionLazyAction(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,gic_state newstate,gic_flag flag,int recnum);
-gic_state gicActionLazyGetstate(gicActionLazyData *data);
-void gicActionLazyReset(gicActionLazyData *data);
+GGIGICACTIONAPIFUNC void gicActionLazyAction(
+	gic_handle_t hand,gic_actionlist *action,gic_feature *feature,
+	gic_state newstate,gic_flag flag,int recnum);
+GGIGICACTIONAPIFUNC gic_state gicActionLazyGetstate(gicActionLazyData *data);
+GGIGICACTIONAPIFUNC void gicActionLazyReset(gicActionLazyData *data);

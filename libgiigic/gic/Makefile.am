@@ -1,4 +1,5 @@
-INCLUDES = -I$(top_srcdir)/include -I$(top_builddir)/include $(extra_includes)
+INCLUDES = -DBUILDING_LIBGIC -I$(top_srcdir)/include \
+		-I$(top_builddir)/include $(extra_includes)
 
 lib_LTLIBRARIES = libggigic.la
 libggigic_la_LIBADD = -lgg

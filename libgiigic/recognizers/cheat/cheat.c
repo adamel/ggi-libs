@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.2 2002/12/17 21:48:33 cegger Exp $
+/* $Id: cheat.c,v 1.3 2003/07/14 19:14:08 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.
@@ -246,6 +246,7 @@ static gic_recognizerdriver mycontrols= {
 };
 
 
+EXPORTFUNC
 gic_recognizerdriver *GICdlinit(void);
 
 gic_recognizerdriver *GICdlinit(void)

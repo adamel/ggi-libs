@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.7 2003/07/14 19:14:07 cegger Exp $
+/* $Id: init.c,v 1.8 2003/08/03 22:31:46 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -33,8 +33,8 @@
 #include "config.h"
 
 /* Exported variables */
-EXPORTVAR uint32 _gicDebugState = 0;
-EXPORTVAR int _gicDebugSync = 0;
+uint32 _gicDebugState = 0;
+int _gicDebugSync = 0;
 
 
 /* Global variables */

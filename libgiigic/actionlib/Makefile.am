@@ -1,10 +1,12 @@
-INCLUDES = -I${top_srcdir}/include ${extra_includes}
-                                                                                
+INCLUDES = -DBUILDING_LIBGICACTION -I${top_srcdir}/include ${extra_includes}
+
 lib_LTLIBRARIES = libgicaction.la
 
 libgicaction_la_SOURCES = lazy.c
 
-libgicaction_la_LDFLAGS = ${extra_libraries} -version-info 0:1
+libgicaction_la_LDFLAGS = ${extra_libraries} -version-info 0:1 -no-undefined \
+		-export-symbols $(srcdir)/EXPSYMS
+
 #libgicaction_la_LIBADD = -lgg -lgic
 
 EXTRA_DIST = EXPSYMS

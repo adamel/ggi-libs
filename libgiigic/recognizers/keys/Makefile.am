@@ -1,8 +1,8 @@
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
 
 keys_la_LIBADD = ${top_builddir}/gic/libggigic.la -lgg
-keys_la_LDFLAGS = ${extra_libraries} -module -avoid-version \
-	-export-symbols ${srcdir}/EXPSYMS
+keys_la_LDFLAGS = ${extra_libraries} -module -no-undefined \
+	-avoid-version -export-symbols ${srcdir}/EXPSYMS
 
 sublib_LTLIBRARIES = keys.la
 

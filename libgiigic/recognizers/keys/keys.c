@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.2 2002/12/17 22:19:12 cegger Exp $
+/* $Id: keys.c,v 1.3 2003/07/14 19:14:08 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -451,6 +451,7 @@ static gic_recognizerdriver mycontrols= {
 };
 
 
+EXPORTFUNC
 gic_recognizerdriver *GICdlinit(void);
 
 gic_recognizerdriver *GICdlinit(void)

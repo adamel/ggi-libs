@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.1.1.1 2001/04/22 19:03:41 cegger Exp $
+/* $Id: relmouse.c,v 1.2 2003/07/14 19:14:08 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -285,6 +285,7 @@ static gic_recognizerdriver mycontrols= {
 };
 
 
+EXPORTFUNC
 gic_recognizerdriver *GICdlinit(void);
 
 gic_recognizerdriver *GICdlinit(void)

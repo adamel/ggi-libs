@@ -1,4 +1,4 @@
-/* $Id: gic_confmgr.h,v 1.1.1.1 2001/04/22 19:02:57 cegger Exp $
+/* $Id: gic_confmgr.h,v 1.2 2003/07/14 19:14:07 cegger Exp $
 ******************************************************************************
 
    Config Manager for LibGIC.
@@ -325,7 +325,7 @@ typedef struct confmgr_info
  * defined below.
  */
 
-int gicConfigManager(confmgr_info *info);
+GGIGICAPIFUNC int gicConfigManager(confmgr_info *info);
 
 
 /* Return codes
