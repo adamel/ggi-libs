@@ -1,11 +1,11 @@
-dnl $Id: configure.in,v 1.31 2004/10/12 20:22:23 cegger Exp $
+dnl $Id: configure.in,v 1.32 2004/10/14 15:24:07 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
 
 AC_INIT(gic/init.c)
 
-AM_INIT_AUTOMAKE(libgiigic,0.9.9,-)
+AM_INIT_AUTOMAKE(libgiigic,1.0.0,-)
 
 AM_MAINTAINER_MODE
 AM_DISABLE_STATIC
