@@ -214,6 +214,11 @@ size_t _gpf_gettransfersize(size_t frame_size, struct timeval *interframe_delay)
 	 * where z = transfersize, x = interframe_delay and y = frame_size
 	 */
 
+#if 0
+	fprintf(stderr, "exp(-idelay) = %.03f, frame_size * exp(100.0 / frame_size) = %f\n",
+		exp(-idelay), exp(1000.0 / (double)frame_size));
+#endif
+
 	idelay = interframe_delay->tv_sec + (interframe_delay->tv_usec / 1000000);
 	tmp = exp(idelay);
 #if 0
@@ -227,9 +232,6 @@ size_t _gpf_gettransfersize(size_t frame_size, struct timeval *interframe_delay)
 	fprintf(stderr, "%s:%s:%i: idelay = %.03f, frame_size = %i,"
 		" transfersize = %i\n",
 		DEBUG_INFO, idelay, frame_size, transfersize);
-
-	fprintf(stderr, "exp(-idelay) = %.03f, frame_size * exp(100.0 / frame_size) = %f\n",
-		exp(-idelay), exp(1000.0 / (double)frame_size));
 #endif
 
 
