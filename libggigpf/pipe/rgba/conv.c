@@ -28,16 +28,33 @@
 #include "rgba_gpf.h"
 
 
+enum conv_func_t {
+
+	RGBA_332 =	1,
+	RGBA_332_GRAY =	2,
+	RGBA_555 =	3,
+	RGBA_565 =	4,
+	RGBA_888 =	5,
+	RGBA_8888 = 	6,
+	RGBA_AAA2 = 	7,
+	RGBA_FFF =	8,
+	RGBA_FFFF =	9,
+};
 
 
-static int dummy(gpf_handle_t handle,
+
+static int _gpfRGBA_conv_raw(gpf_handle_t handle,
 	void *buf_input, void *buf_output,
 	size_t buf_size)
 {
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 
+	/* used to do raw data transfer, which is possible,
+	 * when input and output uses the same colorformat.
+	 */
+
 	return GGI_OK;
-}	/* dummy */
+}	/* _gpfRGBA_conv_raw */
 
 
 
@@ -52,7 +69,29 @@ int _gpfRGBA_conv_init(gpf_handle_t handle)
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = RGBA_PRIV(handle);
 
-	priv->doconversion = dummy;
+
+	if (priv->colorformat_input & GPF_PIPE_DF_RGB_332) {
+
+	} else if (priv->colorformat_input & GPF_PIPE_DF_RGB_332_GRAY) {
+
+	} else if (priv->colorformat_input & GPF_PIPE_DF_RGB_555) {
+
+	} else if (priv->colorformat_input & GPF_PIPE_DF_RGB_565) {
+
+	} else if (priv->colorformat_input & GPF_PIPE_DF_RGB_888) {
+
+	} else if (priv->colorformat_input & GPF_PIPE_DF_RGBA_8888) {
+
+	} else if (priv->colorformat_input & GPF_PIPE_DF_RGBA_AAA2) {
+
+	} else if (priv->colorformat_input & GPF_PIPE_DF_RGB_FFF) {
+
+	} else if (priv->colorformat_input & GPF_PIPE_DF_RGBA_FFFF) {
+
+	}	/* if */
+	
+
+	priv->doconversion = _gpfRGBA_conv_raw;
 
 	return GGI_OK;
 }	/* _gpfRGBA_conv_init */
