@@ -405,7 +405,7 @@ TODO Write something useful here
 See Also
 --------
 
-
+TODO
 
 Bind Features with Recognizers
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -449,7 +449,7 @@ TODO Write something useful here
 See Also
 --------
 
-
+TODO
 
 Bind Features and Actions
 ~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -496,7 +496,7 @@ and an :man:`gii-error(3)` code on failure.
 See Also
 --------
 
-
+TODO
 
 Load and Save Feature
 ~~~~~~~~~~~~~~~~~~~~~
@@ -578,7 +578,7 @@ TODO Write something useful here
 See Also
 --------
 
-
+TODO
 
 Event handling
 ~~~~~~~~~~~~~~
