@@ -1,4 +1,4 @@
-/* $Id: gic_debug.h,v 1.3 2002/12/18 00:16:06 cegger Exp $
+/* $Id: gic_debug.h,v 1.4 2004/05/07 11:49:23 pekberg Exp $
 ******************************************************************************
 
    LibGIC debugging macros
@@ -31,9 +31,7 @@
 
 #include <stdio.h>
 #include <stdarg.h>
-#include <ggi/gg.h>
-#include <ggi/gic.h>
-#include <ggi/gic-defs.h>
+
 
 __BEGIN_DECLS
 
