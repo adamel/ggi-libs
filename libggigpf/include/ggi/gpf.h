@@ -74,12 +74,11 @@ enum gpf_flags {
 
 
 enum gpf_colorformat_t {
-	GPF_CF_RAW	= 0,
-	GPF_CF_RGBA	= 1,
-	GPF_CF_BGRA	= 2,
-	GPF_CF_YUV	= 3,
-	GPF_CF_YIQ	= 4,
-	GPF_CF_YCbCr	= 5,
+	GPF_CF_RAW	= 0,	/* raw format */
+	GPF_CF_RGBA	= 1,	/* rgba/bgra format */
+	GPF_CF_YUV	= 2,	/* yuv (4:4:4, 4:2:2, 4:2:1) format */
+	GPF_CF_YIQ	= 3,	/* yiq format */
+	GPF_CF_YCbCr	= 4,	/* ycbcr (= Kodak PhotoCD) format */
 };
 
 
@@ -88,7 +87,6 @@ typedef struct {
 
 	union {
 		ggi_color rgba;
-		ggi_color bgra;
 		/* TODO: Add types for YUV, YIQ and YCbCr */
 	} type;
 } gpf_color;

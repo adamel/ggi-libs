@@ -81,10 +81,9 @@ enum gpf_pipe_dataformats_t {
 
 	/* rgba types */
 	GPF_PIPE_DF_RGBA		= 0x00000001,
-	GPF_PIPE_DF_BGRA		= 0x00000002,
-	GPF_PIPE_DF_YUV			= 0x00000003,
-	GPF_PIPE_DF_YIQ			= 0x00000004,
-	GPF_PIPE_DF_YCbCr		= 0x00000005,
+	GPF_PIPE_DF_YUV			= 0x00000002,
+	GPF_PIPE_DF_YIQ			= 0x00000003,
+	GPF_PIPE_DF_YCbCr		= 0x00000004,
 
 	/* special things */
 	GPF_PIPE_DF_GREYSCALE		= 0x00001000,

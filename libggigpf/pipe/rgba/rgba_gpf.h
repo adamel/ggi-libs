@@ -93,6 +93,9 @@ struct rgbagpf_priv {
 	struct gpf_pixelformat_t pf_input;
 	struct gpf_pixelformat_t pf_output;
 	char *buf_conv;
+	char *buf_cache;
+	size_t buf_cache_size;
+
 
 	GPF_map		*domap;
 	GPF_unmappixel	*dounmap;

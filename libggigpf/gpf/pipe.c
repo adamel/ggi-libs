@@ -90,7 +90,6 @@ static int _gpfCheckPipe(gpf_handle_t handle, char *pipe_modul,
 		break;
 
 	case GPF_CF_RGBA:
-	case GPF_CF_BGRA:
 		input_sublib = GPF_SUBLIB_RGBA;
 		break;
 
@@ -111,7 +110,6 @@ static int _gpfCheckPipe(gpf_handle_t handle, char *pipe_modul,
 		break;
 
 	case GPF_CF_RGBA:
-	case GPF_CF_BGRA:
 		output_sublib = GPF_SUBLIB_RGBA;
 		break;
 
