@@ -5,7 +5,7 @@ libggi_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
 
 sublib_LTLIBRARIES = libggi.la
 
-libggi_la_SOURCES = init.c funcs.c proto.c
+libggi_la_SOURCES = init.c funcs.c proto.c pipe.c
 
 sublibdir = $(libdir)/$(ggi_subdir)/gpf/io
 

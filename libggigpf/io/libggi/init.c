@@ -26,6 +26,7 @@
  */
 
 #include "libggi_gpf.h"
+#include <ggi/internal/gpf_internal.h>
 
 
 static const gg_option optlist[] =
@@ -182,19 +183,24 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 	rc = GPFinit(hnd, opio, args, ap);
 
-	opio->open = GPF_LIBGGI_open;
-	opio->close = GPF_LIBGGI_close;
+	if (rc == GGI_OK) {
+		opio->open = GPF_LIBGGI_open;
+		opio->close = GPF_LIBGGI_close;
 
-	opio->selectimage = GPF_LIBGGI_selectimage;
-	opio->getselectedimage = GPF_LIBGGI_getselectedimage;
-	opio->getnumimages = GPF_LIBGGI_getnumimages;
+		opio->selectimage = GPF_LIBGGI_selectimage;
+		opio->getselectedimage = GPF_LIBGGI_getselectedimage;
+		opio->getnumimages = GPF_LIBGGI_getnumimages;
 
-	opio->startstream = GPF_LIBGGI_startstream;
-	opio->stopstream = GPF_LIBGGI_stopstream;
+		opio->startstream = GPF_LIBGGI_startstream;
+		opio->stopstream = GPF_LIBGGI_stopstream;
 
-	opio->donextstreamdatablock = GPF_LIBGGI_donextstreamdatablock;
-	opio->init = GPF_LIBGGI_init;
+		opio->donextstreamdatablock = GPF_LIBGGI_donextstreamdatablock;
+		opio->doio = GPF_LIBGGI_doio;
 
+#if 0
+		opio->conv->init(hnd, opio);
+#endif
+	}	/* if */
 
 	*dlret = (GPF_DL_OPIO);
 	return rc;

@@ -30,21 +30,20 @@
 
 
 int GPF_FILE_open(gpf_handle_t handle,
-		struct gpf_handle_opio_t *opio,
-		const char *location, int flags)
+		struct gpf_handle_opio_t *opio)
 {
 	int rc = GGI_OK;
 	struct filegpf_priv *priv;
 
 	priv = FILE_PRIV(opio);
 
-	priv->fd = open(location, flags);
+	priv->fd = open(priv->location, priv->flags);
 	if (priv->fd == -1) {
 		rc = errno;		
 	}	/* if */
 
 	GPFDPRINT_PROTO("%s:%s:%i: opened file (%s, %i) - rc (%i)\n",
-			DEBUG_INFO, location, priv->fd, rc);
+			DEBUG_INFO, priv->location, priv->fd, rc);
 
 	return rc;
 }	/* GPF_FILE_open */

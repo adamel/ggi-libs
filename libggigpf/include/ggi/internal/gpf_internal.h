@@ -83,24 +83,4 @@ void *_gpf_calloc(size_t siz);
 void *_gpf_realloc(void *ptr, size_t siz);
 
 
-
-/* convenient macros
- */
-
-
-#define GPF_MAXPARAM_LEN       512
-
-
-/* handle macros */
-#define LIBGPF_FLAGS(hnd)		((hnd)->flags)
-
-/* io macros */
-#define LIBGPF_IO_PRIVATE(opio)		((opio)->iopriv)
-#define LIBGPF_IO_DLHANDLE(opio)	((opio)->dlhandle)
-
-/* proto macros */
-#define LIBGPF_PROTO_PRIVATE(opio)	((opio)->opproto->protopriv)
-#define LIBGPF_PROTO_DLHANDLE(opio)	((opio)->opproto->dlhandle)
-
-
 #endif	/* _GPF_INTERNAL_INTERNAL_H */

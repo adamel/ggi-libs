@@ -37,7 +37,7 @@ struct gpf_handle_opio_t;
 
 #include <ggi/internal/internal.h>
 #include <ggi/gpf.h>
-#include <ggi/internal/gpf_internal.h>
+#include <ggi/internal/gpf_types.h>
 #include <ggi/internal/gpf_dl.h>
 
 
@@ -63,8 +63,7 @@ enum gpf_protocol_type {
  */
 
 typedef int (GPFproto_open)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
-			const char *location, int flags);
+			struct gpf_handle_opio_t *opio);
 typedef int (GPFproto_close)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio);
 
@@ -117,9 +116,21 @@ typedef int (GPFio_DoNextStreamDataBlock)(gpf_handle_t handle,
 				struct gpf_handle_opio_t *opio);
 
 
-typedef int (GPFio_init)(gpf_handle_t handle,
+/* called by the target protocol */
+typedef int (GPFio_doio)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
 			const char *args, va_list ap);
+
+
+/* communication with the conversion module */
+typedef void *(GPFio_pipe_query)(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio,
+			size_t *size, int *flags);
+
+typedef int (GPFio_pipe_check)(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio,
+			const void *buf, size_t size,
+			int *flags);
 
 
 
@@ -148,9 +159,13 @@ struct gpf_handle_opio_t {
 	GPFio_DoNextStreamDataBlock	*donextstreamdatablock;
 
 
-	/* called by the protocol
-	 */
-	GPFio_init	*init;
+	/* called by the protocol */
+	GPFio_doio		*doio;
+
+	/* called by the conversion module (= pipeline) */
+	GPFio_pipe_query	*pipe_query;
+	GPFio_pipe_check	*pipe_check;
+
 
 
 	/* sublib specific data */

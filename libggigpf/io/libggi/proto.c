@@ -29,13 +29,12 @@
 
 
 static int GPF_proto_open(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
-			const char *location, int flags)
+			struct gpf_handle_opio_t *opio)
 {
 	int rc = GGI_OK;
 	struct libggigpf_priv *priv;
 
-	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 	LIB_ASSERT(priv->vis != NULL);
@@ -79,7 +78,7 @@ static int GPF_proto_close(gpf_handle_t handle,
 {
 	struct libggigpf_priv *priv;
 
-	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 	LIB_ASSERT(priv->vis != NULL);
@@ -105,7 +104,7 @@ static ssize_t GPF_proto_read(gpf_handle_t handle,
 	struct libggigpf_priv *priv;
 	size_t width, height;
 
-	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 	switch (priv->opmode) {
@@ -368,7 +367,7 @@ static ssize_t GPF_proto_write(gpf_handle_t handle,
 	struct libggigpf_priv *priv;
 	size_t width, height;
 
-	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 	switch (priv->opmode) {
@@ -629,11 +628,11 @@ static ssize_t GPF_proto_write(gpf_handle_t handle,
 
 
 
-int GPF_LIBGGI_init(gpf_handle_t handle,
+int GPF_LIBGGI_doio(gpf_handle_t handle,
 		struct gpf_handle_opio_t *opio,
 		const char *args, va_list ap)
 {
-	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 	opio->opproto->open = GPF_proto_open;
 	opio->opproto->close = GPF_proto_close;
@@ -642,4 +641,4 @@ int GPF_LIBGGI_init(gpf_handle_t handle,
 	opio->opproto->write = GPF_proto_write;
 
 	return GGI_OK;
-}	/* GPF_LIBGGI_init */
+}	/* GPF_LIBGGI_doio */

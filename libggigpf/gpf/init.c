@@ -31,6 +31,7 @@
 #include <stdarg.h>
 
 #include <ggi/internal/gpf.h>
+#include <ggi/internal/gpf_internal.h>
 #include <ggi/internal/gpf_debug.h>
 #include <ggi/gg.h> /* We use LibGG to manage config files */
 #include "config.h"

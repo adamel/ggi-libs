@@ -51,6 +51,9 @@ GPFproto_write		GPF_FILE_write;
  */
 struct filegpf_priv {
 	int fd;
+
+	char location[GPF_MAXPARAM_LEN];
+	int flags;
 };
 
 #define FILE_PRIV(io)		\

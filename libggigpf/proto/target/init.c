@@ -26,6 +26,7 @@
  */
 
 #include "target_gpf.h"
+#include <ggi/internal/gpf_internal.h>
 
 
 static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
@@ -40,7 +41,7 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	if (LIBGPF_PROTO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
 
 
-	rc = opio->init(hnd, opio, args, ap);
+	rc = opio->doio(hnd, opio, args, ap);
 
 	*dlret = (GPF_DL_OPPROTO);
 	return rc;
