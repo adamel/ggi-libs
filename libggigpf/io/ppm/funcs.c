@@ -702,6 +702,10 @@ int _ppm_input_is_frame_finished(struct ppmgpf_priv *priv,
 	if (priv->format == PPM_FORMAT_P6) {
 		frame_size = priv->width * priv->height * priv->bypp;
 
+		FIXME("%s:%s:%i: SIGPFE, Arithmetic exception, "
+			"frame_size = %i, priv->writebytes = %i, priv->readbytes = %i\n",
+			DEBUG_INFO, frame_size, priv->writebytes, priv->readbytes);
+
 		if ((frame_size % priv->readbytes) == 0) return 1;
 	}	/* if */
 	if (priv->format == PPM_FORMAT_P3) {
@@ -712,6 +716,8 @@ int _ppm_input_is_frame_finished(struct ppmgpf_priv *priv,
 	return 0;
 }	/* _ppm_input_is_frame_finished */
 
+
+
 int _ppm_output_is_frame_finished(struct ppmgpf_priv *priv,
 				struct gpf_pipeline_item_t *pipe)
 {
@@ -719,6 +725,10 @@ int _ppm_output_is_frame_finished(struct ppmgpf_priv *priv,
 
 	if (priv->format == PPM_FORMAT_P6) {
 		frame_size = priv->width * priv->height * priv->bypp;
+
+		FIXME("%s:%s:%i: SIGPFE, Arithmetic exception, "
+			"frame_size = %i, priv->writebytes = %i, priv->readbytes = %i\n",
+			DEBUG_INFO, frame_size, priv->writebytes, priv->readbytes);
 
 		if ((frame_size % priv->writebytes) == 0) return 1;
 	}	/* if */
