@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.5 1999/02/22 00:16:14 becka Exp $
+/* $Id: init.c,v 1.6 1999/04/25 13:24:06 becka Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -28,28 +28,64 @@
 #include <stdlib.h>
 
 #include <ggi/internal/gic.h>
+#include <ggi/gg.h>
 
 /* Global variables */
 uint32                _gicDebugState = 0;
 int                   _gicDebugSync = 0;
 void                 *_gic_global_lock = NULL;
+void                 *_gicconfhandle = NULL;
+
 
 /* Static variables */
-static int	 _gicLibIsUp = 0;
+static int	_gicLibIsUp = 0;
+static char	gicconfstub[512] = GICCONFDIR;
+static char	*gicconfdir = gicconfstub + GICTAGLEN;
 
-int key_init		(gic_handle_t hand);
-int relmouse_init	(gic_handle_t hand);
-int mousebutton_init	(gic_handle_t hand);
-int cheat_init		(gic_handle_t hand);
-int valuator_init	(gic_handle_t hand);
+/* FIXME ! */
+#define CHAR_DIRDELIM '/'
+
+/* 
+ * Returns the directory wher global config files are kept
+ */
+
+const char *gicGetConfDir(void)
+{
+	return gicconfdir;
+}
+
+/*
+ * Initialize the structures for the library
+ */
 
 int gicInit(void)
 {
 	char *str;
+	char conffile[1024];
+	int err;
+
 	if (_gicLibIsUp > 0) {
 		/* Initialize only at first call. */
 		_gicLibIsUp++;
 		return 0;
+	}
+
+
+	err = ggInit();
+	if (err != GGI_OK) {
+		fprintf(stderr, "LibGIC: unable to initialize LibGG\n");
+		return err;
+	}
+
+	sprintf(conffile, "%s%c%s",
+		gicGetConfDir(), CHAR_DIRDELIM,	GICCONFFILE);
+
+	err = ggLoadConfig(conffile, &_gicconfhandle);
+	if (err != GGI_OK) {
+		ggExit();
+		fprintf(stderr, "LibGIC: fatal error - could not load %s\n",
+			conffile);
+		return err;
 	}
 
 	str = getenv("GIC_DEBUG");
@@ -68,29 +104,75 @@ int gicInit(void)
 
 int gicExit(void)
 {
-	if (!_gicLibIsUp) return GGI_ENOTALLOC;
+	GICDPRINT_CORE("gicExit() called\n");
+	if (!_gicLibIsUp) 
+		return GGI_ENOTALLOC;
 
 	_gicLibIsUp--;
 	if (_gicLibIsUp > 0) {
 		return _gicLibIsUp;
 	}
 
+	GICDPRINT_CORE("gicExit: really destroying.\n");
+
+	ggFreeConfig(_gicconfhandle);
+	ggExit();
+	_gicLibIsUp=0;
+
+	GICDPRINT_CORE("gicExit: done!\n");
 	return 0;
 }
+
+#define GIC_DLINIT_SYM         "GICdlinit"
+
+const char *recognizers[]={"key","relmouse","mousebutton","valuator","cheat",NULL};
 
 gic_handle	*gicOpen(const char *drivers,...)
 {
 	gic_handle *rc;
+	int x;
 	
+	GICDPRINT_LIBS("_gicOpen(\"%s\",...) called \n", drivers ? drivers : "(null)" );
+
 	rc=malloc(sizeof(gic_handle));
 	if (rc) {
 		rc->input  =NULL;
 		rc->reclist=NULL;
+		for (x=0;recognizers[x];x++) {	/* walk the list */
+			void *handle;
+			gic_recognizerdriver *(*init)();
+			gic_recognizerdriver *driver;
+			
+			handle=ggMLoadModule(_gicconfhandle, recognizers[x], NULL, 0);
+
+			GICDPRINT_LIBS("handle(%s)=%p\n", recognizers[x], handle);
+			if (handle==NULL) 
+				continue;
+
+			init = ggGetSymbolAddress(handle, GIC_DLINIT_SYM);
+
+			GICDPRINT_LIBS("init=%p\n",init);
+
+			if (init == NULL) {
+				ggFreeModule(handle);
+				continue;
+			}
+			driver=init();
+			GICDPRINT_LIBS("driver=%p\n",driver);
+			if (driver == NULL) {
+				ggFreeModule(handle);
+				continue;
+			}
+			
+			_gicRecognizerDriverRegister(rc, driver, handle );
+		}
+#if 0
 		key_init(rc);
 		relmouse_init(rc);
 		mousebutton_init(rc);
 		cheat_init(rc);
 		valuator_init(rc);
+#endif
 	}
 	return rc;
 }

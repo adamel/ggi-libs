@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.3 1999/02/24 06:16:18 ajapted Exp $
+/* $Id: relmouse.c,v 1.4 1999/04/25 13:24:06 becka Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -284,7 +284,7 @@ static gic_recognizerdriver mycontrols= {
 	relmouse_get_opposite
 };
 
-int relmouse_init(gic_handle_t hand)
+gic_recognizerdriver *GICdlinit(void)
 {
-	return gicRecognizerDriverRegister(hand,&mycontrols);
+	return &mycontrols;
 }

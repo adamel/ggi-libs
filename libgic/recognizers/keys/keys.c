@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.1 1999/02/17 00:21:01 marcus Exp $
+/* $Id: keys.c,v 1.2 1999/04/25 13:24:06 becka Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -441,7 +441,7 @@ static gic_recognizerdriver mycontrols= {
 	key_get_opposite,
 };
 
-int key_init(gic_handle_t hand)
+gic_recognizerdriver *GICdlinit(void)
 {
-	return gicRecognizerDriverRegister(hand,&mycontrols);
+	return &mycontrols;
 }

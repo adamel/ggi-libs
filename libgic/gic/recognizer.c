@@ -1,4 +1,4 @@
-/* $Id: recognizer.c,v 1.7 1999/04/18 20:47:29 becka Exp $
+/* $Id: recognizer.c,v 1.8 1999/04/25 13:24:06 becka Exp $
 ******************************************************************************
 
    LibGIC - Recognizers
@@ -27,26 +27,36 @@
 
 #include <ggi/internal/gic.h>
 
-int gicRecognizerDriverRegister			(gic_handle_t hand, gic_recognizerdriver *driver)
+int _gicRecognizerDriverRegister			(gic_handle_t hand, gic_recognizerdriver *driver,void *handle)
 {
-	gic_recognizer *listitem;
+	gic_recognizerlist *listitem;
 
 	if (NULL==(listitem=malloc(sizeof(gic_recognizer))))
 		return -1;	/* NOMEM */
 	listitem->next  =hand->reclist;
+	listitem->handle=handle;
 	listitem->driver=driver;
 	hand->reclist   =listitem;
 	return 0;
 }
 
+int gicRecognizerDriverRegister			(gic_handle_t hand, gic_recognizerdriver *driver)
+{
+	return _gicRecognizerDriverRegister(hand, driver, NULL);
+}
+
 int		gicRecognizerDriverUnregister	(gic_handle_t hand, gic_recognizerdriver *driver)
 {
-	gic_recognizer *listitem,**last;
+	gic_recognizerlist *listitem,**last;
 
 	for(listitem=*(last=&(hand->reclist));
 		listitem!=NULL;listitem=*(last=&listitem->next))
 	{
 		if (listitem->driver==driver) {
+
+			if (listitem->handle)
+				ggFreeModule(listitem->handle);
+
 			*last=listitem->next;
 			free(listitem);
 			return 0;

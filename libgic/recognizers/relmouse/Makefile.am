@@ -1,0 +1,13 @@
+INCLUDES = -I${top_srcdir}/include ${extra_includes}
+
+relmouse_la_LIBADD = ${top_builddir}/gic/libgic.la -lgg
+relmouse_la_LDFLAGS = ${extra_libraries} -module -avoid-version \
+	-export-symbols ${srcdir}/EXPSYMS
+
+sublib_LTLIBRARIES = relmouse.la
+
+relmouse_la_SOURCES = relmouse.c
+
+sublibdir = ${libdir}/ggi/gic/recognizer/
+
+EXTRA_DIST = EXPSYMS

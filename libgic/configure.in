@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.1 1999/02/17 00:21:01 marcus Exp $
+dnl $Id: configure.in,v 1.2 1999/02/19 22:48:32 becka Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -15,6 +15,11 @@ dnl ========================================================================
 dnl Set some defaults
 
 use_debug="yes"
+
+PATHTAG="pAtHTAg"
+TAGLEN="7"
+gic_conffile="libgic.conf"
+DLLEXT="so"
 
 
 dnl ========================================================================
@@ -104,6 +109,24 @@ fi
 dnl ========================================================================
 dnl Write output
 
+AC_SUBST(DLLEXT)
+
+dnl Bah! autoconf hasn't set prefix to it's default value yet!
+test "x$prefix" = xNONE && prefix=$ac_default_prefix
+test "x$exec_prefix" = xNONE && exec_prefix='${prefix}'
+
+eval foo="$libdir"
+eval gic_libdir="$foo"
+eval gic_confdir="$sysconfdir/ggi"
+
+AC_SUBST(gic_libdir)
+AC_SUBST(gic_confdir)
+AC_DEFINE_UNQUOTED(GICTAGLEN,$TAGLEN)
+AC_DEFINE_UNQUOTED(GICPATHTAG,"$PATHTAG")
+AC_DEFINE_UNQUOTED(GICCONFFILE,"$gic_conffile")
+AC_DEFINE_UNQUOTED(GICCONFDIR,"$PATHTAG$gic_confdir")
+
+
 AC_OUTPUT(
 Makefile
 include/Makefile
@@ -111,6 +134,11 @@ include/ggi/Makefile
 include/ggi/internal/Makefile
 gic/Makefile
 recognizers/Makefile
+recognizers/cheat/Makefile
+recognizers/keys/Makefile
+recognizers/mousebutton/Makefile
+recognizers/relmouse/Makefile
+recognizers/valuator/Makefile
 actionlib/Makefile
 programs/Makefile
 programs/demos/Makefile

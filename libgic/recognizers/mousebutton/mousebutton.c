@@ -1,4 +1,4 @@
-/* $Id: mousebutton.c,v 1.2 1999/02/20 02:18:28 becka Exp $
+/* $Id: mousebutton.c,v 1.3 1999/04/25 13:24:06 becka Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrButtonPress Events.
@@ -258,7 +258,7 @@ static gic_recognizerdriver mycontrols =
 	mbutton_get_opposite
 };
 
-int mousebutton_init(gic_handle_t hand)
+gic_recognizerdriver *GICdlinit(void)
 {
-	return gicRecognizerDriverRegister(hand,&mycontrols);	/* FIXME ! */
+	return &mycontrols;
 }
