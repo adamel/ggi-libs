@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.9 2002/12/16 23:37:46 cegger Exp $
+dnl $Id: configure.in,v 1.10 2002/12/18 00:16:05 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -25,7 +25,14 @@ ggi_subdir="ggi"
 dnl ========================================================================
 dnl Checks for programs.
 
+AC_PROG_AWK
 AC_PROG_CC
+AC_PROG_CPP
+AC_PROG_INSTALL
+AC_PROG_LN_S
+AC_PROG_MAKE_SET
+AC_PROG_RANLIB
+
 AM_PROG_LIBTOOL
 
 
@@ -86,13 +93,15 @@ dnl ========================================================================
 dnl Checks for typedefs, structures, and compiler characteristics.
 
 AC_C_CONST
+AC_C_INLINE
+AC_HEADER_TIME
 
 GGI_DLLEXT
 
 
 dnl ========================================================================
 dnl Checks for library functions.
-
+AC_FUNC_VPRINTF
 AC_CHECK_FUNCS(strdup)
 
 
