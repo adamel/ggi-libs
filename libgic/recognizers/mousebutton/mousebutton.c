@@ -34,7 +34,7 @@ static int getbutton(gic_recognizer *ctrl, gii_event *event,gic_feature *feature
 	return 1;
 }
 
-static gic_state mbutton_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature)
+static int mbutton_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature)
 {
 	DPRINT_LIBS("MouseButton: Check with %p,%p.\n",ctrl,event);
 

@@ -43,7 +43,7 @@ uint32 crc_add(uint32 oldval,uint32 add,uint32 poly)
 	return oldval;
 }
 
-static gic_state chkcheat(struct cheatpress *kp,uint32 newlabel,gic_feature *feature)
+static int chkcheat(struct cheatpress *kp,uint32 newlabel,gic_feature *feature)
 {
 	uint32 crc1,crc2;
 	int x;
@@ -77,7 +77,7 @@ static gic_state chkcheat(struct cheatpress *kp,uint32 newlabel,gic_feature *fea
 	return 0;
 }
 
-static gic_state cheat_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature)
+static int cheat_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature)
 {
 	DPRINT_LIBS("Cheat: Check with %p,%p.\n",ctrl,event);
 	switch(event->any.type) {

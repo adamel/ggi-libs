@@ -35,7 +35,7 @@ static int chkkey(struct keypress *kp,gii_event *event)
 	return 0;
 }
 
-static gic_state key_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature)
+static int key_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature)
 {
 	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 	switch(event->any.type) {

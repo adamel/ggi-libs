@@ -60,7 +60,7 @@ struct gic_feature;	/* forward declaration */
 typedef struct gic_recognizerdriver {
 
 	const  char *drivername;	/* DLL responsible for this control */
-	gic_state (*check)         (struct gic_recognizer *ctrl,gii_event *event, struct gic_feature *feature);
+	int	  (*check)         (struct gic_recognizer *ctrl,gii_event *event, struct gic_feature *feature);
 	int	  (*get_name)      (struct gic_recognizer *ctrl,char *string,int maxlen);
 
 	int	  (*write_pvtdata) (struct gic_recognizer *ctrl,char *string,int maxlen);
@@ -96,7 +96,6 @@ typedef struct gic_actionlist {
 typedef struct gic_feature {
 	char 		 name[65];		/* name of the feature */
 	char 		 shortname[5];		/* name of the feature */
-	gic_state	 state;			/* current state*/
 	gic_recognizer	*recognizers;		/* list of attached recognizers */
 	gic_actionlist	*actions;		/* list of attached actions */
 } gic_feature;

@@ -51,7 +51,7 @@ static int getrelmouse(struct relmouse *kp,gii_event *event,gic_feature *feature
 	return 1;
 }
 
-static gic_state relmouse_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature)
+static int relmouse_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature)
 {
 	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 
