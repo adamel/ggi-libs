@@ -53,7 +53,7 @@ static struct {
 	void		*mutex;		/* Lock when changing.. */
 	int		handles;	/* # of visuals active */
 	ggi_handle_t	*handle;	/* Linked list of all visuals */
-} _ggiHandles;	/* This is for remembering visuals. */
+} _gpfHandles;	/* This is for remembering visuals. */
 
 
 
