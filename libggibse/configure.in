@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.10 2003/05/09 22:09:12 cegger Exp $
+dnl $Id: configure.in,v 1.11 2003/07/14 17:04:14 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -130,6 +130,7 @@ if test "x$use_debug" = "xyes"; then
 
     # Advanced warning flags
     CFLAGS="$CFLAGS -Wnested-externs -Wredundant-decls"
+    CFLAGS="$CFLAGS -Werror-implicit-function-declaration"
 
     # Buggy warning flag
     # CFLAGS="$CFLAGS -Wconversion"
