@@ -1,0 +1,20 @@
+.TH "gicActionLazyAction" 3 "2004-11-17" "libgiigic-current" GGI
+.SH NAME
+\fBgicActionLazyAction\fR, \fBgicActionLazyGetstate\fR, \fBgicActionLazyReset\fR : Predefined callback functions
+.SH SYNOPSIS
+.nb
+.nf
+#include <ggi/gicaction_lazy.h>
+
+void gicActionLazyAction(gic_handle_t hand, gic_actionlist *action, gic_feature *feature,
+                      gic_state newstate, gic_flag flag, int recnum);
+gic_state gicActionLazyGetstate(gicActionActionLazyData *data);
+void gicActionLazyReset(gicActionLazyData *data);
+.fi
+
+.SH DESCRIPTION
+TODO
+.SH RETURN VALUE
+TODO
+.SH SEE ALSO
+TODO

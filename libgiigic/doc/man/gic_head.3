@@ -1,0 +1,29 @@
+.TH "gic_head" 3 "2004-11-17" "libgiigic-current" GGI
+.SH NAME
+\fBgic_head\fR : Group multiple contexts
+.SH SYNOPSIS
+.nb
+.nf
+#include <ggi/gic_structs.h>
+
+typedef struct gic_head {
+      char name[65];                  /* name of the context */
+      gic_contextlist *contexts;      /* lists of attached contexts */
+} gic_head;
+.fi
+
+.SH DESCRIPTION
+This is a convenience structure that can be used to group contexts.
+There are some convenience functions that will load/restore complete heads
+allowing to save configuration with a single call.
+.TP
+\fIname\fR
+The name of the context
+
+.TP
+\fIcontexts\fR
+lists of attached contexts
+
+.PP
+.SH SEE ALSO
+\fBgicHeadRead(3)\fR, \fBgic_context(3)\fR

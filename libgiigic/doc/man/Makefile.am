@@ -1,4 +1,5 @@
 man_MANS = \
+           libgiigic-usage.7 \
            gicInit.3 \
            giiExit.3 \
            gicOpen.3 \
@@ -72,6 +73,13 @@ man_MANS = \
            gicHeadWrite.3 \
            gicHeadRead.3 \
            gicHeadMapActions.3 \
-           libgiigic.7
+           gicActionLazyAction.3 \
+           gicActionLazyGetstate.3 \
+           gicActionLazyReset.3 \
+           libgiigic.7 \
+           gic_head.3 \
+           gic_context.3 \
+           gic_control.3 \
+           gic_feature.3
 
 EXTRA_DIST = $(man_MANS)
