@@ -197,8 +197,8 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 		const char *argf, void *argptr, int type)
 {
 	struct gpf_handle_opio_t *io = NULL;
-	char *protocol = NULL;
-	char *proto_argf = NULL;
+	char protocol[GPF_MAXPARAM_LEN];
+	char proto_argf[GPF_MAXPARAM_LEN];
 	void *proto_args = NULL;
 	int rc;
 
@@ -214,13 +214,13 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 	do {
 		char *tmp;
 
-#if 0
+
 		rc = _gpfParseProtocol(argf, argptr,
-				&protocol, &proto_argf, &proto_args);
+				protocol, proto_argf, &proto_args);
 		if (rc != GGI_OK) {
 			break;
 		}	/* if */
-#endif
+
 
 		if (strlen(target) == 0) {
 			fprintf(stderr, "LIBGPF: Missing target descrptor !\n");
@@ -228,7 +228,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 			break;
 		}	/* if */
 
-		tmp = malloc(strlen(target) + 3);
+		tmp = malloc(strlen(target) + 4);
 		if (!tmp) {
 			rc = GGI_ENOMEM;
 			break;
@@ -328,6 +328,52 @@ int _gpfCloseTarget(gpf_handle_t hnd, int type)
 }	/* _gpfCloseTarget */
 
 
+int _gpfParseProtocol(const char *argf, void *argptr,
+		char *protocol, char *proto_argf, void **proto_argptr)
+{
+	char *str;
+
+	LIB_ASSERT(protocol != NULL);
+	LIB_ASSERT(proto_argf != NULL);
+	LIB_ASSERT(proto_argptr != NULL);
+
+
+	GPFDPRINT_CORE("%s:%s:%i: Parse Protocol (argf: %s)\n",
+			DEBUG_INFO, argf);
+
+
+	do {
+		if (argf != NULL) {
+			str = strchr(argf, ':');
+		}	/* if */
+
+		if (argf == NULL || str == NULL) {
+			/* default protocol */
+			strcpy(protocol, "target");
+			break;
+		} 	/* if */
+
+		if (str[0] == '/') {
+			/* protocol identified */
+			memcpy(protocol, argf, str - argf - 1);
+			str[0] = '\0';
+			str++;		
+
+			GPFDPRINT_CORE("%s:%s:%i: Protocol (%s, %s)\n",
+				DEBUG_INFO, protocol[0], argf);
+		}	/* if */
+
+	} while (0);
+
+	if (argf != NULL) {
+		memcpy(proto_argf, argf, strlen(argf) + 1);
+	}	/* if */
+
+	proto_argptr[0] = (argptr != NULL) ? argptr : NULL;
+
+	return GGI_OK;
+}	/* _gpfParseProtocol */
+
 
 int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		const char *protocol, const char *argf, void *argptr)
@@ -358,12 +404,12 @@ int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		char *tmp;
 
 		if (strlen(protocol) == 0) {
-			fprintf(stderr, "LIBGPF: Missing protocol descrptor !\n");
+			fprintf(stderr, "LIBGPF: Missing protocol descriptor !\n");
 			rc = GGI_ENOMATCH;
 			break;
 		}	/* if */
 
-		tmp = malloc(strlen(protocol) + 6);
+		tmp = malloc(strlen(protocol) + 7);
 		if (!tmp) {
 			rc = GGI_ENOMEM;
 			break;
