@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.2 1999/02/23 11:12:55 ajapted Exp $
+/* $Id: main.c,v 1.3 1999/02/24 06:13:54 ajapted Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -569,6 +569,9 @@ int main(int argc, char **argv, char **envp)
 		ggiPanic("Unable to set mode.\n");
 	}
 	
+	gic_inp=ggiJoinInputs(vis,NULL);
+	printf("gic_inp is %p\n",gic_inp);
+
 	setup_colors();
 	setup_textures();
 	setup_title();
@@ -585,9 +588,6 @@ int main(int argc, char **argv, char **envp)
 		fprintf(stderr, "ERROR (%d) from config manager.\n", result);
 	}
 
-	ggiClose(vis);
-	ggiExit();
-
 	/* save the GIC file */
 
 	if (result == CONFMGR_SAVE) {
@@ -603,6 +603,8 @@ int main(int argc, char **argv, char **envp)
 	}
 	
 	gicExit();
+	ggiClose(vis);
+	ggiExit();
 
 	return 0;
 }

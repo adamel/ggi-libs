@@ -1,4 +1,4 @@
-/* $Id: head.c,v 1.5 1999/02/17 00:21:01 marcus Exp $
+/* $Id: head.c,v 1.6 1999/02/20 07:10:55 ajapted Exp $
 ******************************************************************************
 
    LibGIC - Heads
@@ -31,6 +31,7 @@
 
 #include <ggi/gic.h>
 
+gii_input_t gic_inp=NULL;
 
 gic_head *gicHeadAllocate	(char *name)
 {

@@ -36,6 +36,9 @@ int sx,sy;
  */
 void boss_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
+	gicExit();
+	ggiClose(vis);
+	ggiExit();
 	exit(999);
 }
 
@@ -343,5 +346,7 @@ int main(void)
 	}
 
 	gicExit();
+	ggiClose(vis);
+	ggiExit();
 	return 0;
 }

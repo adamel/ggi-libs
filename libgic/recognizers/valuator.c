@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.2 1999/02/18 14:28:20 ajapted Exp $
+/* $Id: valuator.c,v 1.1 1999/02/22 00:16:14 becka Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -52,7 +52,8 @@ static int getvaluator(struct valuator *kp,gii_event *event,gic_feature *feature
 	GICDPRINT_LIBS("Valuator: valuatorEvent dev=%08x,first=%08x,count=%08x",
 		event->any.origin,event->val.first,event->val.count);
 
-	if ( kp->axisnum < event->val.first ||
+	if ( kp->device != event->any.origin ||
+	     kp->axisnum < event->val.first ||
 	     kp->axisnum >= event->val.first+event->val.count )
 	     	return 0;
 	     	
@@ -154,12 +155,10 @@ static int    valuator_train(gic_recognizer **ctrl,gii_event *event)
 	return rc;
 }
 
-char *getdevname(uint32 device)
-{
-	static char rc[40];
-	sprintf(rc,"FIXME %08d",device);
-	return rc;
-}
+#if 0
+int	     giiQueryDeviceInfo(gii_input_t inp, uint32 origin, gii_cmddata_getdevinfo *info);
+int	     giiQueryValInfo   (gii_input_t inp, uint32 origin, uint32 valnumber, gii_cmddata_getvalinfo *info);
+#endif
 
 /*
  * Privatedata format is :
@@ -169,15 +168,28 @@ char *getdevname(uint32 device)
 static int    valuator_write_pvtdata(gic_recognizer *ctrl,char *string,int maxlen)
 {
 	struct valuator *valuatorp=ctrl->privdata;
+	gii_cmddata_getdevinfo devinfo;
+	gii_cmddata_getvalinfo valinfo;
+
+
+	if (!gic_inp || giiQueryDeviceInfo(gic_inp, valuatorp->device, &devinfo)) {
+		devinfo.shortname[0]='\0';
+	}
+	if (!gic_inp || giiQueryValInfo(gic_inp, valuatorp->device, 
+			valuatorp->axisnum, &valinfo)) {
+		valinfo.shortname[0]='\0';
+	}
 
 	if (maxlen<40) {
 		*string='\0';return -1;
 	}
-	sprintf(string,"%08x %08x %08x %s",
-		valuatorp->axisnum,
+	sprintf(string,"%08x %08x (%s) (%s) %08x %08x",
 		valuatorp->min,
 		valuatorp->max,
-		getdevname(valuatorp->device)
+		devinfo.shortname,
+		valinfo.shortname,
+		valuatorp->device,
+		valuatorp->axisnum
 		);
 
 	return 0;
@@ -209,10 +221,21 @@ static int    valuator_get_name(gic_recognizer *ctrl,char *string,int maxlen)
 {
 	struct valuator *valuatorp=ctrl->privdata;
 	char hlpstr[50];
+	gii_cmddata_getvalinfo valinfo;
 
-	sprintf(hlpstr, "Val%08x%d %d %d", 
-		valuatorp->device, valuatorp->axisnum, 
-		valuatorp->min,valuatorp->max);
+	if (gic_inp) {
+		giiQueryValInfo(gic_inp, valuatorp->device, 
+			valuatorp->axisnum, &valinfo);
+
+		sprintf(hlpstr, "%s%c", 
+			valinfo.shortname, 
+			valuatorp->min < valuatorp->max ? '+' : '-' );
+	} else {
+
+		sprintf(hlpstr, "V%x_%d_%d_%d", 
+			valuatorp->device, valuatorp->axisnum, 
+			valuatorp->min,valuatorp->max);
+	}
 
 	strncpy(string,hlpstr,maxlen);
 	return 0;

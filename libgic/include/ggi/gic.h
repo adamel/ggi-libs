@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.17 1999/02/17 00:21:01 marcus Exp $
+/* $Id: gic.h,v 1.18 1999/02/19 07:06:12 ajapted Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -38,6 +38,8 @@
  */
 int gicInit(void);
 int gicExit(void);
+
+extern gii_input_t gic_inp;
 
 /*
  * Stage 6: Recognizerdrivers. The work-monkeys.
