@@ -95,11 +95,46 @@ static void mangle_variable(char *str)
 
 
 
-int _gpfArgsParse(const char *input, const char *inputargf, void *argptr,
-                char *target, void *inp_argptr)
+int _gpfArgsParse(const char *input, const char *inputargf,
+                char *target, void *inp_argptr, ...)
 {
+	va_list ap;
+	void *argptr;
+
+	va_start(ap, inp_argptr);
+	argptr = va_arg(ap, void *);
+	va_end(ap);
 
 }	/* _gpfArgsParse */
+
+
+void *_gpfGetLastArg(const char *fmt, ...)
+{
+	char *str;
+	void *arg = NULL;
+	va_list ap;
+
+	va_start(ap, fmt);
+
+	for (str = fmt; *str; str++) {
+		if (*str != '%') continue;
+		str++;
+		if (!(*str)) continue;
+
+		switch (*str) {
+		case 'p':	/* pointer */
+			arg = va_arg(ap, void *);
+		default:
+			continue;			
+		}	/* switch */
+	}	/* for */
+
+	/* Go to next arg */
+	arg = va_arg(ap, void *);
+	va_end(ap);
+
+	return arg;
+}	/* _gpfGetLastArg */
 
 
 struct gpf_handle_opio_t *_gpfOpenTarget(const char *target,

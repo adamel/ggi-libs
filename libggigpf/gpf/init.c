@@ -216,8 +216,8 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 		input = "auto";
 	}	/* if */
 
-	while (_gpfArgsParse(input, inputargf, argptr,
-			target, inp_argptr) == GGI_OK)
+	while (_gpfArgsParse(input, inputargf,
+			target, inp_argptr, argptr) == GGI_OK)
 	{
 		/* Try the target.. */
 		ret_input = _gpfOpenTarget(target, inputargf, inp_argptr,
@@ -240,8 +240,9 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 		output = "auto";
 	}	/* if */
 
-	while (_gpfArgsParse(output, outputargf, argptr,
-			target, outp_argptr) == GGI_OK)
+	argptr = _gpfGetLastArg(inputargf, argptr);
+	while (_gpfArgsParse(output, outputargf,
+			target, outp_argptr, argptr) == GGI_OK)
 	{
 		/* Try the target.. */
 		ret_output = _gpfOpenTarget(target, outputargf, outp_argptr,

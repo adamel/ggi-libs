@@ -1,7 +1,7 @@
 AUTOMAKE_OPTIONS = 1.4
 AUTOMAKE_OPTIONS = foreign
 
-SUBDIRS = gpf demos doc m4 io proto
+SUBDIRS = include gpf demos doc m4 io proto
 
 ggiconfdatadir = $(sysconfdir)/$(ggi_subdir)
 ggiconfdata_DATA = libgpf.conf

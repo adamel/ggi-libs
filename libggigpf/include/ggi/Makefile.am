@@ -1,4 +1,4 @@
 SUBDIRS = internal
 
-ggiincludedir = ${includedir}/gpf
+ggiincludedir = ${includedir}/ggi
 ggiinclude_HEADERS = gpf.h

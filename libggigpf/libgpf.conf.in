@@ -5,4 +5,13 @@
 # ------------			------------------------	--------
 # Displays
 
-fileformat-native-gpf		fileformats/native_gpf.@DLLEXT@
+io-ppm				io/ppm.@DLLEXT@
+io-libggi			io/libggi.@DLLEXT@
+io-libbuf			io/libbuf.@DLLEXT@
+#io-gstreamer			io/gstreamer.@DLLEXT@
+proto-target			proto/target.@DLLEXT@
+proto-file			proto/file.@DLLEXT@
+#proto-http			proto/http.@DLLEXT@
+#proto-ftp			proto/ftp.@DLLEXT@
+#proto-tcp			proto/tcp.@DLLEXT@
+#proto-udp			proto/udp.@DLLEXT@
