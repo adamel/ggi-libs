@@ -1,0 +1,22 @@
+				==================		Updated:
+				LibBSE extension		20011119
+				==================
+
+Introduction
+============
+
+LibBSE provides sprite and bob interface to ggi. This library is not itself
+an extension, but will use LibBlit and LibOverlay to transparently emulate
+sprites or make use of available hardware sprites.
+
+
+GGI resources
+=============
+
+Web site: http://www.ggi-project.org/
+FTP site: ftp://ftp.ggi-project.org/pub/ggi
+
+Maintainers
+===========
+
+Christoph Egger		[Christoph_Egger@t-online.de]
