@@ -598,6 +598,7 @@ activate the relevant callbacks.
 You can feed events to `gicFeatureHandleEvent` to activate the relevant
 callbacks. However, usually one uses `gicContextHandleEvent`.
 
+
 Return value
 ------------
 
