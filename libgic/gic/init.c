@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.3 1999/01/30 18:32:18 becka Exp $
+/* $Id: init.c,v 1.4 1999/02/17 00:21:01 marcus Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -28,6 +28,7 @@
 #include <stdlib.h>
 
 #include <ggi/gic.h>
+#include <ggi/internal/gic_debug.h>
 
 /* Global variables */
 uint32                _gicDebugState = 0;
@@ -41,19 +42,32 @@ int key_init(void);
 int relmouse_init(void);
 int mousebutton_init(void);
 int cheat_init(void);
+int valuator_init(void);
 
 int gicInit(void)
 {
+	char *str;
 	if (_gicLibIsUp > 0) {
 		/* Initialize only at first call. */
 		_gicLibIsUp++;
 		return 0;
 	}
 
+	str = getenv("GIC_DEBUG");
+	if (str != NULL) {
+		_gicDebugState = atoi(str);
+		GICDPRINT_CORE("Debugging=%d\n", _gicDebugState);
+	}
+	str = getenv("GIC_DEBUGSYNC");
+	if (str != NULL) {
+		_gicDebugSync = 1;
+	}
+
 	key_init();
 	relmouse_init();
 	mousebutton_init();
 	cheat_init();
+	valuator_init();
 
 	_gicLibIsUp++;
 	return 0;

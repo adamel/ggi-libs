@@ -1,0 +1,259 @@
+/* $Id: relmouse.c,v 1.2 1999/02/18 14:28:20 ajapted Exp $
+******************************************************************************
+
+   This LibGIC module is a very simple parser for Valuator Events.
+
+   Copyright (C) 1999 Andreas Beck	[becka@ggi-project.org]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <ggi/gic.h>
+#include <ggi/internal/gic_debug.h>
+
+struct valuator
+{ 
+  uint32 device;
+  uint32 axisnum;
+  sint32 min,max;
+};
+
+static gic_recognizerdriver mycontrols;
+
+#define sign(x) ( x > 0 ? 1 : -1 )
+#define abs(x)  ( x > 0 ? x : -x )
+
+static int getvaluator(struct valuator *kp,gii_event *event,gic_feature *feature,int recnum)
+{
+	sint32 myval;
+	gic_state state;
+
+	GICDPRINT_LIBS("Valuator: valuatorEvent dev=%08x,first=%08x,count=%08x",
+		event->any.origin,event->val.first,event->val.count);
+
+	if ( kp->axisnum < event->val.first ||
+	     kp->axisnum >= event->val.first+event->val.count )
+	     	return 0;
+	     	
+	myval=event->val.value[kp->axisnum-event->val.first];
+
+	/* Check, if the value is within limits. DO NOT make assumptions
+	 * about ordering of min/max here !
+	 */
+	if ( (myval<kp->min && myval<kp->max) || 
+	     (myval>kp->min && myval>kp->max) )
+		return 0;
+	
+	state=((double)myval-kp->min)/((double)kp->max-kp->min)*
+		((double)GIC_STATE_MAX-GIC_STATE_MIN)+GIC_STATE_MIN;
+		
+	gicFeatureActivate( feature, state,
+		event->any.type==evValRelative ? GIC_FLAG_PULSE : 0,
+		recnum);
+
+	return 1;
+}
+
+static int valuator_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature,int recnum)
+{
+	GICDPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
+
+	/* FIXME ! Check ->origin ! */
+	if (event->any.type==evValRelative ||
+	    event->any.type==evValAbsolute) {
+		return getvaluator(ctrl->privdata,event, feature, recnum);
+	}
+
+	return 0;
+}
+
+static int valuator_register(gic_recognizer **ctrl,gii_event *event)
+{
+	gic_recognizer *rl;
+	struct valuator *mkp;
+	int axisnum,rc;
+
+	rc=0;mkp=NULL;
+	for(axisnum=event->val.first;
+		axisnum<event->val.first+event->val.count;
+		axisnum++) {
+	
+		for(rl=*ctrl;rl!=NULL;rl=rl->next) {
+			if (rl->driver==&mycontrols) {
+				mkp=rl->privdata;
+				if ( mkp->axisnum == axisnum &&
+				     mkp->device  == event->any.origin )
+					break;
+			}
+		}
+	
+		if (!rl) {	/* Nothing found - attach a new one. */
+			if (NULL==(rl =malloc(sizeof(gic_recognizer )))) return -1;
+			if (NULL==(mkp=malloc(sizeof(struct valuator)))) { free(rl); return -1;}
+	
+			rl->driver=&mycontrols;
+			rl->confidence=GIC_STATE_MIDDLE;	/* FIXME ! */
+			rl->privdata=mkp;
+			mkp->min=mkp->max=0;	/* Fixme */
+			gicRecognizerTrainAdd(ctrl,rl);
+		}
+
+		mkp->device=event->any.origin;
+		mkp->axisnum=axisnum;
+		/* FIXME - derive order from movement ! */
+		if (event->val.value[axisnum-event->val.first] < mkp->min) {
+			mkp->min=event->val.value[axisnum-event->val.first];
+		}
+		if (event->val.value[axisnum-event->val.first] > mkp->max) {
+			mkp->max=event->val.value[axisnum-event->val.first];
+		}
+		rc++;
+	}
+	return 1;
+}
+
+static int    valuator_train(gic_recognizer **ctrl,gii_event *event)
+{
+	int rc;
+	GICDPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
+
+	rc=0;
+	if (event) {
+		GICDPRINT_LIBS("Keys: Analyzing event ...\n");
+		if (event->any.type==evValRelative||
+		    event->any.type==evValAbsolute ) {	
+			/* O.K. match. Remember the stats */
+			GICDPRINT_LIBS("Keys: Remembering last valuator ...\n");
+			rc+=valuator_register(ctrl,event);
+			return rc;
+		}
+	} else {
+		GICDPRINT_LIBS("Keys: Initialized training state.\n");
+	}
+	return rc;
+}
+
+char *getdevname(uint32 device)
+{
+	static char rc[40];
+	sprintf(rc,"FIXME %08d",device);
+	return rc;
+}
+
+/*
+ * Privatedata format is :
+ * axisnumber min max (hex, 8 digits) device (string)
+ */
+ 
+static int    valuator_write_pvtdata(gic_recognizer *ctrl,char *string,int maxlen)
+{
+	struct valuator *valuatorp=ctrl->privdata;
+
+	if (maxlen<40) {
+		*string='\0';return -1;
+	}
+	sprintf(string,"%08x %08x %08x %s",
+		valuatorp->axisnum,
+		valuatorp->min,
+		valuatorp->max,
+		getdevname(valuatorp->device)
+		);
+
+	return 0;
+}
+
+static int    valuator_read_pvtdata(gic_recognizer *ctrl,const char *string)
+{
+	struct valuator *valuatorp;
+
+	valuatorp=ctrl->privdata=malloc(sizeof(struct valuator));
+	sscanf(string,"%x %x %x",
+		&valuatorp->axisnum,
+		&valuatorp->min,
+		&valuatorp->max);	/* FIXME !!!! */
+
+	return 0;
+}
+
+static void   valuator_free_pvtdata(gic_recognizer *ctrl)
+{
+	struct valuator *valuatorp=ctrl->privdata;
+
+	free(valuatorp);ctrl->privdata=NULL;
+	
+	return;
+}
+
+static int    valuator_get_name(gic_recognizer *ctrl,char *string,int maxlen)
+{
+	struct valuator *valuatorp=ctrl->privdata;
+	char hlpstr[50];
+
+	sprintf(hlpstr, "Val%08x%d %d %d", 
+		valuatorp->device, valuatorp->axisnum, 
+		valuatorp->min,valuatorp->max);
+
+	strncpy(string,hlpstr,maxlen);
+	return 0;
+}
+
+static int    valuator_check_conflict(gic_recognizer *ctrl,gic_recognizer *ctrl2)
+{
+	struct valuator *valuatorp =ctrl ->privdata;
+	struct valuator *valuatorp2=ctrl2->privdata;
+
+	if (ctrl==ctrl2) return GIC_C_ISSAME;
+	if (ctrl->driver!=ctrl2->driver) return GIC_C_NOCONFLICT;
+
+	if ( valuatorp->device == valuatorp2->device )
+	{
+		if (1==1)
+			return GIC_C_ISSAME;
+		else
+			return GIC_C_NOTATSAMETIME;
+	}
+	return GIC_C_NOCONFLICT;
+}
+
+int	valuator_get_opposite (gic_recognizer *recognizer,gic_recognizer **opposite)
+{
+	return -1;	/* FIXME */
+}
+
+static gic_recognizerdriver mycontrols= {
+	"Valuator",
+	valuator_check,
+	valuator_get_name,
+	valuator_write_pvtdata,
+	valuator_read_pvtdata,
+	valuator_free_pvtdata,
+	valuator_train,
+	valuator_check_conflict,
+	valuator_get_opposite
+};
+
+int valuator_init(void)
+{
+	return gicRecognizerDriverRegister(&mycontrols);
+}
