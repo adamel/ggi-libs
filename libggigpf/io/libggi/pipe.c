@@ -99,8 +99,8 @@ int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 	colorflags[0] = GPF_PIPE_CF_RGBA_FFFF | GPF_PIPE_CF_GGIVIS
 			| GPF_PIPE_CF_NOMOREALTERNATIVES;
 
-	if ((GT_SCHEME(priv->mode) == GT_PALETTE)
-	   || (GT_SCHEME(priv->mode) == GT_STATIC_PALETTE))
+	if ((GT_SCHEME(priv->mode.graphtype) == GT_PALETTE)
+	   || (GT_SCHEME(priv->mode.graphtype) == GT_STATIC_PALETTE))
 	{
 		colorflags[0] |= GPF_PIPE_CF_PALETTIZED;
 	}	/* if */
