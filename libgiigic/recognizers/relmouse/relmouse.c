@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.4.2.1 2004/11/04 13:42:59 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -165,9 +165,14 @@ static int relmouse_register(gic_handle_t hand, gic_recognizer **ctrl)
 			return 1;
 		}
 	}
-	
-	if (NULL==(rl =malloc(sizeof(gic_recognizer )))) return -1;
-	if (NULL==(mkp=malloc(sizeof(struct relmouse)))) { free(rl); return -1;}
+
+	rl = malloc(sizeof(gic_recognizer));
+	if (rl == NULL) return GGI_ENOMEM;
+	mkp = malloc(sizeof(struct relmouse));
+	if (mkp == NULL) {
+		free(rl);
+		return GGI_ENOMEM;
+	}	
 	
 	memcpy(mkp,&kp,sizeof(struct relmouse));
 	rl->driver=&mycontrols;
@@ -232,8 +237,9 @@ static int relmouse_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 {
 	struct relmouse *relmousep=ctrl->privdata;
 
-	if (maxlen<7) {
-		*string='\0';return -1;
+	if (maxlen < 7) {
+		*string='\0';
+		return GGI_ENOSPACE;
 	}
 	sprintf(string,"%c %08x",modemap[relmousep->mode],relmousep->max);
 
@@ -311,7 +317,7 @@ static int relmouse_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
 static int relmouse_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,
 				gic_recognizer **opposite)
 {
-	return -1;	/* FIXME */
+	return GGI_ENOMATCH;	/* FIXME */
 }
 
 EXPORTFUNC
