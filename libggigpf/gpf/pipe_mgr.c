@@ -421,7 +421,6 @@ ssize_t _gpfPipelineItemRead(struct gpf_pipeline_item_t *pipe,
 				size_t readsize, int cache)
 {
 	ssize_t readbytes = 0;
-	size_t read_buf_size;
 	char *bufc;
 
 	LIB_ASSERT(pipe != NULL);
@@ -433,13 +432,11 @@ ssize_t _gpfPipelineItemRead(struct gpf_pipeline_item_t *pipe,
 	bufc = (char *)PIPE_READBUF(pipe);
 	bufc += PIPE_READBUFPOS(pipe);
 
-	read_buf_size = PIPE_READBUFSIZE(pipe);
-
 	if ((PIPE_READBUFPOS(pipe) + readsize)
-		> read_buf_size)
+		> PIPE_READBUFSIZE(pipe))
 	{
 		GPFDPRINT_CORE("%s:%s:%i: read_buf_size: %i\n",
-			DEBUG_INFO, read_buf_size);
+			DEBUG_INFO, PIPE_READBUFSIZE(pipe));
 		GPFDPRINT_CORE("%s:%s:%i: read_buf_pos: %i, readsize: %i\n",
 			DEBUG_INFO, PIPE_READBUFPOS(pipe),
 			readsize);
@@ -449,7 +446,7 @@ ssize_t _gpfPipelineItemRead(struct gpf_pipeline_item_t *pipe,
 			return 0;
 		}	/* if */
 
-		readbytes = read_buf_size - PIPE_READBUFPOS(pipe);
+		readbytes = PIPE_READBUFSIZE(pipe) - PIPE_READBUFPOS(pipe);
 		LIB_ASSERT(readbytes >= 0);
 		LIB_ASSERT(readsize <= readbytes);
 		if (readbytes == 0) {
@@ -474,7 +471,6 @@ ssize_t _gpfPipelineItemWrite(struct gpf_pipeline_item_t *pipe,
 				size_t writesize, int _realloc)
 {
 	ssize_t writebytes;
-	size_t write_buf_size;
 	char *bufc;
 
 	LIB_ASSERT(pipe != NULL);
@@ -486,13 +482,11 @@ ssize_t _gpfPipelineItemWrite(struct gpf_pipeline_item_t *pipe,
 	bufc = (char *)PIPE_WRITEBUF(pipe);
 	bufc += PIPE_WRITEBUFPOS(pipe);
 
-	write_buf_size = PIPE_WRITEBUFSIZE(pipe);
-
 	if ((PIPE_WRITEBUFPOS(pipe) + writesize)
-		> write_buf_size)
+		> PIPE_WRITEBUFSIZE(pipe))
 	{
 		GPFDPRINT_CORE("%s:%s:%i: write_buf_size: %i\n",
-			DEBUG_INFO, write_buf_size);
+			DEBUG_INFO, PIPE_WRITEBUFSIZE(pipe));
 		GPFDPRINT_CORE("%s:%s:%i: write_buf_pos: %i, writesize: %i\n",
 			DEBUG_INFO, PIPE_WRITEBUFPOS(pipe),
 			writesize);
@@ -500,7 +494,7 @@ ssize_t _gpfPipelineItemWrite(struct gpf_pipeline_item_t *pipe,
 		if (_realloc) {
 			void *buf_tmp;
 			buf_tmp = realloc(PIPE_WRITEBUF(pipe),
-				write_buf_size + PIPE_WRITEBUFPOS(pipe) - writesize);
+				PIPE_WRITEBUFSIZE(pipe) + PIPE_WRITEBUFPOS(pipe) - writesize);
 			if (buf_tmp == NULL) {
 				goto norealloc;
 			}	/* if */
@@ -518,7 +512,7 @@ ssize_t _gpfPipelineItemWrite(struct gpf_pipeline_item_t *pipe,
 		}	/* if */
 
 norealloc:
-		writebytes = write_buf_size - PIPE_WRITEBUFPOS(pipe);
+		writebytes = PIPE_WRITEBUFSIZE(pipe) - PIPE_WRITEBUFPOS(pipe);
 		LIB_ASSERT(writebytes >= 0);
 		if (writesize > writebytes) {
 			/* EOS case 
