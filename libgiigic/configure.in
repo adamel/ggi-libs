@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.25 2004/06/06 07:18:25 cegger Exp $
+dnl $Id: configure.in,v 1.26 2004/06/06 08:26:47 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -76,7 +76,7 @@ dnl ========================================================================
 dnl Checks for header files.
 
 AC_HEADER_STDC
-AC_CHECK_HEADERS(ggi/gg.h ggi/gii.h)
+AC_CHECK_HEADERS(ggi/gg.h ggi/gii.h ggi/ggi.h)
 
 
 dnl ========================================================================
@@ -118,7 +118,7 @@ if test "$ac_cv_header_ggi_ggi_h" != "yes" -o \
 fi
 AM_CONDITIONAL([USE_LIBGGI], test "$use_libggi" = "yes")
 
-AC_MSG_CHECKING([wether to build demos depending on libggi])
+AC_MSG_CHECKING([whether to build demos depending on libggi])
 AC_MSG_RESULT($use_libggi)
 
 
