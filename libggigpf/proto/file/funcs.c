@@ -158,7 +158,7 @@ ssize_t GPF_FILE_read(struct gpf_handle_opio_t *opio,
 		if (rc == 0) {
 			opio->opproto->is_eos = 1;
 			break;
-		}	/* if */		
+		}	/* if */
 
 		if (rc < 0) {
 			/* error occured */
@@ -169,7 +169,7 @@ ssize_t GPF_FILE_read(struct gpf_handle_opio_t *opio,
 	GPFDPRINT_PROTO("%s:%s:%i: read data (%i, %p, %i) - rc (%i)\n",
 			DEBUG_INFO, priv->fd, buf, size, rc);
 
-	return (rc <= 0) ? rc : (maxsize - size);
+	return (rc < 0) ? rc : (maxsize - size);
 }	/* GPF_FILE_read */
 
 
@@ -198,7 +198,7 @@ ssize_t GPF_FILE_read_str(struct gpf_handle_opio_t *opio,
 	GPFDPRINT_PROTO("%s:%s:%i: read data (%i, %p, %i) - rc (%i)\n",
 			DEBUG_INFO, priv->fd, buf, size, rc);
 
-	return (rc <= 0) ? rc : (maxsize - size);
+	return (rc < 0) ? rc : (maxsize - size);
 }	/* GPF_FILE_read_str */
 
 
@@ -251,7 +251,7 @@ ssize_t GPF_FILE_write(struct gpf_handle_opio_t *opio,
 	GPFDPRINT_PROTO("%s:%s:%i: wrote data (%i, %p, %i) - rc (%i)\n",
 			DEBUG_INFO, priv->fd, buf, size, rc);
 
-	return (rc <= 0) ? rc : (maxsize - size);
+	return (rc < 0) ? rc : (maxsize - size);
 }	/* GPF_FILE_write */
 
 
@@ -278,7 +278,7 @@ ssize_t GPF_FILE_write_str(struct gpf_handle_opio_t *opio,
 	GPFDPRINT_PROTO("%s:%s:%i: read data (%i, %p, %i) - rc (%i)\n",
 			DEBUG_INFO, priv->fd, buf, size, rc);
 
-	return (rc <= 0) ? rc : (maxsize - size);
+	return (rc < 0) ? rc : (maxsize - size);
 }	/* GPF_FILE_write_str */
 
 
