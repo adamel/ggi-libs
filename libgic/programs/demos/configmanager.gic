@@ -82,6 +82,18 @@ gic:        Action "select"
 gic:        Action END
 gic:      Feature END
 gic:    Control END
+gic:    Control "Delete" "delete"
+gic:      Feature "delete" "delete"
+gic:        Recognizer "Key"
+gic:          "L 007f"
+gic:        Recognizer END
+gic:        Recognizer "Key"
+gic:          "S 0004"
+gic:        Recognizer END
+gic:        Action "delete"
+gic:        Action END
+gic:      Feature END
+gic:    Control END
 gic:  Context END
 gic:  Context "Training"
 gic:    Control "Cancel" "cancel"

@@ -15,7 +15,7 @@
  */
 
 #include <ggi/gic.h>
-#include <ggi/gic_configmanager.h>
+#include <ggi/gic_confmgr.h>
 #include <ggi/ggi.h>
 
 
@@ -23,6 +23,7 @@ static ggi_visual_t vis;
 static ggi_mode     mode;
 
 static ggi_color black     = { 0x0000, 0x0000, 0x0000 };
+static ggi_color dk_grey   = { 0x2a2a, 0x2a2a, 0x2a2a };
 static ggi_color grey      = { 0x5555, 0x5555, 0x5555 };
 static ggi_color white     = { 0xaaaa, 0xaaaa, 0xaaaa };
 static ggi_color br_white  = { 0xffff, 0xffff, 0xffff };
@@ -38,74 +39,93 @@ static ggi_color yellow    = { 0xaaaa, 0xaaaa, 0x0000 };
 static ggi_color br_yellow = { 0xffff, 0xffff, 0x0000 };
 
 
-static void my_read_event(configmanager_info *info, gii_event *event)
+static int my_read_event(confmgr_info *info, gii_event *event, 
+			 struct timeval *timeout)
 {
-	ggiEventRead(vis, event, emAll);
+	if (ggiEventPoll(vis, emAll, timeout)) {
+		ggiEventRead(vis, event, emAll);
+		return 1;
+	}
+
+	return 0;
 }
 
-static void my_set_color(configmanager_style style, int is_box)
+static void my_set_color(confmgr_style style, int is_box)
 {
 	ggi_pixel bg, fg;
 
 	switch (style) {
 	
-	    case CONFIGMANAGER_STYLE_BACKGROUND:
+	    case CONFMGR_STYLE_BACKGROUND:
+	    case CONFMGR_STYLE_SECTION_BACKGROUND:
 	    	bg = ggiMapColor(vis, &black); 
 		fg = bg;
 		break;
 
-	    case CONFIGMANAGER_STYLE_HEADING:
+	    case CONFMGR_STYLE_SECTION_HIGHLIGHT:
+	    	bg = ggiMapColor(vis, &dk_grey); 
+		fg = bg;
+		break;
+	        
+	    case CONFMGR_STYLE_HEADING_TEXT:
 	        bg = ggiMapColor(vis, &black);
 		fg = ggiMapColor(vis, &white);
 		break;
 
-	    case CONFIGMANAGER_STYLE_HEADING_HIGHLIGHT:
+	    case CONFMGR_STYLE_HEADING_HIGHLIGHT:
 	        bg = ggiMapColor(vis, &black);
 		fg = ggiMapColor(vis, &br_yellow);
 		break;
 
-	    case CONFIGMANAGER_STYLE_MAINMENU_HIGHLIGHT:
-	    	bg = ggiMapColor(vis, &green);
-		fg = ggiMapColor(vis, &br_white);
-		break;
-	    
-	    case CONFIGMANAGER_STYLE_CONTEXT_HIGHLIGHT:
-	    case CONFIGMANAGER_STYLE_CONTROL_HIGHLIGHT:
-	    case CONFIGMANAGER_STYLE_FEATURE_HIGHLIGHT:
+	    case CONFMGR_STYLE_ITEM_CURRENT:
 	    	bg = ggiMapColor(vis, &red);
 		fg = ggiMapColor(vis, &br_white);
 		break;
 
-	    case CONFIGMANAGER_STYLE_BINDING:
+	    case CONFMGR_STYLE_ITEM_HIGHLIGHT:
+	    	bg = ggiMapColor(vis, &green);
+		fg = ggiMapColor(vis, &br_white);
+		break;
+
+	    case CONFMGR_STYLE_BINDING_TEXT:
 	    	bg = ggiMapColor(vis, &blue);
 		fg = ggiMapColor(vis, &white);
 		break;
 
-	    case CONFIGMANAGER_STYLE_BINDING_HIGHLIGHT:
-	    	bg = ggiMapColor(vis, &blue);
+	    case CONFMGR_STYLE_BINDING_HIGHLIGHT:
+	    	bg = ggiMapColor(vis, &cyan);
 		fg = ggiMapColor(vis, &br_white);
 		break;
 
-	    case CONFIGMANAGER_STYLE_MESSAGE:
-	    case CONFIGMANAGER_STYLE_ERROR:
+#if 0
+	    case CONFMGR_STYLE_MAINMENU_HIGHLIGHT:
+	    	bg = ggiMapColor(vis, &green);
+		fg = ggiMapColor(vis, &br_white);
+		break;
 
-	    case CONFIGMANAGER_STYLE_MAINMENU:
-	    case CONFIGMANAGER_STYLE_CONTEXT:
-	    case CONFIGMANAGER_STYLE_CONTROL:
-	    case CONFIGMANAGER_STYLE_FEATURE:
+	    case CONFMGR_STYLE_MESSAGE:
+	    case CONFMGR_STYLE_ERROR:
 
+	    case CONFMGR_STYLE_MAINMENU:
+	    case CONFMGR_STYLE_CONTEXT:
+	    case CONFMGR_STYLE_CONTROL:
+	    case CONFMGR_STYLE_FEATURE:
+#endif
+	    
 	    default:
 	        bg = ggiMapColor(vis, &grey);
 		fg = ggiMapColor(vis, &white);
 		break;
 	}
 
+#if 0
 	if (fg == bg) {
 	        /* Generally undersirable, having background and
 		 * foreground the same.
 		 */
 		fg = ~fg;
 	}
+#endif
 	
 	if (is_box) {
 		ggiSetGCForeground(vis, bg);
@@ -115,34 +135,31 @@ static void my_set_color(configmanager_style style, int is_box)
 	}
 }
 
-static void my_draw_box(configmanager_info *info,
-                        configmanager_style style,
+static void my_draw_box(confmgr_info *info,
+                        confmgr_style style,
 			int x, int y, int w, int h)
 {
 	my_set_color(style, 1);
 
 	ggiDrawBox(vis, x, y, w, h);
-	ggiFlush(vis);
 }
 
-static void my_draw_text(configmanager_info *info,
-                         configmanager_style style,
+static void my_draw_text(confmgr_info *info,
+                         confmgr_style style,
 			 int x, int y, char *text)
 {
 	my_set_color(style, 0);
 
 	ggiPuts(vis, x, y, text);
-	ggiFlush(vis);
 }
 
-static void my_draw_bar(configmanager_info *info,
+static void my_draw_bar(confmgr_info *info,
 			gic_state state,
 			int x, int y, int w, int h)
 {
 	if (state == GIC_NOACTION) {
 		ggiSetGCForeground(vis, ggiMapColor(vis, &blue));
 		ggiDrawBox(vis, x, y, w, h);
-		ggiFlush(vis);
 		return;
 	}
 
@@ -160,18 +177,17 @@ static void my_draw_bar(configmanager_info *info,
 		ggiDrawBox(vis, x, y, part, h);
 	}
     }
+}
+
+static void my_flush(confmgr_info *info)
+{
 	ggiFlush(vis);
 }
 
-static void my_make_sound(configmanager_info *info,
-                          configmanager_sound sound)
+static void my_make_sound(confmgr_info *info,
+                          confmgr_sound sound)
 {
 	switch (sound) {
-
-	    case CONFIGMANAGER_SOUND_INITIAL:
-	    case CONFIGMANAGER_SOUND_FINAL:
-	    	/* silence */
-		break;
 
 	    /* ... */
 
@@ -182,13 +198,19 @@ static void my_make_sound(configmanager_info *info,
 }
 
 
-static configmanager_info my_info =
+static confmgr_info my_info =
 {
 	NULL,    /* head: filled in later */
 
 	NULL, NULL,  /* appl_priv & manager_priv */
 
-	0, 0, 0, 0,  /* screen & char sizes: filled in later */
+	{ 0, 0 },    /* screen & char sizes: filled in later */
+	{ 0, 0 },
+
+	{ 0, 0 },    /* extra sizes */
+	{ 0, 0 },
+	{ 0, 0 },
+	{ 0, 0 },
 
 	0,	/* flags */
 
@@ -196,6 +218,7 @@ static configmanager_info my_info =
 	&my_draw_box,
 	&my_draw_text,
 	&my_draw_bar,
+	&my_flush,
 	&my_make_sound
 };
 
@@ -274,11 +297,11 @@ int main(int argc, char **argv, char **envp)
 
 	/* inoke the config manager */
 	
-	my_info.screen_width  = mode.virt.x;
-	my_info.screen_height = mode.virt.y;
+	my_info.screen_size.x = mode.virt.x;
+	my_info.screen_size.y = mode.virt.y;
 	
-	ggiGetCharSize(vis, &my_info.char_width,
-	                    &my_info.char_height);
+	ggiGetCharSize(vis, &my_info.char_size.x,
+	                    &my_info.char_size.y);
 
 	err = gicConfigManager(&my_info);
 
