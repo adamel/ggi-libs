@@ -106,14 +106,14 @@ the hierarchy of objects in there.
 Now what you got back is an object "head" which is of type :man:`gic_head(3)`.
 
 However, you will usually work with contexts, as the application will
-normally enter different states associated with :man:`gic_context(3)`'s.
+normally enter different states associated with :man:`gic_context`'s.
 
 You can extract the contexts from the head like this::
 
 	menu = gicHeadLookupContext(handle, head, "Menu context");
 
 
-Now we have one point that needs to be cleaned up: the file also stores
+Now we have one point at needs to be cleaned up: The file also stores
 actions, which are basically callbacks. However how does one store function
 pointers in a config file in a way that does not break when moving the
 config file between platforms etc. ?
