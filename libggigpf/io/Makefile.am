@@ -1,3 +1,3 @@
 SUBDIRS = @IOSUBDIRS@
 
-DIST_SUBDIRS = sample libggi ppm null
+DIST_SUBDIRS = sample null raw libggi ppm
