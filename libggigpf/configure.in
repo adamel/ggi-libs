@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.5 2001/07/16 15:08:53 thayne Exp $
+dnl $Id: configure.in,v 1.6 2001/09/23 12:33:08 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -28,6 +28,7 @@ build_gstreamer_target="no"
 
 dnl Protocolls
 build_target_proto="no"
+build_file_proto="no"
 build_tcp_proto="no"
 build_udp_proto="no"
 build_http_proto="no"
@@ -173,7 +174,7 @@ fi
 dnl ========================================================================
 dnl Check for protocolls
 
-AC_MSG_CHECKING(if we should build target   protocol)
+AC_MSG_CHECKING(if we should build target      protocol)
 if test "x$build_target_proto" = "xno"; then
   AC_MSG_RESULT(no)
 else
@@ -182,7 +183,16 @@ else
   AC_MSG_RESULT(yes)
 fi
 
-AC_MSG_CHECKING(if we should build udp      protocol)
+AC_MSG_CHECKING(if we should build file        protocol)
+if test "x$build_file_proto" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  PROTOSUBDIRS="$PROTOSUBDIRS file"
+  build_file_proto="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+AC_MSG_CHECKING(if we should build udp         protocol)
 if test "x$build_udp_proto" = "xno"; then
   AC_MSG_RESULT(no)
 else
@@ -191,7 +201,7 @@ else
   AC_MSG_RESULT(yes)
 fi
 
-AC_MSG_CHECKING(if we should build tcp      protocol)
+AC_MSG_CHECKING(if we should build tcp         protocol)
 if test "x$build_tcp_proto" = "xno"; then
   AC_MSG_RESULT(no)
 else
@@ -200,7 +210,7 @@ else
   AC_MSG_RESULT(yes)
 fi
 
-AC_MSG_CHECKING(if we should build http     protocol)
+AC_MSG_CHECKING(if we should build http        protocol)
 if test "x$build_http_proto" = "xno"; then
   AC_MSG_RESULT(no)
 else
@@ -209,7 +219,7 @@ else
   AC_MSG_RESULT(yes)
 fi
 
-AC_MSG_CHECKING(if we should build ftp      protocol)
+AC_MSG_CHECKING(if we should build ftp         protocol)
 if test "x$build_ftp_proto" = "xno"; then
   AC_MSG_RESULT(no)
 else
@@ -270,7 +280,8 @@ AC_SUBST(static_libdir)
 AC_SUBST(static_sysconfdir)
 AC_DEFINE_UNQUOTED(GPFTAGLEN,$TAGLEN)
 AC_DEFINE_UNQUOTED(GPFPATHTAG,"$PATHTAG")
-AC_DEFINE_UNQUOTED(GPFCONFFILE,"$PATHTAG$static_sysconfdir/$ggi_subdir/$gpf_conffile")
+AC_DEFINE_UNQUOTED(GPFCONFFILE,"$gpf_conffile")
+AC_DEFINE_UNQUOTED(GPFCONFDIR,"$PATHTAG$static_sysconfdir/$ggi_subdir")
 
 AM_CONFIG_HEADER(config.h)
 

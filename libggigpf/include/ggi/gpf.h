@@ -41,7 +41,7 @@
 
 int gpfInit(void);
 int gpfExit(void);
-int gpfPanic(const char *format,...);
+void gpfPanic(const char *format,...);
 
 
 /* Structure
@@ -153,7 +153,7 @@ gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputarg
 
 /* Close a given stream, flush buffers and free ressources.
  */
-gpfClose (gpf_handle_t handle);
+int gpfClose (gpf_handle_t handle);
 
 
 /* for multiimage Formats (animated gif, interlaced jpeg, video, ...)
@@ -178,8 +178,8 @@ int gpfGetFileInfo(gpf_handle_t handle, struct gpf_fileinfo_t **info);
 #define gpfRemoveFlags(handle, flags)	\
 	gpfSetFlags(handle, gpfGetFlags(handle) & ~flags);
 
-int gpfSetFlags(gpf_handle handle, enum gpf_flags flags);
-enum gpf_flags gpfGetFlags(gpf_handle handle);
+int gpfSetFlags(gpf_handle_t handle, enum gpf_flags flags);
+enum gpf_flags gpfGetFlags(gpf_handle_t handle);
 
 
 typedef void (*gpfIndicatorCallback)(int current, int total);

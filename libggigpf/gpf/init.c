@@ -31,6 +31,7 @@
 #include <stdarg.h>
 
 #include <ggi/internal/gpf.h>
+#include <ggi/internal/gpf_debug.h>
 #include <ggi/gg.h> /* We use LibGG to manage config files */
 #include "config.h"
 
@@ -49,13 +50,17 @@ static int _gpfLibIsUp = 0;
 static char _gpfconfstub[512] = GPFCONFFILE;
 static char *_gpfconffile = _gpfconfstub+GPFTAGLEN;
 
+static char gpfconfstub[512] = GPFCONFDIR;
+static char *gpfconfdir	= _gpfconfstub + GPFTAGLEN;
+
+
+
 /* Static variables */
 static struct {
 	void		*mutex;		/* Lock when changing.. */
 	int		handles;	/* # of handles active */
-	gpf_handle_t	*handle;	/* Linked list of all handles */
+	gpf_handle_t	handle;		/* Linked list of all handles */
 } _gpfHandles;	/* This is for remembering handles. */
-
 
 
 /*
@@ -78,7 +83,7 @@ const char *gpfGetConfDir(void)
  */
 int gpfInit(void)
 {
-	int err;
+	int err = 0;
 	const char *str, *confdir;
 	char *conffile;
 
@@ -153,7 +158,7 @@ int gpfExit(void)
 	GPFDPRINT_CORE("gpfExit: really destroying.\n");
 	while (_gpfHandles.handle != NULL) gpfClose(_gpfHandles.handle);
 
-	ggLockDestroy(_gpfHandle.mutex);
+	ggLockDestroy(_gpfHandles.mutex);
 	ggLockDestroy(_gpf_global_lock);
 
 
