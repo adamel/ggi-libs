@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.13 1999/02/19 07:10:44 ajapted Exp $
+/* $Id: manager.c,v 1.14 1999/02/20 02:18:28 becka Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -94,9 +94,9 @@ typedef struct manager_priv
 
 	SectionKind section;
 
-	LittleWin context_w;  gic_context    *context_p;
-	LittleWin control_w;  gic_control    *control_p;
-	LittleWin feature_w;  gic_feature    *feature_p;
+	LittleWin context_w;  gic_context *context_p;
+	LittleWin control_w;  gic_control *control_p;
+	LittleWin feature_w;  gic_feature *feature_p;
 	LittleWin binding_w;
 
 	ActionInfo do_quit, do_train, do_test, do_cancel, do_delete,
@@ -105,7 +105,6 @@ typedef struct manager_priv
 	
 	/* Stuff needed for TRAIN mode.
 	 */
-
 	gic_recognizer *train_rec;
 	
 	/* Stuff needed for TEST mode.
@@ -872,7 +871,7 @@ static void delete_binding(confmgr_info *info)
 
 	initial_binding(info);
 
-	priv->feature_w.refresh = REFRESH_CUR_BIND;
+	priv->feature_w.refresh = REFRESH_SECTION;
 
 	draw_features(info, NULL);
 	(* info->flush)(info);
