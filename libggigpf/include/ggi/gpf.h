@@ -132,7 +132,7 @@ int gpfGetTransferRate(gpf_handle_t handle);
  */
 int gpfClearProperties(struct gpf_properties_t *props);
 
-int gpfSetProperties(gpf_handle_t handle, struct gpf_properties_t *props);
+int gpfSetProperties(gpf_handle_t handle, const struct gpf_properties_t *props);
 int gpfGetProperties(gpf_handle_t handle, struct gpf_properties_t *props);
 
 
@@ -167,7 +167,7 @@ int gpfIsEOS(gpf_handle_t handle);
 
 enum gpf_flags gpfSetFlags(struct gpf_properties_t *props,
 			enum gpf_flags flags);
-enum gpf_flags gpfGetFlags(struct gpf_properties_t *props);
+enum gpf_flags gpfGetFlags(const struct gpf_properties_t *props);
 
 
 int gpfSetTransferRate(struct gpf_properties_t *props, int rate);

@@ -147,7 +147,7 @@ enum gpf_flags gpfSetFlags(struct gpf_properties_t *props,
 }	/* gpfSetFlags */
 
 
-enum gpf_flags gpfGetFlags(struct gpf_properties_t *props)
+enum gpf_flags gpfGetFlags(const struct gpf_properties_t *props)
 {
 	LIB_ASSERT(props != NULL);
 
@@ -169,7 +169,7 @@ int gpfClearProperties(struct gpf_properties_t *props)
 }	/* gpfClearProperties */
 
 
-int gpfSetProperties(gpf_handle_t handle, struct gpf_properties_t *props)
+int gpfSetProperties(gpf_handle_t handle, const struct gpf_properties_t *props)
 {
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(props != NULL);

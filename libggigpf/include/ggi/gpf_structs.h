@@ -53,7 +53,7 @@ enum gpf_flags {
 	GPF_FRAME_FIRST		= 0x00000002,
 
 	/* may skip frames, if necessary */
-	GPF_FRAME_SKIP		= 0x00000004,
+	GPF_FRAME_MAYSKIP	= 0x00000004,
 
 
 

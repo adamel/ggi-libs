@@ -153,6 +153,16 @@ static int _gpfCompareEntries(struct gpf_infolist_t *incoming,
 
 
 
+/********************************
+ * InfoList
+ */
+
+int _gpfInfoListDestroy(struct gpf_pipeline_item_t *pipeitem)
+{
+	LIB_ASSERT(pipeitem != NULL);
+
+#warning Implement
+}	/* _gpfInfoListDestroy */
 
 
 
@@ -174,7 +184,20 @@ int _gpfPipelineItemDestroy(struct gpf_pipeline_item_t **pipeitem)
 {
 	int rc;
 
-	return GGI_OK;
+	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(pipeitem[0] != NULL);
+
+	rc = _gpfInfoListDestroy(pipeitem[0]);
+	if (rc != GGI_OK) {
+		/* an error occured */
+		goto exit;
+	}	/* if */
+
+	free(pipeitem[0]);
+	pipeitem[0] = NULL;
+
+exit:
+	return rc;
 }	/* _gpfPipelineItemDestroy */
 
 
