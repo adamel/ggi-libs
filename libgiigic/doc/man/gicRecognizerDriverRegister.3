@@ -1,4 +1,4 @@
-.TH "gicRecognizerDriverRegister" 3 "2004-11-03" "libgiigic-current" GGI
+.TH "gicRecognizerDriverRegister" 3 "2004-11-15" "libgiigic-current" GGI
 .SH NAME
 \fBgicRecognizerDriverRegister\fR, \fBgicRecognizerDriverUnregister\fR, \fBgicRecognizerDriverLookup\fR : Adjust Recognizers
 .SH SYNOPSIS
@@ -25,7 +25,7 @@ open. But you might want to adjust that list.
 \fBgicRecognizerDriverLookup\fR searches for the recognizers with the given name.
 .SH RETURN VALUE
 \fBgicRecognizerDriverRegister\fR and \fBgicRecognizerDriverUnregister\fR return \fB0\fR for
-success, otherwise an error code.
+success, otherwise an \fBgii-error(3)\fR code.
 
 \fBgicRecognizerDriverLookup\fR returns a pointer to the recognizer if found, otherwise
 NULL.

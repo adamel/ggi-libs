@@ -1,4 +1,4 @@
-.TH "gicContextAllocate" 3 "2004-11-03" "libgiigic-current" GGI
+.TH "gicContextAllocate" 3 "2004-11-15" "libgiigic-current" GGI
 .SH NAME
 \fBgicContextAllocate\fR, \fBgicContextFree\fR, \fBgicContextAttachControl\fR, \fBgicContextDetachControl\fR, \fBgicContextLookupControl\fR, \fBgicContextGetControl\fR, \fBgicContextNumControls\fR, \fBgicContextGetName\fR, \fBgicContextWrite\fR, \fBgicContextRead\fR, \fBgicContextMapActions\fR, \fBgicContextFindConflict\fR, \fBgicContextHandleEvent\fR : Contexts
 .SH SYNOPSIS
@@ -80,7 +80,8 @@ callbacks.
 context on return or NULL on failure.
 
 \fBgicContextAttachControl()\fR, \fBgicContextDetachControl()\fR, \fBgicContextWrite()\fR
-and \fBgicContextMapActions()\fR return 0 on success and an error code on failure.
+and \fBgicContextMapActions()\fR return 0 on success and an \fBgii-error(3)\fR
+code on failure.
 
 \fBgicContextLookupControl()\fR and \fBgicContextGetControl()\fR return the requested 
 control or NULL on failure.
