@@ -33,6 +33,21 @@
 #include <ggi/gg.h>
 
 
+/* Versioning
+ */
+
+#define GPF_VERSION_DLL		1
+
+/* Create a OP version number from the library and structure revisions
+ * for (ABI compatability)
+ */
+#define GPF_VERSION_MK(st_rev)          ((GPF_VERSION_DLL<<16)|st_rev)
+#define GPF_LIBRARY_REVISION(vers)      (((uint32)vers)>>16)
+#define GPF_STRUCTURE_REVISION(vers)    ((vers) & 0xFFFF)
+
+
+
+
 /* Sublib handling
  */
 

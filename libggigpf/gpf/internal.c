@@ -242,7 +242,6 @@ gpf_handle_t _gpfNewHandle(void)
 	handle->mutex = ggLockCreate();
 	if (handle->mutex == NULL) goto out_freehandle;
 
-#if 0
 	handle->version = GPF_VERSION_HANDLE;
 
 #if 0
@@ -252,6 +251,7 @@ gpf_handle_t _gpfNewHandle(void)
 	}	/* if */
 #endif
 
+#if 0
 	handle->opproto = _gpf_alloc_op(GPF_OPPROTO_NUMFUNCS);
 	if (!handle->opproto) goto out_freepixfmt;
 	handle->opio = _ggi_alloc_op(GGI_OPIO_NUMFUNCS);

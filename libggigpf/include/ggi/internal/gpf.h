@@ -67,6 +67,7 @@ typedef int (GPFproto_write)(gpf_handle_t handle,
 				size_t size, size_t nmemb);
 
 
+#define GPF_VERSION_HANDLE_OPPROTO	GPF_VERSION_MK(1)
 struct gpf_handle_opproto_t {
 	struct gpf_op_head head;
 
@@ -93,7 +94,7 @@ typedef int (GPFDoNextStreamDataBlock)(gpf_handle_t handle);
 
 
 
-
+#define GPF_VERSION_HANDLE_OPIO		GPF_VERSION_MK(1)
 struct gpf_handle_opio_t {
 	struct gpf_op_head head;
 
@@ -119,6 +120,7 @@ struct gpf_handle_opio_t {
 };
 
 
+#define GPF_VERSION_HANDLE	GPF_VERSION_MK(1)
 struct gpf_handle {
 	unsigned int	version;
 	void		*mutex;		/* Lock when changing.. */
