@@ -385,14 +385,17 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		size_bypp = GT_ByPP(priv->mode.graphtype);
 		conv_size = size_bypp_total;
 
-		fprintf(stderr, "%s:%s:%i: priv->pf.size: %i\n",
-			DEBUG_INFO, priv->pf.size);
+		fprintf(stderr, "%s:%s:%i: priv->pf.size: %i, size_bypp: %i\n",
+			DEBUG_INFO, priv->pf.size, size_bypp);
 
 		while (conv_size > size_bypp || conv_size == size_bypp) {
-			ggiUnmapPixel(priv->vis, read_buf[0], buf);
-			read_buf += size_bypp;
-			buf += sizeof(ggi_color);
+			ggiUnmapPixel(priv->vis,
+					((ggi_pixel *)read_buf)[0],
+					(ggi_color *)buf);
 			conv_size -= size_bypp;
+
+			read_buf += size_bypp;
+			(char *)buf += sizeof(ggi_color);
 		}	/* while */
 
 		free(base_buf);
@@ -441,14 +444,16 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		size_bypp = GT_ByPP(priv->mode.graphtype);
 		conv_size = size_bypp_total;
 
-		fprintf(stderr, "%s:%s:%i: priv->pf.size: %i\n",
-			DEBUG_INFO, priv->pf.size);
+		fprintf(stderr, "%s:%s:%i: priv->pf.size: %i, size_bypp: %i\n",
+			DEBUG_INFO, priv->pf.size, size_bypp);
 
 		while (conv_size > size_bypp || conv_size == size_bypp) {
-			write_buf[0] = ggiMapColor(priv->vis, buf);
+			((ggi_pixel *)write_buf)[0] = ggiMapColor(priv->vis, 
+							(ggi_color *)buf);
+			conv_size -= size_bypp;
+
 			write_buf += size_bypp;
 			buf += sizeof(ggi_color);
-			conv_size -= size_bypp;
 		}	/* while */
 
 		size_bypp = size_bypp_total;
