@@ -4,10 +4,12 @@ man_MANS = \
  gicClose.3	\
  gicContextAllocate.3	\
  gicContextAttachControl.3	\
+ gicContextDetachControl.3	\
  gicContextFindConflict.3	\
  gicContextFree.3	\
  gicContextGetControl.3	\
  gicContextGetName.3	\
+ gicContextHandleEvent.3	\
  gicContextLookupControl.3	\
  gicContextMapActions.3	\
  gicContextNumControls.3	\
@@ -18,9 +20,11 @@ man_MANS = \
  gicControlDetachFeature.3	\
  gicControlFindConflict.3	\
  gicControlFree.3	\
+ gicControlGetFeature.3	\
  gicControlGetName.3	\
  gicControlHandleEvent.3	\
  gicControlLookupFeature.3	\
+ gicControlMapActions.3	\
  gicControlNumFeatures.3	\
  gicControlRead.3	\
  gicControlWrite.3	\
@@ -66,10 +70,6 @@ man_MANS = \
  gicRecognizerTrainStop.3	\
  gicRecognizerWrite.3	\
  giiExit.3	\
- icContextDetachControl.3	\
- icContextHandleEvent.3	\
- icControlGetFeature.3	\
- icControlMapActions.3	\
  libgiigic.7	
 
 
