@@ -129,6 +129,13 @@ enum gpf_pipe_dataformats_t {
 
 #define GPF_MAXPARAM_LEN       512
 
+#define LIBGPF_PF_TYPE(pf)		((pf)->type)
+#define LIBGPF_PF_RGBA(pf)		LIBGPF_PF_TYPE(pf).rgba
+#define LIBGPF_PF_YUV(pf)		LIBGPF_PF_TYPE(pf).yuv
+#define LIBGPF_PF_YIQ(pf)		LIBGPF_PF_TYPE(pf).yiq
+#define LIBGPF_PF_YCBCR(pf)		LIBGPF_PF_TYPE(pf).ycbcr
+
+
 
 /* handle macros */
 

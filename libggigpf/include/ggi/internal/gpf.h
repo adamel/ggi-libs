@@ -37,6 +37,7 @@ struct gpf_handle_opio_t;
 
 #include <ggi/internal/internal.h>
 #include <ggi/gpf.h>
+#include <ggi/internal/gpf_pipe.h>
 #include <ggi/internal/gpf_types.h>
 #include <ggi/internal/gpf_dl.h>
 
@@ -145,6 +146,10 @@ typedef int (GPFio_doio)(gpf_handle_t handle,
 			const char *args, va_list ap);
 
 
+
+
+
+
 /* communication with the conversion module */
 typedef void *(GPFio_pipe_bufquery)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
@@ -161,6 +166,7 @@ typedef int (GPFio_pipe_colorquery)(gpf_handle_t handle,
 			const struct gpf_pixelformat_t *pf_input,
 			const struct gpf_pixelformat_t *pf_output);
 
+typedef int (GPFio_pipe_getinfolist)(struct gpf_info_list_t *info_list);
 
 
 #define GPF_VERSION_HANDLE_OPIO		GPF_VERSION_MK(1)
@@ -194,6 +200,7 @@ struct gpf_handle_opio_t {
 	GPFio_pipe_bufcheck	*pipe_bufcheck;
 
 	GPFio_pipe_colorquery	*pipe_colorquery;
+	GPFio_pipe_getinfolist	*getinfolist;
 
 
 	/* sublib specific data */
