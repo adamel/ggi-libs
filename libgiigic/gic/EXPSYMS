@@ -2,6 +2,7 @@ gicInit
 gicExit
 gicOpen
 gicClose
+gicConfigManager
 gicInputRegister
 gicRecognizerDriverRegister
 gicRecognizerDriverUnregister
