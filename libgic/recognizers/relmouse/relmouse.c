@@ -1,0 +1,187 @@
+/*
+ * (c) 1998 Andreas Beck for The GGI project
+ * 
+ * This LibGIC module is a very simple parser for KeyPress Events.
+ *
+ */
+
+#include <ggi/gic.h>
+#include <ggi/internal/gic_debug.h>
+
+struct relmouse
+{ enum mode { MX, MY, MZ, MWHEEL, NUM_MODES} mode;
+  int max;
+};
+
+static char modemap[NUM_MODES]="XYZW";
+
+static gic_recognizer mycontrols;
+
+#define sign(x) ( x > 0 ? 1 : -1 )
+#define abs(x)  ( x > 0 ? x : -x )
+
+static int getrelmouse(struct relmouse *kp,gii_event *event)
+{
+	int myval;
+
+	DPRINT_LIBS("Relmouse: relmouseEvent x=%08x,y=%08x,z=%08x,wheel=%08x [want %c,%08x].\n",
+		event->pmove.x,event->pmove.y,event->pmove.z,event->pmove.wheel,
+		modemap[kp->mode],kp->max);
+
+	switch(kp->mode) {
+		case MX:
+			myval=event->pmove.x;break;
+		case MY:
+			myval=event->pmove.y;break;
+		case MZ:
+			myval=event->pmove.z;break;
+		case MWHEEL:
+			myval=event->pmove.wheel;break;
+		default:
+			return GIC_NOACTION;
+	}
+	if (sign(myval)==sign(kp->max)) {
+		if (abs(myval)>abs(kp->max)) myval=kp->max;
+		return (gic_state) ((double)GIC_STATE_MAX*myval/(double)kp->max);
+	}
+	return GIC_STATE_MIN;
+}
+
+static gic_state relmouse_check(gic_recognizerlist *ctrl,gii_event *event)
+{
+	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
+
+	if (event->any.type==evPtrRelative) {
+		return getrelmouse(ctrl->privdata,event);
+	}
+
+	return GIC_NOACTION;
+}
+
+static int relmouse_register(gic_recognizerlist **ctrl,struct relmouse *kp,gic_state state)
+{
+	gic_recognizerlist *rl;
+	struct relmouse *mkp;
+	
+	if (NULL==(rl =malloc(sizeof(gic_recognizerlist)))) return -1;
+	if (NULL==(mkp=malloc(sizeof(struct relmouse   )))) { free(rl); return -1;}
+	
+	memcpy(mkp,kp,sizeof(struct relmouse));
+	rl->recognizer=&mycontrols;
+	rl->confidence=state;
+	rl->privdata=mkp;
+	gicRecognizerTrainAdd(ctrl,rl);
+	return 0;
+}
+
+static struct trainingstate {
+	int maxx,maxy,maxz,maxw;
+} trainingstate;
+
+static int    relmouse_train(gic_recognizerlist **ctrl,gii_event *event)
+{
+	struct relmouse kp;
+
+	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
+
+	if (event) {
+		DPRINT_LIBS("Keys: Analyzing event ...\n");
+		if (event->any.type==evPtrRelative) {	/* O.K. match. Remember the stats */
+			if (trainingstate.maxx<event->pmove.x)
+				trainingstate.maxx =event->pmove.x;
+			if (trainingstate.maxy<event->pmove.y)
+				trainingstate.maxy =event->pmove.y;
+			if (trainingstate.maxz<event->pmove.z)
+				trainingstate.maxz =event->pmove.z;
+			if (trainingstate.maxw<event->pmove.wheel)
+				trainingstate.maxw =event->pmove.wheel;
+			DPRINT_LIBS("Keys: Remembering last pressed relmouse ...\n");
+			return 0;
+		}
+	} else {
+		trainingstate.maxx=
+		trainingstate.maxy=
+		trainingstate.maxz=
+		trainingstate.maxw=0;
+		DPRINT_LIBS("Keys: Initialized training state.\n");
+	}
+	return 0;
+}
+
+/*
+ * Privatedata format is :
+ * mode (0-2)  max (hex, 4 digits)
+ * modes are : KeyLabel (0), Keycode (1), KeySymbol (2)
+ * max is the appropriate max of the corresponding field.
+ */
+ 
+static int    relmouse_write_pvtdata(gic_recognizerlist *ctrl,char *string,int maxlen)
+{
+	struct relmouse *relmousep=ctrl->privdata;
+
+	if (maxlen<7) {
+		*string='\0';return -1;
+	}
+	sprintf(string,"%c %08x",modemap[relmousep->mode],relmousep->max);
+
+	return 0;
+}
+
+static int    relmouse_read_pvtdata(gic_recognizerlist *ctrl,const char *string)
+{
+	struct relmouse *relmousep;
+	char hlp;
+	int x;
+
+	relmousep=ctrl->privdata=malloc(sizeof(struct relmouse));
+	sscanf(string,"%c %x",&hlp,&relmousep->max);
+	for(x=0;x<NUM_MODES;x++)
+	{
+		if (hlp==modemap[x]) {
+			relmousep->mode=x;
+			break;
+		}
+	}
+
+	return 0;
+}
+
+static void   relmouse_free_pvtdata(gic_recognizerlist *ctrl)
+{
+	struct relmouse *relmousep=ctrl->privdata;
+
+	free(relmousep);ctrl->privdata=NULL;
+	
+	return;
+}
+
+static int    relmouse_get_name(gic_recognizerlist *ctrl,char *string,int maxlen)
+{
+	struct relmouse *relmousep=ctrl->privdata;
+	char hlpstr[30];
+
+	switch(relmousep->mode)
+	{ case MX:	sprintf(hlpstr,"MouseRelX");break;
+	  case MY:	sprintf(hlpstr,"MouseRelX");break;
+	  case MZ:	sprintf(hlpstr,"MouseRelX");break;
+	  case MWHEEL:	sprintf(hlpstr,"MouseRelX");break;
+	  default:	break;
+	}
+	strncpy(string,hlpstr,maxlen);
+	return 0;
+}
+
+static gic_recognizer mycontrols= {
+	"RelMouse",
+	relmouse_check,
+	relmouse_get_name,
+	relmouse_write_pvtdata,
+	relmouse_read_pvtdata,
+	relmouse_free_pvtdata,
+	relmouse_train
+};
+
+gic_recognizer *relmouse_init(void)
+{
+	return gicRecognizerRegister(&mycontrols);
+}

@@ -119,10 +119,9 @@ int main(void)
 	 */
 	gii_event	event;
 
-	/* RemoveMe !
+	/* Initialize LibGIC
 	 */
-	key_init();
-	printf("Registered key recognizer.\n");
+	gicInit();
 
 	/* Read in the config file. Yes it is that simple.
 	 */
@@ -176,7 +175,7 @@ int main(void)
 	event.any.type=evKeyRelease;
 	gicContextHandleEvent(menu, &event);
 	
-
+	gicExit();
 	return 0;
 }
 

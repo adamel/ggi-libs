@@ -11,6 +11,11 @@
 #include <ggi/gii.h>
 #include <ggi/gic_structs.h>
 
+/* General Library control
+ */
+int gicInit(void);
+int gicExit(void);
+
 /*
  * Stage 5: Recognizers
  * the helper libraries that decide whether some event is matched.

@@ -6,6 +6,7 @@
  */
 
 #include <ggi/gic.h>
+#include <ggi/internal/gic_debug.h>
 
 struct keypress
 { enum mode { LABEL, BUTTON, SYMBOL, NUM_MODES} mode;
@@ -18,6 +19,9 @@ static gic_recognizer mycontrols;
 
 static int chkkey(struct keypress *kp,gii_event *event)
 {
+	DPRINT_LIBS("Keys: keyEvent L%04x,B%04xS%04x [want %c,%04x].\n",
+		event->key.label,event->key.button,event->key.sym,
+		modemap[kp->mode],kp->value);
 	switch(kp->mode) {
 		case LABEL:
 			return event->key.label==kp->value;
@@ -33,8 +37,7 @@ static int chkkey(struct keypress *kp,gii_event *event)
 
 static gic_state key_check(gic_recognizerlist *ctrl,gii_event *event)
 {
-	printf("Keys: Check with %p,%p.\n",ctrl,event);
-
+	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 	switch(event->any.type) {
 		case evKeyPress:
 		case evKeyRepeat:
@@ -71,43 +74,43 @@ static int    key_train(gic_recognizerlist **ctrl,gii_event *event)
 {
 	struct keypress kp;
 
-	printf("Keys: Training with %p,%p.\n",ctrl,event);
+	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
 
 	if (event) {
-		printf("Keys: Analyzing event ...\n");
+		DPRINT_LIBS("Keys: Analyzing event ...\n");
 		switch(event->any.type) {
 			case evKeyPress:	/* O.K. remember the press */
 				trainingstate.label =event->key.label;
 				trainingstate.button=event->key.button;
 				trainingstate.sym   =event->key.sym;
-				printf("Keys: Remembering last pressed key ...\n");
+				DPRINT_LIBS("Keys: Remembering last pressed key ...\n");
 				return 0;
 			case evKeyRelease:
-				printf("Keys: Checking released key ...\n");
+				DPRINT_LIBS("Keys: Checking released key ...\n");
 				if (trainingstate.label ==event->key.label) {
 					kp.mode=LABEL;
 					kp.value=event->key.label;
 					keys_register(ctrl,&kp,GIC_STATE_MAX);
-					printf("Keys: Would register label mode ...\n");
+					DPRINT_LIBS("Keys: Would register label mode ...\n");
 				}
 				if (trainingstate.sym ==event->key.sym) {
 					kp.mode=SYMBOL;
 					kp.value=event->key.sym;
 					keys_register(ctrl,&kp,GIC_STATE_MAX-1);
-					printf("Keys: Would register symbol mode ...\n");
+					DPRINT_LIBS("Keys: Would register symbol mode ...\n");
 				}
 				if (trainingstate.button ==event->key.button) {
 					kp.mode=BUTTON;
 					kp.value=event->key.button;
 					keys_register(ctrl,&kp,GIC_STATE_MAX-2);
-					printf("Keys: Would register button mode ...\n");
+					DPRINT_LIBS("Keys: Would register button mode ...\n");
 				}
 		}
 	} else {
 		trainingstate.sym=
 		trainingstate.label=
 		trainingstate.button=GIIK_VOID;
-		printf("Keys: Initialized training state.\n");
+		DPRINT_LIBS("Keys: Initialized training state.\n");
 	}
 	return 0;
 }
@@ -141,7 +144,7 @@ static int    key_read_pvtdata(gic_recognizerlist *ctrl,const char *string)
 	sscanf(string,"%c %x",&hlp,&keyp->value);
 	for(x=0;x<NUM_MODES;x++)
 	{
-		if (hlp==modemap[0]) {
+		if (hlp==modemap[x]) {
 			keyp->mode=x;
 			break;
 		}

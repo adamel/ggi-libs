@@ -14,8 +14,6 @@ void my_action2(gic_actionlist *action,gic_feature *feature,int newstate)
 	return;
 }
 
-gic_recognizer *key_init(void);
-
 gic_actionlist actionmapping[]= {
 	{NULL,"mynextaction",my_action2,NULL},
 	{NULL,"myprevaction",my_action2,(void *)0x12345678},
@@ -38,6 +36,8 @@ int main(void)
 	int error;
 	struct { int x,y; } keydata = {0,0x41};
 	gii_event	event;
+
+	gicInit();
 
 	head=gicHeadAllocate	("My first test application");
 	printf("Allocated a head: %p.\n",head);
@@ -73,7 +73,6 @@ int main(void)
 	error=gicControlAttachFeature(menu_ctrl,prev);
 	printf("Attached prev feature to menu_ctrl: %d.\n",error);
 	
-	keyrec=key_init();
 	printf("Registered key recognizer ...: %p.\n",keyrec);
 	error=gicFeatureAttachRecognizer(next,keyrec,&keydata);
 	printf("Attached recognizer to next with NULL: %d.\n",error);
