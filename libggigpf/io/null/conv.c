@@ -70,18 +70,18 @@ ssize_t GPF_NULL_transfernextstreamblock_input(
 		transfered_timestamps->tv_usec = 0.0;
 	}	/* if */
 
-	/*
+#if 0
 	LIB_ASSERT(pipe->buf_conv == NULL);
 	LIB_ASSERT(pipe->buf_conv_size == 0);
 	
 	pipe->buf_conv = PIPE_READBUF(pipe);
 	pipe->buf_conv_size = PIPE_READBUFSIZE(pipe);
 
-	* convert timeval to bytes to transfer *
+	/* convert timeval to bytes to transfer */
 	frame_size = PIPE_READBUFSIZE(pipe);
 	transfer_size = _gpf_gettransfersize(frame_size, transfered_timestamps);
 	LIMIT_TRANSFERSIZE;
-	*/
+#endif
 	
 	transfer_size = gpfProduceData(hnd_pipeline, pipe, &frame_size, transfered_timestamps, GPF_PIPE_INPUT);
 
@@ -109,7 +109,8 @@ ssize_t GPF_NULL_transfernextstreamblock_input(
 		GPFDPRINT("io-libggi (input): error %i occured during write\n", rc);
 		goto exit;
 	}	/* if */
-	/*
+
+#if 0
 	pipe->writebytes = rc;
 	GPFDPRINT_TRANSFER("io-null (input): %i bytes finally written, %i bytes to cache\n",
 			pipe->writebytes, pipe->readbytes - pipe->writebytes);
@@ -120,7 +121,7 @@ ssize_t GPF_NULL_transfernextstreamblock_input(
 	PIPE_READBUFPOS(pipe) = 0;
 
 	hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->next;
-	*/
+#endif
 	gpfConsumeData(hnd_pipeline, pipe, rc, GPF_PIPE_INPUT);
 	
 exit:
@@ -161,8 +162,8 @@ ssize_t GPF_NULL_transfernextstreamblock_output(
 	LIB_ASSERT(PIPE_READBUFSIZE(pipe) > 0);
 	LIB_ASSERT(pipe->prev != NULL);
 
-	/*
-        * convert timeval to bytes to transfer *
+#if 0
+	/* convert timeval to bytes to transfer */
         frame_size = PIPE_READBUFSIZE(pipe);
         transfer_size = _gpf_gettransfersize(frame_size, transfered_timestamps);
 
@@ -170,9 +171,9 @@ ssize_t GPF_NULL_transfernextstreamblock_output(
 	LIMIT_TRANSFERSIZE;
 
 
-	* make sure, that transfer_size is actually what you want. Sometimes
-	* you must change it and use another variable, i.e. write_size
-	*
+	/* make sure, that transfer_size is actually what you want. Sometimes
+	 * you must change it and use another variable, i.e. write_size
+	 */
 	REALLOC_BUFCONVSIZE(transfer_size);
 
 	GPFDPRINT_TRANSFER("io-null (output): try to transfer %i bytes, %i bytes are cached\n",
@@ -186,8 +187,10 @@ ssize_t GPF_NULL_transfernextstreamblock_output(
 
 	tmp_size = transfer_size;
 	PIPE_READBUFPOS(pipe) = 0;
-	*/
-	tmp_size = gpfProduceData(hnd_pipeline, pipe, &frame_size, transfered_timestamps, GPF_PIPE_OUTPUT);
+#endif
+	transfer_size = gpfProduceData(hnd_pipeline, pipe, &frame_size, 
+				transfered_timestamps, GPF_PIPE_OUTPUT);
+	tmp_size = transfer_size;
 
 	do {
 		rc = pipeline->read(pipe, tmp_size, transfer_size);
@@ -214,7 +217,8 @@ ssize_t GPF_NULL_transfernextstreamblock_output(
 		pipe->writebytes += rc;
 		tmp_size -= rc;
 	} while (rc > 0);
-	/*
+
+#if 0
 	rc = pipe->writebytes;
 
 	GPFDPRINT_TRANSFER("io-null (output): %i bytes transfered, %i bytes must be cached\n",
@@ -237,7 +241,7 @@ ssize_t GPF_NULL_transfernextstreamblock_output(
 
 	GPFDPRINT_TRANSFER("io-null (output): %i bytes cached\n",
 		PIPE_READCACHESIZE(pipe));
-	*/
+#endif
 	
 	rc = gpfConsumeData(hnd_pipeline, pipe, -1, GPF_PIPE_OUTPUT);
 

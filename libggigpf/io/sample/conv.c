@@ -70,18 +70,19 @@ ssize_t GPF_<sample>_transfernextstreamblock_input(
 		transfered_timestamps->tv_usec = 0.0;
 	}	/* if */
 
-	/*
+#if 0
 	LIB_ASSERT(pipe->buf_conv == NULL);
 	LIB_ASSERT(pipe->buf_conv_size == 0);
 	
 	pipe->buf_conv = PIPE_READBUF(pipe);
 	pipe->buf_conv_size = PIPE_READBUFSIZE(pipe);
 
-	* convert timeval to bytes to transfer *
+	/* convert timeval to bytes to transfer */
 	frame_size = <calculate the frame_size here>
 	transfer_size = _gpf_gettransfersize(frame_size, transfered_timestamps);
 	LIMIT_TRANSFERSIZE;
-	*/
+#endif
+
 	transfer_size = gpfProduceData(hnd_pipeline, pipe, &frame_size, transfered_timestamps, GPF_PIPE_INPUT);
 	
 	rc = opio->read(opio, (PIPE_READBUF(pipe) + PIPE_READCACHESIZE(pipe)),
@@ -109,7 +110,7 @@ ssize_t GPF_<sample>_transfernextstreamblock_input(
 		goto exit;
 	}	/* if */
 
-	/*
+#if 0
 	pipe->writebytes = rc;
 	GPFDPRINT_TRANSFER("io-<sample> (input): %i bytes finally written, %i bytes to cache\n",
 			pipe->writebytes, pipe->readbytes - pipe->writebytes);
@@ -120,7 +121,7 @@ ssize_t GPF_<sample>_transfernextstreamblock_input(
 	PIPE_READBUFPOS(pipe) = 0;
 
 	hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->next;
-	*/
+#endif
 	gpfConsumeData(hnd_pipeline, pipe, rc, GPF_PIPE_INPUT);
 
 exit:
@@ -161,18 +162,18 @@ ssize_t GPF_<sample>_transfernextstreamblock_output(
 	LIB_ASSERT(PIPE_READBUFSIZE(pipe) > 0);
 	LIB_ASSERT(pipe->prev != NULL);
 
-	/*
-        * convert timeval to bytes to transfer *
-        frame_size = <calculate your frame_size here>;
-        transfer_size = _gpf_gettransfersize(frame_size, transfered_timestamps);
+#if 0
+	/* convert timeval to bytes to transfer */
+	frame_size = <calculate your frame_size here>;
+	transfer_size = _gpf_gettransfersize(frame_size, transfered_timestamps);
 
 	GET_TARGET_TRANSFERSIZE;
 	LIMIT_TRANSFERSIZE;
 
 
-	* make sure, that transfer_size is actually what you want. Sometimes
-	* you must change it and use another variable, i.e. write_size
-	*
+	/* make sure, that transfer_size is actually what you want. Sometimes
+	 * you must change it and use another variable, i.e. write_size
+	 */
 	REALLOC_BUFCONVSIZE(transfer_size);
 
 	GPFDPRINT_TRANSFER("io-<sample> (output): try to transfer %i bytes, %i bytes are cached\n",
@@ -185,8 +186,11 @@ ssize_t GPF_<sample>_transfernextstreamblock_output(
 		DEBUG_INFO);
 
 	tmp_size = transfer_size;
-	*/
-	tmp_size = gpfProduceData(hnd_pipeline, pipe, &frame_size, transfered_timestamps, GPF_PIPE_OUTPUT);
+#endif
+	frame_size = <calculate your frame_size here>;
+	transfer_size = gpfProduceData(hnd_pipeline, pipe, &frame_size, 
+				transfered_timestamps, GPF_PIPE_OUTPUT);
+	tmp_size = transfer_size;
 
 	PIPE_READBUFPOS(pipe) = 0;
 	do {
