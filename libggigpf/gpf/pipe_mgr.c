@@ -140,6 +140,9 @@ static int _gpfCompareEntries(struct gpf_infolist_t *input,
 	LIB_ASSERT(input != NULL);
 	LIB_ASSERT(output != NULL);
 
+	if (input->pf.cf == GPF_CF_RAW) return 1;
+	if (output->pf.cf == GPF_CF_RAW) return 1;
+
 	if (input->pf.cf != output->pf.cf) return 0;
 
 	if ((input->pf.flags & GPF_PIPE_DF_ALLVARIANTS)

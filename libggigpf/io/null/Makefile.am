@@ -1,0 +1,12 @@
+INCLUDES = -I$(top_srcdir)/include $(extra_includes)
+null_la_LIBADD = $(top_builddir)/gpf/libgpf.la -lggi
+null_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
+        -export-symbols $(srcdir)/EXPSYMS
+
+sublib_LTLIBRARIES = null.la
+
+null_la_SOURCES = init.c funcs.c pipe.c proto.c conv.c
+
+sublibdir = $(libdir)/$(ggi_subdir)/gpf/io
+
+EXTRA_DIST = EXPSYMS null_gpf.h

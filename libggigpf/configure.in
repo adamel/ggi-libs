@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.32 2002/07/06 09:22:40 cegger Exp $
+dnl $Id: configure.in,v 1.33 2002/08/16 22:07:03 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -26,6 +26,7 @@ dnl Targets
 build_ppm_target="auto"
 build_gstreamer_target="no"
 build_libggi_target="auto"
+build_null_target="yes"
 #build_sample_target="auto"
 
 dnl Protocolls
@@ -235,6 +236,15 @@ else
   AC_MSG_RESULT(yes)
 fi
 
+AC_MSG_CHECKING(if we should build null        target)
+if test "x$build_null_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  IOSUBDIRS="$IOSUBDIRS null"
+  build_sample_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
 #AC_MSG_CHECKING(if we should build sample      target)
 #if test "x$build_sample_target" = "xno"; then
 #  AC_MSG_RESULT(no)
@@ -401,6 +411,7 @@ proto/sample/Makefile
 io/Makefile
 io/libggi/Makefile
 io/ppm/Makefile
+io/null/Makefile
 io/sample/Makefile
 pipe/Makefile
 pipe/rgba/Makefile
