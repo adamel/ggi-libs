@@ -540,3 +540,4 @@ int _gpfClosePipe(gpf_handle_t hnd)
 
 	return rc;
 }	/* _gpfClosePipe */
+

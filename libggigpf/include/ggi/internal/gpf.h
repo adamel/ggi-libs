@@ -166,7 +166,9 @@ typedef int (GPFio_pipe_colorquery)(gpf_handle_t handle,
 			const struct gpf_pixelformat_t *pf_input,
 			const struct gpf_pixelformat_t *pf_output);
 
-typedef int (GPFio_pipe_getinfolist)(struct gpf_info_list_t *info_list);
+typedef int (GPFio_pipe_getinfolist)(struct gpf_pipeline_item_t *pipe,
+				struct gpf_pipeline_item_t *pipe_prev,
+				struct gpf_pipeline_item_t *pipe_succ);
 
 
 #define GPF_VERSION_HANDLE_OPIO		GPF_VERSION_MK(1)
