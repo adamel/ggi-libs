@@ -34,7 +34,7 @@
 static const gg_option optlist[] =
 {
 	{ "location", "" },
-	{ "flags", "" },
+	{ "flags", "0" },
 };
 
 #define OPT_LOCATION	0
@@ -104,11 +104,20 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		   va_list ap, uint32 *dlret)
 {
 	int rc;
+	struct filegpf_priv *priv;
+
+
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for file sublib\n",
 		hnd, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIBGPF_PROTO_PRIVATE(opio) = malloc(sizeof(struct filegpf_priv));
 	if (LIBGPF_PROTO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
+
+	priv = FILE_PRIV(opio);
+
+	memset(priv->location, 0, GPF_MAXPARAM_LEN);
+	priv->flags = 0;
+
 
 	rc = GPFinit(hnd, opio, args, ap);
 

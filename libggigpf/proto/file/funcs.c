@@ -37,6 +37,8 @@ int GPF_FILE_open(gpf_handle_t handle,
 
 	priv = FILE_PRIV(opio);
 
+	if (priv->flags == 0) return GGI_EARGINVAL;
+
 	priv->fd = open(priv->location, priv->flags);
 	if (priv->fd == -1) {
 		rc = errno;		
