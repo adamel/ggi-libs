@@ -1,4 +1,4 @@
-/* $Id: bse.c,v 1.2 2001/05/03 17:37:44 cegger Exp $
+/* $Id: bse.c,v 1.3 2001/05/03 17:52:10 cegger Exp $
 ******************************************************************************
 
    Bse extension stubs.
@@ -331,11 +331,6 @@ int ggiBseMove(ggiBse_t bse, int x,int y)
 		return GALLOC_OK;	/* It's already there ! */
 	}	/* if */
 
-	if (bse->hidecount) {
-		bse->x = x;
-		bse->y = y;
-		return GALLOC_OK;	/* It's hidden. */
-	}	/* if */
 
 	switch(bse->type) {
 	case BSE_BOB:
@@ -351,6 +346,11 @@ int ggiBseMove(ggiBse_t bse, int x,int y)
 		ggi_mode mode;
 		int oldx;
 		int oldy;
+
+		if (bse->hidecount) {
+			rc = GALLOC_OK;		/* It's hidden. */
+			break;
+		}	/* if */
 
 		oldx = bse->x;
 		oldy = bse->y;
@@ -555,6 +555,8 @@ unsigned char *ggiBseMakeAlphaFromPixelkey(ggiBse_t bse,
 	ggi_pixel gp;
 	int xx,yy;
 
+	if (bse == NULL) return NULL;
+
 	if ((rc = malloc(bse->w * bse->h * sizeof(unsigned char)))) {
 		alph = rc;
 		for (yy = 0; yy < bse->h; yy++) {
@@ -597,6 +599,11 @@ unsigned char *ggiBseChangeAlphaByFunction(ggiBse_t bse,
 		void *parms)
 {
 	int xx,yy;
+
+	if (bse == NULL) return NULL;
+	if (alpha == NULL) return NULL;
+	if (func == NULL) return NULL;
+
 
 	for (yy = 0; yy < bse->h; yy++) {
 		for (xx = 0; xx < bse->w; xx++) {
