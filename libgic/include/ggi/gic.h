@@ -7,6 +7,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <ggi/gii.h>
 #include <ggi/gic_structs.h>
 
@@ -17,6 +18,15 @@
 gic_recognizer *gicRecognizerRegister  (gic_recognizer *recognizer);
 int		gicRecognizerUnregister(gic_recognizer *recognizer);
 int		gicRecognizerWrite     (gic_recognizerlist *reclist, FILE *file);
+int     	gicRecognizerTrain     (gic_recognizerlist **recognizerlist,gii_event *event);
+int		gicRecognizerTrainAdd  (gic_recognizerlist **recognizerlist,gic_recognizerlist *newone);
+
+/*
+ * Stage 5B: Actions
+ * the functions called, when features get active
+ */
+int     gicActionWrite		(gic_actionlist *aclist,FILE *where);
+int	gicActionMapActions	(gic_actionlist *aclist, gic_actionlist *actions);
 
 /*
  * Stage 4: Features.
@@ -28,9 +38,11 @@ gic_feature    *gicFeatureAllocate	  (char *name,char *shortname);
 void		gicFeatureFree		  (gic_feature *feature);
 int		gicFeatureAttachRecognizer(gic_feature *feature, gic_recognizer *recognizer,void *privdata);
 int		gicFeatureDetachRecognizer(gic_feature *feature, gic_recognizer *recognizer,void *privdata);
-int		gicFeatureAttachAction	  (gic_feature *feature, void (*action)(gic_feature *feature,int newstate,void *privdata), void *privdata);
-int		gicFeatureDetachAction	  (gic_feature *feature, void (*action)(gic_feature *feature,int newstate,void *privdata), void *privdata);
+int		gicFeatureAttachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate), void *privdata, char *name);
+int		gicFeatureDetachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate), void *privdata, char *name);
 int		gicFeatureWrite		  (gic_feature *feature, FILE *file);
+gic_feature    *gicFeatureRead		  (FILE *file);
+int		gicFeatureMapActions	  (gic_feature *feature, gic_actionlist *actions);
 
 /* "Fake" a feature activation. Pretty much like a SendEvent.
  */
@@ -52,6 +64,8 @@ void		gicControlFree		(gic_control *control);
 int		gicControlAttachFeature	(gic_control *control,gic_feature *feature);
 int		gicControlDetachFeature	(gic_control *control,gic_feature *feature);
 int		gicControlWrite		(gic_control *control,FILE *file);
+gic_control    *gicControlRead		(FILE *file);
+int		gicControlMapActions	(gic_control *control,gic_actionlist *actions);
 
 /* Check for a control activation. Loops through all features.
  * RC is number of total activations, i.e. zero for an unmatched event.
@@ -69,6 +83,8 @@ void		gicContextFree		(gic_context *context);
 int		gicContextAttachControl	(gic_context *context,gic_control *control);
 int		gicContextDetachControl	(gic_context *context,gic_control *control);
 int		gicContextWrite		(gic_context *context,FILE *file);
+gic_context    *gicContextRead		(FILE *file);
+int		gicContextMapActions	(gic_context *context,gic_actionlist *actions);
 
 /* Check for a context activation. Loops through all controls and features.
  * RC is number of total activations, i.e. zero for an unmatched event.
@@ -87,4 +103,5 @@ void	  gicHeadFree		(gic_head *head);
 int	  gicHeadAttachContext	(gic_head *head,gic_context *context);
 int	  gicHeadDetachContext	(gic_head *head,gic_context *context);
 int	  gicHeadWrite		(gic_head *head,FILE *file);
-
+gic_head *gicHeadRead		(FILE *file);
+int	  gicHeadMapActions	(gic_head *head,gic_actionlist *actions);

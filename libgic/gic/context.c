@@ -71,3 +71,40 @@ int	gicContextWrite	(gic_context *context,FILE *where)
 
 	return 0;
 }
+
+gic_context	*gicContextRead(FILE *where)
+{
+	gic_context	*context;
+	gic_control	*control;
+	char buffer[1024],*hlp;
+
+	fgets(buffer, sizeof(buffer), where);
+	if ( 0==strncmp("gic:  Context \"",buffer,15) && 
+	     (hlp=strchr(buffer+15,'"')) ) {
+		*hlp='\0';	/* Terminate string */
+		context=gicContextAllocate(buffer+15);
+		if (NULL==context) return NULL;
+
+		/* Attention: The last gicControlRead will fail, as it reads
+		 * the gic:  Context END. This is intended behaviour. It detects
+		 * the end of the controls.
+		 */
+		while( (control=gicControlRead(where)) )
+			gicContextAttachControl(context,control);
+
+		return context;
+	}
+	return NULL;
+}
+
+int	gicContextMapActions	(gic_context *context,gic_actionlist *actions)
+{
+	gic_controllist *listitem;
+
+	for(listitem=context->controls;listitem!=NULL;listitem=listitem->next)
+	{
+		gicControlMapActions(listitem->control,actions);
+	}
+
+	return 0;
+}

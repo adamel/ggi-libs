@@ -75,3 +75,45 @@ int	gicControlWrite	(gic_control *control,FILE *where)
 	return 0;
 }
 
+gic_control	*gicControlRead(FILE *where)
+{
+	gic_control	*control;
+	gic_feature	*feature;
+	char buffer[1024],*hlp,*hlp2;
+
+	fgets(buffer, sizeof(buffer), where);
+	control=NULL;
+
+	if ( 0==strncmp("gic:    Control \"",buffer,17) && 
+	     (hlp=strchr(buffer+17,'"')) ) {
+		*hlp='\0';	/* Terminate string */
+		if ( (hlp =strchr(hlp+1,'"')) &&
+		     (hlp2=strchr(hlp+1,'"')) ) {
+			*hlp2='\0';
+			control=gicControlAllocate(buffer+17,hlp+1);
+		} 
+		if (NULL==control) return NULL;
+
+		/* Attention: The last gicContextRead will fail, as it reads
+		 * the gic:Head END. This is intended behaviour. It detects
+		 * the end of the contexts.
+		 */
+		while( (feature=gicFeatureRead(where)) )
+			gicControlAttachFeature(control,feature);
+
+		return control;
+	}
+	return NULL;
+}
+
+int	gicControlMapActions	(gic_control *control,gic_actionlist *actions)
+{
+	gic_featurelist *listitem;
+
+	for(listitem=control->features;listitem!=NULL;listitem=listitem->next)
+	{
+		gicFeatureMapActions(listitem->feature,actions);
+	}
+
+	return 0;
+}

@@ -42,3 +42,44 @@ int	gicRecognizerWrite (gic_recognizerlist *recognizerlist,FILE *where)
 
 	return 0;
 }
+
+int	gicRecognizerTrain(gic_recognizerlist **recognizerlist,gii_event *event)
+{
+	gic_recognizerlist *listitem,*lastitem;
+
+	if (event==NULL) {	/* Start a new training sequence. */
+
+		for(listitem=*recognizerlist;listitem!=NULL;)
+		{
+			if (listitem->privdata) free(listitem->privdata);
+			lastitem=listitem;
+			listitem=listitem->next;
+			free(lastitem);
+		}
+		*recognizerlist=NULL;
+	}
+	for(listitem=all_recognizers;listitem!=NULL;listitem=listitem->next)
+	{
+		listitem->recognizer->
+			train(recognizerlist,event);
+	}
+	return 0;
+}
+
+int	gicRecognizerTrainAdd(gic_recognizerlist **recognizerlist,gic_recognizerlist *newone)
+{
+	gic_recognizerlist *listitem,**last;
+
+	for(listitem=*(last=recognizerlist);
+		listitem!=NULL;listitem=*(last=&listitem->next))
+	{
+		if (listitem->confidence<newone->confidence) {
+			*last=newone;
+			newone->next=listitem;
+			return 0;
+		}
+	}
+	*last=newone;
+	newone->next=NULL;
+	return 0;
+}

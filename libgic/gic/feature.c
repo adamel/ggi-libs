@@ -50,7 +50,7 @@ int		gicFeatureDetachRecognizer(gic_feature *feature, gic_recognizer *recognizer
 	return -1;
 }
 
-int		gicFeatureAttachAction	  (gic_feature *feature, void (*action)(gic_feature *feature,int newstate,void *privdata), void *privdata)
+int		gicFeatureAttachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate), void *privdata, char *name)
 {
 	gic_actionlist *listitem;
 
@@ -59,19 +59,22 @@ int		gicFeatureAttachAction	  (gic_feature *feature, void (*action)(gic_feature 
 	listitem->next=feature->actions;
 	listitem->action=action;
 	listitem->privdata=privdata;
+	listitem->name=name;
 	feature->actions=listitem;
 
 	return 0;
 }
 
-int		gicFeatureDetachAction	  (gic_feature *feature, void (*action)(gic_feature *feature,int newstate,void *privdata), void *privdata)
+int		gicFeatureDetachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate), void *privdata, char *name)
 {
 	gic_actionlist *listitem,**last;
 
 	for(listitem=*(last=&feature->actions);
 		listitem!=NULL;listitem=*(last=&listitem->next))
 	{
-		if (listitem->action==action && listitem->privdata==privdata) {
+		if (listitem->action==action && listitem->privdata==privdata &&
+			(listitem->name==name || name==NULL || 
+				strcmp(listitem->name,name)==0 ) ) {
 			*last=listitem->next;
 			free(listitem);
 			return 0;
@@ -87,7 +90,7 @@ int             gicFeatureActivate        (gic_feature *feature, int newstate)
 	/* Call all actions ... */
 	for(listitem=feature->actions;listitem!=NULL;
 		listitem=listitem->next) {
-		listitem->action(feature,newstate,listitem->privdata);
+		listitem->action(listitem,feature,newstate);
 	}
 	feature->state=newstate;
 	return 0;
@@ -114,14 +117,77 @@ int             gicFeatureHandleEvent(gic_feature *feature, gii_event *event)
 int	gicFeatureWrite	(gic_feature *feature,FILE *where)
 {
 	gic_recognizerlist *listitem;
+	gic_actionlist     *listitem2;
 
 	fprintf(where,"gic:      Feature \"%s\" \"%s\"\n",
 		feature->name,feature->shortname);
+
 	for(listitem=feature->recognizers;listitem!=NULL;listitem=listitem->next)
 	{
 		gicRecognizerWrite(listitem,where);
 	}
+
+	for(listitem2=feature->actions;listitem2!=NULL;listitem2=listitem2->next)
+	{
+		gicActionWrite(listitem2,where);
+	}
+
 	fprintf(where,"gic:      Feature END\n");
+
+	return 0;
+}
+
+gic_feature	*gicFeatureRead(FILE *where)
+{
+	gic_recognizerlist	*recognizerlist;
+	gic_feature		*feature;
+	char buffer[1024],*hlp,*hlp2;
+
+	fgets(buffer, sizeof(buffer), where);
+	feature=NULL;
+
+	if ( 0==strncmp("gic:      Feature \"",buffer,19) && 
+	     (hlp=strchr(buffer+19,'"')) ) {
+		*hlp='\0';	/* Terminate string */
+		if ( (hlp =strchr(hlp+1,'"')) &&
+		     (hlp2=strchr(hlp+1,'"')) ) {
+			*hlp2='\0';
+			feature=gicFeatureAllocate(buffer+19,hlp+1);
+		} 
+		if (NULL==feature) return NULL;
+
+		/* Attention: The last gicContextRead will fail, as it reads
+		 * the gic:Head END. This is intended behaviour. It detects
+		 * the end of the contexts.
+		 */
+		fgets(buffer, sizeof(buffer), where);
+		while(0==strncmp("gic:        Recognizer \"",buffer,24)) {
+			fgets(buffer, sizeof(buffer), where);
+			fgets(buffer, sizeof(buffer), where);	/* Skip Recognizer END */
+			fgets(buffer, sizeof(buffer), where);	/* Read next entry */
+		}
+		while(0==strncmp("gic:        Action \"",buffer,20) && 
+		     ( hlp=strchr(buffer+20,'"')) ) {
+			*hlp='\0';	/* Terminate string */
+			gicFeatureAttachAction(feature,NULL,NULL,strdup(buffer+20));
+
+			fgets(buffer, sizeof(buffer), where);	/* Skip Action END */
+			fgets(buffer, sizeof(buffer), where);	/* Read next entry */
+		}
+
+		return feature;
+	}
+	return NULL;
+}
+
+int	gicFeatureMapActions	(gic_feature *feature,gic_actionlist *actions)
+{
+	gic_actionlist *listitem;
+
+	for(listitem=feature->actions;listitem!=NULL;listitem=listitem->next)
+	{
+		gicActionMapActions(listitem,actions);
+	}
 
 	return 0;
 }

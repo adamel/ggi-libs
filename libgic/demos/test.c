@@ -1,22 +1,40 @@
 #include <ggi/gic.h>
 
-void my_action(gic_feature *feature,int newstate,void *privdata)
+void my_action(gic_actionlist *action,gic_feature *feature,int newstate)
 {
-	printf("my_action called with newstate=0x%x,pridata=%p.\n",
-		newstate,privdata);
+	printf("my_action(%s) called with newstate=0x%x,pridata=%p.\n",
+		action->name,newstate,action->privdata);
+	return;
+}
+
+void my_action2(gic_actionlist *action,gic_feature *feature,int newstate)
+{
+	printf("my_action2(%s) called with newstate=0x%x,pridata=%p.\n",
+		action->name,newstate,action->privdata);
 	return;
 }
 
 gic_recognizer *key_init(void);
 
+gic_actionlist actionmapping[]= {
+	{NULL,"mynextaction",my_action2,NULL},
+	{NULL,"myprevaction",my_action2,(void *)0x12345678},
+	{NULL,NULL,NULL,NULL}
+};
+
 int main(void)
 {
 	gic_head	*head;
+	gic_head	*head2;
 	gic_context	*menu,*game;
 	gic_control	*menu_ctrl,*bosskey;
 	gic_feature	*next,*prev,*level_down,*level_up,*select,*escape;
 	gic_feature	*boss;
 	gic_recognizer	*keyrec;
+	FILE 		*config;
+	
+	gic_recognizerlist	*trainresult;
+
 	int error;
 	struct { int x,y; } keydata = {0,0x41};
 	gii_event	event;
@@ -60,17 +78,28 @@ int main(void)
 	error=gicFeatureAttachRecognizer(next,keyrec,&keydata);
 	printf("Attached recognizer to next with NULL: %d.\n",error);
 
-	error=gicFeatureAttachAction(next,my_action,NULL);
+	error=gicFeatureAttachAction(next,my_action,NULL,"mynextaction");
 	printf("Attached my_action to next with NULL: %d.\n",error);
-	error=gicFeatureAttachAction(next,my_action,next);
+	error=gicFeatureAttachAction(next,my_action,next,"my_2nd_next_action");
 	printf("Attached my_action to next with next: %d.\n",error);
-	error=gicFeatureAttachAction(prev,my_action,prev);
+	error=gicFeatureAttachAction(prev,my_action,prev,"myprevaction");
 	printf("Attached my_action to prev with prev: %d.\n",error);
 	
 	gicFeatureActivate(next,0x1234);
 	gicFeatureActivate(prev,0x5678);
 
-	error=gicFeatureDetachAction(next,my_action,next);
+	error=gicFeatureDetachAction(next,my_action,next,NULL);
+	printf("Detached my_action from next with next: %d.\n",error);
+	gicFeatureActivate(next,0x9abc);
+	printf("Manual activation ends.\n");
+
+	printf("(Re)mapping all events.\n");
+	gicHeadMapActions(head,actionmapping);
+
+	gicFeatureActivate(next,0x1234);
+	gicFeatureActivate(prev,0x5678);
+
+	error=gicFeatureDetachAction(next,my_action,next,NULL);
 	printf("Detached my_action from next with next: %d.\n",error);
 	gicFeatureActivate(next,0x9abc);
 	printf("Manual activation ends.\n");
@@ -81,7 +110,7 @@ int main(void)
 
 	event.any.type=evKeyPress;
 	event.key.sym=0x41;
-	event.key.sym=0x40;
+	event.key.label=0x40;
 	gicContextHandleEvent(menu, &event);
 
 	event.any.type=evKeyPress;
@@ -91,11 +120,39 @@ int main(void)
 	event.any.type=evKeyRelease;
 	gicContextHandleEvent(menu, &event);
 	
-	gicHeadWrite(head,stdout);
+	trainresult=NULL;
+	error=gicRecognizerTrain(&trainresult,NULL);
+	printf("gicRecognizerTrain init returned: %d,%p.\n",error,trainresult);
 
-	error=gicFeatureDetachAction(next,my_action,NULL);
+	event.any.type=evKeyPress;
+	event.key.sym=0x41;
+	event.key.label=0x40;
+	error=gicRecognizerTrain(&trainresult,&event);
+	printf("gicRecognizerTrain event returned: %d,%p.\n",error,trainresult);
+
+	event.any.type=evKeyRelease;
+	event.key.sym=0x41;
+	event.key.label=0x40;
+	error=gicRecognizerTrain(&trainresult,&event);
+	printf("gicRecognizerTrain event returned: %d,%p.\n",error,trainresult);
+
+	error=gicFeatureAttachRecognizer(prev,trainresult->recognizer,trainresult->privdata);
+	printf("Attached found recognizer to prev: %d.\n",error);
+	trainresult->privdata=NULL;	/* Prevent it from being free()ed. */
+
+	error=gicRecognizerTrain(&trainresult,NULL);
+	printf("gicRecognizerTrain init returned: %d,%p.\n",error,trainresult);
+	
+	config=fopen("test.cfg","w+");
+	gicHeadWrite(head,config);
+	rewind(config);
+	head2=gicHeadRead(config);
+	gicHeadWrite(head2,stdout);
+	fclose(config);
+
+	error=gicFeatureDetachAction(next,my_action,NULL,NULL);
 	printf("Detached my_action from next with NULL: %d.\n",error);
-	error=gicFeatureDetachAction(prev,my_action,prev);
+	error=gicFeatureDetachAction(prev,my_action,prev,NULL);
 	printf("Detached my_action from prev with prev: %d.\n",error);
 
 	error=gicControlDetachFeature(menu_ctrl,next);

@@ -2,5 +2,5 @@ CFLAGS=-Wall -g -pedantic -I../include
 
 all:	gic.a
 
-gic.a:	feature.o control.o context.o head.o recognizer.o
+gic.a:	feature.o control.o context.o head.o recognizer.o action.o
 	$(AR) -rcs $@ $?

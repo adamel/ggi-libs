@@ -60,3 +60,40 @@ int	gicHeadWrite	(gic_head *head,FILE *where)
 
 	return 0;
 }
+
+gic_head	*gicHeadRead(FILE *where)
+{
+	gic_context	*context;
+	gic_head	*head;
+	char buffer[1024],*hlp;
+
+	fgets(buffer, sizeof(buffer), where);
+	if ( 0==strncmp("gic:Head \"",buffer,10) && 
+	     (hlp=strchr(buffer+10,'"'))) {
+		*hlp='\0';	/* Terminate string */
+		head=gicHeadAllocate(buffer+10);
+		if (head==NULL) return NULL;
+
+		/* Attention: The last gicContextRead will fail, as it reads
+		 * the gic:Head END. This is intended behaviour. It detects
+		 * the end of the contexts.
+		 */
+		while( (context=gicContextRead(where)) )
+			gicHeadAttachContext(head,context);
+
+		return head;
+	}
+	return NULL;
+}
+
+int	gicHeadMapActions	(gic_head *head,gic_actionlist *actions)
+{
+	gic_contextlist *listitem;
+
+	for(listitem=head->contexts;listitem!=NULL;listitem=listitem->next)
+	{
+		gicContextMapActions(listitem->context,actions);
+	}
+
+	return 0;
+}

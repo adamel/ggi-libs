@@ -26,7 +26,7 @@ typedef struct gic_recognizer {
 	int	  (*read_pvtdata)  (struct gic_recognizerlist *ctrl,const char *string);
 	void	  (*free_pvtdata)  (struct gic_recognizerlist *ctrl);
 
-	int	  (*detect)        (struct gic_recognizerlist *ctrl,gii_event *event);
+	int	  (*train)         (struct gic_recognizerlist **ctrl,gii_event *event);
 
 } gic_recognizer;
 
@@ -34,13 +34,15 @@ typedef struct gic_recognizerlist {
 	struct gic_recognizerlist	*next;
 	gic_recognizer	*recognizer;
 	void *privdata;
+	gic_state	confidence;	/* For training */
 } gic_recognizerlist;
 
 struct gic_feature;	/* forward declaration */
 
 typedef struct gic_actionlist {
 	struct gic_actionlist	*next;
-	void (*action)(struct gic_feature *feature,gic_state newstate,void *privdata);
+	char *name;
+	void (*action)(struct gic_actionlist *action,struct gic_feature *feature,gic_state newstate);
 	void *privdata;
 } gic_actionlist;
 
