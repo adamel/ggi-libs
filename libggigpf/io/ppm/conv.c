@@ -74,6 +74,13 @@ ssize_t GPF_PPM_transfernextstreamblock_input(gpf_handle_t handle,
 		goto exit;
 	}	/* if */
 
+	/* Check here, if there's another frame */
+	if (priv->is_frame_finished(priv, pipe)) {
+		priv->max_frames++;
+		GPFDPRINT_TRANSFER("io-ppm (input): there's another frame (%i)\n",
+				priv->max_frames);
+	}	/* if */
+
 	pipe->readbytes = rc;
 	PIPE_WRITEBUFPOS(pipe) = PIPE_WRITECACHESIZE(pipe);
 
@@ -157,6 +164,13 @@ ssize_t GPF_PPM_transfernextstreamblock_output(gpf_handle_t handle,
 
 		pipe->readbytes += rc;
 		GPFDPRINT_TRANSFER("io-ppm (output): %i bytes were read, now try to write them\n", rc);
+
+		/* Check here, if there's another frame */
+		if (priv->is_frame_finished(priv, pipe)) {
+			priv->max_frames++;
+			GPFDPRINT_TRANSFER("io-ppm (input): there's another frame (%i)\n",
+					priv->max_frames);
+		}	/* if */
 
 		/* performs conversion if needed */
 		rc = opio->write(opio, pipe->buf_conv, rc);

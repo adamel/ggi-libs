@@ -114,7 +114,6 @@ static int open4output(struct gpf_handle_opio_t *opio,
 	priv->height = opio->pipe->height = pipe->prev->height;
 	priv->bypp = ByPP(opio->pipe->size);
 
-
 	switch (priv->bypp) {
 	case 3:
 		priv->depth = 255;
@@ -152,10 +151,27 @@ static int open4output(struct gpf_handle_opio_t *opio,
 	if (priv->format == PPM_FORMAT_P6) {
 		snprintf(buf, MAX_LINELEN, "P6\n%d %d\n%d\n",
 			priv->width, priv->height, priv->depth);
+
+#warning Get the information how much frames we have to store, if possible
+		/* When the input target stores no information how much frames it has
+		 *  - like the ppm target - then it is not possible to figure out
+		 * how much frames we have to store.
+		 *
+		 * For the beginning we can assume, that at least one frame is
+		 * available.
+		 */
+		priv->max_frames = 1;
 	}	/* if */
 	if (priv->format == PPM_FORMAT_P3) {
 		snprintf(buf, MAX_LINELEN, "P3\n%d %d\n%d\n",
 			priv->width, priv->height, priv->depth);
+
+		/* This format can never store more than one frame.
+		 * Therefore, we must either store each frame in a
+		 * separate file or we must throw all other frames
+		 * away!
+		 */
+		priv->max_frames = 1;
 	}	/* if */
 
 	rc = write_str(opio, buf, MAX_LINELEN);
@@ -212,6 +228,14 @@ read:
 		goto err0;
 	}	/* if */
 
+	/* ppm's P3 format has never more than 1 frame stored.
+	 * The P6 format can store multiple frames, but it stores
+	 * no information how much frames it actually has.
+	 * That means, we can figure that out during
+	 * the reading transfer process. So, for the beginning
+	 * we can only assume, that there is only one frame.
+	 */
+	priv->max_frames = 1;
 
 #define READSTR	\
 	do {								\
@@ -327,14 +351,20 @@ int GPF_PPM_setcurrframe(struct gpf_handle_opio_t *opio, int num_frame)
 	priv = PPM_PRIV(opio);
 
 
+	if (num_frame < 0) return GGI_ENODEVICE;
+
 	if (LIBGPF_IO_ISINPUT(opio)) {
-		if (num_frame != 1) return GGI_ENODEVICE;
+		if (num_frame > priv->max_frames) {
+			return GGI_ENODEVICE;
+		}	/* if */
 		opio->cur_frame = num_frame;
 		return GGI_OK;
 	}	/* if */
 
 	if (LIBGPF_IO_ISOUTPUT(opio)) {
-		if (num_frame != 1) return GGI_ENODEVICE;
+		if (num_frame > priv->max_frames) {
+			return GGI_ENODEVICE;
+		}	/* if */
 		opio->cur_frame = num_frame;
 		return GGI_OK;
 	}	/* if */
@@ -375,13 +405,16 @@ int GPF_PPM_getnumframes(struct gpf_handle_opio_t *opio, int *num_frames)
 	priv = PPM_PRIV(opio);
 
 	if (priv->format == PPM_FORMAT_P3) {
+		LIB_ASSERT(priv->max_frames == 1);
 		return 1;
 	}	/* if */
 
-	/* The P6 format may have more than one
-	 * images in one file...
-	 */
-#warning Finish
+	if (priv->format == PPM_FORMAT_P6) {
+		/* The P6 format may have more than one
+		 * images in one file...
+		 */
+		return priv->max_frames;
+	}	/* if */
 
 	return 1;
 }	/* GPF_PPM_getnumframes */
@@ -529,6 +562,8 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 		sizeof(struct gpf_pixelformat_t));
 	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->nr;
 
+	/* set up some internal function pointers */
+	priv->is_frame_finished = _ppm_input_is_frame_finished;
 
 	data_size = pipe->width * pipe->height * ByPP(priv->pf.size);
 	LIB_ASSERT(data_size > 0);
@@ -616,6 +651,8 @@ int GPF_PPM_setup_output(gpf_handle_t handle,
 		sizeof(struct gpf_pixelformat_t));
 	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT)->nr;
 
+	/* set up some internal function pointers */
+	priv->is_frame_finished = _ppm_output_is_frame_finished;
 
 	if (!GPF_PPM_perform_conversion(priv)) {
 		GPFDPRINT("io-ppm (output): performs no conversion\n");
@@ -647,3 +684,18 @@ int GPF_PPM_getformat(struct gpf_pipeline_item_t *pipe,
 	return GGI_OK;
 }	/* GPF_PPM_getformat */
 
+
+
+
+
+int _ppm_input_is_frame_finished(struct ppmgpf_priv *priv,
+				struct gpf_pipeline_item_t *pipe)
+{
+	return 0;
+}	/* _ppm_input_is_frame_finished */
+
+int _ppm_output_is_frame_finished(struct ppmgpf_priv *priv,
+				struct gpf_pipeline_item_t *pipe)
+{
+	return 0;
+}	/* _ppm_output_is_frame_finished */

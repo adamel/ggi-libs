@@ -61,10 +61,15 @@ typedef ssize_t (PPM_conv)(struct ppmgpf_priv *priv,
 			void *buf_in, void *buf_out,
 			size_t size_in, size_t size_out);
 
+typedef int (PPM_is_frame_finished)(struct ppmgpf_priv *priv,
+				struct gpf_pipeline_item_t *pipe);
+
 
 PPM_conv			GPF_PPM_conv_8to16;
 PPM_conv			GPF_PPM_conv_16to8;
 
+PPM_is_frame_finished		_ppm_input_is_frame_finished;
+PPM_is_frame_finished		_ppm_output_is_frame_finished;
 
 
 enum ppm_opmode_t {
@@ -106,7 +111,10 @@ struct ppmgpf_priv {
 	int read_xoffset, read_yoffset;
 	int write_xoffset, write_yoffset;
 
-	PPM_conv	*func_conv;
+	int max_frames;
+
+	PPM_is_frame_finished	*is_frame_finished;
+	PPM_conv		*func_conv;
 
 	uint32 nr;
 	uint32 doconv;
