@@ -130,9 +130,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 		opio->open = GPF_<sample>_open;
 		opio->close = GPF_<sample>_close;
 
-		opio->setcurrframe = GPF_<sample>_setcurrframe;
-		opio->getcurrframe = GPF_<sample>_getcurrframe;
-		opio->getnumframes = GPF_<sample>_getnumframes;
+		opio->timestamp = GPF_<sample>_timestamp;
 
 		opio->read = GPF_<sample>_read;
 		opio->write = GPF_<sample>_write;
