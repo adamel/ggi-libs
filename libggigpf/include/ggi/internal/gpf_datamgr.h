@@ -1,3 +1,34 @@
+/*
+ ******************************************************************************
+
+ LIBGPF: DataManager (DataProducer and DataConsumer)
+
+ Copyright (C) 2002 Cruz Vincent	[vcruz@etudiant.univ-mlv.fr]
+ Copyright (C) 2002 Christoph Egger	[Christoph_Egger@t-online.de]
+
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom the
+ Software is furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+ THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+ ******************************************************************************
+ */
+
+
+
+
 #ifndef _GPF_INT_DATAMGR_H
 #define _GPF_INT_DATAMGR_H
 
@@ -9,15 +40,24 @@ enum gpf_pipeline_item_type_t {
 	GPF_PIPE_OUTPUT = 1,
 };
 
-size_t gpfConsumeData(struct gpf_handle_pipeline_t *hnd_pipeline,
-		      struct gpf_pipeline_item_t *pipe,
-		      size_t wrote_bytes,
-		      enum gpf_pipeline_item_type_t type);
 
-size_t gpfProduceData(struct gpf_handle_pipeline_t *hnd_pipeline,
-		      struct gpf_pipeline_item_t *pipe,
-		      size_t frame_size,
-		      struct timeval *transfered_timestamps,
-		      enum gpf_pipeline_item_type_t type);
+size_t gpfDataProducerInitializer(struct gpf_handle_pipeline_t *hnd_pipeline,
+				struct gpf_pipeline_item_t *pipe,
+				size_t frame_size,
+				struct timeval *transfered_timestamps,
+				enum gpf_pipeline_item_type_t type);
+
+size_t gpfDataProducer(struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipe);
+
+
+size_t gpfDataConsumerInitializer(struct gpf_handle_pipeline_t *hnd_pipeline,
+				struct gpf_pipeline_item_t *pipe,
+				size_t wrote_bytes,
+				enum gpf_pipeline_item_type_t type);
+
+size_t gpfDataConsumer(struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipe);
+
 
 #endif
