@@ -33,6 +33,40 @@
 #include <ctype.h>
 
 
+
+static int open4output(struct gpf_handle_opio_t *opio,
+			struct gpf_pipeline_item_t *pipe,
+			struct <sample>gpf_priv *priv)
+{
+	int rc = GGI_OK;
+
+	/* When your target doesn't need two different handlings
+	 * to handle the both cases, when it accts as input or output,
+	 * then you don't need this function.
+	 */
+
+	priv-><width> = opio->pipe->width = pipe->prev->width;
+	priv-><height> = opio->pipe->height = pipe->prev->height;
+	priv-><depth> = opio->pipe->depth;	/* significant bits per pixel */
+	priv-><size> = opio->pipe->size;	/* bits per pixel */
+
+
+#warning Write the header information here
+
+	/* ... by using opio->proto->write()
+	 */
+
+	return GGI_OK;
+
+err0:
+	opio->opproto->close(opio);
+
+	GPFDPRINT_TARGET("%s:%s:%i: leave with rc: %i\n",
+			DEBUG_INFO, rc);
+	return rc;
+}	/* open4output */
+
+
 int GPF_<sample>_open(struct gpf_handle_opio_t *opio)
 {
 	int rc = GGI_OK;
@@ -44,9 +78,22 @@ int GPF_<sample>_open(struct gpf_handle_opio_t *opio)
 
 	priv = <sample>_PRIV(opio);
 
-#warning Open your stuff here doing something like this:
 
-	rc = opio->opproto->open(opio, flags);
+	/* When your target doesn't require a distingstion
+	 * whether it accts as input or output target,
+	 * then you can remove this
+	 */
+	if (LIBGPF_IO_ISINPUT(opio)) {
+		goto read;
+	}	/* if */
+
+	if (LIBGPF_IO_ISOUTPUT(opio)) {
+		goto write;
+	}	/* if */
+
+
+read:
+	rc = opio->opproto->open(opio, <flags>);
 	if (rc != GGI_OK) {
 		/* Perform error handling here */
 	}	/* if */
@@ -54,9 +101,53 @@ int GPF_<sample>_open(struct gpf_handle_opio_t *opio)
 #warning Read some data here to determine the (pixel-)format you get later
 
 
+	/* A must: Tell the pipeline management some information
+	 * to solve a chicken/egg problem.
+	 */
 	opio->pipe->width = priv-><width>;
 	opio->pipe->height = priv-><height>;
+	opio->pipe->depth = priv-><depth>;	/* Significant bits per pixel */
+	opio->pipe->size = priv-><size>;	/* Bits per pixel */
 
+	return rc;
+
+
+write:
+
+	/* If the target doesn't depend on these values you can
+	 * remove this if-block
+	 */
+	if ((opio->pipe->width == 0) || (opio->pipe->height == 0)) {
+		/* Ooops! This target is probably opened _before_
+		 * the input one. Fail!
+		 */
+		rc = GGI_ENOMATCH;
+		goto err0;
+	}	/* if */
+
+
+	rc = opio->opproto->open(opio, <flags>);
+	if (rc != GGI_OK) {
+		/* Perform error handling here */
+	}	/* if */
+
+
+	/* Take the information, the target needs here
+	 * but has no other/native way to get them.
+	 * What isn't needed here can be removed.
+	 */
+	priv-><width> = opio->pipe->width;
+	priv-><height> = opio->pipe->height;
+	priv-><depth> opio->pipe->depth;	/* Significant bits per pixel */
+	priv-><size> opio->pipe->size;	/* Bits per pixel */
+
+	return rc;
+
+err1:
+	opio->opproto->close(opio);
+err0:
+	GPFDPRINT_TARGET("%s:%s:%i: leave with rc: %i\n",
+			DEBUG_INFO, rc);
 	return rc;
 }	/* GPF_<sample>_open */
 
