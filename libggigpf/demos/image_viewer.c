@@ -43,7 +43,6 @@ static int do_scroll(ggi_visual_t vis, ggi_mode *mode,
 	x[0] += xstep[0];
 	y[0] += ystep[0];
 	ggiSetOrigin(vis, xdot, ydot);
-	ggiFlush(vis);
 
 	return 0;
 }	/* do_scroll */
