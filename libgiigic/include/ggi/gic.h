@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.2 2003/07/14 19:14:07 cegger Exp $
+/* $Id: gic.h,v 1.3 2004/05/07 11:49:23 pekberg Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -28,9 +28,8 @@
 #ifndef _GGI_GIC_H
 #define _GGI_GIC_H
 
-#ifdef __cplusplus
-extern "C" {
-#endif /* __cplusplus */
+
+__BEGIN_DECLS
 
 #ifndef _BUILDING_LIBGIC
 typedef void *gic_handle_t;
@@ -276,8 +275,6 @@ GGIGICAPIFUNC int          gicHeadMapActions   (gic_handle_t hand,
  */
 size_t gicWriteDefaultConfig(FILE *outfile);
 
-#ifdef __cplusplus
-}
-#endif /* __cplusplus */
+__END_DECLS
 
 #endif /* _GGI_GIC_H */

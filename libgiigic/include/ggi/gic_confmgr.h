@@ -1,4 +1,4 @@
-/* $Id: gic_confmgr.h,v 1.2 2003/07/14 19:14:07 cegger Exp $
+/* $Id: gic_confmgr.h,v 1.3 2004/05/07 11:49:23 pekberg Exp $
 ******************************************************************************
 
    Config Manager for LibGIC.
@@ -28,9 +28,7 @@
 #ifndef _GGI_GIC_CONFMGR_H
 #define _GGI_GIC_CONFMGR_H
 
-#ifdef __cplusplus
-extern "C" {
-#endif /* __cplusplus */
+__BEGIN_DECLS
 
 #include <ggi/gic.h>
 
@@ -342,8 +340,7 @@ GGIGICAPIFUNC int gicConfigManager(confmgr_info *info);
 
 #define CONFMGR_EUNKNOWN	GGI_EUNKNOWN	/* Unspecified error */
 
-#ifdef __cplusplus
-}
-#endif /* __cplusplus */
+
+__END_DECLS
 
 #endif /* _GGI_GIC_CONFMGR_H */
