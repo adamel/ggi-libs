@@ -33,8 +33,8 @@
 
 
 static int _gpfRGBA_conv_raw(gpf_handle_t handle,
-	void *buf_input, void *buf_output,
-	size_t buf_size)
+			void *buf_input, void *buf_output,
+			size_t buf_size)
 {
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 
@@ -258,7 +258,7 @@ int _gpfRGBA_do_setup_color_info(gpf_handle_t handle)
 			DEBUG_INFO);
 
 		priv->doconversion = _gpfRGBA_conv_raw;
-		return GGI_OK;		
+		return GGI_OK;
 	}	/* if */
 
 

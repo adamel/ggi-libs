@@ -47,6 +47,11 @@ typedef int (DoConversion)(gpf_handle_t handle,
 			void *buf_input, void *buf_output,
 			size_t buf_size);
 
+typedef int (GPF_map)(gpf_handle_t handle, gpf_color *col);
+typedef int (GPF_unmappixel)(gpf_handle_t handle, ggi_pixel pixel,
+				gpf_color *col);
+
+
 int _gpfRGBA_do_setup_color_info(gpf_handle_t handle);
 
 
@@ -82,20 +87,28 @@ typedef struct {
 } color_greypriv;
 
 
+
 /* Structure holding private data.
  */
 struct rgbagpf_priv {
 	struct gpf_pixelformat_t pf_input;
 	struct gpf_pixelformat_t pf_output;
 
+	GPF_map		*domap;
+	GPF_unmappixel	*dounmap;
 	DoConversion	*doconversion;
 
-	union color_priv {
+	union {
 		color_truepriv truecol;
 		color_palpriv  pal;
 		color_greypriv grey;
-	};
+	} color_priv;
 };
+
 
 #define RGBA_PRIV(hnd)		\
 		((struct rgbagpf_priv *)(LIBGPF_PIPE_PRIVATE(hnd)))
+
+#define COLOR_TRUEPRIV(hnd)	((color_truepriv*)((RGBA_PRIV(hnd))->colorpriv))
+#define COLOR_PALPRIV(hnd)	((color_palpriv*)((RGBA_PRIV(hnd))->colorpriv))
+#define COLOR_GREYPRIV(hnd)	((color_greypriv*)((RGBA_PRIV(hnd))->colorpriv))
