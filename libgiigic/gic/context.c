@@ -1,4 +1,4 @@
-/* $Id: context.c,v 1.2 2003/07/14 19:14:07 cegger Exp $
+/* $Id: context.c,v 1.3 2003/08/03 22:31:46 cegger Exp $
 ******************************************************************************
 
    LibGIC - Contexts
@@ -27,7 +27,9 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include <ggi/gic.h>
+
+#include <ggi/internal/gic.h>
+
 
 gic_context *gicContextAllocate(gic_handle_t hand, char *name)
 {

@@ -1,4 +1,4 @@
-/* $Id: feature.c,v 1.3 2003/08/03 22:31:46 cegger Exp $
+/* $Id: feature.c,v 1.4 2004/10/16 17:58:47 cegger Exp $
 ******************************************************************************
 
    LibGIC - Features
@@ -29,7 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <ggi/gic.h>
+#include <ggi/internal/gic.h>
 #include <ggi/internal/gic_debug.h>
 
 gic_feature *gicFeatureAllocate(gic_handle_t hand, char *name,

@@ -1,4 +1,4 @@
-/* $Id: head.c,v 1.1.1.1 2001/04/22 19:02:57 cegger Exp $
+/* $Id: head.c,v 1.2 2003/08/03 22:31:46 cegger Exp $
 ******************************************************************************
 
    LibGIC - Heads
@@ -29,7 +29,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <ggi/gic.h>
+#include <ggi/internal/gic.h>
+
 
 gic_head *gicHeadAllocate(gic_handle_t hand, char *name)
 {

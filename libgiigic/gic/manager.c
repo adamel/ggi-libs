@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.3 2003/07/14 19:14:07 cegger Exp $
+/* $Id: manager.c,v 1.4 2003/08/03 22:31:46 cegger Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -29,7 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <ggi/gic.h>
+#include <ggi/internal/gic.h>
 #include <ggi/gic_confmgr.h>
 
 

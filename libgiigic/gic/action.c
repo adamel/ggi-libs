@@ -1,4 +1,4 @@
-/* $Id: action.c,v 1.2 2002/12/17 20:45:09 cegger Exp $
+/* $Id: action.c,v 1.3 2003/08/03 22:31:46 cegger Exp $
 ******************************************************************************
 
    LibGIC - Actions
@@ -25,8 +25,9 @@
 ******************************************************************************
 */
 
-#include <ggi/gic.h>
 #include <string.h>
+
+#include <ggi/internal/gic.h>
 
 int gicActionWrite(gic_handle_t hand, gic_actionlist * aclist,
 		   FILE * where)
