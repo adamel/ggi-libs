@@ -1,4 +1,4 @@
-/* $Id: gic_confmgr.h,v 1.7 1999/02/23 11:08:10 ajapted Exp $
+/* $Id: gic_confmgr.h,v 1.8 1999/04/25 13:24:06 becka Exp $
 ******************************************************************************
 
    Config Manager for LibGIC.
@@ -334,13 +334,13 @@ int gicConfigManager(confmgr_info *info);
 #define CONFMGR_SAVE           1   /* Keep and save the changes */
 #define CONFMGR_CANCEL         2   /* Don't keep changes (i.e. reload) */
 
-#define CONFMGR_EUNKNOWN    -799   /* Unspecified error */
+#define CONFMGR_ENOMEM		GGI_ENOMEM	/* Out of memory */
+#define CONFMGR_ENOFILE		GGI_ENOFILE	/* Missing config file */
+#define CONFMGR_EBADFILE	GGI_EBADFILE	/* Error in config file */
+#define CONFMGR_EINVAL		GGI_ARGINVAL	/* Invalid argument(s) */
+#define CONFMGR_ENOROOM		GGI_ENOSPACE	/* The screen is too small */
 
-#define CONFMGR_ENOMEM      -771   /* Out of memory */
-#define CONFMGR_ENOFILE     -772   /* Missing config file */
-#define CONFMGR_EBADFILE    -773   /* Error in config file */
-#define CONFMGR_EINVAL      -774   /* Invalid argument(s) */
-#define CONFMGR_ENOROOM     -775   /* The screen is too small */
+#define CONFMGR_EUNKNOWN	GGI_EUNKNOWN	/* Unspecified error */
 
 #ifdef __cplusplus
 }
