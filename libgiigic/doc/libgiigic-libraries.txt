@@ -13,7 +13,7 @@ Description
 
 GIC stands for General Input Configuration.
 
-LibGIIGIC is a convenience library running on top of LibGII, which implements
+LibGIIGIC is a convenience library running on top of :man:`libgii(7)`, which implements
 easy Descent/Forsaken style input configuration.
 
 It basically handles binding of keystrokes, mice and valuators to program
