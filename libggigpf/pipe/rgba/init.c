@@ -55,7 +55,7 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	fprintf(stderr, "%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
 
 
-	if (!args) {
+	if (!args && !*args) {
 		/* there are no arguments given */
 		return GGI_EARGINVAL;
 	}	/* if */
