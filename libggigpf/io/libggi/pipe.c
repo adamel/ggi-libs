@@ -110,8 +110,20 @@ int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 		priv->colorquery_count++;
 		break;
 
+	case 1:
+		colorflags[0] = GPF_PIPE_DF_RGBA_FFFF;
+		priv->colorflags = colorflags[0];
+		priv->colorquery_count++;
+		break;
+
+	case 2:
+		colorflags[0] = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGBA_FFFF | GPF_PIPE_DF_GGIVIS;
+		priv->colorflags = colorflags[0];
+		priv->colorquery_count++;
+		break;
+
 	default:
-		colorflags[0] = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGBA_FFFF | GPF_PIPE_DF_GGIVIS
+		colorflags[0] = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGBA_FFFF
 			| GPF_PIPE_DF_NOMOREALTERNATIVES;
 		priv->colorflags = colorflags[0];
 		break;

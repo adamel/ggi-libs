@@ -88,7 +88,9 @@ static int _gpfCheckPipe(gpf_handle_t handle, char *pipe_modul,
 	LIB_ASSERT(rc == GGI_OK);
 
 
-	if (input_colorflags[0] & GPF_PIPE_DF_RAW) {
+	if (input_colorflags[0] & GPF_PIPE_DF_GGIVIS) {
+		input_sublib = GPF_SUBLIB_VIS;
+	} else if (input_colorflags[0] & GPF_PIPE_DF_RAW) {
 		input_sublib = GPF_SUBLIB_RAW;
 	} else if ((input_colorflags[0] & GPF_PIPE_DF_RGBA_MASK)
 	   || (input_colorflags[0] & GPF_PIPE_DF_BGRA_MASK))
@@ -100,7 +102,9 @@ static int _gpfCheckPipe(gpf_handle_t handle, char *pipe_modul,
 
 
 
-	if (output_colorflags[0] & GPF_PIPE_DF_RAW) {
+	if (output_colorflags[0] & GPF_PIPE_DF_GGIVIS) {
+		output_sublib = GPF_SUBLIB_VIS;
+	} else if (output_colorflags[0] & GPF_PIPE_DF_RAW) {
 		output_sublib = GPF_SUBLIB_RAW;
 	} else if ((output_colorflags[0] & GPF_PIPE_DF_RGBA_MASK)
 	   || (output_colorflags[0] & GPF_PIPE_DF_BGRA_MASK))
