@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.8 2004/11/14 22:56:09 cegger Exp $
+/* $Id: relmouse.c,v 1.5 2004/11/03 18:58:24 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -84,7 +84,7 @@ static int getrelmouse(gic_handle_t hand, struct relmouse *kp,gii_event *event,g
 {
 	int myval;
 
-	DPRINT_LIBS("Relmouse: relmouseEvent x=%08x,y=%08x,z=%08x,wheel=%08x [want %c,%08x].\n",
+	GICDPRINT_LIBS("Relmouse: relmouseEvent x=%08x,y=%08x,z=%08x,wheel=%08x [want %c,%08x].\n",
 		event->pmove.x,event->pmove.y,event->pmove.z,event->pmove.wheel,
 		modemap[kp->mode],kp->max);
 
@@ -114,7 +114,7 @@ static int getrelmouse(gic_handle_t hand, struct relmouse *kp,gii_event *event,g
 static int relmouse_check(gic_handle_t hand, gic_recognizer *ctrl,gii_event *event,
 			gic_feature *feature,int recnum)
 {
-	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
+	GICDPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 
 	if (event->any.type==evPtrRelative) {
 		return getrelmouse(hand, ctrl->privdata,event, feature, recnum);
@@ -165,14 +165,9 @@ static int relmouse_register(gic_handle_t hand, gic_recognizer **ctrl)
 			return 1;
 		}
 	}
-
-	rl = malloc(sizeof(gic_recognizer));
-	if (rl == NULL) return GGI_ENOMEM;
-	mkp = malloc(sizeof(struct relmouse));
-	if (mkp == NULL) {
-		free(rl);
-		return GGI_ENOMEM;
-	}	
+	
+	if (NULL==(rl =malloc(sizeof(gic_recognizer )))) return -1;
+	if (NULL==(mkp=malloc(sizeof(struct relmouse)))) { free(rl); return -1;}
 	
 	memcpy(mkp,&kp,sizeof(struct relmouse));
 	rl->driver=&mycontrols;
@@ -185,11 +180,11 @@ static int relmouse_register(gic_handle_t hand, gic_recognizer **ctrl)
 static int relmouse_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
 {
 	int rc;
-	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
+	GICDPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
 
 	rc=0;
 	if (event) {
-		DPRINT_LIBS("Keys: Analyzing event ...\n");
+		GICDPRINT_LIBS("Keys: Analyzing event ...\n");
 		if (event->any.type==evPtrRelative) {	/* O.K. match. Remember the stats */
 			if (trainingstate.maxx<event->pmove.x)
 				trainingstate.maxx =event->pmove.x;
@@ -207,7 +202,7 @@ static int relmouse_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *ev
 				trainingstate.minz =event->pmove.z;
 			if (trainingstate.minw>event->pmove.wheel)
 				trainingstate.minw =event->pmove.wheel;
-			DPRINT_LIBS("Keys: Remembering last pressed relmouse ...\n");
+			GICDPRINT_LIBS("Keys: Remembering last pressed relmouse ...\n");
 			rc+=relmouse_register(hand, ctrl);
 			return rc;
 		}
@@ -220,7 +215,7 @@ static int relmouse_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *ev
 		trainingstate.miny=
 		trainingstate.minz=
 		trainingstate.minw=0;
-		DPRINT_LIBS("Keys: Initialized training state.\n");
+		GICDPRINT_LIBS("Keys: Initialized training state.\n");
 	}
 	return rc;
 }
@@ -237,9 +232,8 @@ static int relmouse_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 {
 	struct relmouse *relmousep=ctrl->privdata;
 
-	if (maxlen < 7) {
-		*string='\0';
-		return GGI_ENOSPACE;
+	if (maxlen<7) {
+		*string='\0';return -1;
 	}
 	sprintf(string,"%c %08x",modemap[relmousep->mode],relmousep->max);
 
@@ -254,7 +248,7 @@ static int relmouse_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 	int x;
 
 	relmousep=ctrl->privdata=malloc(sizeof(struct relmouse));
-	sscanf(string, "%c %x", &hlp, (uint32 *)&relmousep->max);
+	sscanf(string,"%c %x",&hlp,&relmousep->max);
 	for(x=0;x<NUM_MODES;x++)
 	{
 		if (hlp==modemap[x]) {
@@ -281,46 +275,17 @@ static int relmouse_get_name(gic_handle_t hand, gic_recognizer *ctrl,
 	struct relmouse *relmousep=ctrl->privdata;
 	char hlpstr[30];
 
-#ifdef HAVE_SNPRINTF
-	snprintf(hlpstr, 30, "Mouse.%c", (sign(relmousep->max)<0) ? '-' : '+');
-#else
 	sprintf(hlpstr, "Mouse.%c", (sign(relmousep->max)<0) ? '-' : '+');
-#endif
 
-	switch(relmousep->mode) {
-	case MX:
-#ifdef HAVE_SNPRINTF
-		snprintf(hlpstr+7, 30, "X");
-#else
-		sprintf(hlpstr+7, "X");
-#endif
-		break;
-	case MY:
-#ifdef HAVE_SNPRINTF
-		snprintf(hlpstr+7, 30, "Y");
-#else
-		sprintf(hlpstr+7, "Y");
-#endif
-		break;
-	case MZ:
-#ifdef HAVE_SNPRINTF
-		snprintf(hlpstr+7, 30, "Z");
-#else
-		sprintf(hlpstr+7, "Z");
-#endif
-		break;
-	case MWHEEL:
-#ifdef HAVE_SNPRINTF
-		snprintf(hlpstr+7, 30, "W");
-#else
-		sprintf(hlpstr+7, "W");
-#endif
-		break;
-	default:
-		break;
+	switch(relmousep->mode)
+	{ case MX:	sprintf(hlpstr+7, "X");break;
+	  case MY:	sprintf(hlpstr+7, "Y");break;
+	  case MZ:	sprintf(hlpstr+7, "Z");break;
+	  case MWHEEL:	sprintf(hlpstr+7, "W");break;
+	  default:	break;
 	}
 	strncpy(string,hlpstr,maxlen);
-	string[maxlen-1] = '\0';
+	string[maxlen-1] = 0;
 	return 0;
 }
 
@@ -346,7 +311,7 @@ static int relmouse_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
 static int relmouse_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,
 				gic_recognizer **opposite)
 {
-	return GGI_ENOMATCH;	/* FIXME */
+	return -1;	/* FIXME */
 }
 
 EXPORTFUNC
