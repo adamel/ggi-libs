@@ -39,9 +39,7 @@
 GPFio_open			GPF_<sample>_open;
 GPFio_close			GPF_<sample>_close;
 
-GPFio_setcurrframe		GPF_<sample>_setcurrframe;
-GPFio_getcurrframe		GPF_<sample>_getcurrframe;
-GPFio_getnumframes		GPF_<sample>_getnumframes;
+GPFio_timestamp			GPF_<sample>_timestamp;
 
 GPFio_read			GPF_<sample>_read;
 GPFio_write			GPF_<sample>_write;
