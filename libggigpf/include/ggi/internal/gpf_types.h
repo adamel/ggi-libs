@@ -105,10 +105,10 @@ enum gpf_pipe_dataformats_t {
 
 
 /* pipeline macros */
-#define PIPELINE_READBUF(pipeline)	pipeline->buf[pipeline->read_buf]
-#define PIPELINE_WRITEBUF(pipeline)	pipeline->buf[pipeline->write_buf]
-#define PIPELINE_READBUFSIZE(pipeline)	pipeline->buf_size[pipeline->read_buf]
-#define PIPELINE_WRITEBUFSIZE(pipeline)	pipeline->buf_size[pipeline->write_buf]
+#define PIPE_READBUF(pipe)		(pipe)->buf
+#define PIPE_WRITEBUF(pipe)		(pipe)->next->buf
+#define PIPE_READBUFSIZE(pipe)		(pipe)->bufsize
+#define PIPE_WRITEBUFSIZE(pipe)		(pipe)->next->bufsize
 
 #define PIPELINEITEM_MARK(pipe, chain)	pipe->mark[PIPELINEITEM_FITS][chain]
 #define PIPELINEITEM_STRMARK(pipe, chain)	pipe->mark[PIPELINEITEM_FINDSTRING][chain]

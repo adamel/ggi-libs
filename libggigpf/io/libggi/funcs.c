@@ -207,8 +207,8 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	priv = LIBGGI_PRIV(handle->opio_input);
 
 
-	LIB_ASSERT(PIPELINE_READBUF(pipeline) == NULL);
-	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) == NULL);
+	LIB_ASSERT(PIPE_READBUF(pipe) == NULL);
+	LIB_ASSERT(PIPE_WRITEBUF(pipe) == NULL);
 
 	LIB_ASSERT(pipe->width > 0);
 	LIB_ASSERT(pipe->height > 0);
@@ -232,8 +232,8 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 		goto err0;
 	}	/* if */
 
-	PIPELINE_READBUF(pipeline) = buf;
-	PIPELINE_READBUFSIZE(pipeline) = data_size;
+	PIPE_READBUF(pipe) = buf;
+	PIPE_READBUFSIZE(pipe) = data_size;
 
 	buf = calloc(1, data_size);
 	if (!buf) {
@@ -242,11 +242,11 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 		goto err1;
 	}	/* if */
 
-	PIPELINE_WRITEBUF(pipeline) = buf;
-	PIPELINE_WRITEBUFSIZE(pipeline) = data_size;
+	PIPE_WRITEBUF(pipe) = buf;
+	PIPE_WRITEBUFSIZE(pipe) = data_size;
 
-	LIB_ASSERT(pipeline->buf_conv == NULL);
-	LIB_ASSERT(pipeline->buf_conv_size == 0);
+	LIB_ASSERT(pipe->buf_conv == NULL);
+	LIB_ASSERT(pipe->buf_conv_size == 0);
 
 	if (!GPF_LIBGGI_perform_conversion(priv)) {
 		GPFDPRINT_TARGET("%s:%s:%i: perform no conversion\n",
@@ -261,9 +261,9 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	return GGI_OK;
 
 err1:
-	free(PIPELINE_READBUF(pipeline));
-	PIPELINE_READBUF(pipeline) = NULL;
-	PIPELINE_READBUFSIZE(pipeline) = 0;
+	free(PIPE_READBUF(pipe));
+	PIPE_READBUF(pipe) = NULL;
+	PIPE_READBUFSIZE(pipe) = 0;
 err0:
 	return GGI_ENOMEM;
 }	/* GPF_LIBGGI_setup_input */

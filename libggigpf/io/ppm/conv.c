@@ -46,26 +46,26 @@ ssize_t GPF_PPM_transfernextstreamblock_input(gpf_handle_t handle,
 	opio = handle->opio_input;
 	priv = PPM_PRIV(opio);
 
-	LIB_ASSERT(PIPELINE_READBUF(pipeline) != NULL);
-	LIB_ASSERT(PIPELINE_READBUFSIZE(pipeline) > 0);
-	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) != NULL);
-	LIB_ASSERT(PIPELINE_WRITEBUFSIZE(pipeline) > 0);
+	LIB_ASSERT(PIPE_READBUF(pipe) != NULL);
+	LIB_ASSERT(PIPE_READBUFSIZE(pipe) > 0);
+	LIB_ASSERT(PIPE_WRITEBUF(pipe) != NULL);
+	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipe) > 0);
 
-	LIB_ASSERT(pipeline->buf_conv == NULL);
-	LIB_ASSERT(pipeline->buf_conv_size == 0);
-	pipeline->buf_conv = PIPELINE_READBUF(pipeline);
-	pipeline->buf_conv_size = PIPELINE_READBUFSIZE(pipeline);
+	LIB_ASSERT(pipe->buf_conv == NULL);
+	LIB_ASSERT(pipe->buf_conv_size == 0);
+	pipe->buf_conv = PIPE_READBUF(pipe);
+	pipe->buf_conv_size = PIPE_READBUFSIZE(pipe);
 
 	rc = opio->read(opio,
-			PIPELINE_READBUF(pipeline),
-			PIPELINE_READBUFSIZE(pipeline));
+			PIPE_READBUF(pipe),
+			PIPE_READBUFSIZE(pipe));
 	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 
-	rc = pipeline->write(pipeline, rc, 1 /* realloc */);
+	rc = pipeline->write(pipe, rc, 1 /* realloc */);
 	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 
-	pipeline->buf_conv = NULL;
-	pipeline->buf_conv_size = 0;
+	pipe->buf_conv = NULL;
+	pipe->buf_conv_size = 0;
 
 	return rc;
 }	/* GPF_PPM_transfernextstreamblock_input */
@@ -90,33 +90,33 @@ ssize_t GPF_PPM_transfernextstreamblock_output(gpf_handle_t handle,
 	opio = handle->opio_output;
 	priv = PPM_PRIV(opio);
 
-	LIB_ASSERT(PIPELINE_READBUF(pipeline) != NULL);
-	LIB_ASSERT(PIPELINE_READBUFSIZE(pipeline) > 0);
-	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) != NULL);
-	LIB_ASSERT(PIPELINE_WRITEBUFSIZE(pipeline) > 0);
+	LIB_ASSERT(PIPE_READBUF(pipe) != NULL);
+	LIB_ASSERT(PIPE_READBUFSIZE(pipe) > 0);
 
-	if (pipeline->buf_conv != NULL) {
+	if (pipe->buf_conv != NULL) {
 		/* happens, when it was used
 		 * by a pipe sublib
 		 */
-		free(pipeline->buf_conv);
-		pipeline->buf_conv_size = 0;
+		free(pipe->buf_conv);
+		pipe->buf_conv_size = 0;
 	}	/* if */
 
-	pipeline->buf_conv = PIPELINE_WRITEBUF(pipeline);
-	pipeline->buf_conv_size = PIPELINE_WRITEBUFSIZE(pipeline);
+	pipe->buf_conv = malloc(PIPE_READBUFSIZE(pipe));
+	if (!pipe->buf_conv) {
+		return GGI_ENOMEM;
+	}	/* if */
+	pipe->buf_conv_size = PIPE_READBUFSIZE(pipe);
 
-	rc = pipeline->read(pipeline,
-			pipeline->buf_conv_size, 1 /* cache */);
+	rc = pipeline->read(pipe, pipe->buf_conv_size, 1 /* cache */);
 	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 
-	rc = opio->write(opio,
-			PIPELINE_WRITEBUF(pipeline),
-			PIPELINE_WRITEBUFSIZE(pipeline));
+	rc = opio->write(opio, pipe->buf_conv,
+			pipe->buf_conv_size);
 	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 
-	pipeline->buf_conv = NULL;
-	pipeline->buf_conv_size = 0;
+	free(pipe->buf_conv);
+	pipe->buf_conv = NULL;
+	pipe->buf_conv_size = 0;
 
 	return rc;
 }	/* GPF_PPM_transfernextstreamblock_output */

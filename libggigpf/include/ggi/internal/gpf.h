@@ -151,6 +151,20 @@ struct gpf_pipeline_item_t {
 	/* true, when this belongs to a target */
 	int istarget;
 
+	/* buffer holding the data coming from the input.
+	 * For the output use simply the buffer of the next
+	 * pipe element.
+	 */
+	void *buf;
+	size_t bufsize;
+	size_t read_buf_pos, write_buf_pos;
+
+	/* one buffer for conversion purpose only
+	 * - only used by the sublibs themself
+	 */
+	void *buf_conv;
+	size_t buf_conv_size;
+
 	/* resolution in pixels coming from the input */
 	int width;
 	int height;
@@ -171,10 +185,10 @@ struct gpf_pipeline_item_t {
 
 
 
-typedef ssize_t (GPFpipe_read)(struct gpf_pipeline_t *pipeline,
+typedef ssize_t (GPFpipe_read)(struct gpf_pipeline_item_t *pipe,
 				size_t readsize, int cache);
 
-typedef ssize_t (GPFpipe_write)(struct gpf_pipeline_t *pipeline,
+typedef ssize_t (GPFpipe_write)(struct gpf_pipeline_item_t *pipe,
 				size_t writesize, int _realloc);
 
 
@@ -190,21 +204,6 @@ struct gpf_pipeline_t {
 
 	GPFpipe_read		*read;
 	GPFpipe_write		*write;
-
-	/* two buffers for transfering the data
-	 * through the pipeline
-	 */
-	void *buf[2];
-	size_t buf_size[2];
-	size_t read_buf_pos, write_buf_pos;
-	int read_buf, write_buf;
-
-	/* one buffer for conversion purpose only
-	 * - only used by the sublibs themself
-	 */
-	void *buf_conv;
-	size_t buf_conv_size;
-
 
 	/* tranfer state */
 	size_t current_transfer;

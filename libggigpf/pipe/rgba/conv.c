@@ -43,23 +43,23 @@ static ssize_t _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 
 	priv = RGBA_PRIV(pipe);
 
-	LIB_ASSERT(pipeline->buf_conv_size == sizeof(ggi_color));
+	LIB_ASSERT(pipe->buf_conv_size == sizeof(ggi_color));
 
-	while ((readbytes = pipeline->read(pipeline,
+	while ((readbytes = pipeline->read(pipe,
 					ByPP(priv->pf_input.size),
 					1 /* cache */)) > 0)
 	{
 		LIB_ASSERT(readbytes == ByPP(priv->pf_input.size));
 
-		priv->dounmap(priv, pipeline->buf_conv,
+		priv->dounmap(priv, pipe->buf_conv,
 				ByPP(priv->pf_input.size),
-				pipeline->buf_conv_size);
+				pipe->buf_conv_size);
 
-		priv->domap(priv, pipeline->buf_conv,
-				pipeline->buf_conv_size,
+		priv->domap(priv, pipe->buf_conv,
+				pipe->buf_conv_size,
 				ByPP(priv->pf_output.size));
 
-		writebytes = pipeline->write(pipeline,
+		writebytes = pipeline->write(pipe,
 				ByPP(priv->pf_output.size),
 				0 /* don't realloc */);
 		if (writebytes == 0) {

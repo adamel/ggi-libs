@@ -52,40 +52,40 @@ ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 
 
 	/* the amount of memory, that we have to transfer */
-	data_size = PIPELINE_READBUFSIZE(pipeline);
+	data_size = PIPE_READBUFSIZE(pipe);
 	LIB_ASSERT(data_size > 0);
 
 	/* The size to make the conversion possible */
-	pipeline->buf_conv_size = sizeof(ggi_color);
+	pipe->buf_conv_size = sizeof(ggi_color);
 
-	buf_tmp = realloc(pipeline->buf_conv, pipeline->buf_conv_size);
+	buf_tmp = realloc(pipe->buf_conv, pipe->buf_conv_size);
 	if (buf_tmp == NULL) {
 		rc = GGI_ENOMEM;
 		return rc;
 	}	/* if */
-	pipeline->buf_conv = buf_tmp;
+	pipe->buf_conv = buf_tmp;
 
 
 	writesize = pipe->width * pipe->height * <bytes_per_pixel>;
 
-	LIB_ASSERT(PIPELINE_READBUFSIZE(pipeline) >= priv->input_data_size);
+	LIB_ASSERT(PIPE_READBUFSIZE(pipe) >= priv->input_data_size);
 
-	if (PIPELINE_WRITEBUFSIZE(pipeline) != writesize) {
-		buf_tmp = realloc(PIPELINE_WRITEBUF(pipeline), writesize);
+	if (PIPE_WRITEBUFSIZE(pipe) != writesize) {
+		buf_tmp = realloc(PIPE_WRITEBUF(pipe), writesize);
 		if (buf_tmp == NULL) {
 			rc = GGI_ENOMEM;
 			return rc;
 		}	/* if */
-		PIPELINE_WRITEBUF(pipeline) = buf_tmp;
-		PIPELINE_WRITEBUFSIZE(pipeline) = writesize;
+		PIPE_WRITEBUF(pipe) = buf_tmp;
+		PIPE_WRITEBUFSIZE(pipe) = writesize;
 	}	/* if */
 
 
 	GPFDPRINT_PIPE("%s:%s:%i: input/output buf-size (%i, %i), "
 			"priv->io_data_size (%i, %i), data_size (%i)\n",
 			DEBUG_INFO,
-			PIPELINE_READBUFSIZE(pipeline),
-			PIPELINE_WRITEBUFSIZE(pipeline),
+			PIPE_READBUFSIZE(pipe),
+			PIPE_WRITEBUFSIZE(pipe),
 			priv->input_data_size,
 			priv->output_data_size,
 			data_size);

@@ -208,7 +208,6 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
 				gpfIndicatorCallback cbI)
 {
 	ssize_t rc = 0;
-	size_t tmp;
 	ssize_t bytes_transfered, sum_bytes_transfered;
 
 
@@ -217,7 +216,7 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
 
 	if (gpfIsStopped(handle)) {
 		GPFDPRINT_CORE("%s:%s:%i: transfer is stopped - abort\n",
-			DEBUG_INFO);
+				DEBUG_INFO);
 
 		/* stream is stopped/hasn't started */
 		return 0;
@@ -256,13 +255,6 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
 				handle->pipeline->total_transfer);
 		}	/* if */
 
-		tmp = handle->pipeline->write_buf;
-		handle->pipeline->write_buf = handle->pipeline->read_buf;
-		handle->pipeline->read_buf = tmp;
-
-		handle->pipeline->read_buf_pos = 0;
-		handle->pipeline->write_buf_pos = 0;
-
 		sum_bytes_transfered += bytes_transfered;
 		handle->pipe_index = handle->pipe_index->next;
 
@@ -270,6 +262,7 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
 				DEBUG_INFO, sum_bytes_transfered);
 	}	/* while */
 
+#warning Has only to stop automatically, when transfer has been completely completed
 	gpfStopStream(handle);
 
 	rc = sum_bytes_transfered;
