@@ -1062,6 +1062,48 @@ administration information get destroyed, which is of no longer use to
 safe memory. _gpfPipelineSetup() fails, when _gpfPipelineFindOptimal()
 fail.
 
+_gpfPipelineFindOptimal() searches for as many pipelines as possible at
+first. It uses the _gpfPipelineFind() function for this. The found
+pipelines are formed in a line using a dynamic one way linked list. Then
+it selects the pipeline using _gpfPipelineSelect(), that fits best to the
+<link to "gpfSetProperties() in the API section">users wishes</link>.
+Then it destroys all other pipelines and returns the selected one.
+
+_gpfPipelineFind()'s job is to find one (more) pipeline, which surely
+brings the result the user wanna have _without_ taking care, whether the
+pipeline itself fits to the user's wishes or not. I guess, you can think
+of why!? If it creates the _first_ pipeline, then it gets the information
+lists of the two targets. These lists describes all pixel/vector/video
+formats, the target can handle. Each list is a dynamic one way linked
+list. Why not a static linked list is used? That's simple: That
+_gpfPipelineSetup() is able to remove them before returning. Then it
+creates clones of the targets and links them together to a first
+pre-liminary pipeline. This clone-process is necessary to avoid, that
+_gpfPipelineFindOptimal() closes the targets accidentally, when destroying
+the non-selected pipelines. If _gpfPipelineFind() tries to find another
+pipeline, then it should obviously be made sure, that each found pipeline
+is kept unique. Therefore it needs information, where to continue. For
+this case, it is good, that each pipeline item contains state-information
+(The "mark" field in the gpf_pipeline_item_t structure). Thus, simply
+cloning the whole pipeline, that was found before, gives all needed
+information. Then _gpfPipelineFind() goes through the (pre-liminary)
+pipeline and checks, if each pipeline item fits with the following one.
+_gpfPipelineItemFits() is used for this. If yes, then it compares the next
+one with the overnext one, etc. If no, then _gpfPipelineFindSuitableItem()
+searches for an appropriate pipeline element. _gpfPipelineIsUnique() makes
+sure, that the pipeline is still unique. Otherwise another pipeline item
+must be found. All the mentioned functions uses the state information in
+order to make sure to continue the searching for another pipeline. Once
+the whole pipeline is checked through, it will be returned to
+_gpfPipelineFindOptimal() or NULL, when no pipeline could be found.
+
+_gpfPipelineSelect() goes through each pipeline, found by
+_gpfPipelineFind(). It accumulates the memory usage and the runtime of
+each pipeline item. Then these values are compared with the values of the
+other pipelines. The pipeline, which values fits best to the ratio of
+speed<->memory given by the user, is the happiest one and will be returned
+to _gpfPipelineFindOptimal().
+
 
 
 The transfer

@@ -1255,12 +1255,6 @@ struct gpf_pipeline_t *_gpfPipelineSelect(struct gpf_pipeline_t *pipeline_head,
 	 * described above, otherwise as it is implemented below.
 	 */
 
-	/* A short note, for those, who wanna implement this:
-	 * Wait until the pipe and target sublibs _actually_ interacts with
-	 * the pipeline management. Then it is much easier to finish this
-	 * function.
-	 */
-
 	switch (props->flags & GPF_PIPE_MASK) {
 	case (GPF_PIPE_OPT4MEMORY | GPF_PIPE_OPT4SPEED):
 
