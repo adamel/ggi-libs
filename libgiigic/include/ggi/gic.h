@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.3 2004/05/07 11:49:23 pekberg Exp $
+/* $Id: gic.h,v 1.4 2004/10/16 20:11:01 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -27,6 +27,9 @@
 
 #ifndef _GGI_GIC_H
 #define _GGI_GIC_H
+
+
+#include <ggi/gii.h>
 
 
 __BEGIN_DECLS
