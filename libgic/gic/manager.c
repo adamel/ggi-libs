@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.16 1999/02/23 11:19:06 ajapted Exp $
+/* $Id: manager.c,v 1.17 1999/04/25 13:24:06 becka Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -665,21 +665,23 @@ static void draw_features(confmgr_info *info, gic_state *states)
 				CONFMGR_FONT_SMALL, x, y, buf);
 		}
 
-		if ((priv->feature_w.refresh != REFRESH_CUR_BIND) || is_cur)
+		if ((priv->feature_w.refresh != REFRESH_CUR_BIND) || is_cur) {
+			if (states) {
+				if (priv->feature_w.refresh
+				    >= REFRESH_SECTION) {
+					(* info->draw_box)(info, 
+						CONFMGR_STYLE_TEST_BACKGROUND,
+						priv->binding_w.x, y,
+						barwidth, ystep);
+				}
 
-		if (states) {
-			if (priv->feature_w.refresh >= REFRESH_SECTION) {
-				(* info->draw_box)(info, 
-				CONFMGR_STYLE_TEST_BACKGROUND,
-				priv->binding_w.x, y,
-				barwidth, ystep);
+				(* info->draw_bar)(info, states[i],
+						   priv->binding_w.x, y, 
+						   barwidth,
+						   info->small_size.y);
+			} else {
+				draw_bindings(info, cur, y, is_cur);
 			}
-
-			(* info->draw_bar)(info, states[i],
-				priv->binding_w.x, y, 
-				barwidth, info->small_size.y);
-		} else {
-			draw_bindings(info, cur, y, is_cur);
 		}
 
 		y += ystep;

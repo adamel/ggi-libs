@@ -882,7 +882,6 @@ int main(int argc, char **argv)
 
 	int active_face=0;	/* program state. Active face of the cube */
 	int blink=0;		/* make the active frame blink */
-	int progarg=0;
 	zorder3D *zorder;
 	
 	/* The mode we want. 2 frames for doublebuffering */
