@@ -752,27 +752,51 @@ EXAMPLE
 
     ggiBuf_t buf = ggiBufCreateBuffer(vis, ...);
      ...
-    handle = gpfOpen("gstreamer", "-location=www-proxy(%s) -plugin=avi",
-        "libbuf", "-buf=%p",
-        "http://www.avi-collection.org/intro.avi", buf);
+    handle = gpfOpen("gstreamer",
+	"www-proxy://www.avi-collection.org/intro.avi -plugin=avi",
+        "libbuf", "-buf=%p", buf);
 
     2. Example how to load a gif-picture from local disk into a GGI visual:
 
     vis = ggiOpen("memory");
      ...
     handle = gpfOpen("gif",
-        "-location=file:/usr/local/ftp/pub/picture-collection/GGI_logo.gif",
+        "file:/usr/local/ftp/pub/picture-collection/GGI_logo.gif",
         "libggi", "-vis=%p", vis);
 
     3. Example how to save a jpg-picture from GGI visual
     to a remote ftpserver.
 
     handle = gpfOpen("libggi","-vis=%p",
-        "jpg", "-location=ftp://ftp.picture-collection.org/pub/image.jpg",
+        "jpg", "ftp://ftp.picture-collection.org/pub/image.jpg",
         vis);
 
 SEE ALSO
     gpfInit(3)
+
+---------------------------------------------------------------------------
+
+NAME
+    gpfPipelineSetup - function for setting up the pipeline
+
+SYNOPSIS
+    #include <ggi/gpf.h>
+
+    int gpfPipelineSetup(gpf_handle_t handle);
+
+DESCRIPTION
+    gpfPipelineSetup creates the pipeline being used for the transfer.
+    It has to be called explicitely after gpfOpen() in order to allow
+    the user to set some properties for the pipeline. The gpfClose()
+    function family is the only way to shutdown the pipeline cleanly.
+
+RETURN VALUE
+    gpfPipelineSetup  returns 0 for OK, otherwise an error code.
+
+EXAMPLE
+
+SEE ALSO
+    gpfOpen(3), gpfSetProperties(3)
 
 ---------------------------------------------------------------------------
 
@@ -1036,28 +1060,24 @@ How gpfOpen() works
 -------------------
 
 This function has actually nothing to do with the transfer itself, but
-nonetheless, it is the most complex one. It opens the two targets, the
-protocols and it sets up the <link to "The pipeline management
-section">pipeline</link> to make the transfer possible. gpfOpen() fails,
-when opening any sublib fails or when no pipeline is found.
+nonetheless, it is the most complex one after gpfPipelineSetup().
+gpfOpen() opens the two targets and the protocols. gpfOpen() fails, when
+opening any sublib fails.
 
 gpfOpen() is part of LibGPF's base lib. Its files are in the libgpf/gpf
 subdirectory. You can find it in the init.c file. You will be surprised
 how easily this function is realized.
 
 First it calls vgpfOpenInput(), which opens the input target and its
-protocol. Then it calls vgpfOpenOutput(), which does the smae for the
-output side. Once, both input and output targets are opened successfully,
-the pipeline will be set up by the last called one.
+protocol. Then it calls vgpfOpenOutput(), which does the same for the
+output side.
 
 vgpfOpenInput() creates a handle, if handle was a NULL pointer. That is
 usually the case. If the target was already opened before, then it fails
 to avoid to reopen the input target, which would cause problems. Then it
 opens the target and its protocol using _gpfOpenTarget(). When
-_gpfOpenTarget() fails, then vgpfOpenInput() fails as well. If the output
-target is already opened, then _gpfPipelineSetup() is called. What happens
-in there, is explained in the section below. Then it makes sure that it
-will be threadsafe and returns.
+_gpfOpenTarget() fails, then vgpfOpenInput() fails as well. Then it
+initializes some mutexes to make libgpf threadsafe and exits.
 
 vgpfOpenOutput() works analogous to vgpfOpenInput(), so I don't go in
 further.
@@ -1089,13 +1109,14 @@ The pipeline management is part of LibGPF's base lib. Its files are in the
 libgpf/gpf subdirectory. The pipeline management is in the pipe_mgr.c
 file. The pipe.c file contains some helper routines.
 
-After _both_ the input and the output targets are successfully <link to
-"How does gpfOpen() work section">opened</link> _inside_ of the <link to
-"gpfOpen() in the API section">gpfOpen()</link> function, the
-_gpfPipelineSetup() is called.
+After <link to "How does gpfOpen() work section">gpfOpen()</link> opened
+_both_ the input and the output targets are successfully _inside_ of the
+<link to "gpfOpen() in the API section">gpfOpen()</link> function, the
+user called _gpfPipelineSetup().
 
-_gpfPipelineSetup() tries to find the optimal pipeline using
-_gpfPipelineFindOptimal(), that fits best to the <link to
+gpfPipelineSetup() sets up the pipeline to make the transfer possible and
+fails, when no proper pipeline was found. It tries to find the optimal
+pipeline using _gpfPipelineFindOptimal(), that fits best to the <link to
 "gpfSetProperties() in the API section">wishes of the user</link>. Then it
 initializes the pipeline by calling the setup function pointer of each
 pipeline element. This gives the target and pipe sublibs the chance to do
