@@ -5,7 +5,7 @@ ppm_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
 
 sublib_LTLIBRARIES = ppm.la
 
-ppm_la_SOURCES = init.c funcs.c pipe.c
+ppm_la_SOURCES = init.c funcs.c pipe.c conv.c
 
 sublibdir = $(libdir)/$(ggi_subdir)/gpf/io
 

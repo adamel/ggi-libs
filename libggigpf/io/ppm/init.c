@@ -151,8 +151,19 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 		opio->read = GPF_PPM_read;
 		opio->write = GPF_PPM_write;
 
-		opio->pipe->setup = GPF_PPM_setup;
 		opio->pipe_getinfolist = GPF_PPM_pipe_getinfolist;
+
+		if (opio->type & GPF_DLTYPE_INPUT) {
+			opio->pipe->setup = GPF_PPM_setup_input;
+			opio->pipe->transfernextstreamblock
+				= GPF_PPM_transfernextstreamblock_input;
+		}	/* if */
+
+		if (opio->type & GPF_DLTYPE_OUTPUT) {
+			opio->pipe->setup = GPF_PPM_setup_output;
+			opio->pipe->transfernextstreamblock
+				= GPF_PPM_transfernextstreamblock_output;
+		}	/* if */
 	}	/* if */
 
 	*dlret = (GPF_DL_OPIO);

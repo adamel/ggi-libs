@@ -45,8 +45,19 @@ GPFio_getnumframes		GPF_PPM_getnumframes;
 GPFio_read			GPF_PPM_read;
 GPFio_write			GPF_PPM_write;
 
-GPFpipe_setup			GPF_PPM_setup;
+
+GPFpipe_setup			GPF_PPM_setup_input;
+GPFpipe_setup			GPF_PPM_setup_output;
+GPFpipe_TransferNextStreamBlock	GPF_PPM_transfernextstreamblock_input;
+GPFpipe_TransferNextStreamBlock	GPF_PPM_transfernextstreamblock_output;
 GPFio_pipe_getinfolist		GPF_PPM_pipe_getinfolist;
+
+
+struct ppmgpf_priv;
+
+typedef ssize_t (PPM_conv)(struct ppmgpf_priv *priv,
+			void *buf, size_t size);
+
 
 
 enum ppm_opmode_t {
@@ -87,7 +98,8 @@ struct ppmgpf_priv {
 	int read_xoffset, read_yoffset;
 	int write_xoffset, write_yoffset;
 
-	int doconv;
+	uint32 nr;
+	uint32 doconv;
 
 	void *buf;
 	size_t bufsize;

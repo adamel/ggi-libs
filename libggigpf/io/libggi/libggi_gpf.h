@@ -31,9 +31,6 @@
 #include <string.h>
 
 
-struct libggigpf_priv;
-
-
 /*
  *      "exported" Function prototypes
  */

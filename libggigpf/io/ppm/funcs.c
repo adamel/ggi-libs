@@ -222,6 +222,13 @@ int GPF_PPM_getnumframes(struct gpf_handle_opio_t *opio, int *num_frames)
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = PPM_PRIV(opio);
 
+	if (priv->format == PPM_FORMAT_P3) {
+		return 1;
+	}	/* if */
+
+	/* The P6 format may have more than one
+	 * images in one file...
+	 */
 #warning Implement
 
 	return 1;
@@ -283,3 +290,156 @@ ssize_t GPF_PPM_write(struct gpf_handle_opio_t *opio,
 
 	return rc;
 }	/* GPF_PPM_write */
+
+
+
+
+static int GPF_PPM_perform_conversion(struct ppmgpf_priv *priv)
+{
+	LIB_ASSERT(priv != NULL);
+
+
+	switch (priv->nr) {
+	case 0:
+		/* This is r8g8b8 */
+
+		switch (priv->bypp) {
+		case 1:
+			/* no conversion */
+			return 0;
+		case 2:
+			/* perform conversion */
+			return 1;
+		}	/* switch */
+
+	case 1:
+		/* This is r16g16b16 */
+
+		switch (priv->bypp) {
+		case 1:
+			/* perform conversion */
+			return 1;
+		case 2:
+			/* no conversion */
+			return 0;
+		}	/* switch */
+	}	/* switch */
+
+	LIB_ASSERT(priv->nr < 2);
+	return 0;
+}	/* GPF_PPM_perform_conversion */
+
+
+
+
+int GPF_PPM_setup_input(gpf_handle_t handle,
+			struct gpf_pipeline_item_t *pipe)
+{
+	char *buf;
+	size_t data_size;
+	struct ppmgpf_priv *priv = NULL;
+	struct gpf_pipeline_t *pipeline = NULL;
+
+
+	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(pipe != NULL);
+
+	pipeline = handle->pipeline;
+	priv = PPM_PRIV(handle->opio_input);
+
+
+	LIB_ASSERT(PIPELINE_READBUF(pipeline) == NULL);
+	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) == NULL);
+
+
+	pipeline->width = priv->width;
+	pipeline->height = priv->height;
+
+	LIB_ASSERT(pipeline->width > 0);
+	LIB_ASSERT(pipeline->height > 0);
+
+
+	LIB_ASSERT(pipe->mark[PIPELINEITEM_FITS][INFOLIST_INPUT] != NULL);
+	LIB_ASSERT(pipe->mark[PIPELINEITEM_FITS][INFOLIST_OUTPUT] == NULL);
+
+	memcpy(&priv->pf, &pipe->mark[PIPELINEITEM_FITS][INFOLIST_INPUT]->pf,
+		sizeof(struct gpf_pixelformat_t));
+	priv->nr = pipe->mark[PIPELINEITEM_FITS][INFOLIST_INPUT]->nr;
+
+
+	data_size = pipeline->width * pipeline->height * sizeof(ggi_pixel);
+	LIB_ASSERT(data_size > 0);
+
+	/* the amount of memory, that we have to transfer */
+	buf = calloc(1, data_size);
+	if (!buf) {
+		goto err0;
+	}	/* if */
+
+	PIPELINE_READBUF(pipeline) = buf;
+	PIPELINE_READBUFSIZE(pipeline) = data_size;
+
+	buf = calloc(1, data_size);
+	if (!buf) {
+		goto err1;
+	}	/* if */
+
+	PIPELINE_WRITEBUF(pipeline) = buf;
+	PIPELINE_WRITEBUFSIZE(pipeline) = data_size;
+
+	LIB_ASSERT(pipeline->buf_conv == NULL);
+	LIB_ASSERT(pipeline->buf_conv_size == 0);
+
+	if (!GPF_PPM_perform_conversion(priv)) {
+		priv->doconv = 0;
+		return GGI_OK;
+	}	/* if */
+
+	priv->doconv = 1;
+	return GGI_OK;
+
+err1:
+	free(PIPELINE_READBUF(pipeline));
+	PIPELINE_READBUF(pipeline) = NULL;
+	PIPELINE_READBUFSIZE(pipeline) = 0;
+err0:
+	return GGI_ENOMEM;
+}	/* GPF_PPM_setup_input */
+
+
+
+int GPF_PPM_setup_output(gpf_handle_t handle,
+			struct gpf_pipeline_item_t *pipe)
+{
+	struct ppmgpf_priv *priv = NULL;
+	struct gpf_pipeline_t *pipeline = NULL;
+
+	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(pipe != NULL);
+
+	pipeline = handle->pipeline;
+	priv = PPM_PRIV(handle->opio_output);
+
+
+	LIB_ASSERT(pipe->mark[PIPELINEITEM_FITS][INFOLIST_INPUT] == NULL);
+	LIB_ASSERT(pipe->mark[PIPELINEITEM_FITS][INFOLIST_OUTPUT] != NULL);
+
+	memcpy(&priv->pf, &pipe->mark[PIPELINEITEM_FITS][INFOLIST_OUTPUT]->pf,
+		sizeof(struct gpf_pixelformat_t));
+	priv->nr = pipe->mark[PIPELINEITEM_FITS][INFOLIST_OUTPUT]->nr;
+
+
+
+	if (!GPF_PPM_perform_conversion(priv)) {
+		priv->doconv = 0;
+		return GGI_OK;
+	}	/* if */
+
+	priv->doconv = 1;
+
+	return GGI_OK;
+}	/* GPF_PPM_setup_output */

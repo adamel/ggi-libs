@@ -28,17 +28,13 @@
 #include "ppm_gpf.h"
 
 
-#define INPUT   0
-#define OUTPUT  1
-
-
 static int _PPM_getinfonr(int chain)
 {
 	switch (chain) {
-	case INPUT:
+	case INFOLIST_INPUT:
 		return 2;
 
-	case OUTPUT:
+	case INFOLIST_OUTPUT:
 		return 2;
 
 	}	/* switch */
@@ -246,11 +242,11 @@ static void _PPM_fillinfo(struct gpf_handle_opio_t *opio,
 			int nr, int chain)
 {
 	switch (chain) {
-	case INPUT:
+	case INFOLIST_INPUT:
 		_PPM_fillinfo_input(opio, item, nr);
 		break;
 
-	case OUTPUT:
+	case INFOLIST_OUTPUT:
 		_PPM_fillinfo_output(opio, item, nr);
 		break;
 
@@ -319,7 +315,7 @@ int GPF_PPM_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 		/* This target interacts as an input, so we need the
 		 * information, what it offers...
 		 */
-		pipe->output_head = _PPM_getInfolist(opio, OUTPUT);
+		pipe->output_head = _PPM_getInfolist(opio, INFOLIST_OUTPUT);
 		if (!pipe->output_head) {
 			rc = GGI_ENOMEM;
 			goto err0;
@@ -331,7 +327,7 @@ int GPF_PPM_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 		/* This target interacts as an output, so we need the
 		 * information, what it can handle from the input.
 		 */
-		pipe->input_head = _PPM_getInfolist(opio, INPUT);
+		pipe->input_head = _PPM_getInfolist(opio, INFOLIST_INPUT);
 		if (!pipe->input_head) {
 			rc = GGI_ENOMEM;
 			goto err0;
