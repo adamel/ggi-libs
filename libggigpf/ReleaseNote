@@ -9,14 +9,16 @@ It pipeline management is almost done.
 
 The gpftest demo transfers a blue rectangle drawn onto a memory visual to
 a default visual. RAW data transfer works. gpftest demonstrates that, when
-you use a 16bit video mode. On non-16bit modes, conversion is enabled
-automatically. Only the blue part works, the red and green part got lost
-somehow. If you can consider, what could be wrong, I'd be glad to get your
-help.
+you use a 16bit video mode. You should see one red, one green, or blue and
+one white rectangle in the given order. On non-16bit modes, conversion is
+enabled automatically. Only the blue part works, the red and green part
+gets lost somehow. If you can consider, what could be wrong, I'd be glad
+to get your help.
 
 The image_viewer demo transfers the ggi_logo.ppm file onto a default
-visual. Only a blue pattern appears on the screen. If you can consider
-here, what could be wrong, I'd be glad to get your help.
+visual. Only a blue pattern appears on the screen. On 16bit modes, it
+segfaults. If you can consider here, what could be wrong, I'd be glad to
+get your help.
 
 As soon as these two demos works correctly, the alpha1 release will come
 out.
