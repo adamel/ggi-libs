@@ -227,60 +227,29 @@ int GPF_PPM_getnumimages(gpf_handle_t handle,
 
 
 
-int GPF_PPM_startstream(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio)
+ssize_t GPF_PPM_read(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio,
+			void *buf, size_t size)
 {
 	struct ppmgpf_priv *priv;
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = PPM_PRIV(opio);
 
-	handle->started = 1;
 
 	return GGI_OK;
-}	/* GPF_PPM_startstream */
+}	/* GPF_PPM_read */
 
 
-int GPF_PPM_stopstream(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio)
+ssize_t GPF_PPM_write(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio,
+			void *buf, size_t size)
 {
 	struct ppmgpf_priv *priv;
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = PPM_PRIV(opio);
 
-	handle->started = 0;
 
 	return GGI_OK;
-}	/* GPF_PPM_stopstream */
-
-
-
-
-int GPF_PPM_donextstreamdatablock(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio)
-{
-	struct ppmgpf_priv *priv;
-
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = PPM_PRIV(opio);
-
-
-	if (gpfIsStopped(handle)) return GGI_OK;
-
-	if (opio->type & GPF_DLTYPE_INPUT) {
-		return opio->opproto->read(handle, opio,
-					priv->buf, priv->bufsize);
-
-#warning evaluate buf-data
-	}	/* if */
-
-	if (opio->type & GPF_DLTYPE_OUTPUT) {
-		return opio->opproto->write(handle, opio,
-					priv->buf, priv->bufsize);
-
-#warning evaluate buf-data
-	}	/* if */
-
-	return GGI_ENODEVICE;
-}	/* GPF_PPM_donextstreamdatablock */
+}	/* GPF_PPM_write */

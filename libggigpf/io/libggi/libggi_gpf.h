@@ -42,10 +42,8 @@ GPFio_selectimage		GPF_LIBGGI_selectimage;
 GPFio_getselectedimage		GPF_LIBGGI_getselectedimage;
 GPFio_getnumimages		GPF_LIBGGI_getnumimages;
 
-GPFio_startstream		GPF_LIBGGI_startstream;
-GPFio_stopstream		GPF_LIBGGI_stopstream;
-
-GPFio_DoNextStreamDataBlock	GPF_LIBGGI_donextstreamdatablock;
+GPFio_read			GPF_LIBGGI_read;
+GPFio_write			GPF_LIBGGI_write;
 
 GPFio_doio			GPF_LIBGGI_doio;
 

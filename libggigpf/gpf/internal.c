@@ -128,9 +128,8 @@ static void *_gpf_init_opio(struct gpf_handle_opio_t *io)
 	io->close = (void *)_default_error;
 	io->selectimage = (void *)_default_error;
 	io->getselectedimage = (void *)_default_error;
-	io->startstream = (void *)_default_error;
-	io->stopstream = (void *)_default_error;
-	io->donextstreamdatablock = (void *)_default_error;
+	io->read = (void *)_default_error;
+	io->write = (void *)_default_error;
 
 	io->doio = (void *)_default_error;
 

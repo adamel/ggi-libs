@@ -184,10 +184,8 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		opio->getselectedimage = GPF_LIBGGI_getselectedimage;
 		opio->getnumimages = GPF_LIBGGI_getnumimages;
 
-		opio->startstream = GPF_LIBGGI_startstream;
-		opio->stopstream = GPF_LIBGGI_stopstream;
-
-		opio->donextstreamdatablock = GPF_LIBGGI_donextstreamdatablock;
+		opio->read = GPF_LIBGGI_read;
+		opio->write = GPF_LIBGGI_write;
 		opio->doio = GPF_LIBGGI_doio;
 
 		opio->pipe_query = GPF_LIBGGI_pipe_query;

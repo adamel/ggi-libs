@@ -147,10 +147,8 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		opio->getselectedimage = GPF_PPM_getselectedimage;
 		opio->getnumimages = GPF_PPM_getnumimages;
 
-		opio->startstream = GPF_PPM_startstream;
-		opio->stopstream = GPF_PPM_stopstream;
-
-		opio->donextstreamdatablock = GPF_PPM_donextstreamdatablock;
+		opio->read = GPF_PPM_read;
+		opio->write = GPF_PPM_write;
 		opio->doio = GPF_PPM_doio;
 
 		opio->pipe_query = GPF_PPM_pipe_query;

@@ -113,13 +113,12 @@ typedef int (GPFio_getnumimages)(gpf_handle_t handle,
 				struct gpf_handle_opio_t *opio,
 				int *num_images);
 
-typedef int (GPFio_startstream)(gpf_handle_t handle,
-				struct gpf_handle_opio_t *opio);
-typedef int (GPFio_stopstream)(gpf_handle_t handle,
-				struct gpf_handle_opio_t *opio);
-
-typedef int (GPFio_DoNextStreamDataBlock)(gpf_handle_t handle,
-				struct gpf_handle_opio_t *opio);
+typedef ssize_t (GPFio_read)(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio,
+			void *buf, size_t size);
+typedef ssize_t (GPFio_write)(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio,
+			void *buf, size_t size);
 
 
 /* called by the target protocol */
@@ -159,10 +158,8 @@ struct gpf_handle_opio_t {
 	GPFio_getselectedimage		*getselectedimage;
 	GPFio_getnumimages		*getnumimages;
 
-	GPFio_startstream		*startstream;
-	GPFio_stopstream		*stopstream;
-
-	GPFio_DoNextStreamDataBlock	*donextstreamdatablock;
+	GPFio_read			*read;
+	GPFio_write			*write;
 
 
 	/* called by the protocol */

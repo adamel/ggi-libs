@@ -42,10 +42,8 @@ GPFio_selectimage		GPF_PPM_selectimage;
 GPFio_getselectedimage		GPF_PPM_getselectedimage;
 GPFio_getnumimages		GPF_PPM_getnumimages;
 
-GPFio_startstream		GPF_PPM_startstream;
-GPFio_stopstream		GPF_PPM_stopstream;
-
-GPFio_DoNextStreamDataBlock	GPF_PPM_donextstreamdatablock;
+GPFio_read			GPF_PPM_read;
+GPFio_write			GPF_PPM_write;
 
 GPFio_doio			GPF_PPM_doio;
 

@@ -57,6 +57,10 @@ int GPF_AUTO_startstream(gpf_handle_t handle)
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = AUTO_PRIV(handle);
 
+#if 0
+	handle->started = 1;
+#endif
+
 	return GGI_OK;
 }	/* GPF_AUTO_startstream */
 
@@ -67,6 +71,10 @@ int GPF_AUTO_stopstream(gpf_handle_t handle)
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = AUTO_PRIV(handle);
+
+#if 0
+	handle->started = 0;
+#endif
 
 	return GGI_OK;
 }	/* GPF_AUTO_stopstream */
@@ -79,6 +87,18 @@ int GPF_AUTO_donextstreamdatablock(gpf_handle_t handle,
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = AUTO_PRIV(handle);
+
+	if (gpfIsStopped(handle)) return GGI_OK;
+
+#if 0
+	if (opio->type & GPF_DLTYPE_INPUT) {
+		return opio->opproto->read(handle, opio, priv->buf, priv->bufsize);
+	}	/* if */
+
+	if (opio->type & GPF_DLTYPE_OUTPUT) {
+		return opio->opproto->write(handle, opio, priv->buf, priv->bufsize);
+	}	/* if */
+#endif
 
 	return GGI_OK;
 }	/* GPF_AUTO_donextstreamdatablock */
