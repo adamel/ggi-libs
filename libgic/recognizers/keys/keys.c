@@ -15,7 +15,7 @@ struct keypress
 
 static char modemap[NUM_MODES]="LBS";
 
-static gic_recognizer mycontrols;
+static gic_recognizerdriver mycontrols;
 
 static int chkkey(struct keypress *kp,gii_event *event)
 {
@@ -35,7 +35,7 @@ static int chkkey(struct keypress *kp,gii_event *event)
 	return 0;
 }
 
-static gic_state key_check(gic_recognizerlist *ctrl,gii_event *event)
+static gic_state key_check(gic_recognizer *ctrl,gii_event *event)
 {
 	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 	switch(event->any.type) {
@@ -50,16 +50,16 @@ static gic_state key_check(gic_recognizerlist *ctrl,gii_event *event)
 	return GIC_NOACTION;
 }
 
-static int keys_register(gic_recognizerlist **ctrl,struct keypress *kp,gic_state state)
+static int keys_register(gic_recognizer **ctrl,struct keypress *kp,gic_state state)
 {
-	gic_recognizerlist *rl;
+	gic_recognizer *rl;
 	struct keypress *mkp;
 	
-	if (NULL==(rl =malloc(sizeof(gic_recognizerlist)))) return -1;
+	if (NULL==(rl =malloc(sizeof(gic_recognizer)))) return -1;
 	if (NULL==(mkp=malloc(sizeof(struct keypress   )))) { free(rl); return -1;}
 	
 	memcpy(mkp,kp,sizeof(struct keypress));
-	rl->recognizer=&mycontrols;
+	rl->driver=&mycontrols;
 	rl->confidence=state;
 	rl->privdata=mkp;
 	gicRecognizerTrainAdd(ctrl,rl);
@@ -70,7 +70,7 @@ static struct trainingstate {
 	int label,button,sym;
 } trainingstate;
 
-static int    key_train(gic_recognizerlist **ctrl,gii_event *event)
+static int    key_train(gic_recognizer **ctrl,gii_event *event)
 {
 	struct keypress kp;
 
@@ -122,7 +122,7 @@ static int    key_train(gic_recognizerlist **ctrl,gii_event *event)
  * value is the appropriate value of the corresponding field.
  */
  
-static int    key_write_pvtdata(gic_recognizerlist *ctrl,char *string,int maxlen)
+static int    key_write_pvtdata(gic_recognizer *ctrl,char *string,int maxlen)
 {
 	struct keypress *keyp=ctrl->privdata;
 
@@ -134,7 +134,7 @@ static int    key_write_pvtdata(gic_recognizerlist *ctrl,char *string,int maxlen
 	return 0;
 }
 
-static int    key_read_pvtdata(gic_recognizerlist *ctrl,const char *string)
+static int    key_read_pvtdata(gic_recognizer *ctrl,const char *string)
 {
 	struct keypress *keyp;
 	char hlp;
@@ -153,7 +153,7 @@ static int    key_read_pvtdata(gic_recognizerlist *ctrl,const char *string)
 	return 0;
 }
 
-static void   key_free_pvtdata(gic_recognizerlist *ctrl)
+static void   key_free_pvtdata(gic_recognizer *ctrl)
 {
 	struct keypress *keyp=ctrl->privdata;
 
@@ -162,7 +162,7 @@ static void   key_free_pvtdata(gic_recognizerlist *ctrl)
 	return;
 }
 
-static int    key_get_name(gic_recognizerlist *ctrl,char *string,int maxlen)
+static int    key_get_name(gic_recognizer *ctrl,char *string,int maxlen)
 {
 	struct keypress *keyp=ctrl->privdata;
 	char hlpstr[30];
@@ -177,17 +177,32 @@ static int    key_get_name(gic_recognizerlist *ctrl,char *string,int maxlen)
 	return 0;
 }
 
-static gic_recognizer mycontrols= {
+static int    key_check_conflict(gic_recognizer *ctrl,gic_recognizer *ctrl2)
+{
+	struct keypress *keyp =ctrl ->privdata;
+	struct keypress *keyp2=ctrl2->privdata;
+
+	if (ctrl==ctrl2) return GIC_C_ISSAME;
+	if (ctrl->driver!=ctrl2->driver) return GIC_C_NOCONFLICT;
+
+	if ( keyp->mode==keyp2->mode && keyp->value==keyp2->value )
+		return GIC_C_ISSAME;
+
+	return GIC_C_NOCONFLICT;
+}
+
+static gic_recognizerdriver mycontrols= {
 	"Key",
 	key_check,
 	key_get_name,
 	key_write_pvtdata,
 	key_read_pvtdata,
 	key_free_pvtdata,
-	key_train
+	key_train,
+	key_check_conflict
 };
 
-gic_recognizer *key_init(void)
+int key_init(void)
 {
-	return gicRecognizerRegister(&mycontrols);
+	return gicRecognizerDriverRegister(&mycontrols);
 }

@@ -14,6 +14,22 @@
 
 #include <ggi/gic.h>
 
+/* We use that to show the names of all recognizers bound to a feature.
+ */
+void showRecognizers(gic_feature *feature)
+{
+	int x;
+	gic_recognizer *rec;
+	char buffer[256];
+
+	for(x=0;;x++) {
+		if (NULL==(rec=gicFeatureLookupRecognizer(feature,x)))
+			break;
+		gicRecognizerGetName(rec,buffer,sizeof(buffer));
+		printf("Rec#%d: '%s'\n",x+1,buffer);
+	}
+}
+
 /* First we define to "actions". Actions are called, whenever a LibGIC
  * "feature" (that is something you want to control) changes state.
  *
@@ -26,6 +42,7 @@ void my_action(gic_actionlist *action,gic_feature *feature,int newstate)
 {
 	printf("my_action(%s) called with newstate=0x%x,pridata=%p.\n",
 		action->name,newstate,action->privdata);
+	showRecognizers(feature);
 	return;
 }
 
@@ -33,6 +50,7 @@ void my_action2(gic_actionlist *action,gic_feature *feature,int newstate)
 {
 	printf("my_action2(%s) called with newstate=0x%x,pridata=%p.\n",
 		action->name,newstate,action->privdata);
+	showRecognizers(feature);
 	return;
 }
 
@@ -56,7 +74,7 @@ gic_actionlist actionmapping[]= {
 void training(void)
 {
 	int error;
-	gic_recognizerlist	*trainresult,*trainremain;
+	gic_recognizer	*trainresult,*trainremain;
 	gii_event	event;
 	gic_feature	*bla;
 
@@ -77,7 +95,7 @@ void training(void)
 	printf("gicRecognizerTrain event returned: %d,%p.\n",error,trainresult);
 
 	trainremain=trainresult->next;
-	error=gicFeatureAttachRecognizerlist(bla,trainresult);
+	error=gicFeatureAttachRecognizer(bla,trainresult);
 	printf("Attached found recognizer to prev: %d.\n",error);
 
 	error=gicRecognizerTrain(&trainremain,NULL);

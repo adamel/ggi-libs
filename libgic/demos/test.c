@@ -31,7 +31,7 @@ int main(void)
 	gic_recognizer	*keyrec;
 	FILE 		*config;
 	
-	gic_recognizerlist	*trainresult;
+	gic_recognizer	*trainresult;
 
 	int error;
 	struct { int x,y; } keydata = {0,0x41};
@@ -74,7 +74,7 @@ int main(void)
 	printf("Attached prev feature to menu_ctrl: %d.\n",error);
 	
 	printf("Registered key recognizer ...: %p.\n",keyrec);
-	error=gicFeatureAttachRecognizer(next,keyrec,&keydata);
+	error=gicFeatureAttachRecognizerDriver(next,keyrec,&keydata);
 	printf("Attached recognizer to next with NULL: %d.\n",error);
 
 	error=gicFeatureAttachAction(next,my_action,NULL,"mynextaction");
@@ -135,7 +135,7 @@ int main(void)
 	error=gicRecognizerTrain(&trainresult,&event);
 	printf("gicRecognizerTrain event returned: %d,%p.\n",error,trainresult);
 
-	error=gicFeatureAttachRecognizer(prev,trainresult->recognizer,trainresult->privdata);
+	error=gicFeatureAttachRecognizerDriver(prev,trainresult->driver,trainresult->privdata);
 	printf("Attached found recognizer to prev: %d.\n",error);
 	trainresult->privdata=NULL;	/* Prevent it from being free()ed. */
 

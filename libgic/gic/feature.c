@@ -20,39 +20,72 @@ void		gicFeatureFree		  (gic_feature *feature)
 	free(feature);
 }
 
-int		gicFeatureAttachRecognizerlist(gic_feature *feature, gic_recognizerlist *reclist)
+int		gicFeatureAttachRecognizer(gic_feature *feature, gic_recognizer *reclist)
 {
 	reclist->next=feature->recognizers;
 	feature->recognizers=reclist;
 	return 0;
 }
 
-int		gicFeatureAttachRecognizer(gic_feature *feature, gic_recognizer *recognizer,void *privdata)
+int		gicFeatureAttachRecognizerDriver(gic_feature *feature, gic_recognizerdriver *driver,void *privdata)
 {
-	gic_recognizerlist *listitem;
+	gic_recognizer *listitem;
 
-	if (NULL==(listitem=malloc(sizeof(gic_recognizerlist))))
+	if (NULL==(listitem=malloc(sizeof(gic_recognizer))))
 		return -1;	/* NOMEM */
-	listitem->recognizer=recognizer;
+	listitem->driver    =driver;
 	listitem->privdata  =privdata;
-	return gicFeatureAttachRecognizerlist(feature,listitem);
+	return gicFeatureAttachRecognizer(feature,listitem);
 }
 
-int		gicFeatureDetachRecognizer(gic_feature *feature, gic_recognizer *recognizer,void *privdata)
+int		gicFeatureDetachRecognizerdriver(gic_feature *feature, gic_recognizerdriver *driver,void *privdata)
 {
-	gic_recognizerlist *listitem,**last;
+	gic_recognizer *listitem,**last;
 
 	for(listitem=*(last=&feature->recognizers);
 		listitem!=NULL;listitem=*(last=&listitem->next))
 	{
-		if (listitem->recognizer==recognizer &&
-		    listitem->privdata  ==privdata     ) {
+		if (listitem->driver  ==driver &&
+		    listitem->privdata==privdata     ) {
 			*last=listitem->next;
 			free(listitem);
 			return 0;
 		}
 	}
 	return -1;
+}
+
+gic_recognizer	*gicFeatureLookupRecognizer(gic_feature *feature, int number)
+{
+	gic_recognizer *listitem;
+
+	for(listitem=feature->recognizers;
+		listitem!=NULL;listitem=listitem->next)
+	{
+		if (number--==0)
+			return listitem;
+	}
+	return NULL;
+}
+
+int		gicFeatureFindConflict	  (gic_feature *feature, gic_recognizer *rec,gic_recognizer **start_and_return)
+{
+	gic_recognizer *listitem;
+	int rc;
+	int have_seen=0;
+
+	if (*start_and_return==NULL) have_seen=1;	/* Start condition. */
+
+	for(listitem=feature->recognizers;
+		listitem!=NULL;listitem=listitem->next)
+	{
+		if (have_seen && (rc=gicRecognizerFindConflict(rec,listitem))) {
+			*start_and_return=listitem;
+			return rc;
+		}
+		if (listitem==*start_and_return) have_seen=1;
+	}
+	return 0;
 }
 
 int		gicFeatureAttachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate), void *privdata, char *name)
@@ -103,14 +136,14 @@ int             gicFeatureActivate        (gic_feature *feature, int newstate)
 
 int             gicFeatureHandleEvent(gic_feature *feature, gii_event *event)
 {
-	gic_recognizerlist *listitem;
+	gic_recognizer *listitem;
 	int rc=0;
 	int hlp;
 
 	/* Call all recognizers, and if they return >=0 the actions ... */
 	for(listitem=feature->recognizers;listitem!=NULL;
 		listitem=listitem->next) {
-		if ( 0 <= (hlp=listitem->recognizer->
+		if ( 0 <= (hlp=listitem->driver->
 				check(listitem,event))) {
 			gicFeatureActivate(feature,hlp);
 			rc++;
@@ -121,8 +154,8 @@ int             gicFeatureHandleEvent(gic_feature *feature, gii_event *event)
 
 int	gicFeatureWrite	(gic_feature *feature,FILE *where)
 {
-	gic_recognizerlist *listitem;
-	gic_actionlist     *listitem2;
+	gic_recognizer *listitem;
+	gic_actionlist *listitem2;
 
 	fprintf(where,"gic:      Feature \"%s\" \"%s\"\n",
 		feature->name,feature->shortname);
@@ -167,17 +200,17 @@ gic_feature	*gicFeatureRead(FILE *where)
 		fgets(buffer, sizeof(buffer), where);
 		while(0==strncmp("gic:        Recognizer \"",buffer,24) &&
 		     ( hlp=strchr(buffer+24,'"')) ) {
-		     	gic_recognizerlist *reclist;
-		     	gic_recognizer	*rc;
+		     	gic_recognizer *reclist;
+		     	gic_recognizerdriver	*rc;
 		     	*hlp='\0';
 
-		     	rc=gicRecognizerLookup(buffer+24);
+		     	rc=gicRecognizerDriverLookup(buffer+24);
 		     	reclist=NULL;
 		     	if (rc) {
-				if ((reclist=malloc(sizeof(gic_recognizerlist)))) {
-					reclist->recognizer=rc;
-					reclist->privdata  =NULL;
-				     	gicFeatureAttachRecognizerlist(feature,reclist);
+				if ((reclist=malloc(sizeof(gic_recognizer)))) {
+					reclist->driver  =rc;
+					reclist->privdata=NULL;
+				     	gicFeatureAttachRecognizer(feature,reclist);
 			     	}
 			} else {
 				DPRINT_CORE("Warning: unknown recognizer %s. Discarded.\n",buffer+24);

@@ -15,7 +15,7 @@ struct relmouse
 
 static char modemap[NUM_MODES]="XYZW";
 
-static gic_recognizer mycontrols;
+static gic_recognizerdriver mycontrols;
 
 #define sign(x) ( x > 0 ? 1 : -1 )
 #define abs(x)  ( x > 0 ? x : -x )
@@ -47,7 +47,7 @@ static int getrelmouse(struct relmouse *kp,gii_event *event)
 	return GIC_STATE_MIN;
 }
 
-static gic_state relmouse_check(gic_recognizerlist *ctrl,gii_event *event)
+static gic_state relmouse_check(gic_recognizer *ctrl,gii_event *event)
 {
 	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 
@@ -58,16 +58,16 @@ static gic_state relmouse_check(gic_recognizerlist *ctrl,gii_event *event)
 	return GIC_NOACTION;
 }
 
-static int relmouse_register(gic_recognizerlist **ctrl,struct relmouse *kp,gic_state state)
+static int relmouse_register(gic_recognizer **ctrl,struct relmouse *kp,gic_state state)
 {
-	gic_recognizerlist *rl;
+	gic_recognizer *rl;
 	struct relmouse *mkp;
 	
-	if (NULL==(rl =malloc(sizeof(gic_recognizerlist)))) return -1;
-	if (NULL==(mkp=malloc(sizeof(struct relmouse   )))) { free(rl); return -1;}
+	if (NULL==(rl =malloc(sizeof(gic_recognizer )))) return -1;
+	if (NULL==(mkp=malloc(sizeof(struct relmouse)))) { free(rl); return -1;}
 	
 	memcpy(mkp,kp,sizeof(struct relmouse));
-	rl->recognizer=&mycontrols;
+	rl->driver=&mycontrols;
 	rl->confidence=state;
 	rl->privdata=mkp;
 	gicRecognizerTrainAdd(ctrl,rl);
@@ -78,7 +78,7 @@ static struct trainingstate {
 	int maxx,maxy,maxz,maxw;
 } trainingstate;
 
-static int    relmouse_train(gic_recognizerlist **ctrl,gii_event *event)
+static int    relmouse_train(gic_recognizer **ctrl,gii_event *event)
 {
 	struct relmouse kp;
 
@@ -115,7 +115,7 @@ static int    relmouse_train(gic_recognizerlist **ctrl,gii_event *event)
  * max is the appropriate max of the corresponding field.
  */
  
-static int    relmouse_write_pvtdata(gic_recognizerlist *ctrl,char *string,int maxlen)
+static int    relmouse_write_pvtdata(gic_recognizer *ctrl,char *string,int maxlen)
 {
 	struct relmouse *relmousep=ctrl->privdata;
 
@@ -127,7 +127,7 @@ static int    relmouse_write_pvtdata(gic_recognizerlist *ctrl,char *string,int m
 	return 0;
 }
 
-static int    relmouse_read_pvtdata(gic_recognizerlist *ctrl,const char *string)
+static int    relmouse_read_pvtdata(gic_recognizer *ctrl,const char *string)
 {
 	struct relmouse *relmousep;
 	char hlp;
@@ -146,7 +146,7 @@ static int    relmouse_read_pvtdata(gic_recognizerlist *ctrl,const char *string)
 	return 0;
 }
 
-static void   relmouse_free_pvtdata(gic_recognizerlist *ctrl)
+static void   relmouse_free_pvtdata(gic_recognizer *ctrl)
 {
 	struct relmouse *relmousep=ctrl->privdata;
 
@@ -155,7 +155,7 @@ static void   relmouse_free_pvtdata(gic_recognizerlist *ctrl)
 	return;
 }
 
-static int    relmouse_get_name(gic_recognizerlist *ctrl,char *string,int maxlen)
+static int    relmouse_get_name(gic_recognizer *ctrl,char *string,int maxlen)
 {
 	struct relmouse *relmousep=ctrl->privdata;
 	char hlpstr[30];
@@ -171,17 +171,36 @@ static int    relmouse_get_name(gic_recognizerlist *ctrl,char *string,int maxlen
 	return 0;
 }
 
-static gic_recognizer mycontrols= {
+static int    relmouse_check_conflict(gic_recognizer *ctrl,gic_recognizer *ctrl2)
+{
+	struct relmouse *relmousep =ctrl ->privdata;
+	struct relmouse *relmousep2=ctrl2->privdata;
+
+	if (ctrl==ctrl2) return GIC_C_ISSAME;
+	if (ctrl->driver!=ctrl2->driver) return GIC_C_NOCONFLICT;
+
+	if ( relmousep->mode==relmousep2->mode)
+	{
+		if (sign(relmousep->max)==sign(relmousep2->max))
+			return GIC_C_ISSAME;
+		else
+			return GIC_C_NOTATSAMETIME;
+	}
+	return GIC_C_NOCONFLICT;
+}
+
+static gic_recognizerdriver mycontrols= {
 	"RelMouse",
 	relmouse_check,
 	relmouse_get_name,
 	relmouse_write_pvtdata,
 	relmouse_read_pvtdata,
 	relmouse_free_pvtdata,
-	relmouse_train
+	relmouse_train,
+	relmouse_check_conflict
 };
 
-gic_recognizer *relmouse_init(void)
+int relmouse_init(void)
 {
-	return gicRecognizerRegister(&mycontrols);
+	return gicRecognizerDriverRegister(&mycontrols);
 }

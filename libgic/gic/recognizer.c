@@ -1,28 +1,28 @@
 
 #include <ggi/gic.h>
 
-static gic_recognizerlist *all_recognizers=NULL;
+static gic_recognizer *all_recognizers=NULL;
 
-gic_recognizer *gicRecognizerRegister  (gic_recognizer *recognizer)
+int gicRecognizerDriverRegister(gic_recognizerdriver *driver)
 {
-	gic_recognizerlist *listitem;
+	gic_recognizer *listitem;
 
-	if (NULL==(listitem=malloc(sizeof(gic_recognizerlist))))
-		return NULL;	/* NOMEM */
-	listitem->next=all_recognizers;
-	listitem->recognizer=recognizer;
-	all_recognizers=listitem;
-	return recognizer;
+	if (NULL==(listitem=malloc(sizeof(gic_recognizer))))
+		return -1;	/* NOMEM */
+	listitem->next  =all_recognizers;
+	listitem->driver=driver;
+	all_recognizers =listitem;
+	return 0;
 }
 
-int		gicRecognizerUnregister(gic_recognizer *recognizer)
+int		gicRecognizerDriverUnregister(gic_recognizerdriver *driver)
 {
-	gic_recognizerlist *listitem,**last;
+	gic_recognizer *listitem,**last;
 
 	for(listitem=*(last=&all_recognizers);
 		listitem!=NULL;listitem=*(last=&listitem->next))
 	{
-		if (listitem->recognizer==recognizer) {
+		if (listitem->driver==driver) {
 			*last=listitem->next;
 			free(listitem);
 			return 0;
@@ -31,35 +31,35 @@ int		gicRecognizerUnregister(gic_recognizer *recognizer)
 	return -1;
 }
 
-gic_recognizer	*gicRecognizerLookup(const char *name)
+gic_recognizerdriver	*gicRecognizerDriverLookup(const char *name)
 {
-	gic_recognizerlist *listitem;
+	gic_recognizer *listitem;
 
 	for(listitem=all_recognizers;
 		listitem!=NULL;listitem=listitem->next)
 	{
-		if (0==strcmp(listitem->recognizer->drivername,name)) {
-			return listitem->recognizer;
+		if (0==strcmp(listitem->driver->drivername,name)) {
+			return listitem->driver;
 		}
 	}
 	return NULL;
 }
 
-int	gicRecognizerWrite (gic_recognizerlist *recognizerlist,FILE *where)
+int	gicRecognizerWrite (gic_recognizer *recognizer,FILE *where)
 {
 	char buffer[1024];
-	fprintf(where,"gic:        Recognizer \"%s\"\n",recognizerlist->recognizer->drivername);
-	recognizerlist->recognizer->
-		write_pvtdata(recognizerlist,buffer,sizeof(buffer));
+	fprintf(where,"gic:        Recognizer \"%s\"\n",recognizer->driver->drivername);
+	recognizer->driver->
+		write_pvtdata(recognizer,buffer,sizeof(buffer));
 	fprintf(where,"gic:          \"%s\"\n",buffer);
 	fprintf(where,"gic:        Recognizer END\n");
 
 	return 0;
 }
 
-int	gicRecognizerTrain(gic_recognizerlist **recognizerlist,gii_event *event)
+int	gicRecognizerTrain(gic_recognizer **recognizerlist,gii_event *event)
 {
-	gic_recognizerlist *listitem,*lastitem;
+	gic_recognizer *listitem,*lastitem;
 
 	if (event==NULL) {	/* Start a new training sequence. */
 
@@ -74,15 +74,15 @@ int	gicRecognizerTrain(gic_recognizerlist **recognizerlist,gii_event *event)
 	}
 	for(listitem=all_recognizers;listitem!=NULL;listitem=listitem->next)
 	{
-		listitem->recognizer->
+		listitem->driver->
 			train(recognizerlist,event);
 	}
 	return 0;
 }
 
-int	gicRecognizerTrainAdd(gic_recognizerlist **recognizerlist,gic_recognizerlist *newone)
+int	gicRecognizerTrainAdd(gic_recognizer **recognizerlist,gic_recognizer *newone)
 {
-	gic_recognizerlist *listitem,**last;
+	gic_recognizer *listitem,**last;
 
 	for(listitem=*(last=recognizerlist);
 		listitem!=NULL;listitem=*(last=&listitem->next))
@@ -96,4 +96,14 @@ int	gicRecognizerTrainAdd(gic_recognizerlist **recognizerlist,gic_recognizerlist
 	*last=newone;
 	newone->next=NULL;
 	return 0;
+}
+
+int	gicRecognizerFindConflict(gic_recognizer *recognizer, gic_recognizer *compare_to)
+{
+	return recognizer->driver->check_conflict(recognizer,compare_to);
+}
+
+int	gicRecognizerGetName	 (gic_recognizer *recognizer, char *string, int maxlen)
+{
+	return recognizer->driver->get_name(recognizer,string,maxlen);
 }

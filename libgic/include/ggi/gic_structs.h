@@ -14,28 +14,64 @@ typedef sint32 gic_state;
 #define GIC_STATE_MAX (0x7fffffff)
 #define GIC_NOACTION  (-1)
 
-struct gic_recognizerlist;
+/* We support several "levels" of conflict.
+ */
+enum gic_conflict {
 
-typedef struct gic_recognizer {
+	/* Both recognizers are compatible, as far as we can tell. 
+	 */
+	GIC_C_NOCONFLICT=0,
+
+	/* There might be a conflict, but that information is only due to 
+	 * a heuristic and thus unreliable.
+	 */
+	GIC_C_MAYBECONFLICT	=0x0100,
+
+	/* Both recognizers cannot be active at the same time. This is usually
+	 * desireable for things like forward/backward, but e.g. not for
+	 * turn-left/fire. You might want to warn the user.
+	 */
+	GIC_C_NOTATSAMETIME	=0x0200,
+
+	/* One of the checked recognizers implies the other. That is, when
+	 * the "mightier" one gets active, the other gets active as well.
+	 * This is usually the level of error you might want to use for
+	 * auto-detaching, if multi-binding is not desired.
+	 */
+	GIC_C_ALWAYSATSAMETIME	=0x0300,
+
+	/* Both recognizers are equivalent.
+	 */
+	GIC_C_ISSAME		=0x0400,
+
+	/* Just a const to detect bogus values or newer protocols.
+	 */
+	GIC_C_LAST
+};
+
+struct gic_recognizer;
+
+typedef struct gic_recognizerdriver {
 
 	const  char *drivername;	/* DLL responsible for this control */
-	gic_state (*check)         (struct gic_recognizerlist *ctrl,gii_event *event);
-	int	  (*get_name)      (struct gic_recognizerlist *ctrl,char *string,int maxlen);
+	gic_state (*check)         (struct gic_recognizer *ctrl,gii_event *event);
+	int	  (*get_name)      (struct gic_recognizer *ctrl,char *string,int maxlen);
 
-	int	  (*write_pvtdata) (struct gic_recognizerlist *ctrl,char *string,int maxlen);
-	int	  (*read_pvtdata)  (struct gic_recognizerlist *ctrl,const char *string);
-	void	  (*free_pvtdata)  (struct gic_recognizerlist *ctrl);
+	int	  (*write_pvtdata) (struct gic_recognizer *ctrl,char *string,int maxlen);
+	int	  (*read_pvtdata)  (struct gic_recognizer *ctrl,const char *string);
+	void	  (*free_pvtdata)  (struct gic_recognizer *ctrl);
 
-	int	  (*train)         (struct gic_recognizerlist **ctrl,gii_event *event);
+	int	  (*train)         (struct gic_recognizer **ctrl,gii_event *event);
+	int	  (*check_conflict)(struct gic_recognizer *ctrl,struct gic_recognizer *otherctrl);
 
-} gic_recognizer;
+} gic_recognizerdriver;
 
-typedef struct gic_recognizerlist {
-	struct gic_recognizerlist	*next;
-	gic_recognizer	*recognizer;
+typedef struct gic_recognizer {
+	struct gic_recognizer	*next;
+	gic_recognizerdriver	*driver;
 	void *privdata;
 	gic_state	confidence;	/* For training */
-} gic_recognizerlist;
+} gic_recognizer;
 
 struct gic_feature;	/* forward declaration */
 
@@ -53,11 +89,11 @@ typedef struct gic_actionlist {
  */
 
 typedef struct gic_feature {
-	char 	name[65];			/* name of the feature */
-	char 	shortname[5];			/* name of the feature */
-	gic_state state;			/* current state*/
-	gic_recognizerlist	*recognizers;	/* list of attached recognizers */
-	gic_actionlist		*actions;	/* list of attached actions */
+	char 		 name[65];		/* name of the feature */
+	char 		 shortname[5];		/* name of the feature */
+	gic_state	 state;			/* current state*/
+	gic_recognizer	*recognizers;		/* list of attached recognizers */
+	gic_actionlist	*actions;		/* list of attached actions */
 } gic_feature;
 
 typedef struct gic_featurelist {

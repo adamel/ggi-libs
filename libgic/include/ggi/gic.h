@@ -17,15 +17,23 @@ int gicInit(void);
 int gicExit(void);
 
 /*
+ * Stage 6: Recognizerdrivers. The work-monkeys.
+ */
+
+int			gicRecognizerDriverRegister  (gic_recognizerdriver *driver);
+int			gicRecognizerDriverUnregister(gic_recognizerdriver *driver);
+gic_recognizerdriver   *gicRecognizerDriverLookup    (const char *name);
+
+/*
  * Stage 5: Recognizers
  * the helper libraries that decide whether some event is matched.
  */
-gic_recognizer *gicRecognizerRegister  (gic_recognizer *recognizer);
-int		gicRecognizerUnregister(gic_recognizer *recognizer);
-gic_recognizer *gicRecognizerLookup    (const char *name);
-int		gicRecognizerWrite     (gic_recognizerlist *reclist, FILE *file);
-int     	gicRecognizerTrain     (gic_recognizerlist **recognizerlist,gii_event *event);
-int		gicRecognizerTrainAdd  (gic_recognizerlist **recognizerlist,gic_recognizerlist *newone);
+
+int	gicRecognizerWrite	 (gic_recognizer *recognizer, FILE *file);
+int    	gicRecognizerTrain	 (gic_recognizer **recognizerlist,gii_event *event);
+int	gicRecognizerTrainAdd	 (gic_recognizer **recognizerlist,gic_recognizer *newone);
+int	gicRecognizerFindConflict(gic_recognizer *recognizer, gic_recognizer *compare_to);
+int	gicRecognizerGetName	 (gic_recognizer *recognizer, char *string, int maxlen);
 
 /*
  * Stage 5B: Actions
@@ -42,14 +50,20 @@ int	gicActionMapActions	(gic_actionlist *aclist, gic_actionlist *actions);
 
 gic_feature    *gicFeatureAllocate	  (char *name,char *shortname);
 void		gicFeatureFree		  (gic_feature *feature);
-int		gicFeatureAttachRecognizer(gic_feature *feature, gic_recognizer *recognizer,void *privdata);
-int		gicFeatureAttachRecognizerlist	(gic_feature *feature, gic_recognizerlist *recognizerlist);
-int		gicFeatureDetachRecognizer(gic_feature *feature, gic_recognizer *recognizer,void *privdata);
+
+int		gicFeatureAttachRecognizerDriver(gic_feature *feature, gic_recognizerdriver *driver,void *privdata);
+int		gicFeatureAttachRecognizer(gic_feature *feature, gic_recognizer *recognizer);
+int		gicFeatureDetachRecognizer(gic_feature *feature, gic_recognizer *recognizer);
+gic_recognizer *gicFeatureLookupRecognizer(gic_feature *feature, int number);
+
 int		gicFeatureAttachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate), void *privdata, char *name);
 int		gicFeatureDetachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate), void *privdata, char *name);
+
 int		gicFeatureWrite		  (gic_feature *feature, FILE *file);
 gic_feature    *gicFeatureRead		  (FILE *file);
+
 int		gicFeatureMapActions	  (gic_feature *feature, gic_actionlist *actions);
+int		gicFeatureFindConflict	  (gic_feature *feature, gic_recognizer *rec,gic_recognizer **start_and_return);
 
 /* "Fake" a feature activation. Pretty much like a SendEvent.
  */
@@ -74,6 +88,7 @@ gic_feature    *gicControlLookupFeature	(gic_control *context,const char *name);
 int		gicControlWrite		(gic_control *control,FILE *file);
 gic_control    *gicControlRead		(FILE *file);
 int		gicControlMapActions	(gic_control *control,gic_actionlist *actions);
+int		gicControlFindConflict	(gic_control *control,gic_recognizer *feature,gic_recognizer **start_and_return);
 
 /* Check for a control activation. Loops through all features.
  * RC is number of total activations, i.e. zero for an unmatched event.
@@ -94,6 +109,7 @@ gic_control    *gicContextLookupControl	(gic_context *context,const char *name);
 int		gicContextWrite		(gic_context *context,FILE *file);
 gic_context    *gicContextRead		(FILE *file);
 int		gicContextMapActions	(gic_context *context,gic_actionlist *actions);
+int		gicContextFindConflict	(gic_context *context,gic_recognizer *rec,gic_recognizer **start_and_return);
 
 /* Check for a context activation. Loops through all controls and features.
  * RC is number of total activations, i.e. zero for an unmatched event.

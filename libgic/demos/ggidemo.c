@@ -64,6 +64,7 @@ void turn_action(gic_actionlist *action,gic_feature *feature,int newstate)
 			ggiDrawBox(vis,sx/2,sy/2-10,newstate/(GIC_STATE_MAX/(sx/2.2)),20);
 			break;
 	}
+	ggiFlush(vis);
 }
 
 /* As one cannot reliably save function mappings, you need a table for 
@@ -84,18 +85,37 @@ gic_actionlist actionmapping[]= {
 
 void training(gic_context *context,char *Control,char *Feature)
 {
-	int error;
-	gic_recognizerlist	*trainresult,*trainremain;
+	int error,numold;
+	char buffer[128],buffer2[128];
+	gic_recognizer	*trainresult,*trainremain,*conflict;
 	gii_event	event;
 	gic_feature	*feature;
 	gic_control	*control;
 
+	ggiSetGCForeground(vis,black);
+	ggiFillscreen(vis);
+	ggiSetGCForeground(vis,white);
+	ggiSetGCForeground(vis,white);
+	ggiSetGCBackground(vis,black);
+	ggiPuts(vis,10,10,"Training mode. Press the keys you want bound to the action and then <Esc>.");
+
 	control=gicContextLookupControl(context,Control);
 	feature=gicControlLookupFeature(control,Feature);
-	printf("Training: %s(%p),%s(%p).\n",Control,control,Feature,feature);
+	sprintf(buffer,"Training: %-10s(%p),%-10s(%p).",Control,control,Feature,feature);
+	ggiPuts(vis,10,30,buffer);
+	
+	for(numold=0;;numold++) {
+		conflict=gicFeatureLookupRecognizer(feature,numold);
+		if (NULL==conflict) break;
+		gicRecognizerGetName(conflict,buffer2,sizeof(buffer2));
+		sprintf(buffer,"Binding %d: %-40s",numold,buffer2);
+		ggiPuts(vis,10,70+10*numold,buffer);
+	}
 
 	trainresult=NULL;
+	retrain:
 	error=gicRecognizerTrain(&trainresult,NULL);
+	ggiFlush(vis);
 
 	do {
 		ggiEventRead(vis,&event,emAll);
@@ -103,11 +123,34 @@ void training(gic_context *context,char *Control,char *Feature)
 	} while(event.any.type!=evKeyPress || event.key.sym!=GIIUC_Escape );
 
 	if (trainresult) {
+		ggiPuts(vis,10,50,"Checking for conflicts ...");
+		conflict=NULL;
+		ggiFlush(vis);
+
+		while((error=gicContextFindConflict(context,trainresult,&conflict)))
+		{
+			gicRecognizerGetName(conflict,buffer2,sizeof(buffer2));
+			sprintf(buffer,"Found conflict, class=%x at %p [%-30s]",error,conflict,buffer2);
+			ggiPuts(vis,10,50,buffer);
+			ggiFlush(vis);
+			goto retrain;
+		}
+
 		trainremain=trainresult->next;
-		error=gicFeatureAttachRecognizerlist(feature,trainresult);
+		error=gicFeatureAttachRecognizer(feature,trainresult);
+		error=gicRecognizerTrain(&trainremain,NULL);
 	}
 
-	error=gicRecognizerTrain(&trainremain,NULL);
+	ggiPuts(vis,10,50,"Training o.k. ...         ");
+	for(numold=0;;numold++) {
+		conflict=gicFeatureLookupRecognizer(feature,numold);
+		if (NULL==conflict) break;
+		gicRecognizerGetName(conflict,buffer2,sizeof(buffer2));
+		sprintf(buffer,"NewBinding %d: %-37s",numold,buffer2);
+		ggiPuts(vis,10,70+10*numold,buffer);
+	}
+	ggiFlush(vis);
+	sleep(2);
 }
 
 /* Now for the main routine, which just demonstrates how a LibGIC using
@@ -175,6 +218,7 @@ int main(void)
 	 
 	ggiInit();
 	vis=ggiOpen(NULL);
+	ggiSetFlags(vis,GGIFLAG_ASYNC);
 	ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_AUTO);
 	{
 		ggi_mode	mode;
@@ -188,12 +232,18 @@ int main(void)
 		white=ggiMapColor(vis,&color);
 	}
 
-	printf("Training: Press the keys followed by ESC.\n");
+
 	training(game,"Turning","up");
 	training(game,"Turning","down");
 	training(game,"Turning","left");
 	training(game,"Turning","right");
 	/* gicHeadWrite(head,stdout); */
+
+	ggiSetGCForeground(vis,black);
+	ggiFillscreen(vis);
+	ggiSetGCForeground(vis,white);
+	ggiPuts(vis,10,10,"Training done. Now test them !");
+	ggiFlush(vis);
 
 	while(1) {
 		ggiEventRead(vis,&event,emAll);

@@ -122,3 +122,17 @@ int	gicContextMapActions	(gic_context *context,gic_actionlist *actions)
 
 	return 0;
 }
+
+int		gicContextFindConflict	  (gic_context *context, gic_recognizer *rec,gic_recognizer **start_and_return)
+{
+	int rc;
+	gic_controllist *listitem;
+
+	for(listitem=context->controls;listitem!=NULL;listitem=listitem->next)
+	{
+		if ((rc=gicControlFindConflict(listitem->control,rec,start_and_return))) {
+			return rc;
+		}
+	}
+	return 0;
+}
