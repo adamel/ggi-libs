@@ -28,20 +28,6 @@
 #include "rgba_gpf.h"
 
 
-enum conv_func_t {
-
-	RGBA_332 =	1,
-	RGBA_555 =	2,
-	RGBA_565 =	3,
-	RGBA_888 =	4,
-	RGBA_8888 = 	5,
-	RGBA_AAA2 = 	6,
-	RGBA_FFF =	7,
-	RGBA_FFFF =	8,
-};
-
-
-
 static int _gpfRGBA_conv_raw(gpf_handle_t handle,
 	void *buf_input, void *buf_output,
 	size_t buf_size)
@@ -88,42 +74,87 @@ static int calc_nbits(ggi_pixel mask)
 
 static void do_setup_color_info(gpf_handle_t handle)
 {
+	int red_mask, green_mask, blue_mask, alpha_mask;
+
 	struct rgbagpf_priv *priv;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = RGBA_PRIV(handle);
 
+
+	alpha_mask = 0x0;
+
+	if (priv->colorformat_input & GPF_PIPE_DF_RGB_332) {
+		red_mask = 0xE0;
+		green_mask = 0x1C;
+		blue_mask = 0x03;
+
+	} else if (priv->colorformat_input & GPF_PIPE_DF_RGB_555) {
+		red_mask = 0x7C00;
+		green_mask = 0x03E0;
+		blue_mask = 0x001F;
+		
+	} else if (priv->colorformat_input & GPF_PIPE_DF_RGB_565) {
+		red_mask = 0xF800;
+		green_mask = 0x07E0;
+		blue_mask = 0x001F;
+
+	} else if (priv->colorformat_input & GPF_PIPE_DF_RGB_888) {
+		red_mask = 0xFF0000;
+		green_mask = 0x00FF00;
+		blue_mask = 0x0000FF;
+
+	} else if (priv->colorformat_input & GPF_PIPE_DF_RGBA_8888) {
+		red_mask = 0xFF000000;
+		green_mask = 0x00FF0000;
+		blue_mask = 0x0000FF00;
+		alpha_mask = 0x000000FF;
+
+	} else if (priv->colorformat_input & GPF_PIPE_DF_RGBA_AAA2) {
+		red_mask = 0xFFC00000;
+		green_mask = 0x003FF000;
+		blue_mask = 0x00000FFC0;
+		alpha_mask = 0x00000003;
+
+	}	/* if */
+	
+
+
+
+
 #if 0
 	if ((priv->colorformat_input & GPF_PIPE_DF_PALLETIZED)
 	   != GPF_PIPE_DF_PALLETIZED)
 	{
-		color_truepriv *priv = vis->colorpriv;
-		int redtot   = calc_total(LIBGGI_PIXFMT(vis)->red_mask);
-		int greentot = calc_total(LIBGGI_PIXFMT(vis)->green_mask);
-		int bluetot  = calc_total(LIBGGI_PIXFMT(vis)->blue_mask);
+		color_truepriv *colpriv = priv->colorpriv;
+		int redtot   = calc_total(red_mask);
+		int greentot = calc_total(green_mask);
+		int bluetot  = calc_total(blue_mask);
 
-		priv->red_map     = redtot - 16;
-		priv->red_unmap   = 16 - redtot;
-		priv->red_mask    = LIBGGI_PIXFMT(vis)->red_mask;
-		priv->red_nbits     = calc_nbits(priv->red_mask);
-		priv->green_map   = greentot - 16;
-		priv->green_unmap = 16 - greentot;
-		priv->green_mask  = LIBGGI_PIXFMT(vis)->green_mask;
-		priv->green_nbits   = calc_nbits(priv->green_mask);
-		priv->blue_map    = bluetot - 16;
-		priv->blue_unmap  = 16 - bluetot;
-		priv->blue_mask   = LIBGGI_PIXFMT(vis)->blue_mask;
-		priv->blue_nbits    = calc_nbits(priv->blue_mask);
+		colpriv->red_map     = redtot - 16;
+		colpriv->red_unmap   = 16 - redtot;
+		colpriv->red_mask    = red_mask;
+		colpriv->red_nbits     = calc_nbits(priv->red_mask);
+		colpriv->green_map   = greentot - 16;
+		colpriv->green_unmap = 16 - greentot;
+		colpriv->green_mask  = green_mask;
+		colpriv->green_nbits   = calc_nbits(priv->green_mask);
+		colpriv->blue_map    = bluetot - 16;
+		colpriv->blue_unmap  = 16 - bluetot;
+		colpriv->blue_mask   = blue_mask;
+		colpriv->blue_nbits    = calc_nbits(priv->blue_mask);
+
 	} else if (priv->colorformat_input & GPF_PIPE_DF_PALETTIZED) {
-		color_palpriv *priv = vis->colorpriv;
+		color_palpriv *colpriv = priv->colorpriv;
 
-		priv->numcols = 1 << GT_DEPTH(LIBGGI_GT(vis));
+		colpriv->numcols = 1 << GT_DEPTH(LIBGGI_GT(vis));
 		/* prev_col doesn't need to be initialized */
-		priv->prev_val = 0;
-	} else if (GT_SCHEME(LIBGGI_GT(vis)) == GT_GREYSCALE) {
-		color_greypriv *priv = vis->colorpriv;
+		colpriv->prev_val = 0;
 
-		priv->shift = 24 - GT_DEPTH(LIBGGI_GT(vis));
+	} else if (GT_SCHEME(LIBGGI_GT(vis)) == GT_GREYSCALE) {
+		color_greypriv *colpriv = priv->colorpriv;
+
+		colpriv->shift = 24 - GT_DEPTH(LIBGGI_GT(vis));
 	}	/* if */
 #endif
 
@@ -141,25 +172,6 @@ int _gpfRGBA_conv_init(gpf_handle_t handle)
 
 
 	do_setup_color_info(handle);
-
-	if (priv->colorformat_input & GPF_PIPE_DF_RGB_332) {
-
-	} else if (priv->colorformat_input & GPF_PIPE_DF_RGB_555) {
-
-	} else if (priv->colorformat_input & GPF_PIPE_DF_RGB_565) {
-
-	} else if (priv->colorformat_input & GPF_PIPE_DF_RGB_888) {
-
-	} else if (priv->colorformat_input & GPF_PIPE_DF_RGBA_8888) {
-
-	} else if (priv->colorformat_input & GPF_PIPE_DF_RGBA_AAA2) {
-
-	} else if (priv->colorformat_input & GPF_PIPE_DF_RGB_FFF) {
-
-	} else if (priv->colorformat_input & GPF_PIPE_DF_RGBA_FFFF) {
-
-	}	/* if */
-	
 
 	priv->doconversion = _gpfRGBA_conv_raw;
 

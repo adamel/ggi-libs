@@ -103,15 +103,6 @@ int GPF_PPM_pipe_colorquery(gpf_handle_t handle,
 
 	switch (priv->colorquery_count) {
 	case 0:
-		/* we can always provide RGB_FFF, because we can
-		 * scale the colors up, if necessary
-		 */
-		colorflags[0] = GPF_PIPE_DF_RGB_FFF;
-		priv->colorflags = colorflags[0];
-		priv->colorquery_count++;
-		break;
-
-	case 1:
 		/* we can always provide RGB_888, because we can
 		 * scale the colors down, if necessary
 		 */
@@ -120,8 +111,24 @@ int GPF_PPM_pipe_colorquery(gpf_handle_t handle,
 		priv->colorquery_count++;
 		break;
 
+	case 1:
+		/* we can always provide RGB_FFF, because we can
+		 * scale the colors up, if necessary
+		 */
+		colorflags[0] = GPF_PIPE_DF_RGB_FFF | GPF_PIPE_DF_ARRAY;
+		priv->colorflags = colorflags[0];
+		priv->colorquery_count++;
+		break;
+
+	case 2:
+		colorflags[0] = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGB_888;
+		priv->colorflags = colorflags[0];
+		priv->colorquery_count++;
+		break;
+
 	default:
-		colorflags[0] = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGBA_FFFF
+		colorflags[0] = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGB_FFF
+			| GPF_PIPE_DF_ARRAY
 			| GPF_PIPE_DF_NOMOREALTERNATIVES;
 		priv->colorflags = colorflags[0];
 		break;

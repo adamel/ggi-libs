@@ -36,18 +36,16 @@
 enum gpf_pipe_sublib_t {
 
 	GPF_SUBLIB_RAW		= 0,
-	GPF_SUBLIB_VIS		= 1,
-	GPF_SUBLIB_RGBA		= 2,
-	GPF_SUBLIB_YUV		= 3,
+	GPF_SUBLIB_RGBA		= 1,
+	GPF_SUBLIB_YUV		= 2,
 
-	GPF_SUBLIB_MAXNUM	= 4,
+	GPF_SUBLIB_MAXNUM	= 3,
 	GPF_SUBLIB_UNDEFINED	= GPF_SUBLIB_MAXNUM+1,
 };
 
 static char *sublibname[GPF_SUBLIB_MAXNUM] = {
 
 	"raw",
-	"vis",
 	"rgba",
 	"yuv",
 };
@@ -86,9 +84,7 @@ static int _gpfCheckPipe(gpf_handle_t handle, char *pipe_modul,
 	LIB_ASSERT(rc == GGI_OK);
 
 
-	if (input_colorflags[0] & GPF_PIPE_DF_GGIVIS) {
-		input_sublib = GPF_SUBLIB_VIS;
-	} else if (input_colorflags[0] & GPF_PIPE_DF_RAW) {
+	if (input_colorflags[0] & GPF_PIPE_DF_RAW) {
 		input_sublib = GPF_SUBLIB_RAW;
 	} else if ((input_colorflags[0] & GPF_PIPE_DF_RGBA_MASK)
 	   || (input_colorflags[0] & GPF_PIPE_DF_BGRA_MASK))
@@ -100,9 +96,7 @@ static int _gpfCheckPipe(gpf_handle_t handle, char *pipe_modul,
 
 
 
-	if (output_colorflags[0] & GPF_PIPE_DF_GGIVIS) {
-		output_sublib = GPF_SUBLIB_VIS;
-	} else if (output_colorflags[0] & GPF_PIPE_DF_RAW) {
+	if (output_colorflags[0] & GPF_PIPE_DF_RAW) {
 		output_sublib = GPF_SUBLIB_RAW;
 	} else if ((output_colorflags[0] & GPF_PIPE_DF_RGBA_MASK)
 	   || (output_colorflags[0] & GPF_PIPE_DF_BGRA_MASK))

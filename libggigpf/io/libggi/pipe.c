@@ -105,25 +105,80 @@ int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 
 	switch (priv->colorquery_count) {
 	case 0:
-		colorflags[0] = GPF_PIPE_DF_RGBA_FFFF | GPF_PIPE_DF_GGIVIS;
+		switch (GT_SIZE(priv->mode.graphtype)) {
+#if 0
+		case 1:
+			colorflags[0] = GPF_PIPE_DF_BW_1 | GPF_PIPE_DF_GRAY;
+			break;
+		case 2:
+			colorflags[0] = GPF_PIPE_DF_BW_2 | GPF_PIPE_DF_GRAY;
+			break;
+		case 4:
+			colorflags[0] = GPF_PIPE_DF_RGB_121 | GPF_PIPE_DF_GRAY;
+			break;
+#endif
+		case 8:
+			colorflags[0] = GPF_PIPE_DF_RGB_332;
+			break;
+		case 15:
+			colorflags[0] = GPF_PIPE_DF_RGB_555;
+			break;
+		case 16:
+			colorflags[0] = GPF_PIPE_DF_RGB_565;
+			break;
+		case 24:
+			colorflags[0] = GPF_PIPE_DF_RGB_888;
+			break;
+		case 32:
+			colorflags[0] = GPF_PIPE_DF_RGBA_8888;
+			break;
+		}	/* switch */
 		priv->colorflags = colorflags[0];
 		priv->colorquery_count++;
 		break;
 
 	case 1:
-		colorflags[0] = GPF_PIPE_DF_RGBA_FFFF;
+		colorflags[0] = GPF_PIPE_DF_RGBA_FFFF | GPF_PIPE_DF_ARRAY;
 		priv->colorflags = colorflags[0];
 		priv->colorquery_count++;
 		break;
 
 	case 2:
-		colorflags[0] = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGBA_FFFF | GPF_PIPE_DF_GGIVIS;
+		switch (GT_SIZE(priv->mode.graphtype)) {
+#if 0
+		case 1:
+			colorflags[0] = GPF_PIPE_DF_BW_1 | GPF_PIPE_DF_GRAY;
+			break;
+		case 2:
+			colorflags[0] = GPF_PIPE_DF_BW_2 | GPF_PIPE_DF_GRAY;
+			break;
+		case 4:
+			colorflags[0] = GPF_PIPE_DF_RGB_121 | GPF_PIPE_DF_GRAY;
+			break;
+#endif
+		case 8:
+			colorflags[0] = GPF_PIPE_DF_RGB_332;
+			break;
+		case 15:
+			colorflags[0] = GPF_PIPE_DF_RGB_555;
+			break;
+		case 16:
+			colorflags[0] = GPF_PIPE_DF_RGB_565;
+			break;
+		case 24:
+			colorflags[0] = GPF_PIPE_DF_RGB_888;
+			break;
+		case 32:
+			colorflags[0] = GPF_PIPE_DF_RGBA_8888;
+			break;
+		}	/* switch */
+		colorflags[0] |= GPF_PIPE_DF_RAW;
 		priv->colorflags = colorflags[0];
 		priv->colorquery_count++;
 		break;
 
 	default:
-		colorflags[0] = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGBA_FFFF
+		colorflags[0] = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGBA_FFFF | GPF_PIPE_DF_ARRAY
 			| GPF_PIPE_DF_NOMOREALTERNATIVES;
 		priv->colorflags = colorflags[0];
 		break;
