@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.1.1.1 2001/04/22 19:02:58 cegger Exp $
+/* $Id: gic_structs.h,v 1.2 2003/07/14 19:14:07 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -172,7 +172,7 @@ typedef struct gic_contextlist {
 
 typedef struct gic_head {
 	char 		 name[65];	/* name of the context */
-	gic_contextlist	*contexts;	/* list of attached controls */
+	gic_contextlist	*contexts;	/* list of attached contexts */
 } gic_head;
 
 #endif /* _GGI_GIC_STRUCTS_H */
