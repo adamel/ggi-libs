@@ -77,12 +77,6 @@ typedef struct {
 } color_truepriv;
 
 typedef struct {
-	int numcols;
-	ggi_color prev_col;
-	ggi_pixel prev_val;
-} color_palpriv;
-
-typedef struct {
 	int shift;
 } color_greypriv;
 
@@ -100,15 +94,13 @@ struct rgbagpf_priv {
 
 	union {
 		color_truepriv truecol;
-		color_palpriv  pal;
 		color_greypriv grey;
-	} color_priv;
+	} colorpriv;
 };
 
 
 #define RGBA_PRIV(hnd)		\
 		((struct rgbagpf_priv *)(LIBGPF_PIPE_PRIVATE(hnd)))
 
-#define COLOR_TRUEPRIV(hnd)	((color_truepriv*)((RGBA_PRIV(hnd))->colorpriv))
-#define COLOR_PALPRIV(hnd)	((color_palpriv*)((RGBA_PRIV(hnd))->colorpriv))
-#define COLOR_GREYPRIV(hnd)	((color_greypriv*)((RGBA_PRIV(hnd))->colorpriv))
+#define COLOR_TRUEPRIV(hnd)	((color_truepriv*)(&(RGBA_PRIV(hnd))->colorpriv.truecol))
+#define COLOR_GREYPRIV(hnd)	((color_greypriv*)(&(RGBA_PRIV(hnd))->colorpriv.grey))

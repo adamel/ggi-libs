@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.19 2001/11/03 22:04:24 cegger Exp $
+dnl $Id: configure.in,v 1.20 2001/11/13 10:17:24 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -38,7 +38,6 @@ build_ftp_proto="no"
 dnl pipes
 build_raw_pipe="yes"
 build_rgba_pipe="auto"
-build_vis_pipe="no"
 
 
 
@@ -297,14 +296,6 @@ else
   AC_MSG_RESULT(yes)
 fi
 
-AC_MSG_CHECKING(if we should build vis         pipe)
-if test "x$build_vis_pipe" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  PIPESUBDIRS="$PIPESUBDIRS vis"
-  build_vis_pipe="yes"
-  AC_MSG_RESULT(yes)
-fi
 
 
 

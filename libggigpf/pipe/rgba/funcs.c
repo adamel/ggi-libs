@@ -71,6 +71,9 @@ int GPF_RGBA_donextstreamdatablock(gpf_handle_t handle,
 	}	/* if */
 
 
+	/* copy's data from buf_input -> buf_output,
+	 * if buf_input != buf_output
+	 */
 	rc = priv->doconversion(handle,
 			handle->pipe->buf_input,
 			handle->pipe->buf_output,
@@ -81,11 +84,6 @@ int GPF_RGBA_donextstreamdatablock(gpf_handle_t handle,
 				DEBUG_INFO, rc);
 	}	/* if */
 
-
-	if (handle->pipe->buf_input != handle->pipe->buf_output) {
-		memcpy(handle->pipe->buf_output,
-			handle->pipe->buf_input, buf_size);
-	}	/* if */
 
 	rc = handle->opio_output->write(handle, handle->opio_output,
 				handle->pipe->buf_output,

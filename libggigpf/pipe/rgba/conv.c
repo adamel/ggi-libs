@@ -28,7 +28,7 @@
 #include "rgba_gpf.h"
 
 
-#define DOSHIFT(val, shift)  \
+#define DOSHIFT(val, shift)	\
 	(((shift) >= 0) ? (val) << (shift) : (val) >> -(shift))
 
 
@@ -42,30 +42,52 @@ static int _gpfRGBA_conv_raw(gpf_handle_t handle,
 	 * when input and output uses the same colorformat.
 	 */
 
+	if (buf_input != buf_output) {
+		memcpy(buf_output, buf_input, buf_size);
+	}	/* if */
+
 	return GGI_OK;
 }	/* _gpfRGBA_conv_raw */
 
 
+static int _gpfRGBA_conv_rgba2rgba(gpf_handle_t handle,
+			void *buf_input, void *buf_output,
+			size_t buf_size)
+{
+	struct rgbagpf_priv *priv;
+
+	priv = RGBA_PRIV(handle);
+
+	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
+
+
+	if (buf_input != buf_output) {
+		memcpy(buf_output, buf_input, buf_size);
+	}	/* if */
+
+	return GGI_OK;
+}	/* _gpfRGBA_conv_rgba2rgba */
 
 
 
-#if 0
+
+
 ggi_pixel GPF_color_TRUE_mapcolor(gpf_handle_t handle, gpf_color *col)
 {
-        ggi_pixel ret;
-        color_truepriv *priv = RGBA_PRIV(handle)->colorpriv;
+	ggi_pixel ret;
+	color_truepriv *priv = COLOR_TRUEPRIV(handle);
 
 	GPFDPRINT_PIPE("TRUE_mapcolor(%p, {r=0x%x, g=0x%x, b=0x%x}) called\n",
-			handle, col->r, col->g, col->b));
+			handle, col->type.rgba.r, col->type.rgba.g, col->type.rgba.b);
 
-	ret =   (DOSHIFT(col->r, priv->red_map) &
+	ret =   (DOSHIFT(col->type.rgba.r, priv->red_map) &
                  priv->red_mask) |
-                (DOSHIFT(col->g, priv->green_map) &
+                (DOSHIFT(col->type.rgba.g, priv->green_map) &
                  priv->green_mask) |
-                (DOSHIFT(col->b, priv->blue_map) &
+                (DOSHIFT(col->type.rgba.b, priv->blue_map) &
                  priv->blue_mask);
 
-	GPFDPRINT_PIPE("TRUE_mapcolor returning 0x%X\n", ret));
+	GPFDPRINT_PIPE("TRUE_mapcolor returning 0x%X\n", ret);
 
 	return ret;
 }	/* GPF_color_TRUE_mapcolor */
@@ -76,13 +98,13 @@ ggi_pixel GPF_color_GREY_mapcolor(gpf_handle_t handle, gpf_color *col)
 	ggi_pixel ret;
 
 	GPFDPRINT_CORE("GREY_mapcolor(%p, {r=0x%x, g=0x%x, b=0x%x}) called\n",
-			vis, col->r, col->g, col->b));
+			handle, col->type.rgba.r, col->type.rgba.g, col->type.rgba.b);
 
 	/* NB: This formula is not very good... */
-	ret = (col->r*82 + col->g*124 + col->b*50)
-		>> COLOR_GREYPRIV(vis)->shift;
+	ret = (col->type.rgba.r*82 + col->type.rgba.g*124 + col->type.rgba.b*50)
+		>> COLOR_GREYPRIV(handle)->shift;
 
-	GPFDPRINT_PIPE("GREY_mapcolor returning 0x%x\n", ret));
+	GPFDPRINT_PIPE("GREY_mapcolor returning 0x%x\n", ret);
 
 	return ret;
 }	/* GPF_color_GREY_mapcolor */
@@ -92,66 +114,66 @@ ggi_pixel GPF_color_GREY_mapcolor(gpf_handle_t handle, gpf_color *col)
 int GPF_color_TRUE_unmappixel_gte8(gpf_handle_t handle, ggi_pixel pixel,
 					gpf_color *col)
 {
-	color_truepriv *priv = RGBA_PRIV(handle)->colorpriv;
+	color_truepriv *priv = COLOR_TRUEPRIV(handle);
 
-	col->r = DOSHIFT(pixel & priv->red_mask,
+	col->type.rgba.r = DOSHIFT(pixel & priv->red_mask,
 			priv->red_unmap);
-	col->r |= col->r >> priv->red_nbits;
-	col->g = DOSHIFT(pixel & priv->green_mask,
+	col->type.rgba.r |= col->type.rgba.r >> priv->red_nbits;
+	col->type.rgba.g = DOSHIFT(pixel & priv->green_mask,
 			priv->green_unmap);
-	col->g |= col->g >> priv->green_nbits;
-	col->b = DOSHIFT(pixel & priv->blue_mask,
+	col->type.rgba.g |= col->type.rgba.g >> priv->green_nbits;
+	col->type.rgba.b = DOSHIFT(pixel & priv->blue_mask,
 			priv->blue_unmap);
-	col->b |= col->b >> priv->blue_nbits;
+	col->type.rgba.b |= col->type.rgba.b >> priv->blue_nbits;
 
-	return 0;
+	return GGI_OK;
 }	/* GPF_color_TRUE_unmappixel_gte8 */
 
 
 int GPF_color_TRUE_unmappixel_gte4(gpf_handle_t handle, ggi_pixel pixel,
 					gpf_color *col)
 {
-	color_truepriv *priv = vis->colorpriv;
+	color_truepriv *priv = COLOR_TRUEPRIV(handle);
 
-	col->r = DOSHIFT(pixel & priv->red_mask,
+	col->type.rgba.r = DOSHIFT(pixel & priv->red_mask,
 			priv->red_unmap);
-	col->r |= col->r >> priv->red_nbits;
-	col->r |= col->r >> (priv->red_nbits << 1);
-	col->g = DOSHIFT(pixel & priv->green_mask,
+	col->type.rgba.r |= col->type.rgba.r >> priv->red_nbits;
+	col->type.rgba.r |= col->type.rgba.r >> (priv->red_nbits << 1);
+	col->type.rgba.g = DOSHIFT(pixel & priv->green_mask,
 			priv->green_unmap);
-	col->g |= col->g >> priv->green_nbits;
-	col->g |= col->g >> (priv->green_nbits << 1);
-	col->b = DOSHIFT(pixel & priv->blue_mask,
+	col->type.rgba.g |= col->type.rgba.g >> priv->green_nbits;
+	col->type.rgba.g |= col->type.rgba.g >> (priv->green_nbits << 1);
+	col->type.rgba.b = DOSHIFT(pixel & priv->blue_mask,
 			priv->blue_unmap);
-	col->b |= col->b >> priv->blue_nbits;
-	col->b |= col->b >> (priv->blue_nbits << 1);
+	col->type.rgba.b |= col->type.rgba.b >> priv->blue_nbits;
+	col->type.rgba.b |= col->type.rgba.b >> (priv->blue_nbits << 1);
 
-	return 0;
+	return GGI_OK;
 }	/* GPF_color_TRUE_unmappixel_gte4 */
 
 
 int GPF_color_TRUE_unmappixel_gte2(gpf_handle_t handle, ggi_pixel pixel,
 					gpf_color *col)
 {
-	color_truepriv *priv = vis->colorpriv;
+	color_truepriv *priv = COLOR_TRUEPRIV(handle);
 
-	col->r = DOSHIFT(pixel & priv->red_mask,
+	col->type.rgba.r = DOSHIFT(pixel & priv->red_mask,
 			priv->red_unmap);
-	col->r |= col->r >> priv->red_nbits;
-	col->r |= col->r >> (priv->red_nbits << 1);
-	col->r |= col->r >> (priv->red_nbits << 2);
-	col->g = DOSHIFT(pixel & priv->green_mask,
+	col->type.rgba.r |= col->type.rgba.r >> priv->red_nbits;
+	col->type.rgba.r |= col->type.rgba.r >> (priv->red_nbits << 1);
+	col->type.rgba.r |= col->type.rgba.r >> (priv->red_nbits << 2);
+	col->type.rgba.g = DOSHIFT(pixel & priv->green_mask,
 			priv->green_unmap);
-	col->g |= col->g >> priv->green_nbits;
-	col->g |= col->g >> (priv->green_nbits << 1);
-	col->g |= col->g >> (priv->green_nbits << 2);
-	col->b = DOSHIFT(pixel & priv->blue_mask,
+	col->type.rgba.g |= col->type.rgba.g >> priv->green_nbits;
+	col->type.rgba.g |= col->type.rgba.g >> (priv->green_nbits << 1);
+	col->type.rgba.g |= col->type.rgba.g >> (priv->green_nbits << 2);
+	col->type.rgba.b = DOSHIFT(pixel & priv->blue_mask,
 			priv->blue_unmap);
-	col->b |= col->b >> priv->blue_nbits;
-	col->b |= col->b >> (priv->blue_nbits << 1);
-	col->b |= col->b >> (priv->blue_nbits << 2);
+	col->type.rgba.b |= col->type.rgba.b >> priv->blue_nbits;
+	col->type.rgba.b |= col->type.rgba.b >> (priv->blue_nbits << 1);
+	col->type.rgba.b |= col->type.rgba.b >> (priv->blue_nbits << 2);
 
-	return 0;
+	return GGI_OK;
 }	/* GPF_color_TRUE_unmappixel_gte2 */
 
 
@@ -159,43 +181,44 @@ int GPF_color_TRUE_unmappixel_gte2(gpf_handle_t handle, ggi_pixel pixel,
 int GPF_color_TRUE_unmappixel_gte1(gpf_handle_t handle, ggi_pixel pixel,
 					gpf_color *col)
 {
-	color_truepriv *priv = vis->colorpriv;
+	color_truepriv *priv = COLOR_TRUEPRIV(handle);
 
 	if (priv->red_nbits != 1) {
-		col->r = DOSHIFT(pixel & priv->red_mask,
+		col->type.rgba.r = DOSHIFT(pixel & priv->red_mask,
 				priv->red_unmap);
-		col->r |= col->r >> priv->red_nbits;
-		col->r |= col->r >> (priv->red_nbits << 1);
-		col->r |= col->r >> (priv->red_nbits << 2);
-	} else col->r = (pixel & priv->red_mask) ? 0xffff : 0x0000;
+		col->type.rgba.r |= col->type.rgba.r >> priv->red_nbits;
+		col->type.rgba.r |= col->type.rgba.r >> (priv->red_nbits << 1);
+		col->type.rgba.r |= col->type.rgba.r >> (priv->red_nbits << 2);
+	} else col->type.rgba.r = (pixel & priv->red_mask) ? 0xffff : 0x0000;
 
 	if (priv->green_nbits != 1) {
-		col->g = DOSHIFT(pixel & priv->green_mask,
+		col->type.rgba.g = DOSHIFT(pixel & priv->green_mask,
 				priv->green_unmap);
-		col->g |= col->g >> priv->green_nbits;
-		col->g |= col->g >> (priv->green_nbits << 1);
-		col->g |= col->g >> (priv->green_nbits << 2);
-	} else col->g = (pixel & priv->green_mask) ? 0xffff : 0x0000;
+		col->type.rgba.g |= col->type.rgba.g >> priv->green_nbits;
+		col->type.rgba.g |= col->type.rgba.g >> (priv->green_nbits << 1);
+		col->type.rgba.g |= col->type.rgba.g >> (priv->green_nbits << 2);
+	} else col->type.rgba.g = (pixel & priv->green_mask) ? 0xffff : 0x0000;
 
 	if (priv->blue_nbits != 1) {
-		col->b = DOSHIFT(pixel & priv->blue_mask,
+		col->type.rgba.b = DOSHIFT(pixel & priv->blue_mask,
 				priv->blue_unmap);
-		col->b |= col->b >> priv->blue_nbits;
-		col->b |= col->b >> (priv->blue_nbits << 1);
-		col->b |= col->b >> (priv->blue_nbits << 2);
-	} else col->b = (pixel & priv->blue_mask) ? 0xffff : 0x0000;
+		col->type.rgba.b |= col->type.rgba.b >> priv->blue_nbits;
+		col->type.rgba.b |= col->type.rgba.b >> (priv->blue_nbits << 1);
+		col->type.rgba.b |= col->type.rgba.b >> (priv->blue_nbits << 2);
+	} else col->type.rgba.b = (pixel & priv->blue_mask) ? 0xffff : 0x0000;
 
-	return 0;
+	return GGI_OK;
 }	/* GPF_color_TRUE_unmapping_gte1 */
 
 
-int GGI_color_GREY_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
+int GGI_color_GREY_unmappixel(gpf_handle_t handle,
+			ggi_pixel pixel, gpf_color *col)
 {
-	col->r = col->g = col->b = (pixel << COLOR_GREYPRIV(vis)->shift) >> 8;
+	col->type.rgba.r = col->type.rgba.g = col->type.rgba.b =
+			(pixel << COLOR_GREYPRIV(handle)->shift) >> 8;
 
 	return 0;
 }	/* GGI_color_GREY_unmappixel */
-#endif
 
 
 
@@ -243,8 +266,16 @@ static int calc_nbits(ggi_pixel mask)
 int _gpfRGBA_do_setup_color_info(gpf_handle_t handle)
 {
 	struct rgbagpf_priv *priv;
+	color_greypriv *col_greypriv;
+	color_truepriv *col_truepriv;
+
+	int redtot, greentot, bluetot;
+
 
 	priv = RGBA_PRIV(handle);
+	col_greypriv = COLOR_GREYPRIV(handle);
+	col_truepriv = COLOR_TRUEPRIV(handle);
+
 
 	GPFDPRINT_PIPE("%s:%s:%i: called (%X -> %X)\n",
 			DEBUG_INFO,
@@ -262,19 +293,27 @@ int _gpfRGBA_do_setup_color_info(gpf_handle_t handle)
 	}	/* if */
 
 
-	if (priv->pf_input.flags & GPF_PIPE_DF_RGB_332) {
+	if (priv->pf_input.flags & GPF_PIPE_DF_GRAYSCALE) {
+		col_greypriv->shift = 24 - priv->pf_input.depth;
+	} else {
+		redtot   = calc_total(priv->pf_input.type.rgba.red_mask);
+		greentot = calc_total(priv->pf_input.type.rgba.green_mask);
+		bluetot  = calc_total(priv->pf_input.type.rgba.blue_mask);
 
-	} else if (priv->pf_input.flags & GPF_PIPE_DF_RGB_555) {
-
-	} else if (priv->pf_input.flags & GPF_PIPE_DF_RGB_565) {
-
-	} else if (priv->pf_input.flags & GPF_PIPE_DF_RGB_888) {
-
-	} else if (priv->pf_input.flags & GPF_PIPE_DF_RGBA_8888) {
-
-	} else if (priv->pf_input.flags & GPF_PIPE_DF_RGBA_AAA2) {
-
+		col_truepriv->red_map     = redtot - 16;
+		col_truepriv->red_unmap   = 16 - redtot;
+		col_truepriv->red_mask    = priv->pf_input.type.rgba.red_mask;
+		col_truepriv->red_nbits     = calc_nbits(priv->pf_input.type.rgba.red_mask);
+		col_truepriv->green_map   = greentot - 16;
+		col_truepriv->green_unmap = 16 - greentot;
+		col_truepriv->green_mask  = priv->pf_input.type.rgba.green_mask;
+		col_truepriv->green_nbits   = calc_nbits(priv->pf_input.type.rgba.green_mask);
+		col_truepriv->blue_map    = bluetot - 16;
+		col_truepriv->blue_unmap  = 16 - bluetot;
+		col_truepriv->blue_mask   = priv->pf_input.type.rgba.blue_mask;
+		col_truepriv->blue_nbits    = calc_nbits(priv->pf_input.type.rgba.blue_mask);
 	}	/* if */
+
 
 	if (priv->pf_input.flags & GPF_PIPE_DF_ARRAY) {
 		if (priv->pf_input.flags & GPF_PIPE_DF_RGB_FFF) {
@@ -285,35 +324,27 @@ int _gpfRGBA_do_setup_color_info(gpf_handle_t handle)
 	}	/* if */
 	
 
-
 #if 0
 	if ((priv->colorformat_input & GPF_PIPE_DF_PALLETIZED)
 	   != GPF_PIPE_DF_PALLETIZED)
 	{
-		color_truepriv *colpriv = priv->colorpriv;
+		color_truepriv *col_truepriv = priv->colorpriv;
 		int redtot   = calc_total(red_mask);
 		int greentot = calc_total(green_mask);
 		int bluetot  = calc_total(blue_mask);
 
-		colpriv->red_map     = redtot - 16;
-		colpriv->red_unmap   = 16 - redtot;
-		colpriv->red_mask    = red_mask;
-		colpriv->red_nbits     = calc_nbits(priv->red_mask);
-		colpriv->green_map   = greentot - 16;
-		colpriv->green_unmap = 16 - greentot;
-		colpriv->green_mask  = green_mask;
-		colpriv->green_nbits   = calc_nbits(priv->green_mask);
-		colpriv->blue_map    = bluetot - 16;
-		colpriv->blue_unmap  = 16 - bluetot;
-		colpriv->blue_mask   = blue_mask;
-		colpriv->blue_nbits    = calc_nbits(priv->blue_mask);
-
-	} else if (priv->colorformat_input & GPF_PIPE_DF_PALETTIZED) {
-		color_palpriv *colpriv = priv->colorpriv;
-
-		colpriv->numcols = 1 << GT_DEPTH(LIBGGI_GT(vis));
-		/* prev_col doesn't need to be initialized */
-		colpriv->prev_val = 0;
+		col_truepriv->red_map     = redtot - 16;
+		col_truepriv->red_unmap   = 16 - redtot;
+		col_truepriv->red_mask    = red_mask;
+		col_truepriv->red_nbits     = calc_nbits(priv->red_mask);
+		col_truepriv->green_map   = greentot - 16;
+		col_truepriv->green_unmap = 16 - greentot;
+		col_truepriv->green_mask  = green_mask;
+		col_truepriv->green_nbits   = calc_nbits(priv->green_mask);
+		col_truepriv->blue_map    = bluetot - 16;
+		col_truepriv->blue_unmap  = 16 - bluetot;
+		col_truepriv->blue_mask   = blue_mask;
+		col_truepriv->blue_nbits    = calc_nbits(priv->blue_mask);
 
 	} else if (GT_SCHEME(LIBGGI_GT(vis)) == GT_GREYSCALE) {
 		color_greypriv *colpriv = priv->colorpriv;
@@ -322,7 +353,7 @@ int _gpfRGBA_do_setup_color_info(gpf_handle_t handle)
 	}	/* if */
 #endif
 
-	priv->doconversion = _gpfRGBA_conv_raw;
+	priv->doconversion = _gpfRGBA_conv_rgba2rgba;
 
 	return GGI_OK;
 }	/* _gpfRGBA_conv_init */
