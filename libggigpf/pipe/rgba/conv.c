@@ -211,14 +211,14 @@ int GPF_color_TRUE_unmappixel_gte1(gpf_handle_t handle, ggi_pixel pixel,
 }	/* GPF_color_TRUE_unmapping_gte1 */
 
 
-int GGI_color_GREY_unmappixel(gpf_handle_t handle,
+int GPF_color_GREY_unmappixel(gpf_handle_t handle,
 			ggi_pixel pixel, gpf_color *col)
 {
 	col->type.rgba.r = col->type.rgba.g = col->type.rgba.b =
 			(pixel << COLOR_GREYPRIV(handle)->shift) >> 8;
 
 	return 0;
-}	/* GGI_color_GREY_unmappixel */
+}	/* GPF_color_GREY_unmappixel */
 
 
 
@@ -349,9 +349,45 @@ int _gpfRGBA_do_setup_color_info(gpf_handle_t handle)
 	} else if (GT_SCHEME(LIBGGI_GT(vis)) == GT_GREYSCALE) {
 		color_greypriv *colpriv = priv->colorpriv;
 
-		colpriv->shift = 24 - GT_DEPTH(LIBGGI_GT(vis));
+		colpriv->shift = 24 - priv->pf_input.depth;
 	}	/* if */
 #endif
+
+
+	/* Color mapping - input
+	 */
+	if (priv->pf_input.flags & GPF_PIPE_DF_GRAYSCALE) {
+		priv->dounmap = GPF_color_GREY_unmappixel;
+
+	} else {
+		if (COLOR_TRUEPRIV(handle)->red_nbits >= 8 &&
+		    COLOR_TRUEPRIV(handle)->green_nbits >= 8 &&
+		    COLOR_TRUEPRIV(handle)->blue_nbits >= 8)
+				priv->dounmap =
+					GPF_color_TRUE_unmappixel_gte8;
+		else if (COLOR_TRUEPRIV(handle)->red_nbits >= 4 &&
+			 COLOR_TRUEPRIV(handle)->green_nbits >= 4 &&
+			 COLOR_TRUEPRIV(handle)->blue_nbits >= 4)
+				priv->dounmap =
+					GPF_color_TRUE_unmappixel_gte4;
+		else if (COLOR_TRUEPRIV(handle)->red_nbits >= 2 &&
+			 COLOR_TRUEPRIV(handle)->green_nbits >= 2 &&
+			 COLOR_TRUEPRIV(handle)->blue_nbits >= 2)
+				priv->dounmap =
+					GPF_color_TRUE_unmappixel_gte2;
+		else priv->dounmap =
+			GPF_color_TRUE_unmappixel_gte1;
+	}	/* if */
+
+
+	/* Color mapping - output
+	 */
+	if (priv->pf_output.flags & GPF_PIPE_DF_GRAYSCALE) {
+		priv->domap = GPF_color_GREY_mapcolor;
+
+	} else {
+		priv->domap = GPF_color_TRUE_mapcolor;
+	}	/* if */
 
 	priv->doconversion = _gpfRGBA_conv_rgba2rgba;
 
