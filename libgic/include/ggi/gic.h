@@ -31,6 +31,10 @@ gic_recognizerdriver   *gicRecognizerDriverLookup    (const char *name);
 
 int	gicRecognizerWrite	 (gic_recognizer *recognizer, FILE *file);
 int    	gicRecognizerTrain	 (gic_recognizer **recognizerlist,gii_event *event);
+
+#define	gicRecognizerTrainStart	 (x) gicRecognizerTrain(x,NULL)
+#define	gicRecognizerTrainStop	 (x) gicRecognizerTrain(x,NULL)
+
 int	gicRecognizerTrainAdd	 (gic_recognizer **recognizerlist,gic_recognizer *newone);
 int	gicRecognizerFindConflict(gic_recognizer *recognizer, gic_recognizer *compare_to);
 int	gicRecognizerGetName	 (gic_recognizer *recognizer, char *string, int maxlen);
