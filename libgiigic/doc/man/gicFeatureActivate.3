@@ -1,0 +1,19 @@
+.TH "gicFeatureActivate" 3 "2004-10-14" "libgiigic-current" GGI
+.SH NAME
+\fBgicFeatureActivate\fR, \fBgicFeatureHandleEvent\fR : Event handling
+.SH SYNOPSIS
+.nb
+.nf
+#include <ggi/gic.h>
+
+int gicFeatureActivate(gic_handle_t hand,
+      gic_feature *feature,gic_state newstate,gic_flag flag,int recnum);
+
+int gicFeatureHandleEvent(gic_handle_t hand,
+      gic_feature *feature, gii_event *event);
+.fi
+
+.SH DESCRIPTION
+TODO Write something useful here
+.SH RETURN VALUE
+.SH SEE ALSO

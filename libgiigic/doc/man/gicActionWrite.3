@@ -1,0 +1,23 @@
+.TH "gicActionWrite" 3 "2004-10-14" "libgiigic-current" GGI
+.SH NAME
+\fBgicActionWrite\fR, \fBgicActionMapActions\fR : Action handling
+.SH SYNOPSIS
+.nb
+.nf
+#include <ggi/gic.h>
+
+int gicActionWrite(gic_handle_t hand,
+              gic_actionlist *aclist, FILE *where);
+int gicActionMapActions(gic_handle_t hand,
+              gic_actionlist *aclist, gic_actionlist *actions);
+.fi
+
+.SH DESCRIPTION
+\fBgicActionWrite\fR writes out a dump to the \fBwhere\fR file.
+
+TODO Describe \fBgicActionMapAction\fR here
+.SH RETURN VALUE
+\fBgicActionWrite\fR and \fBgicActionMapAction\fR return \fB0\fR for success,
+otherwise an error code.
+.SH SEE ALSO
+\fBgicRecognizerWrite(3)\fR

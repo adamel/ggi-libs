@@ -1,0 +1,18 @@
+.TH "gicRecognizerWrite" 3 "2004-10-14" "libgiigic-current" GGI
+.SH NAME
+\fBgicRecognizerWrite\fR : Recognizer dump
+.SH SYNOPSIS
+.nb
+.nf
+#include <ggi/gic.h>
+
+int gicRecognizerWrite(gic_handle_t hand,
+                      gic_recognizer *recognizer, FILE *file);
+.fi
+
+.SH DESCRIPTION
+Writes out a dump of the recognizer into the given file.
+.SH RETURN VALUE
+\fBgicRecognizerWrite\fR returns \fB0\fR for success, otherwise an error code.
+.SH SEE ALSO
+\fBgicActionWrite(3)\fR

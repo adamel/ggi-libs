@@ -1,0 +1,34 @@
+.TH "gicHeadAllocate" 3 "2004-10-14" "libgiigic-current" GGI
+.SH NAME
+\fBgicHeadAllocate\fR, \fBgicHeadFree\fR, \fBgicHeadAttachContext\fR, \fBgicHeadDetachContext\fR, \fBgicHeadLookupContext\fR, \fBgicHeadGetContext\fR, \fBgicHeadNumContexts\fR, \fBgicHeadWrite\fR, \fBgicHeadRead\fR, \fBgicHeadMapActions\fR : Heads
+.SH SYNOPSIS
+.nb
+.nf
+#include <ggi/gic.h>
+
+gic_head    *gicHeadAllocate     (gic_handle_t hand,
+      char *name);
+void         gicHeadFree         (gic_handle_t hand,
+      gic_head *head);
+int          gicHeadAttachContext(gic_handle_t hand,
+      gic_head *head,gic_context *context);
+int          gicHeadDetachContext(gic_handle_t hand,
+      gic_head *head,gic_context *context);
+gic_context *gicHeadLookupContext(gic_handle_t hand,
+      gic_head *head,const char *name);
+gic_context *gicHeadGetContext   (gic_handle_t hand,
+      gic_head *head,int number);
+int          gicHeadNumContexts  (gic_handle_t hand,
+      gic_head *head);
+int          gicHeadWrite        (gic_handle_t hand,
+      gic_head *head,FILE *file);
+gic_head    *gicHeadRead         (gic_handle_t hand,
+      FILE *file);
+int          gicHeadMapActions   (gic_handle_t hand,
+      gic_head *head,gic_actionlist *actions);
+.fi
+
+.SH DESCRIPTION
+TODO Write something useful here
+.SH RETURN VALUE
+.SH SEE ALSO

@@ -1,0 +1,27 @@
+.TH "gicFeatureAttachAction" 3 "2004-10-14" "libgiigic-current" GGI
+.SH NAME
+\fBgicFeatureAttachAction\fR, \fBgicFeatureDetachAction\fR, \fBgicFeatureWrite\fR, \fBgicFeatureRead\fR : Bind Features and Actions
+.SH SYNOPSIS
+.nb
+.nf
+#include <ggi/gic.h>
+
+int gicFeatureAttachAction(gic_handle_t hand,
+      gic_feature *feature,
+      void (*action)(gic_handle_t hand, gic_actionlist *action,
+              gic_feature *feature,gic_state newstate,
+              gic_flag flag,int recnum),
+      void *privdata, char *name);
+
+int gicFeatureDetachAction(gic_handle_t hand,
+      gic_feature *feature,
+      void (*action)(gic_handle_t hand, gic_actionlist *action,
+              gic_feature *feature,gic_state newstate,
+              gic_flag flag,int recnum),
+      void *privdata, char *name);
+.fi
+
+.SH DESCRIPTION
+TODO Write something useful here
+.SH RETURN VALUE
+.SH SEE ALSO

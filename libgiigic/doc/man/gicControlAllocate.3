@@ -1,0 +1,40 @@
+.TH "gicControlAllocate" 3 "2004-10-14" "libgiigic-current" GGI
+.SH NAME
+\fBgicControlAllocate\fR, \fBgicControlFree\fR, \fBgicControlAttachFeature\fR, \fBgicControlDetachFeature\fR, \fBgicControlLookupFeature\fR, \fBicControlGetFeature\fR, \fBgicControlNumFeatures\fR, \fBgicControlGetName\fR, \fBgicControlWrite\fR, \fBgicControlRead\fR, \fBicControlMapActions\fR, \fBgicControlFindConflict\fR, \fBgicControlHandleEvent\fR : Controls
+.SH SYNOPSIS
+.nb
+.nf
+#include <ggi/gic.h>
+
+gic_control *gicControlAllocate(gic_handle_t hand,
+      char *name,char *shortname);
+void gicControlFree(gic_handle_t hand, gic_control *control);
+int gicControlAttachFeature(gic_handle_t hand,
+      gic_control *control,gic_feature *feature);
+int gicControlDetachFeature(gic_handle_t hand,
+      gic_control *control,gic_feature *feature);
+gic_feature *gicControlLookupFeature(gic_handle_t hand,
+      gic_control *context,const char *name);
+gic_feature *gicControlGetFeature(gic_handle_t hand,
+      gic_control *context,int number);
+int gicControlNumFeatures(gic_handle_t hand,
+      gic_control *context);
+int gicControlGetName(gic_handle_t hand,
+      gic_control *control, char *string, size_t maxlen);
+int gicControlWrite(gic_handle_t hand,
+      gic_control *control,FILE *file);
+gic_control *gicControlRead(gic_handle_t hand, FILE *file);
+int gicControlMapActions(gic_handle_t hand,
+      gic_control *control,gic_actionlist *actions);
+int gicControlFindConflict(gic_handle_t hand,
+      gic_control *control,gic_recognizer *feature,
+      gic_recognizer **start_and_return,gic_feature **optional);
+
+int gicControlHandleEvent(gic_handle_t hand,
+      gic_control *control, gii_event *event);
+.fi
+
+.SH DESCRIPTION
+TODO Write something useful here
+.SH RETURN VALUE
+.SH SEE ALSO

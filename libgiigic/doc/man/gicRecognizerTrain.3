@@ -1,0 +1,41 @@
+.TH "gicRecognizerTrain" 3 "2004-10-14" "libgiigic-current" GGI
+.SH NAME
+\fBgicRecognizerTrain\fR, \fBgicRecognizerTrainStart\fR, \fBgicRecognizerTrainStop\fR, \fBgicRecognizerTrainAdd\fR, \fBgicRecognizerTrainMove\fR, \fBgicRecognizerFindConflict\fR, \fBgicRecognizerGetName\fR, \fBgicRecognizerGetOpposite\fR : Train recognizers
+.SH SYNOPSIS
+.nb
+.nf
+#include <ggi/gic.h>
+
+int gicRecognizerTrain(gic_handle_t hand,
+                      gic_recognizer **recognizerlist,
+                      gii_event *event);
+
+#define gicRecognizerTrainStart(hand,x) \e
+                      gicRecognizerTrain(hand,x,NULL)
+#define gicRecognizerTrainStop(hand,x)  \e
+                      gicRecognizerTrain(hand,x,NULL)
+
+int gicRecognizerTrainAdd(gic_handle_t hand,
+                      gic_recognizer **recognizerlist,
+                      gic_recognizer *newone);
+int gicRecognizerTrainMove(gic_handle_t hand,
+                      gic_recognizer **recognizerlist,
+                      gic_recognizer *newone);
+int gicRecognizerFindConflict(gic_handle_t hand,
+                      gic_recognizer *recognizer,
+                      gic_recognizer *compare_to);
+int gicRecognizerGetName(gic_handle_t hand,
+                      gic_recognizer *recognizer,
+                      char *string, size_t maxlen);
+int gicRecognizerGetOpposite(gic_handle_t hand,
+                      gic_recognizer *recognizer,
+                      gic_recognizer **opposite);
+.fi
+
+.SH DESCRIPTION
+TODO Write something useful here
+.SH RETURN VALUE
+All functions
+return \fB0\fR for success, otherwise an error code.
+.SH SEE ALSO
+\fBgicOpen(3)\fR
