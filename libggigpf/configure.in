@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.37 2002/11/27 21:21:34 cegger Exp $
+dnl $Id: configure.in,v 1.38 2002/12/16 22:56:38 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -41,6 +41,7 @@ build_ftp_proto="no"
 
 dnl pipes
 build_rgba_pipe="auto"
+build_hsv_pipe="auto"
 #build_sample_pipe="auto"
 
 
@@ -326,6 +327,15 @@ else
   AC_MSG_RESULT(yes)
 fi
 
+AC_MSG_CHECKING(if we should build hsv        pipe)
+if test "x$build_hsv_pipe" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  PIPESUBDIRS="$PIPESUBDIRS hsv"
+  build_hsv_pipe="yes"
+  AC_MSG_RESULT(yes)
+fi
+
 #AC_MSG_CHECKING(if we should build sample      pipe)
 #if test "x$build_sample_pipe" = "xno"; then
 #  AC_MSG_RESULT(no)
@@ -408,6 +418,7 @@ io/ppm/Makefile
 io/sample/Makefile
 pipe/Makefile
 pipe/rgba/Makefile
+pipe/hsv/Makefile
 pipe/sample/Makefile
 demos/Makefile
 doc/Makefile

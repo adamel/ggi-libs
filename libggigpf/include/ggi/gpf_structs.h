@@ -111,7 +111,7 @@ enum gpf_colorformat_t {
 	GPF_CF_HSV	= 2,	/* hsv format */
 	GPF_CF_YUV	= 3,	/* yuv (4:4:4, 4:2:2, 4:2:1) format */
 	GPF_CF_YIQ	= 4,	/* yiq format */
-	GPF_CF_YCbCr	= 5,	/* ycbcr (= Kodak PhotoCD) format */
+	GPF_CF_YCbCr	= 5	/* ycbcr (= Kodak PhotoCD) format */
 };
 
 
@@ -201,8 +201,6 @@ struct gpf_ycbcr_format_t {
 	ggi_pixel	cr_mask;	/* 4 byte bitmask of Cr bits */
 	int		cr_shift;	/* Shift for Cr bits */
 };
-
-
 
 struct gpf_pixelformat_t {
 	int		depth;		/* Number of significant bits */
