@@ -1,7 +1,7 @@
 man_MANS = \
            libgiigic-usage.7 \
            gicInit.3 \
-           giiExit.3 \
+           gicExit.3 \
            gicOpen.3 \
            gicClose.3 \
            gicInputRegister.3 \
