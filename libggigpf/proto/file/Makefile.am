@@ -1,5 +1,5 @@
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
-file_la_LIBADD = $(top_builddir)/gpf/libgpf.la
+file_la_LIBADD = $(top_builddir)/gpf/libggigpf.la -lgg
 file_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
         -export-symbols $(srcdir)/EXPSYMS
 

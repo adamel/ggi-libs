@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.36 2002/10/05 17:44:21 cegger Exp $
+dnl $Id: configure.in,v 1.37 2002/11/27 21:21:34 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -6,7 +6,7 @@ AC_PREREQ(2.13)
 AC_INIT(include/ggi/gpf.h)
 
 dnl Put the name and version of the package here
-AM_INIT_AUTOMAKE(libgpf,0.2.0,-)
+AM_INIT_AUTOMAKE(libggigpf,0.2.0,-)
 
 AM_MAINTAINER_MODE
 AM_DISABLE_STATIC
@@ -17,7 +17,7 @@ dnl Set some defaults
 
 PATHTAG="pAtHTAg"
 TAGLEN="7"
-gpf_conffile="libgpf.conf"
+gpf_conffile="libggigpf.conf"
 ggi_subdir="ggi"
 
 use_debug="yes"
@@ -414,7 +414,7 @@ doc/Makefile
 doc/man/Makefile
 doc/docbook/Makefile
 m4/Makefile
-libgpf.conf
+libggigpf.conf
 )
 
 if test "$ggi_missing_part" = "yes"; then 
