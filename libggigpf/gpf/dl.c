@@ -103,7 +103,7 @@ static int _gpfLoadDL(const char *filename, const char *symprefix,
 
 int _gpfAddDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		const char *name, const char *args,
-		void *argptr, int type)
+		va_list ap, int type)
 {
 	gpf_dlhandle_l *tmp;
 	gpf_dlhandle *dlh;
@@ -127,10 +127,10 @@ int _gpfAddDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	dlh->type = type;
 	dlh->hnd = hnd;
 
-	err = dlh->open(hnd, opio, dlh, args, argptr, &dlret);
+	err = dlh->open(hnd, opio, dlh, args, ap, &dlret);
 	GPFDPRINT_LIBS("%d = dlh->open(%p, %p, %p, \"%s\", %p, %d) - %s\n",
 			err, hnd, opio, dlh, args ? args : "(null)",
-			argptr, dlret, filename);
+			ap, dlret, filename);
 	if (err) {
 		ggFreeModule(dlh->handle);
 		free(dlh);
@@ -182,9 +182,9 @@ int _gpfAddDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 
 int _gpfOpenDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
-		const char *name, const char *args, void *argptr, int type)
+		const char *name, const char *args, va_list ap, int type)
 {
-	return _gpfAddDL(hnd, opio, name, args, argptr, type);
+	return _gpfAddDL(hnd, opio, name, args, ap, type);
 }	/* _gpfOpenDL */
 
 

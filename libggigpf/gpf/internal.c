@@ -162,14 +162,13 @@ static void mangle_variable(char *str)
 }       /* mangle_variable */
 
 
-
 int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
-		const char *argf, void *argptr, int type)
+		const char *argf, va_list ap, int type)
 {
 	struct gpf_handle_opio_t *io = NULL;
 	char protocol[GPF_MAXPARAM_LEN];
 	char proto_argf[GPF_MAXPARAM_LEN];
-	void *proto_args = NULL;
+	va_list proto_ap;
 	int rc;
 
 	io = calloc(1, sizeof(struct gpf_handle_opio_t));
@@ -185,8 +184,8 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 		char *tmp;
 
 
-		rc = _gpfParseProtocol(argf, argptr,
-				protocol, proto_argf, &proto_args);
+		rc = _gpfParseProtocol(argf, ap,
+				protocol, proto_argf, &proto_ap);
 		if (rc != GGI_OK) {
 			break;
 		}	/* if */
@@ -210,7 +209,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 			strncpy(tmp, target, strlen(target));
 		}	/* if */
 
-		rc = _gpfOpenDL(hnd, io, tmp, argf, argptr, type);
+		rc = _gpfOpenDL(hnd, io, tmp, argf, ap, type);
 		free(tmp);
 		if (rc != GGI_OK) {
 			goto err1;
@@ -221,7 +220,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 	/* If protocol == NULL || proto_args == NULL, then
 	 * _gpfOpenProtocol fails always here
 	 */
-	rc = _gpfOpenProtocol(hnd, io, protocol, proto_argf, proto_args);
+	rc = _gpfOpenProtocol(hnd, io, protocol, proto_argf, proto_ap);
 	if (rc != GGI_OK) {
 		rc = GGI_ENOMEM;
 		goto err2;
@@ -303,7 +302,7 @@ int _gpfCloseTarget(gpf_handle_t hnd, int type)
 
 
 int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
-		const char *protocol, const char *argf, void *argptr)
+		const char *protocol, const char *argf, va_list ap)
 {
 	struct gpf_handle_opproto_t *proto = NULL;
 	int rc;
@@ -352,7 +351,7 @@ int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		}	/* if */
 
 		rc = _gpfOpenDL(hnd, opio, tmp,
-				argf, argptr, GPF_DLTYPE_PROTO);
+				argf, ap, GPF_DLTYPE_PROTO);
 		free(tmp);
 		if (rc != GGI_OK) {
 			goto err1;

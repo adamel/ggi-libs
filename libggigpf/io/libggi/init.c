@@ -40,7 +40,7 @@ static const gg_option optlist[] =
 
 
 static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
-		   const char *args, void *argptr)
+		   const char *args, va_list ap)
 {
 	gg_option options[NUM_OPTS];
 	ggi_visual_t vis = NULL;
@@ -71,7 +71,7 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		GPFDPRINT_TARGET("io-libggi: vis=\"%s\"\n",
 				options[OPT_VIS].result);
 
-		_gpfParseArgs(options[OPT_VIS].result, &argptr, &vis);
+		_gpfParseArgs(options[OPT_VIS].result, &ap, &vis);
 	}	/* if */
 
 	LIBGGI_PRIV(opio)->vis = vis;
@@ -87,17 +87,17 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		   struct gpf_dlhandle *dlh, const char *args,
-		   void *argptr, uint32 *dlret)
+		   va_list ap, uint32 *dlret)
 {
 	int rc;
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for libggi sublib\n",
-		hnd, dlh, args ? args : "(NULL)", argptr, dlret);
+		hnd, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIBGPF_IO_PRIVATE(opio) = malloc(sizeof(struct libggigpf_priv));
 	if (LIBGPF_IO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
 
 
-	rc = GPFinit(hnd, opio, args, argptr);	
+	rc = GPFinit(hnd, opio, args, ap);	
 
 	opio->open = GPF_LIBGGI_open;
 	opio->close = GPF_LIBGGI_close;

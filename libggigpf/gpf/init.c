@@ -186,11 +186,10 @@ void gpfPanic(const char *format,...)
 
 /* Opens a handle.
  */
-int gpfOpenInput(gpf_handle_t *handle, char *input, char *argf, ...)
+static int vgpfOpenInput(gpf_handle_t *handle, char *input,
+			char *argf, va_list ap)
 {
-	va_list args;
 	gpf_handle_t hnd;
-	void *argptr;
 	int rc = GGI_OK;
 	int inited = 0;
 
@@ -199,10 +198,6 @@ int gpfOpenInput(gpf_handle_t *handle, char *input, char *argf, ...)
 
 	GPFDPRINT_CORE("gpfOpenInput(\"%s\") called\n",
 			input);
-
-	va_start(args, argf);
-	argptr = va_arg(args,void *);
-	va_end(args);
 
 	if (handle[0] == NULL) {
 		if ((handle[0] = _gpfNewHandle()) == NULL) {
@@ -231,7 +226,7 @@ int gpfOpenInput(gpf_handle_t *handle, char *input, char *argf, ...)
 	}	/* if */
 
 	/* Try the target.. */
-	rc = _gpfOpenTarget(hnd, input, argf, argptr,
+	rc = _gpfOpenTarget(hnd, input, argf, ap,
 				GPF_DLTYPE_INPUT);
 	if (rc != GGI_OK) {
 		GPFDPRINT_CORE("%s:%s:%i: _gpfOpenTarget (input) failed (%i)\n",
@@ -269,14 +264,25 @@ err1:
 err0:
 	GPFDPRINT_CORE("gpfOpenInput: failure\n");
 	return rc;
+}	/* vgpfOpenInput */
+
+int gpfOpenInput(gpf_handle_t *handle, char *input, char *argf, ...)
+{
+	int rc;
+	va_list ap;
+
+	va_start(ap, argf);
+	rc = vgpfOpenInput(handle, input, argf, ap);
+	va_end(ap);
+
+	return rc;
 }	/* gpfOpenInput */
 
 
-int gpfOpenOutput(gpf_handle_t *handle, char *output, char *argf, ...)
+static int vgpfOpenOutput(gpf_handle_t *handle, char *output,
+			 char *argf, va_list ap)
 {
-	va_list args;
 	gpf_handle_t hnd;
-	void *argptr;
 	int rc = GGI_OK;
 	int inited = 0;
 
@@ -284,10 +290,6 @@ int gpfOpenOutput(gpf_handle_t *handle, char *output, char *argf, ...)
 
 	GPFDPRINT_CORE("gpfOpenOutput(\"%s\") called\n",
 			output);
-
-	va_start(args, argf);
-	argptr = va_arg(args,void *);
-	va_end(args);
 
 	if (handle[0] == NULL) {
 		if ((handle[0] = _gpfNewHandle()) == NULL) {
@@ -316,7 +318,7 @@ int gpfOpenOutput(gpf_handle_t *handle, char *output, char *argf, ...)
 	}	/* if */
 
 	/* Try the target.. */
-	rc = _gpfOpenTarget(hnd, output, argf, argptr,
+	rc = _gpfOpenTarget(hnd, output, argf, ap,
 				GPF_DLTYPE_OUTPUT);
 	if (rc != GGI_OK) {
 		GPFDPRINT_CORE("%s:%s:%i: _gpfOpenTarget (output) failed (%i)\n",
@@ -352,36 +354,49 @@ err1:
 err0:
 	GPFDPRINT_CORE("gpfOpenOutput: failure\n");
 	return rc;
+}	/* vgpfOpenOutput */
+
+
+int gpfOpenOutput(gpf_handle_t *handle, char *output, char *argf, ...)
+{
+	int rc;
+	va_list ap;
+
+	va_start(ap, argf);
+	rc = vgpfOpenOutput(handle, output, argf, ap);
+	va_end(ap);
+
+	return rc;
 }	/* gpfOpenOutput */
+
+
 
 
 
 gpf_handle_t gpfOpen(char *input, char *inputargf,
 			char *output, char *outputargf, ...)
 {
-	va_list args;
+	va_list ap;
 	gpf_handle_t hnd = NULL;
-	void *argptr;
 	int rc;
 
 
-	va_start(args, outputargf);
-	argptr = va_arg(args,void *);
-	va_end(args);
+	va_start(ap, outputargf);
 
 
-	rc = gpfOpenInput(&hnd, input, inputargf, argptr);
+	rc = vgpfOpenInput(&hnd, input, inputargf, ap);
 	if (rc != GGI_OK) {
 		goto err0;
 	}	/* if */
 
-	argptr = _gpfGetLastArg(inputargf, argptr);
+	_gpfGetLastArg(inputargf, &ap);
 
-	rc = gpfOpenOutput(&hnd, output, outputargf, argptr);
+	rc = vgpfOpenOutput(&hnd, output, outputargf, ap);
 	if (rc != GGI_OK) {
 		goto err1;
 	}	/* if */
 	
+	va_end(ap);
 
 
 	GPFDPRINT_CORE("gpfOpen: returning %p\n", hnd);

@@ -34,12 +34,15 @@
 #include <stdarg.h>
 
 
-int _gpfParseArgs(const char *args, void **argptr, ...)
+int _gpfParseArgs(const char *args, va_list *argptr, ...)
 {
 	va_list ap;
 	char *fmt;
-	void *ptr;
-	char *str, *argptr_s;
+	void **ptr;
+	char **str, *argptr_s;
+	void *tmp;
+
+	GPFDPRINT_CORE("%s:%s:%i: entered\n", DEBUG_INFO);
 
 	va_start(ap, argptr);
 
@@ -51,26 +54,27 @@ int _gpfParseArgs(const char *args, void **argptr, ...)
 		case '%': continue;
 		case 'p':	/* pointer */
 			ptr = va_arg(ap, void *);
-			memcpy(ptr, argptr[0], sizeof(void *));
-			argptr[0] += sizeof(void *);
+			tmp = va_arg(argptr[0], void *);
+
+			memcpy(ptr, &tmp, sizeof(void *));
+
+			GPFDPRINT_CORE("pointer: (%p)\n", ptr[0]);
 			continue;
 
 		case 's':	/* string */
-			str = va_arg(ap, char *);
-			argptr_s = (char *)argptr[0];
-			do {
-				*str = *argptr_s;
-				argptr_s++;
-				str++;
-			} while (*str);
+			str = va_arg(ap, char **);
+			argptr_s = va_arg(argptr[0], char *);
 
-			argptr_s++;
-			argptr[0] = (void *)argptr_s;
+			strncpy(str[0], argptr_s, strlen(argptr_s)+1);
+
+			GPFDPRINT_CORE("string: (%s)\n", str[0]);
 			continue;
 		}	/* switch */
 	}	/* for */
 
 	va_end(ap);
+
+	GPFDPRINT_CORE("%s:%s:%i: leave\n", DEBUG_INFO);
 
 	return GGI_OK;
 }	/* _gpfParseArgs */
@@ -78,32 +82,29 @@ int _gpfParseArgs(const char *args, void **argptr, ...)
 
 
 
-void *_gpfGetLastArg(char *fmt, ...)
+int _gpfGetLastArg(char *fmt, va_list *ap)
 {
-	char *str;
 	void *arg = NULL;
-	va_list ap;
 
-	va_start(ap, fmt);
+	for (; *fmt; fmt++) {
+		if (fmt[0] != '%') continue;
+		if (!fmt[1]) continue;
 
-	for (str = fmt; *str; str++) {
-		if (*str != '%') continue;
-		str++;
-		if (!(*str)) continue;
-
-		switch (*str) {
+		switch (fmt[1]) {
+		case '%': continue;
 		case 'p':	/* pointer */
-			arg = va_arg(ap, void *);
-		default:
+			arg = va_arg(ap[0], void *);
 			continue;
+
+		case 's':	/* string */
+			arg = va_arg(ap[0], char *);
+			continue;
+
 		}	/* switch */
+
 	}	/* for */
 
-	/* Go to next arg */
-	arg = va_arg(ap, void *);
-	va_end(ap);
-
-	return arg;
+	return GGI_OK;
 }	/* _gpfGetLastArg */
 
 

@@ -30,20 +30,20 @@
 
 
 #include <ggi/internal/gpf.h>
-
+#include <stdarg.h>
 
 /* Internal parsing functions
  */
 
-int _gpfParseArgs(const char *args, void **argptr, ...);
+int _gpfParseArgs(const char *args, va_list *argptr, ...);
 
-int _gpfParseProtocol(const char *argf, void *argptr,
-		char *protocol, char *proto_argf, void **proto_argptr);
+int _gpfParseProtocol(const char *argf, va_list ap,
+		char *protocol, char *proto_argf, va_list *proto_ap);
 
 /* Returns the pointer pointing to the next argument of the last
  * one in fmt.
  */
-void *_gpfGetLastArg(char *fmt, ...);
+int _gpfGetLastArg(char *fmt, va_list *ap);
 
 
 
@@ -53,13 +53,13 @@ void *_gpfGetLastArg(char *fmt, ...);
 
 
 int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
-		const char *argf, void *argptr, int type);
+		const char *argf, va_list ap, int type);
 
 int _gpfCloseTarget(gpf_handle_t hnd, int type);
 
 
 int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
-		const char *protocol, const char *argf, void *argptr);
+		const char *protocol, const char *argf, va_list ap);
 
 int _gpfCloseProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio);
 

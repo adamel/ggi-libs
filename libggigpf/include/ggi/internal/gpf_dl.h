@@ -66,7 +66,7 @@ typedef int (gpffunc_dlentry)(int func, void **funcptr);
 typedef int (gpffunc_open)(struct gpf_handle *hnd,
 			struct gpf_handle_opio_t *opio,
 			struct gpf_dlhandle *dlh,
-			const char *arg, void *argptr, uint32 *dlret);
+			const char *arg, va_list ap, uint32 *dlret);
 typedef int (gpffunc_exit)(struct gpf_handle *hnd,
 			struct gpf_handle_opio_t *opio,
 			struct gpf_dlhandle *dlh);
@@ -122,7 +122,7 @@ struct gpf_op_head {
 
 int _gpfOpenDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		const char *name, const char *args,
-		void *argptr, int type);
+		va_list ap, int type);
 int _gpfCloseDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		int type);
 
