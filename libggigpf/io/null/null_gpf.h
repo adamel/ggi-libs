@@ -43,7 +43,7 @@ GPFio_timestamp			GPF_NULL_timestamp;
 
 GPFio_read			GPF_NULL_read;
 GPFio_write			GPF_NULL_write;
-
+GPFio_doio			GPF_NULL_doio;
 
 GPFpipe_setup			GPF_NULL_setup_input;
 GPFpipe_setup			GPF_NULL_setup_output;

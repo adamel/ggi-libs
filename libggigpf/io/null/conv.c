@@ -28,7 +28,7 @@
 #include "null_gpf.h"
 
 
-ssize_t GPF_null_transfernextstreamblock_input(
+ssize_t GPF_NULL_transfernextstreamblock_input(
 				gpf_handle_t handle,
 				struct gpf_handle_pipeline_t *hnd_pipeline,
 				struct gpf_pipeline_item_t *pipe,
@@ -121,11 +121,11 @@ exit:
 	pipe->buf_conv_size = 0;
 
 	return rc;
-}	/* GPF_null_transfernextstreamblock_input */
+}	/* GPF_NULL_transfernextstreamblock_input */
 
 
 
-ssize_t GPF_null_transfernextstreamblock_output(
+ssize_t GPF_NULL_transfernextstreamblock_output(
 				gpf_handle_t handle,
 				struct gpf_handle_pipeline_t *hnd_pipeline,
 				struct gpf_pipeline_item_t *pipe,
@@ -229,4 +229,4 @@ ssize_t GPF_null_transfernextstreamblock_output(
 		PIPE_READCACHESIZE(pipe));
 
 	return rc;
-}	/* GPF_null_transfernextstreamblock_output */
+}	/* GPF_NULL_transfernextstreamblock_output */

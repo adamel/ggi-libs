@@ -59,6 +59,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 
 	opio->read = GPF_NULL_read;
 	opio->write = GPF_NULL_write;
+	opio->doio = GPF_NULL_doio;
 
 	opio->pipe->getformat = GPF_NULL_getformat;
 	opio->pipe_getinfolist = GPF_NULL_pipe_getinfolist;
