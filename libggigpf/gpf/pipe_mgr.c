@@ -121,12 +121,32 @@ static int _gpfCompareYCBCR(const struct gpf_pixelformat_t *pf_src,
 static int _gpfCompareEntries(struct gpf_infolist_t *input,
 			struct gpf_infolist_t *output)
 {
-	GPFDPRINT_CORE("%s:%s:%i: called\n", DEBUG_INFO);
-
 	LIB_ASSERT(input != NULL);
 	LIB_ASSERT(output != NULL);
 
+	GPFDPRINT_CORE("%s:%s:%i: input (cf: %X, flags: %X) "
+			"output (cf: %X, flags: %X)\n",
+			DEBUG_INFO, input->pf.cf, input->pf.flags,
+			output->pf.cf, output->pf.flags);
+
 	if (input->pf.cf != output->pf.cf) return 0;
+
+	if ((input->pf.flags & GPF_PIPE_DF_ALLVARIANTS)
+	   == GPF_PIPE_DF_ALLVARIANTS)
+	{
+		GPFDPRINT_CORE("%s:%s:%i: input accepts all variants\n",
+			DEBUG_INFO);
+		return 1;
+	}	/* if */
+
+	if ((output->pf.flags & GPF_PIPE_DF_ALLVARIANTS)
+	   == GPF_PIPE_DF_ALLVARIANTS)
+	{
+		GPFDPRINT_CORE("%s:%s:%i: output accepts all variants\n",
+			DEBUG_INFO);
+		return 1;
+	}	/* if */
+
 
 	/* Now we can assume, that the colorspaces
 	 * are identical.
@@ -140,15 +160,12 @@ static int _gpfCompareEntries(struct gpf_infolist_t *input,
 
 	case GPF_CF_YUV:
 		return _gpfCompareYUV(&input->pf, &output->pf);
-		break;
 
 	case GPF_CF_YIQ:
 		return _gpfCompareYIQ(&input->pf, &output->pf);
-		break;
 
 	case GPF_CF_YCbCr:
 		return _gpfCompareYCBCR(&input->pf, &output->pf);
-		break;
 
 	default:
 		GPFDPRINT_CORE("%s:%s:%i: unknown colorspace\n",
@@ -1471,10 +1488,15 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 			continue;
 		}	/* if */
 
+
+		LIB_ASSERT(item_idx->next != NULL);
+		LIB_ASSERT(item_idx->next->next != NULL);
+
 		_gpfInfoListClearMarkPos(item_idx,
 				PIPELINEITEM_FITS, INFOLIST_INPUT);
-		_gpfInfoListClearMarkPos(item_idx->next,
+		_gpfInfoListClearMarkPos(item_idx->next->next,
 				PIPELINEITEM_FITS, INFOLIST_OUTPUT);
+
 
 		/* don't go one step ahead to force a recheck,
 		 * that the found sublib actually fits
@@ -1571,9 +1593,8 @@ int _gpfPipelineSetup(gpf_handle_t handle)
 		goto exit;
 	}	/* if */
 
-	LIB_ASSERT(handle->pipeline != NULL);
-
-#warning Allocate pipeline->buf[]s here
+	LIB_ASSERT(pipeline != NULL);
+	LIB_ASSERT(handle->pipeline == NULL);
 
 	pipeline->read = _gpfPipelineItemRead;
 	pipeline->write = _gpfPipelineItemWrite;
