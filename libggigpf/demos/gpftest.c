@@ -28,23 +28,29 @@
 static int do_demo(ggi_visual_t vis)
 {
 	gpf_handle_t handle;
-	ggi_visual_t vis2 = NULL;
+	ggi_visual_t vismem = NULL;
 	ggi_mode mode;
 	ggi_color color = { 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF };
 
-	handle = gpfOpen("libggi","%p", 
-			"libggi", "%p", vis, vis2);
+
+	vismem = ggiOpen("memory");
+
+	fprintf(stderr, "gpftest: vis, vismem (%p, %p)\n", vis, vismem);
+
+	ggiGetMode(vis, &mode);
+	ggiSetMode(vismem, &mode);
+
+
+
+	handle = gpfOpen("libggi","-vis=%p", 
+			"libggi", "-vis=%p", vis, vismem);
 
 	if (!handle) gpfPanic("Couldn't create handle\n");
 
-	vis2 = ggiOpen("memory");
-
-	ggiGetMode(vis, &mode);
-	ggiSetMode(vis2, &mode);
 
 	/* draw a white rectangle to the memory visual */
-	ggiSetGCForeground(vis2, ggiMapColor(vis2, &color));
-	ggiDrawBox(vis2, 0,0, 200,200);
+	ggiSetGCForeground(vismem, ggiMapColor(vismem, &color));
+	ggiDrawBox(vismem, 0,0, 200,200);
 
 	gpfSetFlags(handle, GPF_FIRST_IMAGE);
 	gpfStartStream(handle);
@@ -64,7 +70,7 @@ static int do_demo(ggi_visual_t vis)
         (void) ggiGetc(vis);
 
 
-	ggiClose(vis2);
+	ggiClose(vismem);
 
 	gpfClose(handle);
 
@@ -91,6 +97,11 @@ int main(void)
 	/* Open the default visual */
 	if ((vis = ggiOpen(NULL)) == NULL) {
 		ggiPanic("Unable to open default visual\n");
+	}	/* if */
+
+	/* Set the default mode */
+	if (ggiSetSimpleMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO) < 0) {
+		ggiPanic("Unable to set default mode\n");
 	}	/* if */
 	
 	/* Turn on asynchronous mode (which should always be used) */
