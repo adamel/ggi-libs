@@ -11,11 +11,11 @@
 size_t gpfConsumeData(struct gpf_handle_pipeline_t* hnd_pipeline,
 		      struct gpf_pipeline_item_t *pipe, 
 		      size_t wrote_bytes,
-		      int flag)
+		      enum gpf_pipeline_item_type_t type)
 {
 	size_t ret = 0;
   
-	switch(flag) {
+	switch (type) {
 	case GPF_PIPE_INPUT :
 		/* input target */
 		ret = pipe->writebytes = wrote_bytes;
@@ -40,12 +40,12 @@ size_t gpfConsumeData(struct gpf_handle_pipeline_t* hnd_pipeline,
     
 		if (PIPE_WRITEBUFPOS(pipe->prev) < pipe->writebytes) {
 			PIPE_READCACHEDATA(pipe, pipe->writebytes -
-			PIPE_WRITEBUFPOS(pipe->prev) +
-			PIPE_READCACHESIZE(pipe));
+					PIPE_WRITEBUFPOS(pipe->prev) +
+					PIPE_READCACHESIZE(pipe));
 		} else {
 			PIPE_READCACHEDATA(pipe,
-			PIPE_WRITEBUFPOS(pipe->prev) -
-			pipe->writebytes);
+					PIPE_WRITEBUFPOS(pipe->prev) -
+					pipe->writebytes);
 		}	/* if */
     
 		if (PIPE_WRITEBUFPOS(pipe->prev) <= pipe->writebytes) {
@@ -65,13 +65,13 @@ size_t gpfConsumeData(struct gpf_handle_pipeline_t* hnd_pipeline,
 
 size_t gpfProduceData(struct gpf_handle_pipeline_t* hnd_pipeline,
 		      struct gpf_pipeline_item_t *pipe, 
-		      size_t* frame_size,
+		      size_t frame_size,
 		      struct timeval* transfered_timestamps,
-		      int flag)
+		      enum gpf_pipeline_item_type_t type)
 {
 	size_t transfer_size = 0;
 
-	switch(flag) {
+	switch (type) {
 	case GPF_PIPE_INPUT:
 
 		/* input target */
@@ -81,7 +81,7 @@ size_t gpfProduceData(struct gpf_handle_pipeline_t* hnd_pipeline,
 		pipe->buf_conv_size = PIPE_READBUFSIZE(pipe);
     
 		/* convert timeval to bytes to transfer */
-		transfer_size = _gpf_gettransfersize(*frame_size,
+		transfer_size = _gpf_gettransfersize(frame_size,
 						transfered_timestamps);
 		LIMIT_TRANSFERSIZE;
 		break;
@@ -90,8 +90,7 @@ size_t gpfProduceData(struct gpf_handle_pipeline_t* hnd_pipeline,
 		/* output target */
 
 		/* convert timeval to bytes to transfer */
-		*frame_size = PIPE_READBUFSIZE(pipe);
-		transfer_size = _gpf_gettransfersize(*frame_size,
+		transfer_size = _gpf_gettransfersize(frame_size,
 						transfered_timestamps);   
 		GET_TARGET_TRANSFERSIZE;
 		LIMIT_TRANSFERSIZE;
