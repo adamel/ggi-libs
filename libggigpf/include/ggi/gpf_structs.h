@@ -115,11 +115,10 @@ struct gpf_properties_t {
 
 
 enum gpf_colorformat_t {
-	GPF_CF_RAW	= 0,	/* raw format */
-	GPF_CF_RGBA	= 1,	/* rgba/bgra format */
-	GPF_CF_YUV	= 2,	/* yuv (4:4:4, 4:2:2, 4:2:1) format */
-	GPF_CF_YIQ	= 3,	/* yiq format */
-	GPF_CF_YCbCr	= 4,	/* ycbcr (= Kodak PhotoCD) format */
+	GPF_CF_RGBA	= 0,	/* rgba/bgra format */
+	GPF_CF_YUV	= 1,	/* yuv (4:4:4, 4:2:2, 4:2:1) format */
+	GPF_CF_YIQ	= 2,	/* yiq format */
+	GPF_CF_YCbCr	= 3,	/* ycbcr (= Kodak PhotoCD) format */
 };
 
 
