@@ -194,13 +194,6 @@ static void mangle_variable(char *str)
 }       /* mangle_variable */
 
 
-static int _gpfDestroyPipe(gpf_handle_t handle)
-{
-	return GGI_OK;
-}	/* _gpfDestroyPipe */
-
-
-
 static int _gpfEstablishPipe(gpf_handle_t handle)
 {
 	struct gpf_handle_pipe_t *pipe = NULL;
@@ -292,118 +285,138 @@ query_input_target4buffer:
 				goto alloc_output_buffer;
 			}	/* if */
 		} else {
-			goto alloc_input_buffer;
-		}	/* if */
-	}	/* if */
 
+			/* we make three attempts before failing
+			 */
+			for (i = 0; i < 3; i++) {
+				LIB_ASSERT(pipe->buf_input_size > 0);
+				pipe->buf_input = calloc(1,
+							pipe->buf_input_size);
+				if (!pipe->buf_input) {
+					/* not enough memory */
+					if (pipe->input_flags &
+						 GPF_PIPE_BUFSIZE_MAYSMALLER) {
+#warning Downsize buffer more efficiently
+						pipe->buf_input_size--;
+						continue;
+					} else {
+						/* fail */
+						return GGI_ENOMEM;
+					}	/* if */
+				}	/* if */
 
-alloc_input_buffer:
+				rc = handle->opio_input->pipe_check(handle,
+						handle->opio_input,
+						&pipe->buf_input,
+						pipe->buf_input_size,
+						&pipe->input_flags);
 
-	/* we make three attempts before failing
-	 */
-	for (i = 0; i < 3; i++) {
-		LIB_ASSERT(pipe->buf_input_size > 0);
-		pipe->buf_input = calloc(1, pipe->buf_input_size);
-		if (!pipe->buf_input) {
-			/* not enough memory */
-			if (pipe->input_flags & GPF_PIPE_BUFSIZE_MAYSMALLER) {
-				pipe->buf_input_size--;
-				continue;
-			} else {
-				/* fail */
-				return GGI_ENOMEM;
+				if (rc == GGI_OK) {
+					/* success */
+					break;
+				}	/* if */
+
+				rc = GGI_ENOMEM;
+			}	/* for */
+
+			if (rc != GGI_OK) {
+				return rc;
+			}	/* if */	
+
+			if (pipe->buf_output != NULL) {
+				goto establish;
 			}	/* if */
-		}	/* if */
 
-		rc = handle->opio_input->pipe_check(handle,
-				handle->opio_input,
-				&pipe->buf_input,
-				pipe->buf_input_size,
-				&pipe->input_flags);
+			rc = handle->opio_output->pipe_check(handle,
+					handle->opio_output,
+					&pipe->buf_input,
+					pipe->buf_input_size,
+					&pipe->output_flags);
 
-		if (rc == GGI_OK) {
-			/* success */
-			break;
-		}	/* if */
-
-		rc = GGI_ENOMEM;
-	}	/* for */
-
-	if (rc != GGI_OK) {
-		return rc;
-	}	/* if */	
-
-	if (pipe->buf_output != NULL) {
-		goto establish;
-	}	/* if */
-
-	rc = handle->opio_output->pipe_check(handle,
-			handle->opio_output,
-			&pipe->buf_input,
-			pipe->buf_input_size,
-			&pipe->output_flags);
-
-	if (rc == GGI_OK) {
-		pipe->buf_output = pipe->buf_input;
-		pipe->buf_output_size = pipe->buf_input_size;
-		goto establish;
-	}	/* if */
-
-
+			if (rc == GGI_OK) {
+				pipe->buf_output = pipe->buf_input;
+				pipe->buf_output_size = pipe->buf_input_size;
+				goto establish;
+			}	/* if */
 
 alloc_output_buffer:
+			/* we make three attempts before failing
+			 */
+			for (i = 0; i < 3; i++) {
+				LIB_ASSERT(pipe->buf_output_size > 0);
+				pipe->buf_output = calloc(1,
+						pipe->buf_output_size);
+				if (!pipe->buf_output) {
+					/* not enough memory */
+					if (pipe->output_flags &
+						 GPF_PIPE_BUFSIZE_MAYSMALLER) {
+#warning Downsize buffer more efficiently
+						pipe->buf_output_size--;
+						continue;
+					} else {
+						/* fail */
+						return GGI_ENOMEM;
+					}	/* if */
+				}	/* if */
 
-	/* we make three attempts before failing
-	 */
-	for (i = 0; i < 3; i++) {
-		LIB_ASSERT(pipe->buf_output_size > 0);
-		pipe->buf_output = calloc(1, pipe->buf_output_size);
-		if (!pipe->buf_output) {
-			/* not enough memory */
-			if (pipe->output_flags & GPF_PIPE_BUFSIZE_MAYSMALLER) {
-				pipe->buf_output_size--;
-				continue;
-			} else {
-				/* fail */
-				return GGI_ENOMEM;
-			}	/* if */
-		}	/* if */
+				rc = handle->opio_input->pipe_check(handle,
+						handle->opio_output,
+						&pipe->buf_output,
+						pipe->buf_output_size,
+						&pipe->output_flags);
 
-		rc = handle->opio_input->pipe_check(handle,
-				handle->opio_output,
-				&pipe->buf_output,
-				pipe->buf_output_size,
-				&pipe->output_flags);
+				if (rc == GGI_OK) {
+					/* success */
+					break;
+				}	/* if */
 
-		if (rc == GGI_OK) {
-			/* success */
-			break;
-		}	/* if */
+				rc = GGI_ENOMEM;
+			}	/* for */
 
-		return GGI_ENOMEM;
-	}	/* for */
-
+			if (rc != GGI_OK) {
+				if (pipe->buf_input) free(pipe->buf_input);
+				return rc;
+			}	/* if */	
 
 establish:
+			/* figure out, which conversion sublib fits
+			 */
+			rc = handle->pipe->check(handle);
+			if (rc != GGI_OK) {
+				goto err0;
+			}	/* if */
 
-	rc = handle->pipe->check(handle);
-	if (rc != GGI_OK) {
-		goto err0;
+			/* create the pipeline
+			 */
+			rc = handle->pipe->create(handle);
+			if (rc != GGI_OK) {
+				goto err0;
+			}	/* if */
+
+			/* Now we are ready to start the data-transfer
+			 */
+
+			LIB_ASSERT(rc == GGI_OK);
+			return GGI_OK;
+		}	/* if */
 	}	/* if */
 
-	rc = handle->pipe->create(handle);
-	if (rc != GGI_OK) {
-		goto err0;
-	}	/* if */
+	/* should never be called */
+	LIB_ASSERT(1 == 0);
 
-
-	LIB_ASSERT(rc == GGI_OK);
-	return GGI_OK;
+	/* fail here */
+	return GGI_ENODEVICE;
 
 err0:
-	_gpfDestroyPipe(handle);
 	return rc;
 }	/* _gpfEstablishPipe */
+
+
+static int _gpfDestroyPipe(gpf_handle_t handle)
+{
+	return GGI_OK;
+}	/* _gpfDestroyPipe */
+
 
 
 
