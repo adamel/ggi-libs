@@ -35,7 +35,8 @@
 
 
 /* Exported variables */
-uint32 _gicDebug = 0;
+uint32 _gicDebugState = 0;
+int _gicDebugSync = 0;
 
 
 /* Global variables */
@@ -84,20 +85,21 @@ int gicInit(void)
 		fprintf(stderr, "LibGIC: unable to initialize LibGG\n");
 		return err;
 	}
-	
+
 	str = getenv("GIC_DEBUGSYNC");
 	if (str != NULL) {
-		_gicDebug |= DEBUG_SYNC;
+		_gicDebugSync = 1;
 	}
-	
+
 	str = getenv("GIC_DEBUG");
 	if (str != NULL) {
-		_gicDebug |= atoi(str) & DEBUG_ALL;
-		DPRINT_CORE("%s Debugging=%d\n",
-			    DEBUG_ISSYNC ? "sync" : "async",
-			    _gicDebug);
+		_gicDebugState = atoi(str);
+		GICDPRINT_CORE("%s Debugging=%d\n",
+				_gicDebugSync ? "sync" : "async",
+				_gicDebugState);
 	}
-	
+
+
 	confdir = gicGetConfDir();
 	conffile = malloc(strlen(confdir) + 1 + strlen(GICCONFFILE) + 1);
 	if (!conffile) {
@@ -130,7 +132,7 @@ int gicInit(void)
 
 int gicExit(void)
 {
-	DPRINT_CORE("gicExit() called\n");
+	GICDPRINT_CORE("gicExit() called\n");
 	if (!_gicLibIsUp)
 		return GGI_ENOTALLOC;
 
@@ -141,13 +143,13 @@ int gicExit(void)
 	}
 
 
-	DPRINT_CORE("gicExit: really destroying.\n");
+	GICDPRINT_CORE("gicExit: really destroying.\n");
 
 	ggFreeConfig(_gicconfhandle);
 	ggExit();
 	_gicLibIsUp = 0;
 
-	DPRINT_CORE("gicExit: done!\n");
+	GICDPRINT_CORE("gicExit: done!\n");
 	return 0;
 }
 
@@ -158,14 +160,14 @@ gic_handle *gicOpen(const char *drivers, ...)
 	gic_handle *rc;
 	char expbuf[1024], resbuf[1024], *current;
 
-	DPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
+	GICDPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
 		       drivers ? drivers : "(null)");
 
 	if (!drivers)
 		drivers = "default";
 	ggConfigExpandAlias(_gicconfhandle, drivers, expbuf,
 			    sizeof(expbuf));
-	DPRINT_LIBS("expn is: %s.\n", expbuf);
+	GICDPRINT_LIBS("expn is: %s.\n", expbuf);
 	current = expbuf;
 
 	rc = malloc(sizeof(gic_handle));
@@ -173,7 +175,7 @@ gic_handle *gicOpen(const char *drivers, ...)
 		rc->input = NULL;
 		rc->reclist = NULL;
 
-		DPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
+		GICDPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
 			       drivers ? drivers : "(null)");
 
 		while (*current) {
@@ -190,28 +192,28 @@ gic_handle *gicOpen(const char *drivers, ...)
 			if (!current)
 				break;
 
-			DPRINT_LIBS("match says: %s\n",
+			GICDPRINT_LIBS("match says: %s\n",
 				       ggMatchConfig(_gicconfhandle,
 						     resbuf, NULL));
 
 			handle =
 			    ggMLoadModule(_gicconfhandle, resbuf, NULL, 0);
 
-			DPRINT_LIBS("handle(%s)=%p\n", resbuf, handle);
+			GICDPRINT_LIBS("handle(%s)=%p\n", resbuf, handle);
 			if (handle == NULL) {
 				continue;
 			}
 
 			init = ggGetSymbolAddress(handle, GIC_DLINIT_SYM);
 
-			DPRINT_LIBS("init=%p\n", init);
+			GICDPRINT_LIBS("init=%p\n", init);
 
 			if (init == NULL) {
 				ggFreeModule(handle);
 				continue;
 			}
 			driver = init();
-			DPRINT_LIBS("driver=%p\n", driver);
+			GICDPRINT_LIBS("driver=%p\n", driver);
 			if (driver == NULL) {
 				ggFreeModule(handle);
 				continue;
