@@ -127,7 +127,8 @@ int _gpfAddDL(struct gpf_handle_opio_t *opio, struct gpf_pipeline_item_t *pipe,
 
 	dlh->pipe = pipe;
 	if (opio != NULL) {
-		/* happens only, when opening a pipe sublib */
+		/* happens only, when opening a target/protocol sublib */
+		pipe->istarget = 1;
 		opio->type = type;
 	}	/* if */
 

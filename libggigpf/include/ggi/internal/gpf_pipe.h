@@ -76,7 +76,12 @@ struct gpf_infolist_t {
 		for_each_infolist_c(head, index != NULL, index)
 
 #define _gpfInfoListGotoLastOne(head, index)	\
-		for_each_infolist_c(head, index->next != NULL, index);
+		if (head == NULL) {		\
+			index = NULL;		\
+		} else {			\
+			for_each_infolist_c(head,		\
+				index->next != NULL, index);	\
+		}
 
 #define for_each_infolist_input_c(head, condition, index)	\
 		for_each_infolist_c(head->input_head, condition, index)
@@ -102,6 +107,8 @@ int _gpfInfoListConnect(struct gpf_infolist_t *item1,
 
 int _gpfInfoListUnconnect(struct gpf_infolist_t *item);
 
+struct gpf_infolist_t *_gpfInfoListClone(struct gpf_infolist_t *inflist);
+
 
 
 
@@ -114,11 +121,18 @@ int _gpfInfoListUnconnect(struct gpf_infolist_t *item);
 		for_each_pipeline_item_c(head, index != NULL, index)
 
 #define _gpfPipelineItemGotoLastOne(head, index)	\
-		for_each_pipeline_item_c(head, index->next != NULL, index);
+		if (head->item_head == NULL) {		\
+			index = NULL;			\
+		} else {				\
+			for_each_pipeline_item_c(head,	\
+					index->next != NULL, index);	\
+		}
 
 struct gpf_pipeline_item_t *_gpfPipelineItemCreate(void);
 
 int _gpfPipelineItemDestroy(struct gpf_pipeline_item_t **pipeitem);
+
+int _gpfPipelineItemIsTarget(struct gpf_pipeline_item_t *pipe);
 
 int _gpfPipelineItemAppend(struct gpf_pipeline_t *pipeline,
                         struct gpf_pipeline_item_t *pipeitem);
@@ -132,7 +146,8 @@ int _gpfPipelineItemRemove(struct gpf_pipeline_item_t *item,
 int _gpfPipelineItemIsEqual(struct gpf_pipeline_item_t *pipe1,
 			struct gpf_pipeline_item_t *pipe2);
 
-
+struct gpf_pipeline_item_t *_gpfPipelineItemClone(
+			struct gpf_pipeline_item_t *pipe);
 
 
 
@@ -149,7 +164,12 @@ int _gpfPipelineItemIsEqual(struct gpf_pipeline_item_t *pipe1,
 		for_each_pipeline_c(head, index != NULL, index)
 
 #define _gpfPipelineGotoLastOne(head, index)	\
-		for_each_pipeline_c(head, index->next != NULL, index);
+		if (head == NULL) {		\
+			 index = NULL;		\
+		} else {			\
+			for_each_pipeline_c(head,		\
+				index->next != NULL, index);	\
+		}
 
 int _gpfPipelineSetup(gpf_handle_t handle);
 int _gpfPipelineShutdown(gpf_handle_t handle);
@@ -179,6 +199,8 @@ struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(
 
 int  _gpfPipelineRemoveItem(struct gpf_pipeline_t *pipeline,
 			struct gpf_pipeline_item_t *pipe);
+
+struct gpf_pipeline_t *_gpfPipelineClone(struct gpf_pipeline_t *pipeline);
 
 
 

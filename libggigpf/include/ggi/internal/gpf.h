@@ -147,6 +147,9 @@ struct gpf_pipeline_item_t {
 	GPFpipe_getinfolist     *getinfolist;
 	GPFpipe_TransferNextStreamBlock   *transfernextstreamblock;
 
+	/* true, when this belongs to a target */
+	int istarget;
+
 	/* runtime */
 	double runtime;
 
