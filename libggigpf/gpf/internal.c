@@ -142,6 +142,22 @@ static void *_gpf_init_opio(struct gpf_handle_opio_t *io)
 }	/* _gpf_init_opio */
 
 
+static void *_gpf_init_pipe(struct gpf_handle_pipe_t *pipe)
+{
+	pipe->head.dlhandle = NULL;
+	pipe->head.dummy = NULL;
+
+	pipe->startstream = (void *)_default_error;
+	pipe->stopstream = (void *)_default_error;
+	pipe->donextstreamdatablock = (void *)_default_error;
+
+	pipe->pipe_check = (void *)_default_error;
+	pipe->pipe_create = (void *)_default_error;
+
+	return &(pipe->head);
+}	/* _gpf_init_pipe */
+
+
 static void _gpf_init_allops(gpf_handle_t hnd, int initall)
 {
 	if (initall) {
@@ -150,6 +166,9 @@ static void _gpf_init_allops(gpf_handle_t hnd, int initall)
 
 		_gpf_init_opio(hnd->opio_output);
 		hnd->opio_output->head.version = GPF_VERSION_HANDLE_OPIO;
+
+		_gpf_init_pipe(hnd->pipe);
+		hnd->pipe->head.version = GPF_VERSION_HANDLE_PIPE;
 	}	/* if */
 }	/* _gpf_init_allops */
 

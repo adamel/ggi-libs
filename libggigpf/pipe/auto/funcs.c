@@ -28,9 +28,7 @@
 #include "auto_gpf.h"
 
 
-void *GPF_AUTO_io_query(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
-			size_t *size, int *flags)
+int GPF_AUTO_check(gpf_handle_t handle)
 {
 	struct autogpf_priv *priv;
 
@@ -38,13 +36,10 @@ void *GPF_AUTO_io_query(gpf_handle_t handle,
 	priv = AUTO_PRIV(handle);
 
 	return NULL;
-}	/* GPF_AUTO_io_query */
+}	/* GPF_AUTO_check */
 
 
-int GPF_AUTO_io_check(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
-			const void *buf, size_t size,
-			int *flags)
+int GPF_AUTO_create(gpf_handle_t handle)
 {
 	struct autogpf_priv *priv;
 
@@ -52,7 +47,7 @@ int GPF_AUTO_io_check(gpf_handle_t handle,
 	priv = AUTO_PRIV(handle);
 
 	return GGI_OK;
-}	/* GPF_AUTO_io_check */
+}	/* GPF_AUTO_create */
 
 
 int GPF_AUTO_startstream(gpf_handle_t handle)

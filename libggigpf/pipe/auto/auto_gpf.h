@@ -40,8 +40,8 @@ GPFpipe_stopstream		GPF_AUTO_stopstream;
 
 GPFpipe_DoNextStreamDataBlock	GPF_AUTO_donextstreamdatablock;
 
-GPFpipe_io_query		GPF_AUTO_io_query;
-GPFpipe_io_check		GPF_AUTO_io_check;
+GPFpipe_check			GPF_AUTO_check;
+GPFpipe_create			GPF_AUTO_create;
 
 
 
