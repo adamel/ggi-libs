@@ -6,7 +6,7 @@ LibGIIGIC Functions
 Initialize and uninitialize LibGIIGIC
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 gicInit giiExit
+.. manpage:: 3 gicInit gicExit
 
 
 Synopsis
