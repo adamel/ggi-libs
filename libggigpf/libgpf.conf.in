@@ -1,5 +1,5 @@
 # Mapping file for suggest-strings to libraries
-.root: @ggi_libdir@/ggi/gpf
+.root: @libdir@/ggi/gpf
 #
 # suggest_name			library_name			versions
 # ------------			------------------------	--------
