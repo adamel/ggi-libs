@@ -476,12 +476,16 @@ Synopsis
 Description
 -----------
 
-TODO Write something useful here
+`gicFeatureAttachAction()` and `gicFeatureDetachAction()` are used to bind an
+action (i.e. a callback function) to a feature. This is usually handled
+by higher layers, which map whole sets of actions using a gic_actionlist.
 
 
 Return value
 ------------
 
+`gicFeatureAttachAction()` and `gicFeatureDetachAction()` return 0 on success
+and an errorcode on failure.
 
 See Also
 --------
@@ -510,8 +514,10 @@ Synopsis
 Description
 -----------
 
-TODO Write something useful here
-
+`gicFeatureWrite()` writes a description of the feature given to the given
+file. It can be read back with `gicFeatureRead()` which will allocate and
+return a feature if successful. Afterwards `gicFeatureMapActions()` should be
+called to reestablish the mapping between actions and callbacks.
 
 Return value
 ------------
@@ -520,6 +526,7 @@ Return value
 See Also
 --------
 
+:man:`gicFeatureMapActions(3)`
 
 
 Feature mappings
@@ -546,8 +553,11 @@ Synopsis
 Description
 -----------
 
-TODO Write something useful here
+`gicFeatureMapActions()` is called to reestablish the connection between 
+the actions and the action callbacks.
 
+In learning-mode, `gicFeatureFindConflict()` is useful to check, if there are
+conflicting features.
 
 Return value
 ------------
@@ -581,15 +591,11 @@ Synopsis
 Description
 -----------
 
-To manually activate a feature, call gicFeatureActivate(). This will 
+To manually activate a feature, call `gicFeatureActivate()`. This will 
 activate the relevant callbacks.
 
-You can feed events to gicFeatureHandleEvent() to activate the relevant
-callbacks. However, usually one uses gicContextHandleEvent().
-
-
-TODO Write something useful here
-
+You can feed events to `gicFeatureHandleEvent()` to activate the relevant
+callbacks. However, usually one uses `gicContextHandleEvent()`.
 
 Return value
 ------------
@@ -598,6 +604,7 @@ Return value
 See Also
 --------
 
+:man:`gicContextHandleEvent(3)`
 
 
 Controls
@@ -644,47 +651,57 @@ Synopsis
 Description
 -----------
 
-A gic_control is libgiigic's notion of a collection of things that control a
+A gic_control is LIBGIIGIC's notion of a collection of things that control a
 motion or similar.
 
 Usually applications do not need to handle this themselves.
 
-To allocate a new gic_control, call gicControlAllocate(). To free a
-context that is not needed anymore, call gicControlFree().
+To allocate a new gic_control, call `gicControlAllocate()`. To free a
+context that is not needed anymore, call `gicControlFree()`.
 
-gicControlAttachFeature() and gicControlDetachFeature() are used to
+`gicControlAttachFeature()` and `gicControlDetachFeature()` are used to
 attach and detach features from a control. Multiple features like
 up/down/left/right make up a control (like sliding).
 
-gicControlLookupFeature() and gicControlGetFeature() can be used to get
+`gicControlLookupFeature()` and `gicControlGetFeature()` can be used to get
 access to features attached to a control. The former accesses the features
-by name, the latter by number. You can use gicControlNumFeatures() to
+by name, the latter by number. You can use `gicControlNumFeatures()` to
 query for the number of controls.
 
-gicControlGetName() can be used to query for the name of a control.
+`gicControlGetName()` can be used to query for the name of a control.
 
-gicControlWrite() writes a description of the control given to the given
-file. It can be read back with gicContextRead() which will allocate and
-return a control if successful. Afterwards gicControlMapActions() should be
+`gicControlWrite()` writes a description of the control given to the given
+:p:`file`. It can be read back with `gicContextRead()` which will allocate and
+return a control if successful. Afterwards `gicControlMapActions()` should be
 called to reestablish the mapping between actions and callbacks.
 
-In learning-mode, gicControlFindConflict() is useful to check, if there are
+In learning-mode, `gicControlFindConflict()` is useful to check, if there are
 conflicting controls.
 
-You can feed events to gicControlHandleEvent() to activate the relevant
-callbacks. However, usually one uses gicContextHandleEvent().
-
-
-
-TODO Write something useful here
+You can feed events to `gicControlHandleEvent()` to activate the relevant
+callbacks. However, usually one uses `gicContextHandleEvent()`.
 
 
 Return value
 ------------
 
+`gicControlRead()` and `gicControlAllocate()` return the read/allocated 
+context on return or NULL on failure.
+
+`gicControlAttachFeature()`, `gicControlDetachFeature()`, `gicControlWrite()`
+and `gicControlMapActions()` return `0` on success and an error code on failure.
+
+`gicControlLookupFeature()` and `gicControlGetFeature()` return the requested 
+feature or NULL on failure.
+
+`gicControlNumFeatures()` return the number of features attached to the 
+control.
+
 
 See Also
 --------
+
+:man:`gicContextRead(3)`
 
 
 
@@ -737,53 +754,63 @@ object that usually describes a type of motion (e.g. sliding).
 It can have multiple subobjects (called features) that can further
 break that down (e.g. into up/down/left/right).
 
-Most applications will not need to handle that themselves. gicHeadRead()
+Most applications will not need to handle that themselves. `gicHeadRead()`
 will provide all they need. For those that want to build up contexts
 themselves, the following functions are provided:
 
-To allocate a new gic_context, call gicContextAllocate(). To free a
-context that is not needed anymore, call gicContextFree().
+To allocate a new gic_context, call `gicContextAllocate()`. To free a
+context that is not needed anymore, call `gicContextFree()`.
 
-gicContextAttachControl() and gicContextDetachControl() are used to 
+`gicContextAttachControl()` and `gicContextDetachControl()` are used to 
 attach and detach controls from a context. A control refers to a 
 collection of features that describe a common motion. Most contexts 
 will have multiple such controls, like one for sliding and one for
 turning a player.
 
-gicContextLookupControl() and gicContextGetControl() can be used to get 
+`gicContextLookupControl()` and `gicContextGetControl()` can be used to get 
 access to controls attached to a context. The former accesses the controls 
-by name, the latter by number. You can use gicContextNumControls() to 
+by name, the latter by number. You can use `gicContextNumControls()` to 
 query for the number of controls.
 
-gicContextGetName() can be used to query for the name of a context.
+`gicContextGetName()` can be used to query for the name of a context.
 
-gicContextWrite() writes a description of the context given to the given
-file. It can be read back with gicContextRead() which will allocate and
-return context if successful. Afterwards gicContextMapActions() should be
+`gicContextWrite()` writes a description of the context given to the given
+file. It can be read back with `gicContextRead()` which will allocate and
+return context if successful. Afterwards `gicContextMapActions()` should be
 called to reestablish the mapping between actions and callbacks.
 
-In learning-mode, gicContextFindConflict() is useful to check, if there are
+In learning-mode, `gicContextFindConflict()` is useful to check, if there are
 conflicting controls.
 
 When the context is active, you feed it with events using
-gicContextHandleEvent() which will cause it to activate the relevant
+`gicContextHandleEvent()` which will cause it to activate the relevant
 callbacks.
 
 When an application is in a context, you should feed the events to 
-gicContextHandleEvent() to activate the relevant
+`gicContextHandleEvent()` to activate the relevant
 callbacks. 
-
-
-TODO Write more here
 
 
 Return value
 ------------
 
+`gicContextRead()` and `gicContextAllocate()` return the read/allocated 
+context on return or NULL on failure.
+
+`gicContextAttachControl()`, `gicContextDetachControl()`, `gicContextWrite()`
+and `gicContextMapActions()` return 0 on success and an error code on failure.
+
+`gicContextLookupControl()` and `gicContextGetControl()` return the requested 
+control or NULL on failure.
+
+`gicContextNumControls()` return the number of controls attached to the 
+context.
+
 
 See Also
 --------
 
+:man:`gicHeadRead(3)`
 
 
 Heads
@@ -824,7 +851,7 @@ Synopsis
 Description
 -----------
 
-A gic_head is libgiigics notion of a collection of contexts. Each context
+A gic_head is LIBGIIGIC's notion of a collection of contexts. Each context
 describes the mappings between inputs and actions for a given situation 
 in a program.
 
@@ -832,46 +859,46 @@ Thus a head usually describes all the contexts of a program that are
 managed by libgiigic.
 
 Usually a program will not have to bother with most functions as it will
-read its config via gicHeadRead(). However when building apps that 
+read its config via `gicHeadRead()`. However when building apps that 
 can (re)build the configuration files, the other functions become useful.
 
-A gic_head is allocated using gicHeadAllocate(), which takes the gic handle 
+A gic_head is allocated using `gicHeadAllocate()`, which takes the gic handle 
 it will be associated with and a name for the Head. It returns the allocated 
 head or NULL on failure.
 
-gicHeadFree() frees an allocated gic_head.
+`gicHeadFree()` frees an allocated gic_head.
 
-gicHeadAttachContext() and gicHeadDetachContext() are used to attach and
+`gicHeadAttachContext()` and `gicHeadDetachContext()` are used to attach and
 detach contexts from a head. A context refers to a situation in a program
 that has an input mapping attached to it. Most programs will have multiple
 such contexts, like one for accessing the menus, one for the game mode,
 etc.
 
-gicHeadLookupContext() and gicHeadGetContext() can be used to get access to
+`gicHeadLookupContext()` and `gicHeadGetContext()` can be used to get access to
 contexts attached to a head. The former accesses the contexts by name, the
-latter by number. You can use gicHeadNumContexts() to query for the number
+latter by number. You can use `gicHeadNumContexts()` to query for the number
 of contexts.
 
-gicHeadWrite() can be used to write out a textual description of the head.
+`gicHeadWrite()` can be used to write out a textual description of the head.
 This is usually used to write out a config file after it changed.
 
-gicHeadRead() will read such a file, allocate a gic_head and fill it with
-the read data. After that, you should call gicHeadMapActions() to
+`gicHeadRead()` will read such a :p:`file`, allocate a gic_head and fill it with
+the read data. After that, you should call `gicHeadMapActions()` to
 reestablish the connection between the actions and the action callbacks.
 
 Return value
 ------------
 
-gicHeadRead() and gicHeadAllocate() return the read/allocated head on return
+`gicHeadRead()` and `gicHeadAllocate()` return the read/allocated head on return
 or NULL on failure.
 
-gicHeadAttachContext(), gicHeadDetachContext(), gicHeadWrite() and
-gicHeadMapActions() return 0 on success and an error code on failure.
+`gicHeadAttachContext()`, `gicHeadDetachContext()`, `gicHeadWrite()` and
+`gicHeadMapActions()` return 0 on success and an error code on failure.
 
-gicHeadLookupContext() and gicHeadGetContext() return the requested context
+`gicHeadLookupContext()` and `gicHeadGetContext()` return the requested context
 or NULL on failure.
 
-gicHeadNumContexts() return the number of contexts attached to the head.
+`gicHeadNumContexts()` return the number of contexts attached to the head.
 
 
 See Also
