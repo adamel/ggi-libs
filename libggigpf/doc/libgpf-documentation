@@ -1560,7 +1560,7 @@ Next go through all the files and replace the <sample> tag by the
 protocol's name. Then go through all files and read the #warnings and
 comments in the source and follow them.
 
-Next, add your protocol's name in the libgpf/io/Makefile.am file (line
+Next, add your protocol's name in the libgpf/proto/Makefile.am file (line
 DIST_SUBDIRS). Then add your target to the libgpf/configure.in file. There
 are already some sample blocks (search for "sample"). Copy and change them
 appropriatly to your protocol. Further add some missing headers to
@@ -1581,6 +1581,32 @@ works.
 
 Writing a pipe sublib
 ---------------------
+
+All pipes are in the libgpf/pipe directory, so change to there.
+
+Step 1 is to build a compiling framework. At first copy the sample pipe
+(don't forget the hidden .cvsignore file :) and rename it to your pipe's
+name.
+
+Next go through all the files and replace the <sample> tag by the pipe's
+name. Then go through all files and read the #warnings and comments in the
+source and follow them.
+
+Next, add your target's name in the libgpf/pipe/Makefile.am file (line
+DIST_SUBDIRS). Then add your target to the libgpf/configure.in file. There
+are already some sample blocks (search for "sample"). Copy and change them
+appropriatly to your target. Further add some missing headers to
+AC_CHECK_HEADERS and add missing AC_CHECK_LIB entries. Don't forget to
+disable your pipe, if something (header and/or lib) is missing in the
+following if-blocks of AC_CHECK_LIB. Add your own if-block(s), if you
+added a header to AC_CHECK_HEADERS. Now type autogen.sh and configure on
+the libgpf root directory to make your above changes visible.
+
+Step 2 is to finish your target. Rebuild libgpf with your pipe enabled.
+Fix the compiler warnings and errors and fill in your code in the gaps.
+
+Step 3: Test your pipe and go back to Step 2 until your pipe works.
+
 
 
 
