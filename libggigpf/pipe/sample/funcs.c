@@ -34,6 +34,7 @@ ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 	struct gpf_pipeline_t *pipeline;
 	struct <sample>gpf_priv *priv;
 	size_t data_size;
+	size_t writesize;
 	void *buf_tmp;
 	ssize_t rc;
 
@@ -42,6 +43,12 @@ ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = <sample>_PRIV(pipe);
+
+
+	LIB_ASSERT(pipe->prev != NULL);
+
+	pipe->width = pipe->prev->width;
+	pipe->height = pipe->prev->height;
 
 
 	/* the amount of memory, that we have to transfer */
@@ -59,17 +66,18 @@ ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 	pipeline->buf_conv = buf_tmp;
 
 
+	writesize = pipe->width * pipe->height * <bytes_per_pixel>;
+
 	LIB_ASSERT(PIPELINE_READBUFSIZE(pipeline) >= priv->input_data_size);
 
-	if (PIPELINE_WRITEBUFSIZE(pipeline) != priv->output_data_size) {
-		buf_tmp = realloc(PIPELINE_WRITEBUF(pipeline),
-					priv->output_data_size);
+	if (PIPELINE_WRITEBUFSIZE(pipeline) != writesize) {
+		buf_tmp = realloc(PIPELINE_WRITEBUF(pipeline), writesize);
 		if (buf_tmp == NULL) {
 			rc = GGI_ENOMEM;
 			return rc;
 		}	/* if */
 		PIPELINE_WRITEBUF(pipeline) = buf_tmp;
-		PIPELINE_WRITEBUFSIZE(pipeline) = priv->output_data_size;
+		PIPELINE_WRITEBUFSIZE(pipeline) = writesize;
 	}	/* if */
 
 

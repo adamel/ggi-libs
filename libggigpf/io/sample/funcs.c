@@ -53,6 +53,10 @@ int GPF_<sample>_open(struct gpf_handle_opio_t *opio)
 
 #warning Read some data here to determine the (pixel-)format you get later
 
+
+	opio->pipe->width = priv-><width>;
+	opio->pipe->height = priv-><height>;
+
 	return rc;
 }	/* GPF_<sample>_open */
 
@@ -278,12 +282,8 @@ int GPF_<sample>_setup_input(gpf_handle_t handle,
 	 * the data-stream in GPF_<sample>_open
 	 */
 
-	pipeline->width = priv->;
-	pipeline->height = priv->;
-
-	LIB_ASSERT(pipeline->width > 0);
-	LIB_ASSERT(pipeline->height > 0);
-
+	LIB_ASSERT(pipe->width > 0);
+	LIB_ASSERT(pipe->height > 0);
 
 	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_INPUT) != NULL);
 	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT) == NULL);
@@ -293,7 +293,7 @@ int GPF_<sample>_setup_input(gpf_handle_t handle,
 	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->nr;
 
 
-	data_size = pipeline->width * pipeline->height * <bytes_per_pixel>;
+	data_size = pipe->width * pipe->height * <bytes_per_pixel>;
 	LIB_ASSERT(data_size > 0);
 
 	/* the amount of memory, that we have to transfer */
