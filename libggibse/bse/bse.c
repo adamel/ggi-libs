@@ -1,4 +1,4 @@
-/* $Id: bse.c,v 1.9 2003/07/14 16:45:04 cegger Exp $
+/* $Id: bse.c,v 1.10 2003/07/14 17:04:29 cegger Exp $
 ******************************************************************************
 
    Bse extension stubs.
@@ -27,8 +27,10 @@
 */
 
 #include "config.h"
-#include <ggi/internal/bse.h>
 #include <stdio.h>
+
+#include <ggi/internal/bse.h>
+#include <ggi/internal/bse_debug.h>
 
 
 /* Allocating a Sprite.
@@ -46,7 +48,7 @@ ggiBse_t ggiBseCreateSprite(ggi_visual_t vis, int width, int height,
 
 	if (vis == NULL) return NULL;	/* invalid argument */
 
-	printf("%s:%s:%i: search resource\n", DEBUG_INFO);
+	DPRINT("ggiBseCreateSprite: search resource\n");
 
 	FIND_RESOURCE(vis, cur_res);
 	if (cur_res == NULL) {
@@ -55,7 +57,7 @@ ggiBse_t ggiBseCreateSprite(ggi_visual_t vis, int width, int height,
 	}	/* if */
 
 
-	printf("%s:%s:%i: allocate newsprite\n", DEBUG_INFO);
+	DPRINT("ggiBseCreateSprite: allocate newsprite\n");
 
 	newsprite = malloc(sizeof(*newsprite));
 	if (!newsprite) {
@@ -64,24 +66,23 @@ ggiBse_t ggiBseCreateSprite(ggi_visual_t vis, int width, int height,
 	}	/* if */
 
 
-	printf("%s:%s:%i: call ggiOvlCreateSprite\n", DEBUG_INFO);
+	DPRINT("ggiBseCreateSprite: call ggiOvlCreateSprite\n");
 	type = BSE_SPRITE;
 	newsprite->subtype.sprite = ggiOvlCreateSprite(vis, width, height,
 						GA_RT_SPRITE_SPRITE, ovl_flags);
 
-	printf("%s:%s:%i: after ggiOvlCreateSprite()\n", DEBUG_INFO);
+	DPRINT("ggiBseCreateSprite: after ggiOvlCreateSprite()\n");
 
 	if (!newsprite->subtype.sprite) {
 		/* fall back to emusprite */
-		printf("sprite allocation failed! Fall back to emusprite!\n");
+		DPRINT("sprite allocation failed! Fall back to emusprite!\n");
 
 		type = BSE_EMUSPRITE;
 		newsprite->subtype.emusprite.blt = ggiBltCreate(vis,
 					GA_STORAGE_DONTCARE, 0, LL_ROP_NOP, 0);
 
 		if (!newsprite->subtype.emusprite.blt) {
-			fprintf(stderr, "%s:%s:%i: emusprite allocation failed!\n",
-				DEBUG_INFO);
+			DPRINT("emusprite allocation failed!\n");
 			goto err1;
 		}	/* if */
 
@@ -91,8 +92,7 @@ ggiBse_t ggiBseCreateSprite(ggi_visual_t vis, int width, int height,
 					1, gt);
 
 		if (!newsprite->subtype.emusprite.blt_source) {
-			fprintf(stderr, "%s:%s:%i: emusprite storage allocation failed!\n",
-				DEBUG_INFO);
+			DPRINT("emusprite storage allocation failed!\n");
 			goto err2;
 		}	/* if */
 		newsprite->subtype.emusprite.backgr = NULL;
@@ -112,8 +112,8 @@ ggiBse_t ggiBseCreateSprite(ggi_visual_t vis, int width, int height,
 
 	ADD_NEW_BSE(bse_index, cur_res->first, newsprite);
 
-	printf("%s:%s:%i: %s allocation successful!\n",
-		DEBUG_INFO, (type == BSE_SPRITE) ? "sprite" : "emusprite");
+	DPRINT("\"%s\" allocation successful!\n",
+		(type == BSE_SPRITE) ? "sprite" : "emusprite");
 
 	return newsprite;
 
@@ -166,7 +166,7 @@ ggiBse_t ggiBseCreateBob(ggi_visual_t vis, int width, int height,
 					GA_STORAGE_DONTCARE,
 					0, LL_ROP_NOP, 0);
 	if (!newbob->subtype.bob) {
-		fprintf(stderr, "bob allocation failed!\n");
+		DPRINT("bob allocation failed!\n");
 		goto err1;
 	}	/* if */
 
@@ -175,7 +175,7 @@ ggiBse_t ggiBseCreateBob(ggi_visual_t vis, int width, int height,
 					GA_STORAGE_DONTCARE,
 					width, height, 1, gt);
 	if (!newbob->subtype.bob_source) {
-		fprintf(stderr, "bob_source allocation failed!\n");
+		DPRINT("bob_source allocation failed!\n");
 		goto err2;
 	}	/* if */
 
@@ -322,7 +322,7 @@ int ggiBseSetImage(ggiBse_t bse, ggi_visual_t vis, int x,int y,
 
 	switch(bse->type) {
 	case BSE_BOB:
-#warning Use alpha Bitmap via libbuf (see ggiBltPutABlit)
+#warning Use alpha Bitmap via libggibuf (see ggiBltPutABlit)
 		rc = ggiBltPutBlit(bse->subtype.bob, bse->subtype.bob_source,
 				x, y, bse->w, bse->h);
 		break;
@@ -340,7 +340,7 @@ int ggiBseSetImage(ggiBse_t bse, ggi_visual_t vis, int x,int y,
 			}	/* if */
 		}	/* if */
 
-#warning Use alpha Bitmap via libbuf (see ggiBltPutABlit)
+#warning Use alpha Bitmap via libggibuf (see ggiBltPutABlit)
 		rc = ggiBltPutBlit(bse->subtype.bob, bse->subtype.bob_source,
 				x, y, bse->w, bse->h);
 		break;

@@ -28,6 +28,7 @@
 
 #include "config.h"
 #include <ggi/internal/bse.h>
+#include <ggi/internal/bse_debug.h>
 
 #include <ggi/ovl.h>
 #include <ggi/blt.h>
@@ -117,50 +118,46 @@ int ggiBseAttach(ggi_visual_t vis)
 
 	new_res = calloc(1, sizeof(struct resourcelist_t));
 	if (!new_res) {
-		printf("libBSE:ggiOvlAttach() failed: %i!\n", __LINE__);
+		DPRINT("resource allocation failed\n");
 		rc = GGI_ENOMEM;
 		goto err0;
 	}	/* if */
 
 	rc = ggiOvlAttach(vis, NULL);
 	if (rc < 0) {
-		printf("libBSE:ggiOvlAttach() failed: %i!\n", __LINE__);
+		DPRINT("ggiOvlAttach() failed: %i!\n", rc);
 		goto err1;
 	}	/* if */
 
 	rc = ggiBltAttach(vis, NULL);
 	if (rc < 0) {
-		printf("libBSE:ggiBltAttach() failed: %i!\n", __LINE__);
+		DPRINT("ggiBltAttach() failed: %i!\n", rc);
 		goto err2;
 	}	/* if */
 
 	new_res->vis = vis;
 	new_res->first = NULL;
 
-	printf("before add_new_resource: reslist: %p, res_index: %p, new_res: %p\n",
-		reslist, res_index, new_res);
+	DPRINT("before add_new_resource: reslist: %p, res_index: %p, new_res: %p\n",
+		(void *)reslist, (void *)res_index, (void *)new_res);
 
 	ADD_NEW_RESOURCE(res_index, new_res);
 
-	if ((reslist != new_res))
-		fprintf(stderr, "assertion \"reslist == new_res\" failed.\n");
+	LIB_ASSERT(reslist == new_res, "condition \"reslist == new_res\" failed.\n");
 
-	printf("after add_new_resource: reslist: %p, res_index: %p, new_res: %p\n",
-		reslist, res_index, new_res);
+	DPRINT("after add_new_resource: reslist: %p, res_index: %p, new_res: %p\n",
+		(void *)reslist, (void *)res_index, (void *)new_res);
 
 
 	{
+		struct resourcelist_t *find_res = NULL;
+		FIND_RESOURCE(vis, find_res);
 
-	struct resourcelist_t *find_res = NULL;
-	FIND_RESOURCE(vis, find_res);
-	if ((find_res == NULL))
-		fprintf(stderr, "assertion \"find_res != NULL\" failed.\n");
-	if ((find_res != new_res))
-		fprintf(stderr, "assertion \"find_res == new_res\" failed.\n");
-
+		LIB_ASSERT(find_res != NULL, "condition \"find_res != NULL\" failed.\n");
+		LIB_ASSERT(find_res == new_res, "condition \"find_res == new_res\" failed.\n");
 	}
 
-	printf("libBSE: ggiBseAttach() returns successfully %i\n", rc);
+	DPRINT("ggiBseAttach() returns successfully %i\n", rc);
 	return rc;
 
 
@@ -169,7 +166,7 @@ err2:
 err1:
 	free(new_res);
 err0:
-	printf("libBSE: ggiBseAttach() failed! %i\n", rc);
+	DPRINT("ggiBseAttach() failed! %i\n", rc);
 	return rc;
 }	/* ggiBseAttach */
 
@@ -184,12 +181,12 @@ int ggiBseDetach(ggi_visual_t vis)
 
 
 	{
-	int rc1, rc2;
-	rc1 = ggiBltDetach(vis);
-	rc2 = ggiOvlDetach(vis);
+		int rc1, rc2;
+		rc1 = ggiBltDetach(vis);
+		rc2 = ggiOvlDetach(vis);
 
-	if (rc1 != rc2) fprintf(stderr, "%s:%s:%i: assertion \"rc1 == rc2\" failed.\n", DEBUG_INFO);
-	rc = rc2;
+		LIB_ASSERT(rc1 == rc2, "condition \"rc1 == rc2\" failed.\n");
+		rc = rc2;
 	}
 	if (rc != 0) return rc;
 
