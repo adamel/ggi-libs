@@ -31,7 +31,10 @@ static int do_demo(ggi_visual_t vis)
 	struct gpf_properties_t props;
 	ggi_visual_t vismem = NULL;
 	ggi_mode mode;
-	ggi_color color = { 0x0000, 0x0000, 0xFFFF, 0xFFFF };
+	ggi_color red = { 0xFFFF, 0x0000, 0x0000, 0xFFFF };
+	ggi_color green = { 0x0000, 0xFFFF, 0x0000, 0xFFFF };
+	ggi_color blue = { 0x0000, 0x0000, 0xFFFF, 0xFFFF };
+	ggi_color white = { 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF };
 
 
 	vismem = ggiOpen("memory");
@@ -53,8 +56,14 @@ static int do_demo(ggi_visual_t vis)
 
 
 	/* draw a white rectangle to the memory visual */
-	ggiSetGCForeground(vismem, ggiMapColor(vismem, &color));
-	ggiDrawBox(vismem, 0,0, 200,200);
+	ggiSetGCForeground(vismem, ggiMapColor(vismem, &red));
+	ggiDrawBox(vismem, 0,0, 100,200);
+	ggiSetGCForeground(vismem, ggiMapColor(vismem, &green));
+	ggiDrawBox(vismem, 100,0, 100,200);
+	ggiSetGCForeground(vismem, ggiMapColor(vismem, &blue));
+	ggiDrawBox(vismem, 200,0, 100,200);
+	ggiSetGCForeground(vismem, ggiMapColor(vismem, &white));
+	ggiDrawBox(vismem, 300,0, 100,200);
 
 	gpfClearProperties(&props);
 	gpfSetFlags(&props, GPF_FRAME_FIRST);
