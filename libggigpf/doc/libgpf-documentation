@@ -651,9 +651,9 @@ argument of gpfTimeStamp(), you can do that or even jump for- and backward.
 Negative timestamps mean, that you are going to play backward. Note, that
 gpfSetProperties() fails, if this is NOT possible.
 
-So be always aware, that seeking forth and back is NOT always possible.
-That is the case, when the movie comes as a streaming-content over the
-network or when the movie is a bloody codec, that makes it hard or
+So be always aware that seeking forth and back is NOT always possible.
+That is e.g. the case when a movie comes in as a streaming-content over the
+network or when the movie is a bloody codec that makes it hard or
 impossible to implement by specification or something like that.
 
 
@@ -1186,8 +1186,8 @@ pipeline and checks, if each pipeline item fits with the following one.
 _gpfPipelineItemFits() is used for this. If yes, then it compares the next
 one with the overnext one, etc. If no, then _gpfPipelineFindSuitableItem()
 searches for an appropriate pipeline element. _gpfPipelineIsUnique() makes
-sure, that the pipeline is still unique. Otherwise another pipeline item
-must be found. All the mentioned functions uses the state information in
+sure that the pipeline is still unique. Otherwise another pipeline item
+must be found. All the mentioned functions use the state information in
 order to make sure to continue the searching for another pipeline. Once
 the whole pipeline is checked through, it will be returned to
 _gpfPipelineFindOptimal() or NULL, when no pipeline could be found.
@@ -1386,7 +1386,7 @@ GPFopen() function. It is used to write the data to the protocol.
 Field: doio
 Description: If a target provides its own mechanism to read/write the data
 from/to the protocol, then it will use the so called target protocol. This
-is usually the case, when the target uses another lib. The target protocol
+is usually the case when the target uses another lib. The target protocol
 calls the doio function pointer, where the open, close, setcurrframe,
 getcurrframe, getnumframes, read and write function pointers get
 initialized. If the target uses the target protocol, then this doio
@@ -1395,7 +1395,7 @@ Otherwise, doio should be NULL.
 
 Field: pipe_getinfolist
 Description: This function pointer has to be initizalized in the target's
-GPFopen() function. It is used to create a one way linked list, which
+GPFopen() function. It is used to create a one way linked list which
 contains all information about the formats the target can handle. It is
 called by the pipeline management.
 
@@ -1588,7 +1588,7 @@ source and follow them.
 Next, add your target's name in the libgpf/io/Makefile.am file (line
 DIST_SUBDIRS). Then add your target to the libgpf/configure.in file. There
 are already some sample blocks (search for "sample"). Copy and change them
-appropriatly to your target. Further add some missing headers to
+appropriately to your target. Further add some missing headers to
 AC_CHECK_HEADERS and add missing AC_CHECK_LIB entries. Don't forget to
 disable your target, if something (header and/or lib) is missing in the
 following if-blocks of AC_CHECK_LIB. Add your own if-block(s), if you
@@ -1618,7 +1618,7 @@ comments in the source and follow them.
 Next, add your protocol's name in the libgpf/proto/Makefile.am file (line
 DIST_SUBDIRS). Then add your target to the libgpf/configure.in file. There
 are already some sample blocks (search for "sample"). Copy and change them
-appropriatly to your protocol. Further add some missing headers to
+appropriatley to your protocol. Further add some missing headers to
 AC_CHECK_HEADERS and add missing AC_CHECK_LIB entries. Don't forget to
 disable your protocol, if something (header and/or lib) is missing in the
 following if-blocks of AC_CHECK_LIB. Add your own if-block(s), if you
@@ -1650,7 +1650,7 @@ source and follow them.
 Next, add your target's name in the libgpf/pipe/Makefile.am file (line
 DIST_SUBDIRS). Then add your target to the libgpf/configure.in file. There
 are already some sample blocks (search for "sample"). Copy and change them
-appropriatly to your target. Further add some missing headers to
+appropriatley to your target. Further add some missing headers to
 AC_CHECK_HEADERS and add missing AC_CHECK_LIB entries. Don't forget to
 disable your pipe, if something (header and/or lib) is missing in the
 following if-blocks of AC_CHECK_LIB. Add your own if-block(s), if you
