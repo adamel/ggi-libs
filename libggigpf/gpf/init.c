@@ -52,7 +52,7 @@ static char *_gpfconffile = _gpfconfstub+GPFTAGLEN;
 static struct {
 	void		*mutex;		/* Lock when changing.. */
 	int		handles;	/* # of handles active */
-	ggi_handle_t	*handle;	/* Linked list of all handles */
+	gpf_handle_t	*handle;	/* Linked list of all handles */
 } _gpfHandles;	/* This is for remembering handles. */
 
 
@@ -68,7 +68,7 @@ const char *gpfGetConfDir(void)
 	const char *envdir = getenv("GPF_CONFDIR");
 	if (envdir) return envdir;
 #endif
-	return ggiconfdir;
+	return gpfconfdir;
 }	/* gpfGetConfDir */
 
 
@@ -92,7 +92,7 @@ int gpfInit(void)
 
 	if ((_gpf_global_lock = ggLockCreate()) == NULL) {
 		fprintf(stderr,"LibGPF: unable to initialize global mutex.\n");
-		ggLockDestroy(_ggiVisuals.mutex);
+		ggLockDestroy(_gpfHandles.mutex);
 		return GGI_EUNKNOWN;
 	}	/* if */
 
@@ -140,7 +140,7 @@ int gpfInit(void)
  */
 int gpfExit(void)
 {
-	GPFDPRINT_CORE("ggiExit called\n");
+	GPFDPRINT_CORE("gpfExit called\n");
 	if (!_gpfLibIsUp) return GGI_ENOTALLOC;
 
 	if (_gpfLibIsUp > 1) {
@@ -149,7 +149,7 @@ int gpfExit(void)
 		return _gpfLibIsUp;
 	}	/* if */
 
-	GGIDPRINT_CORE("gpfExit: really destroying.\n");
+	GPFDPRINT_CORE("gpfExit: really destroying.\n");
 	while (_gpfHandles.handle != NULL) gpfClose(_gpfHandles.handle);
 
 	ggLockDestroy(_gpfHandle.mutex);
@@ -159,7 +159,7 @@ int gpfExit(void)
 	ggFreeConfig(_gpfConfigHandle);
 	_gpfLibIsUp = 0;
 
-	GPFDPRINT_CORE("ggiExit: done!\n");
+	GPFDPRINT_CORE("gpfExit: done!\n");
 	return 0;
 
 }	/* gpfExit */
