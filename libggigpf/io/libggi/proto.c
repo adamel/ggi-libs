@@ -137,7 +137,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 	case OPMODE_FRAME:
 		width = priv->mode.virt.x;
 		height = priv->mode.virt.y;
-		stride = size / height;
+
+		stride = GT_ByPP(priv->mode.graphtype) * width;
 
 		if (priv->read_xoffset > 0) {
 			/* complete line */
@@ -150,7 +151,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 					width, 1, read_buf);
 
 			/* be aware: that's != stride */
-			read_buf += width * GT_ByPP(priv->mode.graphtype);
+			((char *)read_buf) += width * GT_ByPP(priv->mode.graphtype);
 
 			size_bypp -= width;
 			priv->read_xoffset += width;
@@ -169,7 +170,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		if ((size_bypp % width) != 0) height--;
 		ggiGetBox(priv->vis, priv->read_xoffset, priv->read_yoffset,
 				width, height, read_buf);
-		read_buf += stride * height;
+		((char *)read_buf) += stride * height;
 		size_bypp -= (width * height);
 		priv->read_xoffset += width;
 		priv->read_yoffset += height;
@@ -210,7 +211,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 	case OPMODE_HLINE:
 		width = priv->mode.virt.x;
 		height = priv->mode.virt.y;
-		stride = size / height;
+
+		stride = GT_ByPP(priv->mode.graphtype) * width;
 
 		if (priv->read_xoffset > 0) {
 			/* complete line */
@@ -281,7 +283,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 	case OPMODE_VLINE:
 		width = priv->mode.virt.x;
 		height = priv->mode.virt.y;
-		stride = size / width;
+
+		stride = GT_ByPP(priv->mode.graphtype) * height;
 
 		/* don't use the LIMIT_X() and LIMIT_Y() macros here.
 		 * It's wrong in this section
@@ -395,7 +398,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 			conv_size -= size_bypp;
 
 			read_buf += size_bypp;
-			(char *)buf += sizeof(ggi_color);
+			((ggi_color *)buf)++;
 		}	/* while */
 
 		free(base_buf);
@@ -453,7 +456,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 			conv_size -= size_bypp;
 
 			write_buf += size_bypp;
-			buf += sizeof(ggi_color);
+			((ggi_color *)buf)++;
 		}	/* while */
 
 		size_bypp = size_bypp_total;
@@ -466,7 +469,8 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 	case OPMODE_FRAME:
 		width = priv->mode.virt.x;
 		height = priv->mode.virt.y;
-		stride = size / height;
+
+		stride = GT_ByPP(priv->mode.graphtype) * width;
 
 		if (priv->write_xoffset > 0) {
 			/* complete line */
@@ -539,7 +543,8 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 	case OPMODE_HLINE:
 		width = priv->mode.virt.x;
 		height = priv->mode.virt.y;
-		stride = size / height;
+
+		stride = GT_ByPP(priv->mode.graphtype) * width;
 
 		if (priv->write_xoffset > 0) {
 			/* complete line */
@@ -615,7 +620,8 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 	case OPMODE_VLINE:
 		width = priv->mode.virt.x;
 		height = priv->mode.virt.y;
-		stride = size / width;
+
+		stride = GT_ByPP(priv->mode.graphtype) * height;
 
 		/* don't use the LIMIT_X() and LIMIT_Y() macros here.
 		 * It's wrong in this section
