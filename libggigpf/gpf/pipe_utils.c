@@ -277,39 +277,49 @@ int _gpfInfoListUnconnect(struct gpf_infolist_t *item)
 }	/* _gpfInfoListUnconnect */
 
 
-int _gpfInfoListSetMarkPos(struct gpf_pipeline_item_t *pipe,
-			struct gpf_infolist_t *infolist, int nr)
+#define PIPELINEITEM_FITS	0
+#define PIPELINEITEM_FINDSTRING	1
+
+
+static int _gpfInfoListSetMarkPos(struct gpf_pipeline_item_t *pipe,
+			struct gpf_infolist_t *infolist,
+			int sortof, int nr)
 {
 	LIB_ASSERT(pipe != NULL);
 	LIB_ASSERT(infolist != NULL);
 	LIB_ASSERT(nr == 0 || nr == 1);
+	LIB_ASSERT(sortof == 0 || sortof == 1);
 
-	pipe->mark[nr] = infolist;
+	pipe->mark[sortof][nr] = infolist;
 
 	return GGI_OK;
 }	/* _gpfInfoListSetMarkPos */
 
 
-struct gpf_infolist_t *_gpfInfoListGetMarkPos(
-				struct gpf_pipeline_item_t *pipe, int nr)
+static struct gpf_infolist_t *_gpfInfoListGetMarkPos(
+				struct gpf_pipeline_item_t *pipe,
+				int sortof, int nr)
 {
 	struct gpf_infolist_t *infolist;
 
 	LIB_ASSERT(pipe != NULL);
 	LIB_ASSERT(nr == 0 || nr == 1);
+	LIB_ASSERT(sortof == 0 || sortof == 1);
 
-	infolist = pipe->mark[nr];
+	infolist = pipe->mark[sortof][nr];
 
 	return GGI_OK;
 }	/* _gpfInfoListGetMarkPos */
 
 
-int _gpfInfoListClearMarkPos(struct gpf_pipeline_item_t *pipe, int nr)
+static int _gpfInfoListClearMarkPos(struct gpf_pipeline_item_t *pipe,
+				int sortof, int nr)
 {
 	LIB_ASSERT(pipe != NULL);
 	LIB_ASSERT(nr == 0 || nr == 1);
+	LIB_ASSERT(sortof == 0 || sortof == 1);
 
-	pipe->mark[nr] = NULL;
+	pipe->mark[sortof][nr] = NULL;
 
 	return GGI_OK;
 }	/* _gpfInfoListClearMarkPos */
@@ -581,8 +591,8 @@ int  _gpfPipelineItemFits(struct gpf_pipeline_item_t *source,
 	LIB_ASSERT(source != NULL);
 	LIB_ASSERT(sink != NULL);
 
-	index_src = _gpfInfoListGetMarkPos(source, 0);
-	index_sink = _gpfInfoListGetMarkPos(sink, 1);
+	index_src = _gpfInfoListGetMarkPos(source, PIPELINEITEM_FITS, 0);
+	index_sink = _gpfInfoListGetMarkPos(sink, PIPELINEITEM_FITS, 1);
 
 	if (index_src == NULL) index_src = source->input_head;
 	if (index_sink == NULL) index_sink = sink->output_head;
@@ -592,8 +602,10 @@ int  _gpfPipelineItemFits(struct gpf_pipeline_item_t *source,
 
 			found = _gpfCompareEntries(index_src, index_sink);
 			if (found) {
-				_gpfInfoListSetMarkPos(source, index_src, 0);
-				_gpfInfoListSetMarkPos(sink, index_sink, 1);
+				_gpfInfoListSetMarkPos(source, index_src,
+							PIPELINEITEM_FITS, 0);
+				_gpfInfoListSetMarkPos(sink, index_sink,
+							PIPELINEITEM_FITS, 1);
 				return 1;
 			}	/* if */
 
@@ -606,8 +618,8 @@ int  _gpfPipelineItemFits(struct gpf_pipeline_item_t *source,
 
 	LIB_ASSERT(found == 0);
 
-	_gpfInfoListClearMarkPos(source, 0);
-	_gpfInfoListClearMarkPos(sink, 1);
+	_gpfInfoListClearMarkPos(source, PIPELINEITEM_FITS, 0);
+	_gpfInfoListClearMarkPos(sink, PIPELINEITEM_FITS, 1);
 
 	return 0;
 }	/* _gpfPipelineItemFits */
@@ -650,10 +662,16 @@ int _gpfPipelineItemFindString(char *pipe_string,
 	LIB_ASSERT(next != NULL);
 
 
-	for_each_infolist_output(prev, prev_idx) {
+	prev_idx = _gpfInfoListGetMarkPos(prev, PIPELINEITEM_FINDSTRING, 0);
+	next_idx = _gpfInfoListGetMarkPos(next, PIPELINEITEM_FINDSTRING, 1);
+
+	if (prev_idx == NULL) prev_idx = prev->input_head;
+	if (next_idx == NULL) next_idx = next->output_head;
+
+	while (prev_idx != NULL) {
 
 		pf_output = &prev_idx->pf;
-		for_each_infolist_input(next, next_idx) {
+		while (next_idx != NULL) {
 
 			if (!_gpfCompareEntries(next_idx, prev_idx)) {
 				continue;
@@ -705,11 +723,15 @@ int _gpfPipelineItemFindString(char *pipe_string,
 
 			fprintf(stderr, "%s:%s:%i: pipe_modul: %s\n", DEBUG_INFO, pipe_string);
 
-#warning Mark this place somehow, so that this function does not return the same pipe again and again
+			_gpfInfoListSetMarkPos(prev, prev_idx, PIPELINEITEM_FINDSTRING, 0);
+			_gpfInfoListSetMarkPos(next, next_idx, PIPELINEITEM_FINDSTRING, 1);
 
 			return 1;
 		}	/* for */
 	}	/* for */
+
+	_gpfInfoListClearMarkPos(prev, PIPELINEITEM_FINDSTRING, 0);
+	_gpfInfoListClearMarkPos(next, PIPELINEITEM_FINDSTRING, 1);
 
 	return 0;
 }	/* _gpfPipelineItemFindString */
@@ -1071,13 +1093,13 @@ struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(
 	LIB_ASSERT(prev != NULL);
 	LIB_ASSERT(next != NULL);
 
-	found =_gpfPipelineItemFindString(pipe_string, prev, next);
+	found = _gpfPipelineItemFindString(pipe_string, prev, next);
 	if (!found) {
 		/* no matching pipe available */
 		goto err0;
 	}	/* if */
 
-	pipe = _gpfOpenPipe(NULL, pipe_string);
+	pipe = _gpfOpenPipe(pipe_string);
 	if (!pipe) {
 		goto err0;
 	}	/* if */
