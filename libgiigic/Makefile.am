@@ -7,4 +7,4 @@ gicconfdata_DATA = libgiigic.conf
 
 DISTCLEANFILES = libgiigic.conf
 
-EXTRA_DIST = autogen.sh checkversion.sh genlibtool.in
+EXTRA_DIST = autogen.sh checkversion.sh genlibtool.in genlibtool
