@@ -258,10 +258,23 @@ typedef struct confmgr_info
  * features (adding new bindings or removing old ones).
  *
  * It returns 0 if all went well, or a negative error code if some
- * serious problem occurred (like out of memory).
+ * serious problem occurred (like out of memory).  These error codes are
+ * defined below.
  */
 
 int gicConfigManager(confmgr_info *info);
+
+
+/* Error codes
+ */
+#define CONFMGR_OK             0   /* All is well */
+#define CONFMGR_EUNKNOWN    -799   /* Unspecified error */
+
+#define CONFMGR_ENOMEM      -771   /* Out of memory */
+#define CONFMGR_ENOFILE     -772   /* Missing config file */
+#define CONFMGR_EBADFILE    -773   /* Error in config file */
+#define CONFMGR_EINVAL      -774   /* Invalid argument(s) */
+#define CONFMGR_ENOROOM     -775   /* The screen is too small */
 
 
 #endif /* _GIC_CONFMGR_H */
