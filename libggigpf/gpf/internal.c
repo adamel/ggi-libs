@@ -380,7 +380,7 @@ int _gpfOpenProtocol(struct gpf_handle_opio_t *opio,
 
 	if (protocol == NULL) {
 		rc = GGI_ENOMATCH;
-		goto err0;		
+		goto err0;
 	}	/* if */
 
 	LIB_ASSERT(protocol != NULL);

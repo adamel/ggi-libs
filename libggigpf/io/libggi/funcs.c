@@ -199,13 +199,12 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	LIB_ASSERT(pipeline->width > 0);
 	LIB_ASSERT(pipeline->height > 0);
 
+	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_INPUT) != NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT) == NULL);
 
-	LIB_ASSERT(pipe->mark[PIPELINEITEM_FITS][INFOLIST_INPUT] != NULL);
-	LIB_ASSERT(pipe->mark[PIPELINEITEM_FITS][INFOLIST_OUTPUT] == NULL);
-
-	memcpy(&priv->pf, &pipe->mark[PIPELINEITEM_FITS][INFOLIST_INPUT]->pf,
+	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->pf,
 		sizeof(struct gpf_pixelformat_t));
-	priv->nr = pipe->mark[PIPELINEITEM_FITS][INFOLIST_INPUT]->nr;
+	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->nr;
 
 
 	data_size = pipeline->width * pipeline->height * sizeof(ggi_pixel);
@@ -266,13 +265,12 @@ int GPF_LIBGGI_setup_output(gpf_handle_t handle,
 	priv = LIBGGI_PRIV(handle->opio_output);
 
 
-	LIB_ASSERT(pipe->mark[PIPELINEITEM_FITS][INFOLIST_INPUT] == NULL);
-	LIB_ASSERT(pipe->mark[PIPELINEITEM_FITS][INFOLIST_OUTPUT] != NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_INPUT) == NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT) != NULL);
 
-	memcpy(&priv->pf, &pipe->mark[PIPELINEITEM_FITS][INFOLIST_OUTPUT]->pf,
+	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT)->pf,
 		sizeof(struct gpf_pixelformat_t));
-	priv->nr = pipe->mark[PIPELINEITEM_FITS][INFOLIST_OUTPUT]->nr;
-
+	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT)->nr;
 
 
 	if (!GPF_LIBGGI_perform_conversion(priv)) {
