@@ -30,8 +30,10 @@
 
 ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 				struct gpf_pipeline_item_t *pipe,
-				size_t transfer_size)
+				struct timeval *transfered_timestamps)
 {
+	size_t transfer_size;
+	size_t frame_size;
 	struct gpf_pipeline_t *pipeline;
 	struct rgbagpf_priv *priv;
 	ssize_t rc;
@@ -51,6 +53,10 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 
 	/* the amount of memory, that we have to transfer */
 	LIB_ASSERT(pipe->prev != NULL);
+
+	/* convert timeval to bytes to transfer */
+	frame_size = pipe->width * pipe->height * ByPP(priv->pf_input.size);
+	transfer_size = _gpf_gettransfersize(frame_size, transfered_timestamps);
 
 	GET_PIPE_TRANSFERSIZE;
 	LIMIT_TRANSFERSIZE;

@@ -45,7 +45,7 @@ static int do_conv(const char *filename, const char *filename_output)
 	if (rc < 0) gpfPanic("Couldn't setup pipeline\n");
 
 	gpfClearProperties(&props);
-	gpfSetFlags(&props, GPF_FRAME_FIRST);
+	gpfSetFlags(&props, GPF_TIMESTAMP_FIRST);
 	gpfSetProperties(handle, &props);
 
 

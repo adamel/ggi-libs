@@ -1317,22 +1317,6 @@ struct gpf_pipeline_t *_gpfPipelineSelect(struct gpf_pipeline_t *pipeline_head,
 	runtime = best_runtime = (double)memory_usage;
 
 
-#warning Handle case, when GPF_RATE_FIXED and/or GPF_PIPE_REALTIME flags are set.
-
-	/* The way to go for these:
-	 *
-	 * When GPF_RATE_FIXED is set, then first, speed has highest priority,
-	 * independent whether GPF_PIPE_OPT4MEMORY is set or not.
-	 * Then if more than one pipelines are possible, that gurantee a
-	 * constant transfer rate, then choose one as it is implemented below.
-	 *
-	 * GPF_PIPE_REALTIME has the highest priority. When this flag is set,
-	 * you have to choose that pipelines, that gurantees realtime transfer
-	 * of the whole data. Then when more than one pipelines are available,
-	 * then check whether GPF_RATE_FIXED is set. If so, then go ahead as
-	 * described above, otherwise as it is implemented below.
-	 */
-
 	switch (props->flags & GPF_PIPE_MASK) {
 	case (GPF_PIPE_OPT4MEMORY | GPF_PIPE_OPT4SPEED):
 
@@ -1752,7 +1736,12 @@ int gpfPipelineSetup(gpf_handle_t handle)
 		_gpfInfoListClearMarkPos(index, PIPELINEITEM_FINDSTRING, INFOLIST_OUTPUT);
 	}	/* for */
 
-	LIB_ASSERT(handle->pipeline->total_transfer != 0);
+	LIB_ASSERT(LIBGPF_TS_ISSET(&LIBGPF_TS_TOTAL(handle)));
+
+	GPFDPRINT_PIPEMGR("total playtime (in seconds) to transfer: "
+			"%.02f\n",
+			(float)(LIBGPF_TS_TOTAL(handle).tv_sec +
+			(LIBGPF_TS_TOTAL(handle).tv_usec / 1000000)));
 
 	return GGI_OK;
 

@@ -140,9 +140,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 		opio->open = GPF_PPM_open;
 		opio->close = GPF_PPM_close;
 
-		opio->setcurrframe = GPF_PPM_setcurrframe;
-		opio->getcurrframe = GPF_PPM_getcurrframe;
-		opio->getnumframes = GPF_PPM_getnumframes;
+		opio->timestamp = GPF_PPM_timestamp;
 
 		opio->read = GPF_PPM_read;
 		opio->write = GPF_PPM_write;

@@ -88,7 +88,8 @@ static void _RGBA_fillinfo_output(struct gpf_pipeline_item_t *pipe,
 		item->pf.cf = GPF_CF_RGBA;
 		item->pf.flags = GPF_PIPE_DF_RGBA | GPF_PIPE_DF_ALLVARIANTS;
 
-#warning Calculate memory_usage and runtime correctly here
+		FIXME("%s:%s:%i: Calculate memory_usage and runtime "
+			"correctly here\n", DEBUG_INFO);
 
 		LIB_ASSERT(RGBA_PRIV(pipe)->output_data_size > 0);
 		item->memory_usage = RGBA_PRIV(pipe)->output_data_size;

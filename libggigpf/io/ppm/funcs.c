@@ -152,13 +152,15 @@ static int open4output(struct gpf_handle_opio_t *opio,
 		snprintf(buf, MAX_LINELEN, "P6\n%d %d\n%d\n",
 			priv->width, priv->height, priv->depth);
 
-#warning Get the information how much frames we have to store, if possible
-		/* When the input target stores no information how much frames it has
-		 *  - like the ppm target - then it is not possible to figure out
-		 * how much frames we have to store.
+		FIXME("%s:%s:%i: Get the information how much frames we "
+			"must store, if possible\n", DEBUG_INFO);
+
+		/* When the input target stores no information how much
+		 * frames it has - like the ppm target - then it is not
+		 * possible to figure out how much frames we have to store.
 		 *
-		 * For the beginning we can assume, that at least one frame is
-		 * available.
+		 * For the beginning we can assume, that at least one frame
+		 * is available.
 		 */
 		priv->max_frames = 1;
 	}	/* if */
@@ -343,81 +345,72 @@ int GPF_PPM_close(struct gpf_handle_opio_t *opio)
 
 
 
-int GPF_PPM_setcurrframe(struct gpf_handle_opio_t *opio, int num_frame)
+int GPF_PPM_timestamp(struct gpf_handle_opio_t *opio,
+			struct timeval *tv, int whence)
 {
 	struct ppmgpf_priv *priv;
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = PPM_PRIV(opio);
 
+	switch (whence & GPF_SEEK_OPMASK) {
+	case GPF_SEEK_GET:
+		switch (whence & GPF_SEEK_POSMASK) {
 
-	if (num_frame < 0) return GGI_ENODEVICE;
-
-	if (LIBGPF_IO_ISINPUT(opio)) {
-		if (num_frame > priv->max_frames) {
-			return GGI_ENODEVICE;
-		}	/* if */
-		opio->cur_frame = num_frame;
-		return GGI_OK;
-	}	/* if */
-
-	if (LIBGPF_IO_ISOUTPUT(opio)) {
-		if (num_frame > priv->max_frames) {
-			return GGI_ENODEVICE;
-		}	/* if */
-		opio->cur_frame = num_frame;
-		return GGI_OK;
-	}	/* if */
-
-	return GGI_ENODEVICE;
-}	/* GPF_PPM_setcurrframe */
-
-
-int GPF_PPM_getcurrframe(struct gpf_handle_opio_t *opio, int *num_frame)
-{
-	struct ppmgpf_priv *priv;
-
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = PPM_PRIV(opio);
-
-
-	if (LIBGPF_IO_ISINPUT(opio)) {
-		*num_frame = 1;
-		LIB_ASSERT(*num_frame == opio->cur_frame);
-		return (*num_frame > 0) ? GGI_OK : GGI_ENODEVICE;
-	}	/* if */
-
-	if (LIBGPF_IO_ISOUTPUT(opio)) {
-		*num_frame = 1;
-		LIB_ASSERT(*num_frame == opio->cur_frame);
-		return (*num_frame > 0) ? GGI_OK : GGI_ENODEVICE;
-	}	/* if */
-
-	return GGI_ENODEVICE;
-}	/* GPF_PPM_getcurrframe */
-
-
-int GPF_PPM_getnumframes(struct gpf_handle_opio_t *opio, int *num_frames)
-{
-	struct ppmgpf_priv *priv;
-
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = PPM_PRIV(opio);
-
-	if (priv->format == PPM_FORMAT_P3) {
-		LIB_ASSERT(priv->max_frames == 1);
-		return 1;
-	}	/* if */
-
-	if (priv->format == PPM_FORMAT_P6) {
-		/* The P6 format may have more than one
-		 * images in one file...
+		/* case GPF_SEEK_REL and GPF_SEEK_ABS are
+		 * already handled in libgpf/gpf/gpf.c
 		 */
-		return priv->max_frames;
-	}	/* if */
+		case GPF_SEEK_LAST:
+			if (LIBGPF_IO_ISINPUT(opio)) {
+				memcpy(tv, &opio->last_ts,
+					sizeof(struct timeval));
+				return GGI_OK;
+			}	/* if */
+			if (LIBGPF_IO_ISOUTPUT(opio)) {
+				return GGI_ENOMATCH;
+			}	/* if */
+			return GGI_ENOMATCH;
 
-	return 1;
-}	/* GPF_PPM_getnumframes */
+		case GPF_SEEK_END:
+			FIXME("%s:%s:%i: GPF_SEEK_GET | GPF_SEEK_END "
+				"not implemented\n",
+				DEBUG_INFO);
+			return GGI_ENOMATCH;
+
+		}	/* switch */
+		break;
+
+
+	case GPF_SEEK_SET:
+
+		switch (whence & GPF_SEEK_POSMASK) {
+		case GPF_SEEK_REL:
+			FIXME("%s:%s:%i: GPF_SEEK_SET | GPF_SEEK_REL "
+				"not implemented\n",
+				DEBUG_INFO);
+			break;
+		case GPF_SEEK_ABS:
+			FIXME("%s:%s:%i: GPF_SEEK_SET | GPF_SEEK_ABS "
+				"not implemented\n",
+				DEBUG_INFO);
+			break;
+
+		case GPF_SEEK_LAST:
+			FIXME("%s:%s:%i: GPF_SEEK_SET | GPF_SEEK_LAST "
+				"not implemented\n",
+				DEBUG_INFO);
+			break;
+		case GPF_SEEK_END:
+			FIXME("%s:%s:%i: GPF_SEEK_SET | GPF_SEEK_END "
+				"not implemented\n",
+				DEBUG_INFO);
+			break;
+		}	/* switch */
+		break;
+	}	/* switch */
+
+	return GGI_ENOMATCH;
+}	/* GPF_PPM_timestamp */
 
 
 
@@ -458,6 +451,7 @@ ssize_t GPF_PPM_read(struct gpf_handle_opio_t *opio,
 		}	/* if */
 	}	/* if */
 
+	priv->readbytes += rc;
 
 exit:
 	return rc;
@@ -488,6 +482,8 @@ ssize_t GPF_PPM_write(struct gpf_handle_opio_t *opio,
 	} else {
 		rc = opio->opproto->write(opio, buf, size);
 	}	/* if */
+
+	if (rc >= 0) priv->writebytes += rc;
 
 	return rc;
 }	/* GPF_PPM_write */
@@ -564,9 +560,18 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 
 	/* set up some internal function pointers */
 	priv->is_frame_finished = _ppm_input_is_frame_finished;
+	priv->readbytes = 0;
 
 	data_size = pipe->width * pipe->height * ByPP(priv->pf.size);
 	LIB_ASSERT(data_size > 0);
+
+	/* set total amount of transfering timestamps */
+	LIBGPF_TS_CLEAR(&LIBGPF_TS_TOTAL(handle));
+	LIBGPF_TS_TOTAL(handle).tv_sec = -1;	/* -1 means unknown */
+
+	/* set transfer rate (1 second means 1 frame) */
+	LIBGPF_TS_CLEAR(&LIBGPF_TS_TRANSFER(handle));
+	LIBGPF_TS_TRANSFER(handle).tv_sec = 1;
 
 	/* the amount of memory, that we have to transfer */
 	rc = _gpf_alloc_readbuf(pipe, data_size);
@@ -650,6 +655,7 @@ int GPF_PPM_setup_output(gpf_handle_t handle,
 	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT)->pf,
 		sizeof(struct gpf_pixelformat_t));
 	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT)->nr;
+	priv->writebytes = 0;
 
 	/* set up some internal function pointers */
 	priv->is_frame_finished = _ppm_output_is_frame_finished;
@@ -691,11 +697,35 @@ int GPF_PPM_getformat(struct gpf_pipeline_item_t *pipe,
 int _ppm_input_is_frame_finished(struct ppmgpf_priv *priv,
 				struct gpf_pipeline_item_t *pipe)
 {
+	size_t frame_size;
+
+	if (priv->format == PPM_FORMAT_P6) {
+		frame_size = priv->width * priv->height * priv->bypp;
+
+		if ((frame_size % priv->readbytes) == 0) return 1;
+	}	/* if */
+	if (priv->format == PPM_FORMAT_P3) {
+		FIXME("%s:%s:%i: PPM_FORMAT_P3 ignored\n",
+			DEBUG_INFO);
+	}	/* if */
+
 	return 0;
 }	/* _ppm_input_is_frame_finished */
 
 int _ppm_output_is_frame_finished(struct ppmgpf_priv *priv,
 				struct gpf_pipeline_item_t *pipe)
 {
+	size_t frame_size;
+
+	if (priv->format == PPM_FORMAT_P6) {
+		frame_size = priv->width * priv->height * priv->bypp;
+
+		if ((frame_size % priv->writebytes) == 0) return 1;
+	}	/* if */
+	if (priv->format == PPM_FORMAT_P3) {
+		FIXME("%s:%s:%i: PPM_FORMAT_P3 ignored\n",
+			DEBUG_INFO);
+	}	/* if */
+
 	return 0;
 }	/* _ppm_output_is_frame_finished */

@@ -29,6 +29,8 @@
 #include <ggi/internal/gpf_debug.h>
 #include <ggi/internal/gpf_helpers.h>
 
+#include <math.h>
+
 
 /*
 ******************************************************************************
@@ -192,3 +194,95 @@ int _gpf_free_writebuf(struct gpf_pipeline_item_t *pipe)
 
 	return GGI_OK;
 }	/* _gpf_free_writebuf */
+
+
+/*
+******************************************************************************
+ Timestamp helpers
+******************************************************************************
+*/
+
+
+size_t _gpf_gettransfersize(size_t frame_size, struct timeval *interframe_delay)
+{
+	size_t transfersize;
+	double idelay;
+	double tmp;
+
+	/* The math formular is this:
+	 * 	z(x,y) = exp(-x) + y*exp(100/y);
+	 * where z = transfersize, x = interframe_delay and y = frame_size
+	 */
+
+	idelay = interframe_delay->tv_sec + (interframe_delay->tv_usec / 1000000);
+	tmp = exp(idelay);
+#if 0
+	transfersize = (size_t)( 1000.0 * exp(-idelay) + 1000.0 * exp(1000.0 / (double)frame_size));
+#else
+	transfersize = (size_t)( (double)frame_size * exp(tmp / (double)frame_size));
+#endif
+
+
+#if 0
+	fprintf(stderr, "%s:%s:%i: idelay = %.03f, frame_size = %i,"
+		" transfersize = %i\n",
+		DEBUG_INFO, idelay, frame_size, transfersize);
+
+	fprintf(stderr, "exp(-idelay) = %.03f, frame_size * exp(100.0 / frame_size) = %f\n",
+		exp(-idelay), exp(1000.0 / (double)frame_size));
+#endif
+
+
+	return transfersize;
+}	/* _gpf_gettransfersize */
+
+
+
+/* makes sure, that ->tv_sec and ->tv_usec are always valid */
+int _gpf_ts_inrange(struct timeval *ts)
+{
+	while (ts->tv_usec > 1000000) {
+		ts->tv_usec -= 1000000;
+		ts->tv_sec++;
+	}	/* while */
+
+	while (ts->tv_usec < -1000000) {
+		ts->tv_usec += 1000000;
+		ts->tv_sec--;
+	}	/* while */
+
+	return GGI_OK;
+}	/* _gpf_ts_inrange */
+
+
+
+/* adds ts1 and ts2 and returns the result */
+int _gpf_ts_add(struct timeval *result, const struct timeval *ts1,
+                const struct timeval *ts2)
+{
+	result->tv_sec = ts1->tv_sec + ts2->tv_sec;
+	result->tv_usec = ts1->tv_usec + ts2->tv_usec;
+	while (result->tv_usec > 1000000) {
+		result->tv_usec -= 1000000;
+		result->tv_sec++;
+	}	/* while */
+
+	return GGI_OK;
+}	/* _gpf_ts_add */
+
+
+
+/* subtracts t2 from ts1 and returns the result */
+int _gpf_ts_sub(struct timeval *result, const struct timeval *ts1,
+                const struct timeval *ts2)
+
+{
+	result->tv_sec = ts1->tv_sec - ts2->tv_sec;
+	result->tv_usec = ts1->tv_usec - ts2->tv_usec;
+	while (result->tv_usec < -1000000) {
+		result->tv_usec += 1000000;
+		result->tv_sec--;
+	}	/* while */
+
+	return GGI_OK;
+}	/* _gpf_ts_sub */

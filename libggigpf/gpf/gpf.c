@@ -27,54 +27,9 @@
 
 #include <ggi/internal/gpf.h>
 #include <ggi/internal/gpf_debug.h>
+#include <ggi/internal/gpf_helpers.h>
 
 #include <string.h>
-
-
-#if 0
-
-/* get the most important image data
- */
-int gpfGetFileInfo(gpf_handle_t handle, struct gpf_fileinfo_t **info)
-{
-	int rc;
-
-	if (handle == NULL) return GGI_EARGINVAL;
-	if (info == NULL) return GGI_EARGINVAL;
-	if (info[0] != NULL) return GGI_EARGINVAL;
-
-	info[0] = calloc(1, sizeof(struct gpf_fileinfo_t));
-	if (!info[0]) {
-		/* not enough memory */
-		rc = GGI_ENOMEM;
-		goto err0;
-	}	/* if */
-
-	memcpy(info[0], &(handle->fileinfo), sizeof(struct gpf_fileinfo_t));
-	LIB_ASSERT(info[0]->datasize == handle->fileinfo.datasize);
-
-	if (info[0]->datasize != 0) {
-		info[0]->data = calloc(1, info[0]->datasize);
-		if (!info[0]->data) {
-			/* not enough memory */
-			rc = GGI_ENOMEM;
-			goto err1;
-		}	/* if */
-
-		memcpy(info[0]->data, handle->fileinfo.data, info[0]->datasize);
-	}	/* if */
-
-	return GGI_OK;
-
-err1:
-	free(info[0]);
-	info[0] = NULL;
-err0:
-	return rc;
-}	/* gpfGetFileInfo */
-
-#endif
-
 
 
 int gpfIsStopped(gpf_handle_t handle)
@@ -95,10 +50,10 @@ int gpfStartStream(gpf_handle_t handle)
 		gpfStopStream(handle);
 	} else {
 		handle->started = 1;
-		ggCurTime(&handle->tv);
+		ggCurTime(&LIBGPF_TS_MARK(handle));
 
 		if ((handle->pipe_index != NULL)
-		  && (handle->props.flags & GPF_FRAME_CONTINUE))
+		  && (handle->props.flags & GPF_TIMESTAMP_CONTINUE))
 		{
 			/* we continue here and do not restart */
 			GPFDPRINT("gpfStreamStart: stream transfer continues\n");
@@ -176,9 +131,8 @@ int gpfClearProperties(struct gpf_properties_t *props)
 	LIB_ASSERT(props != NULL);
 	memset(props, GPF_AUTO, sizeof(struct gpf_properties_t));
 
-	props->flags = GPF_FRAME_CONTINUE;
+	props->flags = GPF_TIMESTAMP_CONTINUE;
 	props->flags |= GPF_PIPE_OPT4SPEED;
-	props->flags |= GPF_RATE_KBYTE;
 
 	return GGI_OK;
 }	/* gpfClearProperties */
@@ -195,14 +149,11 @@ int gpfSetProperties(gpf_handle_t handle, const struct gpf_properties_t *props)
 	}	/* if */
 
 	flags = props->flags;
-	if ((flags & GPF_FRAME_MASK) == 0) {
-		flags |= (LIBGPF_FLAGS(handle) & GPF_FRAME_MASK);
+	if ((flags & GPF_TIMESTAMP_MASK) == 0) {
+		flags |= (LIBGPF_FLAGS(handle) & GPF_TIMESTAMP_MASK);
 	}	/* if */
 	if ((flags & GPF_PIPE_MASK) == 0) {
 		flags |= (LIBGPF_FLAGS(handle) & GPF_PIPE_MASK);
-	}	/* if */
-	if ((flags & GPF_RATE_MASK) == 0) {
-		flags |= (LIBGPF_FLAGS(handle) & GPF_RATE_MASK);
 	}	/* if */
 	memcpy(&(LIBGPF_PROPS(handle)), props, sizeof(struct gpf_properties_t));
 	LIBGPF_FLAGS(handle) = flags;
@@ -229,8 +180,7 @@ int gpfGetProperties(gpf_handle_t handle, struct gpf_properties_t *props)
  */
 int gpfTimeStamp(gpf_handle_t handle, struct timeval *tv, int whence)
 {
-	int rc;
-
+	/* check for validity */
 	switch (whence & GPF_SEEK_OPMASK) {
 	case 0:
 	case GPF_SEEK_OPMASK:
@@ -243,37 +193,132 @@ int gpfTimeStamp(gpf_handle_t handle, struct timeval *tv, int whence)
 		return GGI_ENOMATCH;
 	}	/* switch */
 
-#if 0
-	handle->opio_input->timestamp(handle->opio_input,
+
+	/* from here, we can assume, that all values
+	 * are valid.
+	 */
+	switch (whence & GPF_SEEK_OPMASK) {
+	case GPF_SEEK_GET:
+		if (whence & GPF_SEEK_REL) {
+			if (whence & GPF_SEEK_LAST) {
+				/* get current position relative to last
+				 * available timestamp
+				 */
+				handle->opio_input->timestamp(
+					handle->opio_input,
+					tv, GPF_SEEK_GET | GPF_SEEK_LAST);
+				_gpf_ts_sub(tv, tv, &LIBGPF_TS_CURRENT(handle));
+				return GGI_OK;
+			} else if (whence & GPF_SEEK_END) {
+				/* get current position relative to the
+				 * end
+				 */
+				handle->opio_input->timestamp(
+					handle->opio_input,
+					tv, GPF_SEEK_GET | GPF_SEEK_END);
+				_gpf_ts_sub(tv, tv, &LIBGPF_TS_CURRENT(handle));
+				return GGI_OK;
+			}	/* if */
+
+			/* else get the relative timestamp position
+			 * to the start, which is the absolute value
+			 */
+			memcpy(tv, &LIBGPF_TS_CURRENT(handle),
+				sizeof(struct timeval));
+			return GGI_OK;
+
+		} else if (whence & GPF_SEEK_ABS) {
+			if (whence & GPF_SEEK_LAST) {
+				goto get_seek_last_abs;
+			} else if (whence & GPF_SEEK_END) {
+				goto get_seek_end_abs;
+			}	/* if */
+
+			memcpy(tv, &LIBGPF_TS_CURRENT(handle),
+				sizeof(struct timeval));
+			return GGI_OK;
+		}	/* if */
+
+		switch (whence & GPF_SEEK_POSMASK) {
+		case GPF_SEEK_LAST:
+get_seek_last_abs:
+			/* this information can only come from
+			 * the input target
+			 */
+			return handle->opio_input->timestamp(handle->opio_input,
+				tv, GPF_SEEK_GET | GPF_SEEK_LAST);
+
+		case GPF_SEEK_END:
+get_seek_end_abs:
+			return handle->opio_input->timestamp(handle->opio_input,
+				tv, GPF_SEEK_GET | GPF_SEEK_END);
+		}	/* switch */
+
+		return GGI_ENOMATCH;
+
+	case GPF_SEEK_SET:
+		{
+		int rc;
+		struct timeval old_tv;
+
+		/* First inform the targets about the change
+		 */
+
+		handle->opio_input->timestamp(handle->opio_input,
 			&old_tv, GPF_SEEK_GET | GPF_SEEK_ABS);
 
-	rc = handle->opio_input->timestamp(handle->opio_input,
-					tv, whence);
-	if (rc != GGI_OK) return rc;
-
-	rc = handle->opio_output->timestamp(handle->opio_output,
-					tv, whence);
-	if (rc != GGI_OK) {
 		rc = handle->opio_input->timestamp(handle->opio_input,
-				old_tv, GPF_SEEK_SET | GPF_SEEK_ABS);
-		return rc;
-	}	/* if */
-#endif
+						tv, whence);
+		if (rc != GGI_OK) return rc;
 
-	return GGI_OK;
+
+		rc = handle->opio_output->timestamp(handle->opio_output,
+						tv, whence);
+		if (rc != GGI_OK) {
+			rc = handle->opio_input->timestamp(handle->opio_input,
+					&old_tv, GPF_SEEK_SET | GPF_SEEK_ABS);
+			return rc;
+		}	/* if */
+
+		/* Then do it
+		 */
+		switch (whence & GPF_SEEK_POSMASK) {
+		case GPF_SEEK_REL:
+			_gpf_ts_add(&LIBGPF_TS_CURRENT(handle),
+					&LIBGPF_TS_CURRENT(handle),
+					tv);
+			break;
+		case GPF_SEEK_ABS:
+			LIBGPF_TS_CURRENT(handle) = *tv;
+			break;
+
+		case GPF_SEEK_LAST:
+			return handle->opio_input->timestamp(handle->opio_input,
+				&LIBGPF_TS_CURRENT(handle),
+				GPF_SEEK_GET | GPF_SEEK_LAST);
+		case GPF_SEEK_END:
+			LIBGPF_TS_CURRENT(handle) = LIBGPF_TS_TOTAL(handle);
+			break;
+		}	/* switch */
+
+		return GGI_OK;
+		}
+
+	}	/* switch */
+
+	return GGI_ENOMATCH;
 }	/* gpfTimeStamp */
 
 
 
 
-ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
-				gpfIndicatorCallback cbI)
+int gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
 {
+	int rc = GGI_OK;
 	struct timeval newtv, diff;
 	struct gpf_pipeline_item_t *pipe_tmp;
-	size_t transfer_time;
-	int transfer_rate;
-	ssize_t transfer_size, bytes_transfered, sum_bytes_transfered;
+	struct timeval transfer_timestamps;
+	struct timeval tmp, sum;
 
 
 	GPFDPRINT_TRANSFER("gpfTransferNextStreamBlock(%p, %p) called\n",
@@ -287,57 +332,46 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
 	}	/* if */
 
 
+	LIB_ASSERT(LIBGPF_TS_ISSET(&LIBGPF_TS_TRANSFER(handle)));
+	transfer_timestamps = LIBGPF_TS_TRANSFER(handle);
+
+
+	/* get the time the application took */
 	ggCurTime(&newtv);
-	diff.tv_sec = newtv.tv_sec - handle->tv.tv_sec;
-	diff.tv_usec = newtv.tv_usec - handle->tv.tv_usec;
-	if (diff.tv_usec < 0) {
-		diff.tv_usec += 1000000;
-		diff.tv_sec--;
-	}	/* if */
+	_gpf_ts_sub(&diff, &newtv, &LIBGPF_TS_MARK(handle));
 
-	transfer_time = (diff.tv_sec * 1000000 + diff.tv_usec) / 1000;
-	if (transfer_time == 0) transfer_time = 1024;	/* CPU too fast? */
+	GPFDPRINT("The application spent %.03f seconds\n",
+		diff.tv_sec + (diff.tv_usec / 1000000.0F));
 
-	transfer_rate = (LIBGPF_RATE(handle) == 0) ? 1 : LIBGPF_RATE(handle);
 
-	switch (LIBGPF_FLAGS(handle) & GPF_RATE_MASK) {
-	case GPF_RATE_KBYTE:
-		transfer_rate *= (1024);
-		break;
+	/* The application took some time here, which very 
+	 * likely causes some transfer fluctuation.
+	 * So we speed up or slow down here a bit
+	 * to keep to compensate it as good as possible.
+	 */
+	_gpf_ts_add(&transfer_timestamps, &transfer_timestamps, &diff);
 
-	case GPF_RATE_MBYTE:
-		transfer_rate *= (1024 * 1024);
-		break;
+	memcpy(&LIBGPF_TS_MARK(handle), &newtv, sizeof(struct timeval));
 
-	case GPF_RATE_KBIT:
-		transfer_rate *= (1024 / 8);
-		break;
-
-	case GPF_RATE_MBIT:
-		transfer_rate *= (1024 * 1024 / 8);
-		break;
-	}	/* switch */
-
-	transfer_size = transfer_time * transfer_rate;
-	/* BTW: bytes_per_second = 1000 / transfer_time; */
-
-	memcpy(&handle->tv, &newtv, sizeof(struct timeval));
-
-	sum_bytes_transfered = 0;
-	GPFDPRINT_TRANSFER("try to transfer %u bytes\n", transfer_size);
-
-	do {
-#if 0		/* enable this to artificially slow down the transfer.
-		 * This makes it much easier to find/reproduce some bugs
-		 * occuring occasionally (and in particular during slow transfer)
-		 */
-		transfer_size = 1000;
+#if 0	/* enable this to artificially slow down the transfer.
+	 * This makes it much easier to find/reproduce some bugs
+	 * occuring occasionally (and in particular during slow transfer)
+	 */
+	transfer_timestamps.tv_sec = 0;
+	transfer_timestamps.tv_usec = 1000;
 #endif
+	GPFDPRINT("try to transfer %.03f timestamps\n",
+		transfer_timestamps.tv_sec
+		+ (transfer_timestamps.tv_usec / 1000000.0F));
+
+	LIBGPF_TS_CLEAR(&sum);
+	tmp = transfer_timestamps;
+	while (LIBGPF_TS_ISSET(&transfer_timestamps)) {
 
 		pipe_tmp = handle->pipe_index;
-		bytes_transfered = handle->pipe_index->transfernextstreamblock(
+		rc = handle->pipe_index->transfernextstreamblock(
 					handle, handle->pipe_index,
-					transfer_size);
+					&tmp);
 		handle->pipe_lasttransfer = pipe_tmp;
 
 		if (handle->pipe_index == NULL) {
@@ -347,38 +381,38 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
 			goto exit;
 		}	/* if */
 
-		if (bytes_transfered < 0) {
+		if (rc < 0) {
 			/* error occured */
 			fprintf(stderr, "unexpected conversion error: %i\n",
-				bytes_transfered);
+				rc);
 			fprintf(stderr, "transfer stopped\n");
 			gpfStopStream(handle);
 
 			handle->pipe_index = handle->pipeline->item_head;
-
 			goto exit;
 		}	/* if */
 
-		handle->pipeline->current_transfer += bytes_transfered;
+		_gpf_ts_add(&sum, &sum, &tmp);
+		_gpf_ts_sub(&transfer_timestamps,
+				&transfer_timestamps, &tmp);
 
 		/* status indicator */
 		if (cbI != NULL) {
-			cbI(handle->pipeline->current_transfer,
-				handle->pipeline->total_transfer);
+			cbI(&LIBGPF_TS_CURRENT(handle),
+				&LIBGPF_TS_TOTAL(handle));
 		}	/* if */
 
-		sum_bytes_transfered += bytes_transfered;
+		GPFDPRINT_TRANSFER("%.03f timestamps totally transferd here\n",
+			LIBGPF_TS_CURRENT(handle).tv_sec
+			+ (LIBGPF_TS_CURRENT(handle).tv_usec / 1000000.0F));
+	}	/* while */
 
-		GPFDPRINT_TRANSFER("%i bytes totally transfered until here\n",
-				handle->pipeline->current_transfer);
-		transfer_size -= bytes_transfered * bytes_transfered;
-	} while (transfer_size > 0);
-
+	ggCurTime(&LIBGPF_TS_MARK(handle));
 	GPFDPRINT_TRANSFER("gpfDoNextStreamDataBlock(): leave this function and let the app do something\n");
-#if 0
-	/* enable this to reproduce the artefacts more easily */
-	ggCurTime(&handle->tv);
-#endif
+
 exit:
-	return sum_bytes_transfered;
+	_gpf_ts_add(&LIBGPF_TS_CURRENT(handle),
+		&LIBGPF_TS_CURRENT(handle), &tmp);
+
+	return GGI_OK;
 }	/* gpfDoNextStreamDataBlock */

@@ -91,6 +91,25 @@ enum gpf_pipe_dataformats_t {
 /* convenient macros
  */
 
+/* timestamps */
+#define LIBGPF_TS_ISSET(ts)		((ts)->tv_sec || (ts)->tv_usec)
+#define LIBGPF_TS_CMP(ts1, ts2, cmp)	(((ts1)->tv_sec cmp (ts2)->tv_sec) ||	\
+					((ts1)->tv_sec == (ts2)->tv_sec &&	\
+					(ts1)->tv_usec cmp (ts2)->tv_usec))
+
+#define LIBGPF_TS_GTZ(ts)		(((ts)->tv_sec >= 0) && ((ts)->tv_usec >= 0))
+#define LIBGPF_TS_LTZ(ts)		(((ts)->tv_sec <= 0) && ((ts)->tv_usec <= 0))
+
+
+#define LIBGPF_TS_CLEAR(ts)		(ts)->tv_sec = (ts)->tv_usec = 0;
+
+
+#define LIBGPF_TS_TRANSFER(handle)	(handle)->pipeline->transfer_timestamps
+#define LIBGPF_TS_CURRENT(handle)	(handle)->pipeline->current_timestamp
+#define LIBGPF_TS_TOTAL(handle)		(handle)->pipeline->total_timestamps
+#define LIBGPF_TS_MARK(handle)		(handle)->pipeline->tv_mark
+
+
 
 #define GPF_MAXPARAM_LEN       512
 

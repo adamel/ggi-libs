@@ -33,7 +33,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-
+#include <sys/time.h>
 
 
 /* Startup/Shutdown:
@@ -128,7 +128,7 @@ int gpfIsOpened(gpf_handle_t handle, int type);
 enum gpf_seek_t {
 	GPF_SEEK_OPMASK		= 0x000F,
 	GPF_SEEK_SET		= 0x0001,
-	GPF_SEKK_GET		= 0x0002,
+	GPF_SEEK_GET		= 0x0002,
 
 	GPF_SEEK_POSMASK	= 0x00F0,
 	GPF_SEEK_REL		= 0x0010,
@@ -144,11 +144,6 @@ enum gpf_seek_t {
 int gpfTimeStamp(gpf_handle_t handle, struct timeval *tv, int whence);
 
 
-/* transfer rate
- */
-int gpfGetTransferRate(gpf_handle_t handle);
-
-
 /* properties. Changing properties have only an effect, when
  * data-transfer is stopped.
  */
@@ -158,27 +153,15 @@ int gpfSetProperties(gpf_handle_t handle, const struct gpf_properties_t *props);
 int gpfGetProperties(gpf_handle_t handle, struct gpf_properties_t *props);
 
 
-#if 0
-/* This function isn't implemented well yet and doesn't work therefore.
- * This function was intended used by libvideo to determine the sound format
- * of a video. But because libvideo's design isn't done, it is of no use yet.
- * Until libvideo's design is done, this function is disabled and should
- * never be used.
- */
 
-/* get the most important file data
- */
-int gpfGetFileInfo(gpf_handle_t handle, struct gpf_fileinfo_t **info);
-#endif
-
-
-typedef void (*gpfIndicatorCallback)(size_t current, size_t total);
+typedef void (*gpfIndicatorCallback)(struct timeval *current,
+					struct timeval *total);
 
 
 int gpfStartStream(gpf_handle_t handle);
 int gpfStopStream(gpf_handle_t handle);
 
-ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI);
+int gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI);
 
 int gpfIsStopped(gpf_handle_t handle);
 int gpfIsEOS(gpf_handle_t handle);
@@ -197,9 +180,6 @@ int gpfIsEOS(gpf_handle_t handle);
 enum gpf_flags gpfSetFlags(struct gpf_properties_t *props,
 			enum gpf_flags flags);
 enum gpf_flags gpfGetFlags(const struct gpf_properties_t *props);
-
-
-int gpfSetTransferRate(struct gpf_properties_t *props, int rate);
 
 
 

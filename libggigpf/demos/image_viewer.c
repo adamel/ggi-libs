@@ -80,7 +80,7 @@ static int do_demo(ggi_visual_t vis, const char *filename)
 	if (rc < 0) gpfPanic("Couldn't setup pipeline\n");
 
 	gpfClearProperties(&props);
-	gpfSetFlags(&props, GPF_FRAME_FIRST);
+	gpfSetFlags(&props, GPF_TIMESTAMP_FIRST);
 	gpfSetProperties(handle, &props);
 
 
@@ -132,6 +132,7 @@ int main(int argc, char **argv)
 	filename = argv[1];
 #else
 	filename = "file:./ggi_logo.ppm";
+//	filename = "file:./orti-099.ppm";
 #endif
 
 	printf("Load filename: %s\n", filename);

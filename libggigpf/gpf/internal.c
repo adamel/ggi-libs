@@ -83,8 +83,7 @@ static void *_gpf_init_opio(struct gpf_handle_opio_t *io)
 
 	io->open = (void *)_default_error;
 	io->close = (void *)_default_error;
-	io->setcurrframe = (void *)_default_error;
-	io->getcurrframe = (void *)_default_error;
+	io->timestamp = (void *)_default_error;
 	io->read = (void *)_default_error;
 	io->write = (void *)_default_error;
 

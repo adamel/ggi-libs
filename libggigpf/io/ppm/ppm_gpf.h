@@ -39,9 +39,7 @@
 GPFio_open			GPF_PPM_open;
 GPFio_close			GPF_PPM_close;
 
-GPFio_setcurrframe		GPF_PPM_setcurrframe;
-GPFio_getcurrframe		GPF_PPM_getcurrframe;
-GPFio_getnumframes		GPF_PPM_getnumframes;
+GPFio_timestamp			GPF_PPM_timestamp;
 
 GPFio_read			GPF_PPM_read;
 GPFio_write			GPF_PPM_write;
@@ -80,7 +78,7 @@ enum ppm_opmode_t {
 
 enum ppm_format_t {
 	PPM_FORMAT_P3 =	1,
-	PPM_FORMAT_P6 = 4, 
+	PPM_FORMAT_P6 = 4,
 };
 
 
@@ -108,10 +106,15 @@ struct ppmgpf_priv {
 
 	struct gpf_pixelformat_t pf;
 
+#if 0
 	int read_xoffset, read_yoffset;
 	int write_xoffset, write_yoffset;
+#endif
+	size_t readbytes;
+	size_t writebytes;
 
 	int max_frames;
+	int cur_frame;
 
 	PPM_is_frame_finished	*is_frame_finished;
 	PPM_conv		*func_conv;

@@ -47,4 +47,21 @@ int _gpf_realloc_writebuf(struct gpf_pipeline_item_t *pipe, size_t siz);
 int _gpf_free_writebuf(struct gpf_pipeline_item_t *pipe);
 
 
+/* timestamp helpers
+ */
+
+/* calculates transfersize from frame_size and interframe_delay */
+size_t _gpf_gettransfersize(size_t frame_size,
+			struct timeval *interframe_delay);
+/* makes sure, that ->tv_sec and ->tv_usec are always valid */
+int _gpf_ts_inrange(struct timeval *ts);
+
+/* adds ts1 and ts2 and returns the result */
+int _gpf_ts_add(struct timeval *result, const struct timeval *ts1,
+		const struct timeval *ts2);
+
+/* subtracts t2 from ts1 and returns the result */
+int _gpf_ts_sub(struct timeval *result, const struct timeval *ts1,
+		const struct timeval *ts2);
+
 #endif	/* _GPF_INTERNAL_HELPERS_H */

@@ -33,6 +33,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/time.h>
 
 
 #define GPF_AUTO		GGI_AUTO
@@ -42,18 +43,20 @@ enum gpf_flags {
 	GPF_RESPONSE_MASK	= 0xFFFFFFFF,
 
 
-	GPF_FRAME_MASK		= 0x0000000F,
+	GPF_TIMESTAMP_MASK	= 0x0000000F,
 
-	/* start/continue playing starting with current frame
-	 * (default)
+	/* start/continue playing starting with current
+	 * timestamp (default)
 	 */
-	GPF_FRAME_CONTINUE	= 0x00000001,
+	GPF_TIMESTAMP_CONTINUE	= 0x00000001,
 
-	/* start/continue playing starting with first frame */
-	GPF_FRAME_FIRST		= 0x00000002,
+	/* start/continue playing starting with first
+	 * timestamp
+	 */
+	GPF_TIMESTAMP_FIRST	= 0x00000002,
 
 	/* may skip frames, if necessary */
-	GPF_FRAME_MAYSKIP	= 0x00000004,
+	GPF_TIMESTAMP_MAYSKIP	= 0x00000004,
 
 
 
@@ -75,27 +78,9 @@ enum gpf_flags {
 
 
 
-	GPF_RATE_MASK		= 0x00000F00,
-
-	/* need an exactly constant rate */
-	GPF_RATE_FIXED		= 0x00000100,
-
-	/* transfer rate given in KByte/s
-	 * (default)
+	/* transferrate is given in how many
+	 * timestamps per second to play
 	 */
-	GPF_RATE_KBYTE		= 0x00000200,
-
-	/* transfer rate given in MByte/s
-	 */
-	GPF_RATE_MBYTE		= 0x00000400,
-
-	/* transfer rate given in KBit/s
-	 */
-	GPF_RATE_KBIT		= 0x00000600,
-
-	/* transfer rate given in MBit/s
-	 */
-	GPF_RATE_MBIT		= 0x00000800,
 };
 
 
@@ -103,7 +88,14 @@ enum gpf_flags {
 struct gpf_properties_t {
 	uint32 flags;
 
-	int transfer_rate;
+	/* how many timestamps to play per
+	 * second. Lower value means slower
+	 * playing and higher value means
+	 * faster playing.
+	 * Negative value means playing
+	 * backward (fails if not supported).
+	 */
+	struct timeval timestamp_inc;
 
 	/* ratio of speed/memory usage
 	 * of the pipeline.
@@ -215,23 +207,6 @@ struct gpf_pixelformat_t {
 		struct gpf_yiq_format_t yiq;
 		struct gpf_ycbcr_format_t ycbcr;
 	} type;
-};
-
-
-struct gpf_fileinfo_t {
-	int width,height;
-	int frames;
-	int palette_size;	/* -1 means no palette */
-
-	/* We can probably borrow from DirectBuffer here */
-	struct gpf_pixelformat_t pixelformat;
-
-	/* An image might have additional data (i.e. videos has sound-data).
-	 * As the user knows, which (picture/video)-data-format they 
-	 * transfer, they know also how to interpret the void *data.
-	 */
-	void *data;
-	size_t datasize;
 };
 
 

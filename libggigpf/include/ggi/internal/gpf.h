@@ -75,6 +75,7 @@ typedef ssize_t (GPFproto_write)(struct gpf_handle_opio_t *opio,
 
 typedef off_t (GPFproto_lseek)(struct gpf_handle_opio_t *opio,
 			off_t offset, int whence);
+typedef int (GPFproto_lseek_available)(struct gpf_handle_opio_t *opio);
 typedef int (GPFproto_flush)(struct gpf_handle_opio_t *opio);
 typedef int (GPFproto_eos)(struct gpf_handle_opio_t *opio);
 
@@ -89,14 +90,15 @@ struct gpf_handle_opproto_t {
 	int is_eos;
 	enum gpf_protocol_type ptype;
 
-	GPFproto_open		*open;
-	GPFproto_close		*close;
-	GPFproto_read		*read;
-	GPFproto_write		*write;
+	GPFproto_open			*open;
+	GPFproto_close			*close;
+	GPFproto_read			*read;
+	GPFproto_write			*write;
 
-	GPFproto_lseek		*lseek;
-	GPFproto_flush		*flush;
-	GPFproto_eos		*eos;
+	GPFproto_lseek			*lseek;
+	GPFproto_lseek_available	*lseek_available;
+	GPFproto_flush			*flush;
+	GPFproto_eos			*eos;
 
 	void *protopriv;
 };
@@ -104,9 +106,9 @@ struct gpf_handle_opproto_t {
 
 
 /* communication with the conversion module */
-typedef ssize_t (GPFpipe_TransferNextStreamBlock)(gpf_handle_t handle,
+typedef int (GPFpipe_TransferNextStreamBlock)(gpf_handle_t handle,
 					struct gpf_pipeline_item_t *pipe,
-					size_t transfer_size);
+					struct timeval *transfered_timestamps);
 
 
 typedef int (GPFpipe_getinfolist)(struct gpf_pipeline_item_t *pipe);
@@ -208,9 +210,20 @@ struct gpf_pipeline_t {
 	GPFpipe_read		*read;
 	GPFpipe_write		*write;
 
+	/* how much to timestamps to transfer */
+	struct timeval transfer_timestamps;
+
 	/* tranfer state */
-	size_t current_transfer;
-	size_t total_transfer;
+	struct timeval current_timestamp;
+
+	/* only to be filled out by the input target */
+	struct timeval total_timestamps;
+
+	/* helper variable to determine how long the application
+	 * break the transfer. This is used to eventually skip
+	 * some timestamps then.
+	 */
+	struct timeval tv_mark;
 };
 
 
@@ -220,12 +233,8 @@ struct gpf_pipeline_t {
 typedef int (GPFio_open)(struct gpf_handle_opio_t *opio);
 typedef int (GPFio_close)(struct gpf_handle_opio_t *opio);
 
-typedef int (GPFio_setcurrframe)(struct gpf_handle_opio_t *opio,
-				int num_frame);
-typedef int (GPFio_getcurrframe)(struct gpf_handle_opio_t *opio,
-				int *num_frame);
-typedef int (GPFio_getnumframes)(struct gpf_handle_opio_t *opio,
-				int *num_frames);
+typedef int (GPFio_timestamp)(struct gpf_handle_opio_t *opio,
+				struct timeval *tv, int whence);
 
 typedef ssize_t (GPFio_read)(struct gpf_handle_opio_t *opio,
 			void *buf, size_t size);
@@ -258,16 +267,20 @@ struct gpf_handle_opio_t {
 	int type;
 
 	/* current frame-number */
-	int cur_frame;
+	int cur_frame;		/* needed for (interpolated) frames
+				 * with timestamps
+				 */
+
+	/* timestamps */
+	struct timeval cur_ts;	/* current timestamp */
+	struct timeval last_ts;	/* last available timestamp - input only */
 
 	/* open/close are called _after_ parsing is done
 	 */
 	GPFio_open			*open;
 	GPFio_close			*close;
 
-	GPFio_setcurrframe		*setcurrframe;
-	GPFio_getcurrframe		*getcurrframe;
-	GPFio_getnumframes		*getnumframes;
+	GPFio_timestamp			*timestamp;
 
 	GPFio_read			*read;
 	GPFio_write			*write;
@@ -291,12 +304,8 @@ struct gpf_handle {
 
 	struct gpf_properties_t props;
 
-
-	struct gpf_fileinfo_t fileinfo;
-
 	/* true, when started, false, when stopped */
 	int started;
-	struct timeval tv;
 
 	struct gpf_handle_opio_t *opio_input;
 	struct gpf_handle_opio_t *opio_output;

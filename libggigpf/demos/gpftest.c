@@ -74,7 +74,7 @@ static int do_demo(ggi_visual_t vis)
 	ggiFlush(vismem);
 
 	gpfClearProperties(&props);
-	gpfSetFlags(&props, GPF_FRAME_FIRST);
+	gpfSetFlags(&props, GPF_TIMESTAMP_FIRST);
 	gpfSetProperties(handle, &props);
 
 	printf("start data-transfer\n");

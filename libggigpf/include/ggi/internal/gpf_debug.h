@@ -64,6 +64,8 @@ __END_DECLS
 
 #define DEBUG_INFO      __FILE__,__PRETTY_FUNCTION__,__LINE__
 
+#define FIXME(args...)	ggDPrintf(_gpfDebugSync, "fixme: LIBGPF", args);
+
 #ifdef DEBUG
 #define LIB_ASSERT(x)   \
         if (!(x))       \

@@ -39,9 +39,7 @@
 GPFio_open			GPF_LIBGGI_open;
 GPFio_close			GPF_LIBGGI_close;
 
-GPFio_setcurrframe		GPF_LIBGGI_setcurrframe;
-GPFio_getcurrframe		GPF_LIBGGI_getcurrframe;
-GPFio_getnumframes		GPF_LIBGGI_getnumframes;
+GPFio_timestamp			GPF_LIBGGI_timestamp;
 
 GPFio_read			GPF_LIBGGI_read;
 GPFio_write			GPF_LIBGGI_write;

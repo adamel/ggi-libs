@@ -28,11 +28,13 @@
 #include "ppm_gpf.h"
 
 
-ssize_t GPF_PPM_transfernextstreamblock_input(gpf_handle_t handle,
+int GPF_PPM_transfernextstreamblock_input(gpf_handle_t handle,
 					struct gpf_pipeline_item_t *pipe,
-					size_t transfer_size)
+					struct timeval *transfered_timestamps)
 {
 	ssize_t rc;
+	size_t transfer_size;
+	size_t frame_size;
 	struct gpf_pipeline_t *pipeline = NULL;
 	struct gpf_handle_opio_t *opio = NULL;
 	struct ppmgpf_priv *priv = NULL;
@@ -52,12 +54,29 @@ ssize_t GPF_PPM_transfernextstreamblock_input(gpf_handle_t handle,
 	LIB_ASSERT(PIPE_WRITEBUF(pipe) != NULL);
 	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipe) > 0);
 
-	LIMIT_TRANSFERSIZE;
+
+	FIXME("%s:%s:%i: Limit timestamp to SEEK_END, if it exceeds\n",
+		DEBUG_INFO);
+
+	/* It is known that 1 frame == 1 second
+	 * and never transfer more than one frame at once
+	 * because you would overwrite the previous one before
+	 * it has a chance to complete its transfer.
+	 */
+	if (transfered_timestamps->tv_sec > 1.0) {
+		transfered_timestamps->tv_sec = 1.0;
+		transfered_timestamps->tv_usec = 0.0;
+	}	/* if */
 
 	LIB_ASSERT(pipe->buf_conv == NULL);
 	LIB_ASSERT(pipe->buf_conv_size == 0);
 	pipe->buf_conv = PIPE_READBUF(pipe);
 	pipe->buf_conv_size = PIPE_READBUFSIZE(pipe);
+
+	/* convert timeval to bytes to transfer */
+	frame_size = priv->width * priv->height * priv->bypp;
+	transfer_size = _gpf_gettransfersize(frame_size, transfered_timestamps);
+	LIMIT_TRANSFERSIZE;
 
 	/* opio->read performs conversion if needed */
 	GPFDPRINT_TRANSFER("io-ppm (input): try to read %i bytes, %i bytes are cached\n",
@@ -115,12 +134,14 @@ exit:
 
 
 
-ssize_t GPF_PPM_transfernextstreamblock_output(gpf_handle_t handle,
+int GPF_PPM_transfernextstreamblock_output(gpf_handle_t handle,
 					struct gpf_pipeline_item_t *pipe,
-					size_t transfer_size)
+					struct timeval *transfered_timestamps)
 {
 	ssize_t rc;
 	size_t tmp_size;
+	size_t transfer_size;
+	size_t frame_size;
 	struct gpf_handle_opio_t *opio = NULL;
 	struct gpf_pipeline_t *pipeline = NULL;
 	struct ppmgpf_priv *priv = NULL;
@@ -142,6 +163,10 @@ ssize_t GPF_PPM_transfernextstreamblock_output(gpf_handle_t handle,
 	opio->pipe->width = pipe->prev->width;
 	opio->pipe->height = pipe->prev->height;
 
+	/* convert timeval to bytes to transfer */
+	frame_size = priv->width * priv->height * priv->bypp;
+	transfer_size = _gpf_gettransfersize(frame_size, transfered_timestamps);
+
 	GET_TARGET_TRANSFERSIZE;
 	LIMIT_TRANSFERSIZE;
 	REALLOC_BUFCONVSIZE(transfer_size);
@@ -150,6 +175,10 @@ ssize_t GPF_PPM_transfernextstreamblock_output(gpf_handle_t handle,
 			transfer_size, PIPE_READCACHESIZE(pipe));
 	GPFDPRINT_TRANSFER("io-ppm (output): %i bytes in read buffer (minus cached bytes)\n",
 			PIPE_WRITEBUFPOS(pipe->prev));
+
+	FIXME("%s:%s:%i: When interframe delay not exceeded,"
+		" then give control back to application here\n",
+		DEBUG_INFO);
 
 	tmp_size = transfer_size;
 	PIPE_READBUFPOS(pipe) = 0;

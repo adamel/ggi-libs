@@ -61,7 +61,20 @@ int GPF_LIBGGI_close(struct gpf_handle_opio_t *opio)
 
 
 
+int GPF_LIBGGI_timestamp(struct gpf_handle_opio_t *opio,
+			struct timeval *tv, int whence)
+{
+	struct libggigpf_priv *priv;
 
+	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	priv = LIBGGI_PRIV(opio);
+
+	FIXME("%s:%s:%i: stub\n");
+
+	return GGI_ENOMATCH;
+}	/* GPF_LIBGGI_timestamp */
+
+#if 0
 int GPF_LIBGGI_setcurrframe(struct gpf_handle_opio_t *opio,
 				int num_frame)
 {
@@ -128,7 +141,7 @@ int GPF_LIBGGI_getnumframes(struct gpf_handle_opio_t *opio,
 
 	return priv->mode.frames;
 }	/* GPF_LIBGGI_getnumframes */
-
+#endif
 
 
 
