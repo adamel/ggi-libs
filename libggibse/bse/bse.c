@@ -1,4 +1,4 @@
-/* $Id: bse.c,v 1.7 2003/04/26 14:05:52 cegger Exp $
+/* $Id: bse.c,v 1.8 2003/05/05 14:17:51 cegger Exp $
 ******************************************************************************
 
    Bse extension stubs.
@@ -263,7 +263,7 @@ int ggiBseIsSpriteEmulated(ggiBse_t bse)
 
 /* Hiding and showing
  */
-int ggiBseHideAboveCollide(ggiBse_t bse,int x,int y) 
+static int ggiBseHideAboveCollide(ggiBse_t bse,int x,int y) 
 {
 	ggiBse_t curr;
 
@@ -286,7 +286,7 @@ int ggiBseHideAboveCollide(ggiBse_t bse,int x,int y)
 }	/* ggiBseHideAboveCollide */
 
 
-int ggiBseShowAboveCollide(ggiBse_t bse,int x,int y) 
+static int ggiBseShowAboveCollide(ggiBse_t bse,int x,int y) 
 {
 	ggiBse_t curr;
 
