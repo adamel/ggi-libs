@@ -1,3 +1,29 @@
+/* $Id$
+******************************************************************************
+
+   LibGIC - Features
+
+   Copyright (C) 1999 Andreas Beck	[becka@ggi-project.org]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
 
 #include <ggi/gic.h>
 #include <ggi/internal/gic_debug.h>
@@ -20,14 +46,27 @@ void		gicFeatureFree		  (gic_feature *feature)
 	free(feature);
 }
 
-int		gicFeatureAttachRecognizer(gic_feature *feature, gic_recognizer *reclist)
+int gicFeatureAttachRecognizer(gic_feature *feature, gic_recognizer *reclist)
 {
-	reclist->next=feature->recognizers;
-	feature->recognizers=reclist;
+	gic_recognizer *listitem;
+
+	reclist->next = NULL;
+
+	if (feature->recognizers == NULL) {
+		feature->recognizers = reclist;
+		return 0;
+	}
+
+	for (listitem = feature->recognizers;
+	     listitem->next;
+	     listitem = listitem->next) {
+	}
+
+	listitem->next = reclist;
 	return 0;
 }
 
-int		gicFeatureAttachRecognizerDriver(gic_feature *feature, gic_recognizerdriver *driver,void *privdata)
+int gicFeatureAttachRecognizerDriver(gic_feature *feature, gic_recognizerdriver *driver,void *privdata)
 {
 	gic_recognizer *listitem;
 
@@ -72,7 +111,7 @@ int gicFeatureDetachRecognizer(gic_feature *feature, gic_recognizer *rec)
 	return -1;
 }
 
-gic_recognizer	*gicFeatureLookupRecognizer(gic_feature *feature, int number)
+gic_recognizer *gicFeatureGetRecognizer(gic_feature *feature, int number)
 {
 	gic_recognizer *listitem;
 
@@ -85,7 +124,20 @@ gic_recognizer	*gicFeatureLookupRecognizer(gic_feature *feature, int number)
 	return NULL;
 }
 
-int		gicFeatureFindConflict	  (gic_feature *feature, gic_recognizer *rec,gic_recognizer **start_and_return)
+int gicFeatureNumRecognizers(gic_feature *feature)
+{
+	int count=0;
+	gic_recognizer *listitem;
+
+	for (listitem = feature->recognizers;
+	     listitem != NULL;
+	     listitem = listitem->next) {
+		count++;
+	}
+	return count;
+}
+
+int gicFeatureFindConflict(gic_feature *feature, gic_recognizer *rec,gic_recognizer **start_and_return)
 {
 	gic_recognizer *listitem;
 	int rc;
