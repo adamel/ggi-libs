@@ -54,7 +54,7 @@ static char *sublibname[GPF_SUBLIB_MAXNUM] = {
 };
 
 
-static int _gpfCheckPipe(gpf_handle_t handle, char **pipe_modul,
+static int _gpfCheckPipe(gpf_handle_t handle, char *pipe_modul,
 			int *input_colorflags, int *output_colorflags)
 {
 	int rc;
@@ -63,7 +63,6 @@ static int _gpfCheckPipe(gpf_handle_t handle, char **pipe_modul,
 
 
 	LIB_ASSERT(pipe_modul != NULL);
-	LIB_ASSERT(pipe_modul[0] == NULL);
 
 	GPFDPRINT_CORE("%s:%s:%i: called\n", DEBUG_INFO);
 
@@ -87,19 +86,6 @@ static int _gpfCheckPipe(gpf_handle_t handle, char **pipe_modul,
 					input_colorflags[0],
 					output_colorflags[0]);
 	LIB_ASSERT(rc == GGI_OK);
-
-
-	fprintf(stderr, "%s:%s:%i: flags (0x%X, 0x%X)\n",
-			DEBUG_INFO,
-			input_colorflags[0], output_colorflags[0]);
-
-
-	pipe_modul[0] = calloc(1, SUBLIB_NAMELENGTH);
-	if (!pipe_modul[0]) {
-		rc = GGI_ENOMEM;
-		goto err0;
-	}	/* if */
-
 
 
 	if ((input_colorflags[0] & GPF_PIPE_DF_RGBA_MASK)
@@ -127,14 +113,11 @@ static int _gpfCheckPipe(gpf_handle_t handle, char **pipe_modul,
 
 
 	/* add "pipe-" prefix to string */
-	sprintf(pipe_modul[0], "pipe-%s2%s", sublibname[input_sublib], sublibname[output_sublib]);
+	sprintf(pipe_modul, "pipe-%s2%s", sublibname[input_sublib], sublibname[output_sublib]);
 
-	fprintf(stderr, "%s:%s:%i: pipe_modul: %s\n", DEBUG_INFO, pipe_modul[0]);
+	fprintf(stderr, "%s:%s:%i: pipe_modul: %s\n", DEBUG_INFO, pipe_modul);
 
 	return GGI_OK;
-
-err0:
-	return rc;
 }	/* _gpfCheckPipe */
 
 
@@ -446,7 +429,7 @@ va_list _gpfArgs2valist(void *dummy, ...)
 int _gpfOpenPipe(gpf_handle_t hnd)
 {
 	struct gpf_handle_pipe_t *pipe = NULL;
-	char *pipe_modul = NULL;
+	char pipe_modul[SUBLIB_NAMELENGTH];
 	int input_flags, output_flags;
 	va_list dl_args;
 
@@ -468,15 +451,17 @@ int _gpfOpenPipe(gpf_handle_t hnd)
 
 	rc = _gpfGetBufAddr(hnd);
 	if (rc != GGI_OK) {
-		goto err0;
+		goto err1;
 	}	/* if */
 
 	input_flags = output_flags = GPF_PIPE_DF_NOTHING;
 
-	do {
-		rc = _gpfCheckPipe(hnd, &pipe_modul,
+	for (;;) {
+		rc = _gpfCheckPipe(hnd, pipe_modul,
 				 &input_flags, &output_flags);
 		if (rc != GGI_OK) {
+			fprintf(stderr, "%s:%s:%i: fail (err1)!\n",
+				DEBUG_INFO);
 			goto err1;
 		}	/* if */
 
@@ -484,21 +469,24 @@ int _gpfOpenPipe(gpf_handle_t hnd)
 
 		rc = _gpfOpenDL(hnd, NULL, pipe_modul,
 				"-input: %X -output: %X",
-				 dl_args, GPF_DLTYPE_PIPE);
+				dl_args, GPF_DLTYPE_PIPE);
 		va_end(dl_args);
 
 		if (rc == GGI_OK) {
-			fprintf(stderr, "%s:%s:%i: \n",
+			fprintf(stderr, "%s:%s:%i: success!\n",
 				DEBUG_INFO);
 			break;
 		}	/* if */
 
+
 		if ((input_flags & GPF_PIPE_DF_NOMOREALTERNATIVES)
-		 && (output_flags & GPF_PIPE_DF_NOMOREALTERNATIVES))
+		  && (output_flags & GPF_PIPE_DF_NOMOREALTERNATIVES))
 		{
+			fprintf(stderr, "%s:%s:%i: fail (err2)!\n",
+				DEBUG_INFO);
 			goto err2;
 		}	/* if */
-	
+
 		if (!(input_flags & GPF_PIPE_DF_NOMOREALTERNATIVES)) {
 			input_flags |= GPF_PIPE_DF_GIVEMEINFORMATION;
 		}	/* if */
@@ -506,9 +494,10 @@ int _gpfOpenPipe(gpf_handle_t hnd)
 		if (!(output_flags & GPF_PIPE_DF_NOMOREALTERNATIVES)) {
 			output_flags |= GPF_PIPE_DF_GIVEMEINFORMATION;
 		}	/* if */
-	} while (0);
+	}	/* for */
 
 	LIB_ASSERT(hnd->pipe != NULL);
+	LIB_ASSERT(rc == GGI_OK);
 	return GGI_OK;
 
 err2:

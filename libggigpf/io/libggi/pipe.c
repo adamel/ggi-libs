@@ -98,7 +98,7 @@ int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 	priv = LIBGGI_PRIV(opio);
 
 
-	if (colorflags[0] & GPF_PIPE_DF_GIVEMEINFORMATION) {
+	if (!(colorflags[0] & GPF_PIPE_DF_GIVEMEINFORMATION)) {
 		return GGI_OK;
 	}	/* if */
 
@@ -109,6 +109,7 @@ int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 		priv->colorflags = colorflags[0];
 		priv->colorquery_count++;
 		break;
+
 	default:
 		colorflags[0] = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGBA_FFFF | GPF_PIPE_DF_GGIVIS
 			| GPF_PIPE_DF_NOMOREALTERNATIVES;

@@ -97,7 +97,7 @@ int GPF_PPM_pipe_colorquery(gpf_handle_t handle,
 	priv = PPM_PRIV(opio);
 
 
-	if (colorflags[0] & GPF_PIPE_DF_GIVEMEINFORMATION) {
+	if (!(colorflags[0] & GPF_PIPE_DF_GIVEMEINFORMATION)) {
 		return GGI_OK;
 	}	/* if */
 
