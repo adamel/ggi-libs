@@ -1041,10 +1041,47 @@ How gpfOpen() works
 This function has actually nothing to do with the transfer itself, but
 nonetheless, it is the most complex one. It opens the two targets, the
 protocols and it sets up the <link to "The pipeline management
-section">pipeline</link>. Then the pipeline is prepared to perform the
-transfer. gpfOpen() fails, when opening any sublib fails or when no
-pipeline could be find.
+section">pipeline</link> to make the transfer possible. gpfOpen() fails,
+when opening any sublib fails or when no pipeline is found.
 
+gpfOpen() is part of LibGPF's base lib. Its files are in the libgpf/gpf
+subdirectory. You can find it in the init.c file. You will be surprised
+how easy this function is realized.
+
+First it calls vgpfOpenInput(), which opens the input target and its
+protocol. Then it calls vgpfOpenOutput(), which does the smae for the
+output side. Once, both input and output targets are opened successfully,
+the pipeline will be set up by the last called one.
+
+vgpfOpenInput() creates a handle, if handle was a NULL pointer. That is
+usually the case. If the target was already opened before, then it fails
+to avoid to reopen the input target, which would cause problems. Then it
+opens the target and its protocol using _gpfOpenTarget(). When
+_gpfOpenTarget() fails, then vgpfOpenInput() fails as well. If the output
+target is already opened, then _gpfPipelineSetup() is called. What happens
+in there, is explained in the section below. Then it makes sure, that it
+will be threadsafe and returns.
+
+vgpfOpenOutput() works analogous to vgpfOpenInput(), so I don't go in
+further.
+
+In the internal.c file _gpfOpenTarget() is implemented as well as the
+following functions. At first, _gpfOpenTarget() allocates enough memory
+for the target handler. Then a pipeline element is created, which holds
+some administration information for the target handler. This is necessary
+to not overwrite/destroy these information, when pipelines gets
+created/destroyed in the pipeline management and to simplify the pipeline
+cloning process - but that only on the side. More about that comes <link
+to "The pipeline management section">later</link>. Then
+_gpfParseProtocol() filters out all information needed to open the
+protocol with the right parameters. _gpfOpenDL() finally opens the target.
+Then _gpfOpenProtocol() loads the protocol and _gpfOpenTarget() returns.
+
+_gpfOpenProtocol() works very similar to the _gpfOpenTarget() function. At
+first it allocates enough memory for the protocol handler. Then it creates
+one pipeline element to hold the administration information. The reason is
+the same as for _gpfOpenTarget(). Finally, _gpfOpenDL() opens the protocol
+and _gpfOpenProtocol() exits.
 
 
 
@@ -1076,8 +1113,8 @@ _gpfPipelineFindOptimal() searches for as many pipelines as possible at
 first. It uses the _gpfPipelineFind() function for this. The found
 pipelines are formed in a line using a dynamic one way linked list. Then
 it selects the pipeline using _gpfPipelineSelect(), that fits best to the
-<link to "gpfSetProperties() in the API section">users wishes</link>.
-Then it destroys all other pipelines and returns the selected one.
+<link to "gpfSetProperties() in the API section">users wishes</link>. Then
+it destroys all other pipelines and returns the selected one.
 
 _gpfPipelineFind()'s job is to find one (more) pipeline, which surely
 brings the result the user wanna have _without_ taking care, whether the
