@@ -240,7 +240,7 @@ int GPF_RAW_setup_input(gpf_handle_t handle,
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
 	priv = RAW_PRIV(hnd_pipeline->opio_input);
 
