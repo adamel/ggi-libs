@@ -78,15 +78,10 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(
 		transfered_timestamps->tv_usec = 0.0;
 	}	/* if */
 
-	LIB_ASSERT(pipe->buf_conv == NULL);
-	LIB_ASSERT(pipe->buf_conv_size == 0);
-	pipe->buf_conv = PIPE_READBUF(pipe);
-	pipe->buf_conv_size = PIPE_READBUFSIZE(pipe);
-
-	/* convert timeval to bytes to transfer */
-	frame_size = priv->mode.virt.x * priv->mode.virt.y * GT_ByPP(priv->mode.graphtype);
-	transfer_size = _gpf_gettransfersize(frame_size, transfered_timestamps);
-	LIMIT_TRANSFERSIZE;
+	frame_size = priv->mode.virt.x * priv->mode.virt.y
+			* GT_ByPP(priv->mode.graphtype);
+	transfer_size = gpfProduceData(hnd_pipeline, pipe, frame_size,
+				transfered_timestamps, GPF_PIPE_INPUT);
 
 	rc = opio->read(opio, (PIPE_READBUF(pipe) + PIPE_READCACHESIZE(pipe)),
 			transfer_size - PIPE_READCACHESIZE(pipe));
@@ -113,16 +108,7 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(
 		goto exit;
 	}	/* if */
 
-	pipe->writebytes = rc;
-	GPFDPRINT_TRANSFER("io-libggi (input): %i bytes finally written, %i bytes to cache\n",
-			pipe->writebytes, pipe->readbytes - pipe->writebytes);
-
-	if (pipe->readbytes > pipe->writebytes) {
-		PIPE_READCACHEDATA(pipe, pipe->readbytes - pipe->writebytes);
-	}	/* if */
-	PIPE_READBUFPOS(pipe) = 0;
-
-	hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->next;
+	gpfConsumeData(hnd_pipeline, pipe, rc, GPF_PIPE_INPUT);
 
 exit:
 	pipe->buf_conv = NULL;
@@ -203,6 +189,15 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(
 
 	tmp_size = transfer_size;
 	PIPE_READBUFPOS(pipe) = 0;
+
+#if 0
+	frame_size = priv->mode.virt.x * priv->mode.virt.y
+			* GT_ByPP(priv->mode.graphtype);
+	transfer_size = gpfProduceData(hnd_pipeline, pipe, frame_size,
+				transfered_timestamps, GPF_PIPE_OUTPUT);
+	tmp_size = transfer_size;
+#endif
+
 	while (tmp_size > 0) {
 		rc = pipeline->read(pipe, tmp_size, transfer_size);
 		if (rc < 0) {
@@ -229,28 +224,7 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(
 		tmp_size -= rc;
 	}	/* while */
 
-	rc = pipe->writebytes;
-
-	GPFDPRINT_TRANSFER("io-libggi (output): %i bytes transfered, %i bytes must be cached\n",
-			pipe->writebytes, PIPE_WRITEBUFPOS(pipe->prev) - pipe->writebytes);
-
-	if (PIPE_WRITEBUFPOS(pipe->prev) < pipe->writebytes) {
-		PIPE_READCACHEDATA(pipe, pipe->writebytes -
-				PIPE_WRITEBUFPOS(pipe->prev) +
-				PIPE_READCACHESIZE(pipe));
-	} else {
-		PIPE_READCACHEDATA(pipe,
-				PIPE_WRITEBUFPOS(pipe->prev) -
-				pipe->writebytes);
-	}	/* if */
-
-	if (PIPE_WRITEBUFPOS(pipe->prev) <= pipe->writebytes) {
-		hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->prev;
-		pipe->readbytes = pipe->writebytes = 0;
-	}	/* if */
-
-	GPFDPRINT_TRANSFER("io-libggi (output): %i bytes cached\n",
-		PIPE_READCACHESIZE(pipe));
+	rc = gpfConsumeData(hnd_pipeline, pipe, -1, GPF_PIPE_OUTPUT);
 
 	return rc;
 }	/* GPF_LIBGGI_transfernextstreamblock_output */
