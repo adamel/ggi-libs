@@ -1,0 +1,5 @@
+=======================
+LibGIIGIC Documentation
+=======================
+
+.. include:: libgiigic-functions.txt

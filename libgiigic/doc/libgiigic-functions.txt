@@ -1,0 +1,142 @@
+LibGIIGIC Functions
+===================
+
+
+
+Initialize and uninitialize LibGIIGIC
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 gicInit giiExit
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gic.h>
+
+  int gicInit(void);
+
+  int gicExit(void);
+
+
+Description
+-----------
+
+`gicInit` initializes the library. This function must be called before
+using other LibGIIGIC functions; otherwise the results will be undefined.
+
+
+`gicExit` uninitializes the library (after being initialized by
+`gicInit`) and automatically cleans up if necessary.  This should be
+called after an application finished using the library.  If any GIC
+functions are called after the library has been uninitialized, the
+results will be undefined.
+
+
+`gicInit` allows multiple invocations.  A reference count is
+maintained, and to completely uninitialize the library, `gicExit` must
+be called as many times as `gicInit` has been called beforehand.
+
+
+Return value
+------------
+
+`gicInit` returns `0` for OK, otherwise an error code.
+
+
+`gicExit` returns:
+
+`0`
+    after successfully cleaning up,
+
+`>0`
+    the number of 'open' `gicInit` calls, if there has been more than
+    one call to `gicInit`.  As `gicInit` and `gicExit` must be used in
+    properly nested pairs, e.g. the first `gicExit` after two
+    `gicInit`s will return `1`.
+
+`<0`
+    error, especially if more `ggiExit` calls have been done than
+    `gicInit` calls.
+
+
+Examples
+--------
+
+Initialize and uninitialize LibGIIGIC::
+
+  if (gicInit() < 0) {
+      fprintf(stderr, "Cannot initialize LibGIIGIC!\n");
+      exit(1);
+  }
+
+  /* Do some LibGIIGIC stuff */
+
+  gicExit();
+
+
+
+See Also
+--------
+
+:man:`gicOpen(3)`
+
+
+
+Open and close a recogzizer
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 gicOpen gicClose
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gic.h>
+
+  gic_handle_t gicOpen(const char *recognizers,...);
+  int gicClose(gic_handle_t hand);
+
+
+Description
+-----------
+
+`gicOpen` opens a recognizer. This function is given the name of an
+recognizer driver to load. If only `NULL` is specified, the default
+recognizer target is opened.
+
+
+The optional arguments are a `NULL`-terminated list of pointers, which
+are used to give additional information to the targets.  Currently
+only the first pointer is specified: `void *` :p:`argptr`, a pointer
+to a library-specific struct. It is used to pass parameters that are
+not easily transferable in textual form.
+
+
+Parameters which can be represented in text format are usually
+transfered in the :p:`input` parameter, in the format:
+``library_name:arguments``
+
+
+`gicClose` releases and destroys an open recognizer and its associated
+internal control structures. This will put back input streams to their
+default modes, etc.
+
+
+Return value
+------------
+
+`gicOpen` returns the opened recognizer or `NULL` for error.
+The `gic_input_t` type is opaque to the programmer and can
+only be used through GIC functions.
+
+
+`gicClose` returns `GGI_OK` (== 0) for OK, otherwise an error code.
+
+
+See Also
+--------
+
+:man:`gicInit(3)`
