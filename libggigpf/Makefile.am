@@ -1,5 +1,4 @@
-AUTOMAKE_OPTIONS = 1.4
-AUTOMAKE_OPTIONS = foreign
+AUTOMAKE_OPTIONS = 1.4 foreign
 
 SUBDIRS = include gpf io proto pipe doc m4 demos
 
