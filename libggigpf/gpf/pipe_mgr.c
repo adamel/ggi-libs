@@ -449,6 +449,7 @@ ssize_t _gpfPipelineItemRead(struct gpf_pipeline_t *pipeline,
 ssize_t _gpfPipelineItemWrite(struct gpf_pipeline_t *pipeline,
 				int _realloc)
 {
+	ssize_t sum_writebytes = 0;
 	ssize_t writebytes;
 	size_t write_buf_size;
 	char *bufc;
@@ -463,6 +464,12 @@ ssize_t _gpfPipelineItemWrite(struct gpf_pipeline_t *pipeline,
 	bufc += pipeline->write_buf_pos;
 
 	write_buf_size = PIPELINE_WRITEBUFSIZE(pipeline);
+
+	fprintf(stderr, "%s:%s:%i: write_buf_size: %i\n",
+		DEBUG_INFO, write_buf_size);
+	fprintf(stderr, "%s:%s:%i: write_buf_pos: %i, buf_conv_size: %i\n",
+		DEBUG_INFO, pipeline->write_buf_pos,
+		pipeline->buf_conv_size);
 
 	if ((pipeline->write_buf_pos + pipeline->buf_conv_size)
 		>= write_buf_size)
@@ -482,7 +489,11 @@ ssize_t _gpfPipelineItemWrite(struct gpf_pipeline_t *pipeline,
 			pipeline->write_buf_pos += writebytes;
 			memcpy(bufc, pipeline->buf_conv, writebytes);
 
-			return writebytes;
+			pipeline->write_buf_pos = 0;
+
+			sum_writebytes += writebytes;
+
+			return sum_writebytes;
 		}	/* if */
 
 norealloc:
@@ -496,14 +507,19 @@ norealloc:
 
 		pipeline->write_buf_pos += writebytes;
 		memcpy(bufc, pipeline->buf_conv, writebytes);
-		return writebytes;
+
+		sum_writebytes += writebytes;
+
+		return sum_writebytes;
 	}	/* if */
 
 	writebytes = pipeline->buf_conv_size;
 	pipeline->write_buf_pos += writebytes;
 	memcpy(bufc, pipeline->buf_conv, writebytes);
 
-	return writebytes;
+	sum_writebytes += writebytes;
+
+	return sum_writebytes;
 }	/* _gpfPipelineItemWrite */
 
 

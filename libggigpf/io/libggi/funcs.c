@@ -237,19 +237,8 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	}	/* if */
 
 	priv->doconv = 1;
-
-	pipeline->buf_conv = malloc(sizeof(ggi_color));
-	if (!pipeline->buf_conv) {
-		goto err2;
-	}	/* if */
-	pipeline->buf_conv_size = sizeof(ggi_color);
-
 	return GGI_OK;
 
-err2:
-	free(PIPELINE_WRITEBUF(pipeline));
-	PIPELINE_WRITEBUF(pipeline) = NULL;
-	PIPELINE_WRITEBUFSIZE(pipeline) = 0;
 err1:
 	free(PIPELINE_READBUF(pipeline));
 	PIPELINE_READBUF(pipeline) = NULL;
@@ -292,9 +281,6 @@ int GPF_LIBGGI_setup_output(gpf_handle_t handle,
 	}	/* if */
 
 	priv->doconv = 1;
-
-	LIB_ASSERT(pipeline->buf_conv != NULL);
-	LIB_ASSERT(pipeline->buf_conv_size > 0);
 
 	return GGI_OK;
 }	/* GPF_LIBGGI_setup_output */

@@ -54,12 +54,10 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(gpf_handle_t handle,
 	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) != NULL);
 	LIB_ASSERT(PIPELINE_WRITEBUFSIZE(pipeline) > 0);
 
-	if (priv->doconv == 0) {
-		LIB_ASSERT(pipeline->buf_conv == NULL);
-		LIB_ASSERT(pipeline->buf_conv_size == 0);
-		pipeline->buf_conv = PIPELINE_READBUF(pipeline);
-		pipeline->buf_conv_size = PIPELINE_READBUFSIZE(pipeline);
-	}	/* if */
+	LIB_ASSERT(pipeline->buf_conv == NULL);
+	LIB_ASSERT(pipeline->buf_conv_size == 0);
+	pipeline->buf_conv = PIPELINE_READBUF(pipeline);
+	pipeline->buf_conv_size = PIPELINE_READBUFSIZE(pipeline);
 
 	rc = opio->read(opio,
 			PIPELINE_READBUF(pipeline),
@@ -100,10 +98,8 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(gpf_handle_t handle,
 	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) != NULL);
 	LIB_ASSERT(PIPELINE_WRITEBUFSIZE(pipeline) > 0);
 
-	if (priv->doconv == 0) {
-		pipeline->buf_conv = PIPELINE_WRITEBUF(pipeline);
-		pipeline->buf_conv_size = PIPELINE_WRITEBUFSIZE(pipeline);
-	}	/* if */
+	pipeline->buf_conv = PIPELINE_WRITEBUF(pipeline);
+	pipeline->buf_conv_size = PIPELINE_WRITEBUFSIZE(pipeline);
 
 	rc = pipeline->read(pipeline, 1 /* cache */);
 	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);

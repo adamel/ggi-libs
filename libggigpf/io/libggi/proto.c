@@ -239,8 +239,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		height = size_bypp / width;
 		if ((size_bypp % width) != 0) height--;
 		while (height--) {
-			ggiGetHLine(priv->vis, priv->read_xoffset, priv->read_yoffset,
-					width, read_buf);					
+			ggiGetHLine(priv->vis, priv->read_xoffset,
+					priv->read_yoffset, width, read_buf);
 			read_buf += stride;
 			size_bypp -= width;
 			priv->read_xoffset += width;
@@ -260,8 +260,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 
 			if (size_bypp < width) width = size_bypp;
 
-			ggiGetHLine(priv->vis, priv->read_xoffset, priv->read_yoffset,
-					width, read_buf);
+			ggiGetHLine(priv->vis, priv->read_xoffset,
+				priv->read_yoffset, width, read_buf);
 			size_bypp -= width;
 			LIB_ASSERT(size_bypp == 0);
 
@@ -323,7 +323,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		while (width--) {
 			ggiGetVLine(priv->vis,
 				priv->read_xoffset, priv->read_yoffset,
-				height, read_buf);					
+				height, read_buf);
 			read_buf += stride;
 			size_bypp -= height;
 			priv->read_yoffset += height;
