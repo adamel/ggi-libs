@@ -3,7 +3,7 @@
 
    LIBGPF: initialization   
 
-   Copyright (C) 2000 Christoph Egger   [Christoph_Egger@t-online.de]
+   Copyright (C) 2000-2001 Christoph Egger	[Christoph_Egger@t-online.de]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -57,10 +57,10 @@ int gpfInit(void)
 		fprintf(stderr,"LibGPF: couldn't open %s\n", _gpfconffile);
 		_gpfLibIsUp--;
 		return err;
-	}
+	}	/* if */
 
 	return 0;
-}
+}	/* gpfInit */
 
 
 /* Deinitialize the extension
@@ -73,14 +73,14 @@ int gpfExit(void)
 		/* Exit only at last call */
 		_gpfLibIsUp--;
 		return 0;
-	}
+	}	/* if */
 	
 	ggFreeConfig(_gpfConfigHandle);
 	_gpfLibIsUp = 0;
 
 	return 0;
-}
+}	/* gpfExit */
 
 
-/* This should be included by exactly _one_ file in each extension library. */
+/* This should be included by exactly _one_ file in each library. */
 #include <ggi/internal/ggilibinit.h>

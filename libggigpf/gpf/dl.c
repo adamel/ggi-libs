@@ -1,51 +1,58 @@
 /*
-   ******************************************************************************
+ ******************************************************************************
 
-   LIBGPF: dynamic loading
+ LIBGPF: dynamic loading
 
-   Copyright (C) 2000 Christoph Egger   [Christoph_Egger@t-online.de]
+ Copyright (C) 2000-2001 Christoph Egger	[Christoph_Egger@t-online.de]
 
-   Permission is hereby granted, free of charge, to any person obtaining a
-   copy of this software and associated documentation files (the "Software"),
-   to deal in the Software without restriction, including without limitation
-   the rights to use, copy, modify, merge, publish, distribute, sublicense,
-   and/or sell copies of the Software, and to permit persons to whom the
-   Software is furnished to do so, subject to the following conditions:
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom the
+ Software is furnished to do so, subject to the following conditions:
 
-   The above copyright notice and this permission notice shall be included in
-   all copies or substantial portions of the Software.
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
 
-   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
-   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
-   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
-   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+ THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-   ******************************************************************************
+ ******************************************************************************
  */
 
 
 #include <ggi/internal/gpf.h>
-#include <ggi/internal/dl.h>
-#include <ggi/internal/module.h>
-#include <ggi/gg.h>
+#include <ggi/internal/gpf_dl.h>
+#include <ggi/internal/gpf_debug.h>
 
+
+
+#define GPF_SYMNAME_MAX         255
+#define GPF_SYMNAME_PREFIX      "GPFdl_"
 
 
 /* Open the dynamic libary requested
  */
-int _gpfLoadDL(const char *filename, int type, struct _gpf_dlhandle **dlh)
+static int _gpfLoadDL(const char *filename, const char *symprefix,
+                                int type, gpf_dlhandle **dlh)
 {
-	struct _gpf_dlhandle hand;
+	gpf_dlhandle hand;
+	char symname[GPF_SYMNAME_MAX+1], *nameptr;
 
 	GPFDPRINT_LIBS("_gpfLoadDL(\"%s\", 0x%x) called \n", filename, type);
 
+	hand.name = NULL;
+	hand.usecnt = 0;
 
 	if (type & GPF_DLTYPE_GLOBAL) {
-		hand.handle = ggMLoadModule(_gpfConfigHandle, filename, NULL, GG_MODULE_GLOBAL);
+		hand.handle = ggLoadModule(filename, GG_MODULE_GLOBAL);
 	} else {
-		hand.handle = ggMLoadModule(_gpfConfigHandle, filename, NULL, 0);
+		hand.handle = ggLoadModule(filename, 0);
 	}	/* if */
 
 	GPFDPRINT_LIBS("hand.handle=%p\n", hand.handle);
@@ -54,40 +61,140 @@ int _gpfLoadDL(const char *filename, int type, struct _gpf_dlhandle **dlh)
 		return GGI_ENOFILE;
 	}	/* if */
 
+	nameptr = strrchr(filename, '/');
+	if (!nameptr) {
+		nameptr = (char*)filename;
+	} else {
+		nameptr++;
+	}	/* if */
 
-	/* Get pointers */
-	hand.open = ggGetSymbolAddress(hand.handle, GPF_DLOPEN_SYM);
-	LIB_ASSERT(hand.open != NULL);
-	hand.close = ggGetSymbolAddress(hand.handle, GPF_DLCLOSE_SYM);
-	LIB_ASSERT(hand.close != NULL);
+	sprintf(symname, "%s%s", symprefix, nameptr);
+	nameptr = strrchr(symname, '.');
+	if (nameptr) {
+		*nameptr = '\0';
+	}	/* if */
 
-	if (hand.open == NULL || hand.close == NULL) {
+	hand.entry = ggGetSymbolAddress(hand.handle, symname);
+	GPFDPRINT_LIBS("&(%s) = %p\n", symname, hand.entry);
+	if (hand.entry == NULL) {
 		ggFreeModule(hand.handle);
 		return GGI_ENOFUNC;
 	}	/* if */
 
-
+	/* Get pointers */
+	hand.entry(GPFFUNC_open, (void**)&hand.open);
+	hand.entry(GPFFUNC_exit, (void**)&hand.exit);
+	hand.entry(GPFFUNC_close, (void**)&hand.close);
 	GPFDPRINT_LIBS("hand.open = %p\n", hand.open);
+	GPFDPRINT_LIBS("hand.exit = %p\n", hand.exit);
 	GPFDPRINT_LIBS("hand.close = %p\n", hand.close);
-
 
 	*dlh = malloc(sizeof(**dlh));
 	if (*dlh == NULL) {
 		ggFreeModule(hand.handle);
 		return GGI_ENOMEM;
-	}
-	memcpy(*dlh, &hand, sizeof(struct _gpf_dlhandle));
+	}	/* if */
+	memcpy(*dlh, &hand, sizeof(gpf_dlhandle));
 
 	return 0;
 }	/* _gpfLoadDL */
 
 
-int _gpfCloseDL(struct _gpf_dlhandle *hand)
+int _gpfAddDL(gpf_handle_t hnd, const char *name, const char *args,
+		void *argptr, int type)
 {
-	LIB_ASSERT(hand != NULL);
-	LIB_ASSERT(hand->handle != NULL);
+	gpf_dlhandle_l *tmp;
+	gpf_dlhandle *dlh;
+	const char *filename;
+	uint32 dlret = 0;
+	int err;
 
-	ggFreeModule(hand->handle);
+	GPFDPRINT_LIBS("_gpfAddDL(%p, \"%s\", \"%s\", 0x%x) called\n",
+			vis, name, args ? args : "(null)", type);
+
+	if ((filename = ggMatchConfig(_gpfConfigHandle, name, NULL)) == NULL) {
+		GPFDPRINT_LIBS("LibGPF: no config entry for sublib: %s\n",
+				name);
+		return GGI_ENOMATCH;
+	}	/* if */
+
+	err = _gpfLoadDL(filename, GPF_SYMNAME_PREFIX, type, &dlh);
+	GPFDPRINT_LIBS("_gpfLoadDL returned %d (%p)\n", err, dlh);
+	if (err) return err;
+
+	dlh->type = type;
+	dlh->visual = vis;
+
+	err = dlh->open(hnd, dlh, args, argptr, &dlret);
+	GPFDPRINT_LIBS("%d = dlh->open(%p, %p, \"%s\", %p, %d) - %s\n",
+			err, hnd, dlh, args ? args : "(null)", argptr, dlret,
+			filename);
+	if (err) {
+		ggFreeModule(dlh->handle);
+		free(dlh);
+		return err;
+	}	/* if */
+
+	if (type == GPF_DLTYPE_INTERNAL) {
+		if (dlret & GPF_DL_OPIO) {
+			tmp = (gpf_dlhandle_l *)_gpf_malloc(sizeof(gpf_dlhandle_l));
+			tmp->handle = dlh;
+			tmp->next = hnd->opio->head.dlhandle;
+			vis->opdisplay->head.dlhandle = tmp;
+			dlh->usecnt++;
+		}	/* if */
+
+		if (dlret & GPF_DL_OPPROTO) {
+			tmp = _gpf_malloc(sizeof(gpf_dlhandle_l));
+			tmp->handle = dlh;
+			tmp->next = hnd->opproto->head.dlhandle;
+			hnd->opproto->head.dlhandle = tmp;
+			dlh->usecnt++;
+		}	/* if */
+
+	} else {
+		dlh->usecnt = 1;
+		tmp = _gpf_malloc(sizeof(gpf_dlhandle_l));
+		tmp->handle = dlh;
+		tmp->next = hnd->extlib;
+		hnd->extlib = tmp;
+	}	/* if */
+
+	if (dlh->usecnt == 0) {
+		fprintf(stderr,
+			"LibGPF: %s (%s) -> 0x%.8x - no operations in this library\n",
+			name, args ? args : "(null)", dlret);
+		ggFreeModule(dlh->handle);
+		free(dlh);
+		return GGI_ENOFUNC;
+	} else {
+		tmp = (gpf_dlhandle_l *)_gpf_malloc(sizeof(gpf_dlhandle_l));
+		tmp->handle = dlh;
+		tmp->next = LIBGPF_DLHANDLE(vis);
+		LIBGPF_DLHANDLE(vis) = tmp;
+	}	/* if */
+
+	dlh->name = strdup(name);
+
+	return 0;
+}	/* _gpfAddDL */
+
+
+
+int _gpfOpenDL(gpf_handle *hnd, const char *name,
+		const char *args, void *argptr)
+{
+	return _gpfAddDL(hnd, name, args, argptr, GPF_DLTYPE_INTERNAL);
+}	/* _gpfOpenDL */
+
+
+
+int _gpfCloseDL(gpf_dlhandle *dlh)
+{
+	LIB_ASSERT(dlh != NULL);
+	LIB_ASSERT(dlh->handle != NULL);
+
+	ggFreeModule(dlh->handle);
 	free(hand);
 
 	return 0;

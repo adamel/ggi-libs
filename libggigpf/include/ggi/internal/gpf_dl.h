@@ -1,28 +1,28 @@
 /*
-   ******************************************************************************
+ ******************************************************************************
 
-   LIBGPF: dynamic loading
+ LIBGPF: dynamic loading
 
-   Copyright (C) 2000 Christoph Egger   [Christoph_Egger@t-online.de]
+ Copyright (C) 2000 Christoph Egger   [Christoph_Egger@t-online.de]
 
-   Permission is hereby granted, free of charge, to any person obtaining a
-   copy of this software and associated documentation files (the "Software"),
-   to deal in the Software without restriction, including without limitation
-   the rights to use, copy, modify, merge, publish, distribute, sublicense,
-   and/or sell copies of the Software, and to permit persons to whom the
-   Software is furnished to do so, subject to the following conditions:
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom the
+ Software is furnished to do so, subject to the following conditions:
 
-   The above copyright notice and this permission notice shall be included in
-   all copies or substantial portions of the Software.
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
 
-   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
-   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
-   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
-   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+ THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-   ******************************************************************************
+ ******************************************************************************
  */
 
 
@@ -30,23 +30,70 @@
 #define __GPF_INTERNAL_DL_H
 
 
-#include <ggi/ggi.h>
+#include <ggi/internal/gpf.h>
+#include <ggi/gg.h>
 
-extern void *_gpfConfigHandle;
 
-struct _gpf_dlhandle {
-	void *open;
-	void *close;
+/* Sublib handling
+ */
 
-	void *handle;
-	void *identifier;
+/* Sublib functions */
+#define GPFFUNC_open    1
+#define GPFFUNC_exit    2
+#define GPFFUNC_close   3
+
+typedef int (gpffunc_dlentry)(int func, void **funcptr);
+
+typedef int (gpffunc_open)(struct gpf_handle *hnd, struct ggi_dlhandle *dlh,
+			const char *arg, void *argptr, uint32 *dlret);
+typedef int (gpffunc_exit)(struct ggi_handle *hnd,
+			struct ggi_dlhandle *dlh);
+typedef int (gpffunc_close)(struct gpf_handle *hnd,
+			struct ggi_dlhandle *dlh);
+
+
+/*
+******************************************************************************
+ Structures to manage dynamicly loaded modules
+******************************************************************************
+*/
+
+
+#define GPF_DL_ERROR		0x80000000
+#define GPF_DL_OPIO		0x00000001
+#define GPF_DL_OPPROTO		0x00000002
+#define GPF_DLTYPE_INTERNAL	0x01
+#define GPF_DLTYPE_EXTENSION	0x02
+#define GPF_DLTYPE_GLOBAL	0x04	/* Resolve library's exported symbols */
+
+
+typedef struct gpf_dlhandle {
+	gg_module *handle;
+	char	*name;
+	int	usecnt;
+	int	type;
+	struct gpf_handle *hnd;
+	gpffunc_dlentry	*entry;
+	gpffunc_open	*open;
+	gpffunc_exit	*exit;
+	gpffunc_close	*close;
+} gpf_dlhandle;
+
+
+typedef struct gpf_dlhandle_l {
+	struct gpf_dlhandle	*handle;
+	struct gpf_dlhandle_l	*next;
+} gpf_dlhandle_l;
+
+
+struct gpf_op_head {
+	unsigned int	version;
+	gpf_dlhandle_l	*dlhandle;
+
+	void		*dummy;	/* For future expansion */
 };
 
 
 
-int _gpfLoadDL(const char *filename, int type, struct _gpf_dlhandle **dlh);
-int _gpfCloseDL(struct _gpf_dlhandle *hand);
-
-
-#endif		/* __GPF_INTERNAL_DL_H */
+#endif	/* __GPF_INTERNAL_DL_H */
 
