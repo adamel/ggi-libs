@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.58 1999/02/11 01:13:38 marcus Exp $
+dnl $Id: configure.in,v 1.1 1999/02/17 00:21:01 marcus Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -114,6 +114,7 @@ recognizers/Makefile
 actionlib/Makefile
 programs/Makefile
 programs/demos/Makefile
+programs/snazzymgr/Makefile
 programs/utils/Makefile)
 
 if test "$gii_misssing_part" = "yes"; then 

@@ -1,1 +1,1 @@
-SUBDIRS = demos utils
+SUBDIRS = demos utils snazzymgr
