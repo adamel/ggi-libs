@@ -43,7 +43,7 @@ uint32 crc_add(uint32 oldval,uint32 add,uint32 poly)
 	return oldval;
 }
 
-static int chkcheat(struct cheatpress *kp,uint32 newlabel,gic_feature *feature)
+static int chkcheat(struct cheatpress *kp,uint32 newlabel,gic_feature *feature,int recnum)
 {
 	uint32 crc1,crc2;
 	int x;
@@ -70,19 +70,19 @@ static int chkcheat(struct cheatpress *kp,uint32 newlabel,gic_feature *feature)
 	if (crc1==kp->check1) {
 		if (crc2<GIC_STATE_MIN) crc2=-crc2;
 		while(crc2>GIC_STATE_MAX) crc2-=GIC_STATE_MAX;
-		gicFeatureActivate(feature,crc2,GIC_FLAG_PULSE);
+		gicFeatureActivate(feature,crc2,GIC_FLAG_PULSE,recnum);
 		return 1;
 	}
 
 	return 0;
 }
 
-static int cheat_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature)
+static int cheat_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature,int recnum)
 {
 	DPRINT_LIBS("Cheat: Check with %p,%p.\n",ctrl,event);
 	switch(event->any.type) {
 		case evKeyPress:
-			return chkcheat(ctrl->privdata,event->key.label,feature);
+			return chkcheat(ctrl->privdata,event->key.label,feature,recnum);
 	}
 	return 0;
 }

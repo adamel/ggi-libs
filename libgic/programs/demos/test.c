@@ -1,13 +1,13 @@
 #include <ggi/gic.h>
 
-void my_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag)
+void my_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
 	printf("my_action(%s) called with newstate=0x%x,pridata=%p,flag=%x.\n",
 		action->name,newstate,action->privdata,flag);
 	return;
 }
 
-void my_action2(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag)
+void my_action2(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
 	printf("my_action2(%s) called with newstate=0x%x,pridata=%p,flag=%x.\n",
 		action->name,newstate,action->privdata,flag);
@@ -84,23 +84,23 @@ int main(void)
 	error=gicFeatureAttachAction(prev,my_action,prev,"myprevaction");
 	printf("Attached my_action to prev with prev: %d.\n",error);
 	
-	gicFeatureActivate(next,0x1234,0);
-	gicFeatureActivate(prev,0x5678,0);
+	gicFeatureActivate(next,0x1234,0,0);
+	gicFeatureActivate(prev,0x5678,0,0);
 
 	error=gicFeatureDetachAction(next,my_action,next,NULL);
 	printf("Detached my_action from next with next: %d.\n",error);
-	gicFeatureActivate(next,0x9abc,0);
+	gicFeatureActivate(next,0x9abc,0,0);
 	printf("Manual activation ends.\n");
 
 	printf("(Re)mapping all events.\n");
 	gicHeadMapActions(head,actionmapping);
 
-	gicFeatureActivate(next,0x1234,0);
-	gicFeatureActivate(prev,0x5678,0);
+	gicFeatureActivate(next,0x1234,0,0);
+	gicFeatureActivate(prev,0x5678,0,0);
 
 	error=gicFeatureDetachAction(next,my_action,next,NULL);
 	printf("Detached my_action from next with next: %d.\n",error);
-	gicFeatureActivate(next,0x9abc,0);
+	gicFeatureActivate(next,0x9abc,0,0);
 	printf("Manual activation ends.\n");
 
 	printf("Context handling events.\n");

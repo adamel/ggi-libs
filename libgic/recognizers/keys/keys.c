@@ -35,20 +35,20 @@ static int chkkey(struct keypress *kp,gii_event *event)
 	return 0;
 }
 
-static int key_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature)
+static int key_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature,int recnum)
 {
 	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 	switch(event->any.type) {
 		case evKeyPress:
 		case evKeyRepeat:
 			if (chkkey(ctrl->privdata,event)) {
-				gicFeatureActivate(feature,GIC_STATE_MAX,0);
+				gicFeatureActivate(feature,GIC_STATE_MAX,0,recnum);
 				return 1;
 			} 
 			break;
 		case evKeyRelease:
 			if (chkkey(ctrl->privdata,event)) {
-				gicFeatureActivate(feature,GIC_STATE_MIN,0);
+				gicFeatureActivate(feature,GIC_STATE_MIN,0,recnum);
 				return 1;
 			} 
 			break;

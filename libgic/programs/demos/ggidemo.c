@@ -33,7 +33,7 @@ int sx,sy;
  * Very simple, but not always easily doable, as you might want to 
  * interrupt running loops and such.
  */
-void boss_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag)
+void boss_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
 	exit(999);
 }
@@ -41,7 +41,7 @@ void boss_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_fl
 enum directions {UP,DOWN,LEFT,RIGHT};
 int directions[RIGHT+1]={UP,DOWN,LEFT,RIGHT};
 
-void turn_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag)
+void turn_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
 	switch(*((int *)action->privdata)) {
 		case UP:
@@ -74,7 +74,7 @@ void turn_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_fl
 
 #define CHEATCOOKIE 0x68b9d7f0
 
-void cheat_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag)
+void cheat_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
 #if 0
 	printf("Cheat: %08x\n",newstate);  /* Use that to find out the cookie ... */
@@ -94,7 +94,7 @@ struct globalstate {
 	gic_state	mainmenu;
 } globalstate;
 
-void action_setstate(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag)
+void action_setstate(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
 	*((gic_state *)action->privdata)=newstate;
 }

@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.7 1999/02/14 12:22:28 ajapted Exp $
+/* $Id: manager.c,v 1.8 1999/02/16 11:41:02 ajapted Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -106,6 +106,7 @@ typedef struct manager_priv
 } ManagerPriv;
 
 static void CM_action(gic_actionlist *action, gic_feature *feature, 
+		      gic_state newstate, gic_flag flag, int recnum)
 		      gic_state newstate, gic_flag flag)
 {
 	ActionInfo *info = (ActionInfo *) action->privdata;
@@ -133,12 +134,15 @@ static void CM_action(gic_actionlist *action, gic_feature *feature,
 static gic_state test_feature(gic_feature *f, gii_event *ev)
 {
 	gic_recognizer *rec;
+	int number;
 
 	gic_state cur = GIC_NOACTION;
 
-	for (rec=f->recognizers; rec != NULL; rec=rec->next) {
+	for (rec=f->recognizers,number=0; 
+		rec != NULL; 
+		rec=rec->next,number++) {
 
-		gic_state hlp = rec->driver->check(rec, ev, f);
+		gic_state hlp = rec->driver->check(rec, ev, f, number);
 
 		if (hlp == GIC_NOACTION) {
 			continue;

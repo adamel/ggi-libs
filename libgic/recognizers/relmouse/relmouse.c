@@ -20,7 +20,7 @@ static gic_recognizerdriver mycontrols;
 #define sign(x) ( x > 0 ? 1 : -1 )
 #define abs(x)  ( x > 0 ? x : -x )
 
-static int getrelmouse(struct relmouse *kp,gii_event *event,gic_feature *feature)
+static int getrelmouse(struct relmouse *kp,gii_event *event,gic_feature *feature,int recnum)
 {
 	int myval;
 
@@ -44,19 +44,19 @@ static int getrelmouse(struct relmouse *kp,gii_event *event,gic_feature *feature
 		if (abs(myval)>abs(kp->max)) myval=kp->max;
 		gicFeatureActivate(feature,
 			(gic_state) ((double)GIC_STATE_MAX*myval/(double)kp->max)
-			,GIC_FLAG_PULSE);
+			,GIC_FLAG_PULSE,recnum);
 		return 1;
 	}
-	gicFeatureActivate(feature,GIC_STATE_MIN,GIC_FLAG_PULSE);
+	gicFeatureActivate(feature,GIC_STATE_MIN,GIC_FLAG_PULSE,recnum);
 	return 1;
 }
 
-static int relmouse_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature)
+static int relmouse_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature,int recnum)
 {
 	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 
 	if (event->any.type==evPtrRelative) {
-		return getrelmouse(ctrl->privdata,event,feature);
+		return getrelmouse(ctrl->privdata,event, feature, recnum);
 	}
 
 	return 0;

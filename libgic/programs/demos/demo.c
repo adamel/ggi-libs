@@ -38,7 +38,7 @@ void showRecognizers(gic_feature *feature)
  * posts program-events.
  *
  */
-void my_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag)
+void my_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
 	printf("my_action(%s) called with newstate=0x%x, privdata=%p, flag=%x.\n",
 		action->name,newstate,action->privdata,flag);
@@ -46,7 +46,7 @@ void my_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag
 	return;
 }
 
-void my_action2(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag)
+void my_action2(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
 	printf("my_action2(%s) called with newstate=0x%x, pridata=%p, flag=%x.\n",
 		action->name,newstate,action->privdata,flag);
