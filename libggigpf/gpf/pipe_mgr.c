@@ -979,8 +979,8 @@ int _gpfPipelineDestroy(struct gpf_pipeline_t **pipeline_head,
 
 		fprintf(stderr, "check point D\n");
 
-		for_each_pipeline_item(pipeline_idx, item_idx) {
-
+		item_idx = pipeline_idx->item_head;
+		while (item_idx != NULL) {
 			fprintf(stderr, "check point E\n");
 
 			item_tmp = item_idx->next;
@@ -991,7 +991,7 @@ int _gpfPipelineDestroy(struct gpf_pipeline_t **pipeline_head,
 
 			free(item_idx);
 			item_idx = item_tmp;
-		}	/* for */
+		}	/* while */
 
 		fprintf(stderr, "check point G\n");
 
@@ -1004,7 +1004,7 @@ int _gpfPipelineDestroy(struct gpf_pipeline_t **pipeline_head,
 	pipeline_head[0] = except_pipeline;
 
 exit:
-	fprintf(stderr, "check point Error\n");
+	fprintf(stderr, "check point I\n");
 
 	LIB_ASSERT(rc == GGI_OK);
 	return rc;
