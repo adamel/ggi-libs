@@ -11,8 +11,9 @@ The gpftest demo transfers a blue rectangle drawn onto a memory visual to
 a default visual. RAW data transfer works. gpftest demonstrates that, when
 you use a 16bit video mode. You should see one red, one green, or blue and
 one white rectangle in the given order. On non-16bit modes, conversion is
-enabled automatically. Only the blue part works, the red and green part
-gets lost somehow. If you can consider, what could be wrong, I'd be glad
+enabled automatically. On RGBA-ordered displays, only the blue part works,
+the red and green part gets lost somehow. On ABGR-ordered displays, only
+the red part works. If you can consider, what could be wrong, I'd be glad
 to get your help.
 
 The image_viewer demo transfers the ggi_logo.ppm file onto a default
