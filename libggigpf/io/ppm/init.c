@@ -42,7 +42,7 @@ static const gg_option optlist[] =
 
 
 
-static int GPFinit(struct gpf_pipeline_item_t *pipe,
+static int GPFinit(struct gpf_handle_opio_t *opio,
 		   const char *args, va_list ap)
 {
 	gg_option options[NUM_OPTS];
@@ -89,7 +89,7 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 			opmode = OPMODE_VLINE;
 		}	/* if */
 
-		PPM_PRIV(pipe)->opmode = opmode;
+		PPM_PRIV(opio)->opmode = opmode;
 	}	/* if */
 
 
@@ -108,7 +108,7 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 			format = PPM_FORMAT_P3;
 		}	/* if */
 
-		PPM_PRIV(pipe)->format = format;
+		PPM_PRIV(opio)->format = format;
 	}	/* if */
 
 	GPFDPRINT_TARGET("%s:%s:%i: leaving\n", DEBUG_INFO);
@@ -138,7 +138,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	memset(priv, 0, sizeof(struct ppmgpf_priv));
 	priv->opmode = OPMODE_FRAME;
 
-	rc = GPFinit(pipe, args, ap);
+	rc = GPFinit(opio, args, ap);
 
 	if (rc == GGI_OK) {
 		opio->open = GPF_PPM_open;

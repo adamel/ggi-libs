@@ -172,7 +172,7 @@ int _gpfPipelineIsUnique(struct gpf_pipeline_t *pipeline_head,
 struct gpf_pipeline_t *_gpfPipelineSelect(struct gpf_pipeline_t *pipeline_head,
 					struct gpf_properties_t *props);
 
-struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(gpf_handle_t handle,
+struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(
 					struct gpf_pipeline_t *pipeline,
 					struct gpf_pipeline_item_t *prev,
 					struct gpf_pipeline_item_t *next);

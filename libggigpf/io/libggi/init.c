@@ -46,7 +46,7 @@ static const gg_option optlist[] =
 
 
 
-static int GPFinit(struct gpf_pipeline_item_t *pipe,
+static int GPFinit(struct gpf_handle_opio_t *opio,
 		   const char *args, va_list ap)
 {
 	gg_option options[NUM_OPTS];
@@ -79,7 +79,7 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 
 		_gpfParseArgs(options[OPT_VIS].result, &ap, &vis);
 
-		LIBGGI_PRIV(pipe)->vis = vis;
+		LIBGGI_PRIV(opio)->vis = vis;
 	}	/* if */
 
 	if (options[OPT_OPMODE].result) {
@@ -103,7 +103,7 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 			opmode = OPMODE_VLINE;
 		}	/* if */
 
-		LIBGGI_PRIV(pipe)->opmode = opmode;
+		LIBGGI_PRIV(opio)->opmode = opmode;
 	}	/* if */
 
 	if (options[OPT_NEWVIS].result) {
@@ -117,12 +117,12 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 			strlen(options[OPT_NEWVIS].result)+1);
 
 		if (vis == NULL) {
-			LIBGGI_PRIV(pipe)->openvis = 1;
+			LIBGGI_PRIV(opio)->openvis = 1;
 
 			if (strncmp(str, "NULL", 4) == 0) {
-				LIBGGI_PRIV(pipe)->target[0] = '\0';
+				LIBGGI_PRIV(opio)->target[0] = '\0';
 			} else {
-				strncpy(LIBGGI_PRIV(pipe)->target,
+				strncpy(LIBGGI_PRIV(opio)->target,
 					str, strlen(str) + 1);
 			}	/* if */
 		}	/* if */
@@ -136,9 +136,9 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 		_gpfParseArgs(options[OPT_NEWVIS].result, &ap, &str);
 #endif
 
-		if (LIBGGI_PRIV(pipe)->openvis) {
+		if (LIBGGI_PRIV(opio)->openvis) {
 			ggiParseMode(options[OPT_MODE].result,
-					&LIBGGI_PRIV(pipe)->mode);
+					&LIBGGI_PRIV(opio)->mode);
 		}	/* if */
 	}	/* if */
 
@@ -172,7 +172,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 
 	fprintf(stderr, "check point A\n");
 
-	rc = GPFinit(pipe, args, ap);
+	rc = GPFinit(opio, args, ap);
 
 	fprintf(stderr, "check point B\n");
 

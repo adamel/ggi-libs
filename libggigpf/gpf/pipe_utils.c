@@ -941,7 +941,7 @@ struct gpf_pipeline_t *_gpfPipelineSelect(struct gpf_pipeline_t *pipeline_head,
 
 
 
-struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(gpf_handle_t handle,
+struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(
 					struct gpf_pipeline_t *pipeline,
 					struct gpf_pipeline_item_t *prev,
 					struct gpf_pipeline_item_t *next)
@@ -960,7 +960,7 @@ struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(gpf_handle_t handle,
 		goto err0;
 	}	/* if */
 
-	pipe = _gpfOpenPipe(handle, pipe_string);
+	pipe = _gpfOpenPipe(NULL, pipe_string);
 	if (!pipe) {
 		goto err0;
 	}	/* if */
@@ -997,7 +997,7 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 
 
 	source = handle->opio_input->pipe;
-	sink = handle->opio_input->pipe;
+	sink = handle->opio_output->pipe;
 
 	rc = handle->opio_input->pipe_getinfolist(source);
 	LIB_ASSERT(rc == GGI_OK);
@@ -1022,7 +1022,7 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 		found = _gpfPipelineItemFits(item_idx, item_idx->next);
 		if (found) continue;
 
-		pipe = _gpfPipelineFindSuitableItem(handle, pipeline,
+		pipe = _gpfPipelineFindSuitableItem(pipeline,
 						item_idx, item_idx->next);
 		if (!pipe) {
 			/* no suitable pipe item found */
