@@ -5,6 +5,7 @@
 # ------------			------------------------	--------
 # Displays
 
+io-auto				io/auto.@DLLEXT@
 io-ppm				io/ppm.@DLLEXT@
 io-libggi			io/libggi.@DLLEXT@
 io-libbuf			io/libbuf.@DLLEXT@

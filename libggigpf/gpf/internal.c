@@ -95,20 +95,7 @@ static void mangle_variable(char *str)
 
 
 
-int _gpfArgsParse(const char *input, const char *inputargf,
-                char *target, void *inp_argptr, ...)
-{
-	va_list ap;
-	void *argptr;
-
-	va_start(ap, inp_argptr);
-	argptr = va_arg(ap, void *);
-	va_end(ap);
-
-}	/* _gpfArgsParse */
-
-
-void *_gpfGetLastArg(const char *fmt, ...)
+void *_gpfGetLastArg(char *fmt, ...)
 {
 	char *str;
 	void *arg = NULL;
@@ -220,8 +207,14 @@ struct gpf_handle_opio_t *_gpfOpenTarget(const char *target,
 }	/* _gpfOpenTarget */
 
 
-int *_gpfCloseTarget(void *target)
+int _gpfCloseTarget(void *target)
 {
+	struct gpf_handle_opio_t *t;
+
+	LIB_ASSERT(target != NULL);
+
+	t = target;
+
 
 }	/* _gpfCloseTarget */
 
@@ -241,12 +234,113 @@ int *_gpfCloseProtocol(struct gpf_handle_opproto_t *proto)
 
 gpf_handle_t _gpfNewHandle(void)
 {
+#if 0
+        ggi_visual *vis;
 
+        vis = malloc(sizeof(*vis));
+        if (vis == NULL) return NULL;
+
+        vis->mutex = ggLockCreate();
+        if (vis->mutex == NULL) goto out_freevis;
+
+        vis->version = GGI_VERSION_VISUAL;
+        vis->numknownext = 0;
+        vis->extlist = NULL;
+
+        LIBGGI_MODE(vis) = calloc(1, sizeof(ggi_mode));
+        if (LIBGGI_MODE(vis) == NULL) {
+                goto out_destroylock;
+        }
+
+        LIBGGI_PIXFMT(vis) = calloc(1, sizeof(ggi_pixelformat));
+        if (LIBGGI_PIXFMT(vis) == NULL) {
+                goto out_freemode;
+        }
+
+        LIBGGI_APPLIST(vis) = calloc(1, sizeof(ggi_db_list));
+        if (LIBGGI_APPLIST(vis) == NULL) {
+                goto out_freepixfmt;
+        }
+
+        LIBGGI_PRIVLIST(vis) = calloc(1, sizeof(ggi_db_list));
+        if (LIBGGI_PRIVLIST(vis) == NULL) {
+                goto out_freeapplist;
+        }
+        vis->opdraw = _ggi_alloc_op(GGI_OPDRAW_NUMFUNCS);
+        if (!vis->opdraw) goto out_freeprivlist;
+        vis->opcolor = _ggi_alloc_op(GGI_OPCOLOR_NUMFUNCS);
+        if (!vis->opcolor) goto out_freeopdraw;
+        vis->opgc = _ggi_alloc_op(GGI_OPGC_NUMFUNCS);
+        if (!vis->opgc) goto out_freeopcolor;
+        vis->opdisplay = _ggi_alloc_op(GGI_OPDISPLAY_NUMFUNCS);
+        if (!vis->opdisplay) goto out_freeopgc;
+
+        LIBGGI_APPLIST(vis)->num = LIBGGI_PRIVLIST(vis)->num = 0;
+        LIBGGI_APPLIST(vis)->first_targetbuf
+                = LIBGGI_PRIVLIST(vis)->first_targetbuf = -1;
+        LIBGGI_APPBUFS(vis) = LIBGGI_PRIVBUFS(vis) = NULL;
+
+        LIBGGI_FLAGS(vis) = 0;
+        LIBGGI_FD(vis) = -1;
+
+        LIBGGI_DLHANDLE(vis) = NULL;
+        vis->extlib = NULL;
+
+        vis->d_frame_num = vis->r_frame_num = vis->w_frame_num = 0;
+        vis->r_frame = vis->w_frame = NULL;
+        vis->origin_x = vis->origin_y = 0;
+        vis->needidleaccel = vis->accelactive = 0;
+        vis->gamma_red = vis->gamma_green = vis->gamma_blue = 1.0;
+        vis->palette = NULL;
+        vis->input = NULL;
+
+        _ggi_init_allops(vis, 1);
+
+        return vis;
+
+        /* Error occured. */
+  out_freeopgc:
+        free(vis->opgc);
+  out_freeopcolor:
+        free(vis->opcolor);
+  out_freeopdraw:
+        free(vis->opdraw);
+  out_freeprivlist:
+        free(LIBGGI_PRIVLIST(vis));
+  out_freeapplist:
+        free(LIBGGI_APPLIST(vis));
+  out_freepixfmt:
+        free(LIBGGI_PIXFMT(vis));
+  out_freemode:
+        free(LIBGGI_MODE(vis));
+  out_destroylock:
+        ggLockDestroy(vis->mutex);
+  out_freevis:
+        free(vis);
+
+        return NULL;
+#endif
 }	/* _gpfNewHandle */
 
 
 int _gpfDestroyHandle(gpf_handle_t hnd)
 {
-
-
+#if 0
+        if (vis->input) {
+                giiClose(vis->input);
+                vis->input=NULL;
+        }
+        _ggiCloseDL(vis, 1);
+        if (vis->palette) free(vis->palette);
+        free(vis->opdisplay);
+        free(vis->opgc);
+        free(vis->opcolor);
+        free(vis->opdraw);
+        free(LIBGGI_PRIVLIST(vis));
+        free(LIBGGI_APPLIST(vis));
+        free(LIBGGI_PIXFMT(vis));
+        free(LIBGGI_MODE(vis));
+        ggLockDestroy(vis->mutex);
+        free(vis);
+#endif
 }	/* _gpfDestroyHandle */

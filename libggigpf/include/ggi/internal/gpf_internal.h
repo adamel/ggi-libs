@@ -32,20 +32,17 @@
 #include <ggi/internal/gpf.h>
 
 
-int _gpfArgsParse(const char *input, const char *inputargf,
-		char *target, void *inp_argptr, ...);
-
 /* Returns the pointer pointing to the next argument of the last
  * one in fmt.
  */
-void *_gpfGetLastArg(const char *fmt, ...);
+void *_gpfGetLastArg(char *fmt, ...);
 
 
 struct gpf_handle_opio_t *_gpfOpenTarget(const char *target,
 				const char *inputargf,
 				const char *inp_argptr, int type);
 
-int *_gpfCloseTarget(void *target);
+int _gpfCloseTarget(void *target);
 
 
 struct gpf_handle_opproto_t *_gpfOpenProtocol(const char *protocol,

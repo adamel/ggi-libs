@@ -192,8 +192,6 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 	va_list args;
 	gpf_handle_t hnd;
 	void *argptr;
-	char target[1024];
-	void *inp_argptr = NULL, *outp_argptr = NULL;
 	void *ret_input = NULL, *ret_output = NULL;
 
 
@@ -216,20 +214,14 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 		input = "auto";
 	}	/* if */
 
-	while (_gpfArgsParse(input, inputargf,
-			target, inp_argptr, argptr) == GGI_OK)
-	{
-		/* Try the target.. */
-		ret_input = _gpfOpenTarget(target, inputargf, inp_argptr,
-						GPF_DLTYPE_INPUT);
-		if (ret_input != NULL) break;
-	}	/* while */
-
+	/* Try the target.. */
+	ret_input = _gpfOpenTarget(input, inputargf, argptr,
+				GPF_DLTYPE_INPUT);
 	if (ret_input == NULL) {
 		goto err0;
 	}	/* if */
 
-	GPFDPRINT_CORE("input-target is %s (%p)\n", target, ret_input);
+	GPFDPRINT_CORE("input-target is %s (%p)\n", input, ret_input);
 
 
 
@@ -241,19 +233,15 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 	}	/* if */
 
 	argptr = _gpfGetLastArg(inputargf, argptr);
-	while (_gpfArgsParse(output, outputargf,
-			target, outp_argptr, argptr) == GGI_OK)
-	{
-		/* Try the target.. */
-		ret_output = _gpfOpenTarget(target, outputargf, outp_argptr,
-						GPF_DLTYPE_OUTPUT);
-		if (ret_output != NULL) break;
-	}	/* while */
 
+	/* Try the target.. */
+	ret_output = _gpfOpenTarget(output, outputargf, argptr,
+					GPF_DLTYPE_OUTPUT);
 	if (ret_output == NULL) {
 		goto err1;
 	}	/* if */
 
+	GPFDPRINT_CORE("input-target is %s (%p)\n", output, ret_input);
 
 
 	if ((hnd = _gpfNewHandle()) == NULL) {
