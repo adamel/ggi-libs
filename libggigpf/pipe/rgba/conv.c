@@ -72,8 +72,10 @@ static int _gpfRGBA_conv_rgba2rgba(gpf_handle_t handle,
 
 #if 0
 	while (bufsize > 0) {
-		priv->dounmap(priv, buf, buf_size, &conv_size);
-		priv->domap(priv, buf, buf_size, conv_size);
+		priv->dounmap(priv, buf, buf_conv,
+				buf_size, &conv_size);
+		priv->domap(priv, buf, buf_conv,
+				buf_size, conv_size);
 
 		buf_size -= conv_size;
 		buf += conv_size;
@@ -86,12 +88,42 @@ static int _gpfRGBA_conv_rgba2rgba(gpf_handle_t handle,
 
 
 
-int GPF_true_mapcolor(struct rgbagpf_priv *priv, char *buf,
-			size_t buf_size, size_t conv_size)
+int GPF_true_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
+			char *buf_in, size_t buf_size, size_t conv_size)
 {
+	gpf_color *col;
+	ggi_pixel *pix;
+	color_truepriv *priv = &(rgba->colorpriv.truecol);
+
+	col = (gpf_color *)buf_in;
+	pix = (ggi_pixel *)buf_map;
+
+	GPFDPRINT_PIPE("TRUE_mapcolor(%p, {r=0x%X, g=0x%X, b=0x%X}) called\n",
+			priv, col->type.rgba.r,
+			col->type.rgba.g, col->type.rgba.b);
+
+
+	*pix =
+		(DOSHIFT(col->type.rgba.r, priv->red_map_output) &
+		priv->red_mask_output) |
+		(DOSHIFT(col->type.rgba.g, priv->green_map_output) &
+		priv->green_mask_output) |
+		(DOSHIFT(col->type.rgba.b, priv->blue_map_output) &
+		priv->blue_mask_output);
+
+	GPFDPRINT_PIPE("TRUE_mapcolor returning 0x%X\n", *pix);
 
 	return GGI_OK;
 }	/* GPF_true_mapcolor */
+
+
+int GPF_true_unmappixel_gte8(struct rgbagpf_priv *priv, char *buf,
+			size_t buf_size, size_t conv_size)
+{
+
+
+	return GGI_OK;
+}	/* GPF_true_unmappixel */
 
 
 ggi_pixel GPF_color_TRUE_mapcolor(gpf_handle_t handle, gpf_color *col)
@@ -346,6 +378,14 @@ int _gpfRGBA_do_setup_color_info(gpf_handle_t handle)
 		col_truepriv->blue_nbits_input	= calc_nbits(priv->pf_input.type.rgba.blue_mask);
 
 
+#if 0
+		if (COLOR_TRUEPRIV(handle)->red_nbits_input >= 16 &&
+		    COLOR_TRUEPRIV(handle)->green_nbits_input >= 16 &&
+		    COLOR_TRUEPRIV(handle)->blue_nbits_input >= 16)
+		{
+			priv->dounmap = GPF_color_TRUE_unmappixel_gte16;
+		} else
+#endif
 		if (COLOR_TRUEPRIV(handle)->red_nbits_input >= 8 &&
 		    COLOR_TRUEPRIV(handle)->green_nbits_input >= 8 &&
 		    COLOR_TRUEPRIV(handle)->blue_nbits_input >= 8)
