@@ -182,7 +182,7 @@ ssize_t GPF_FILE_read_str(gpf_handle_t handle,
 {
 	ssize_t rc = 0;
 	size_t maxsize;
-	unsigned char *str, *buf_str;
+	unsigned char *buf_str;
 	struct filegpf_priv *priv;
 
 	priv = FILE_PRIV(opio);
@@ -192,11 +192,11 @@ ssize_t GPF_FILE_read_str(gpf_handle_t handle,
 	maxsize = size;
 	buf_str = (unsigned char *)buf;
 	while (size--) {
-		rc = opio->opproto->read(handle, opio, buf_str++, 1);
+		rc = opio->opproto->read(handle, opio, buf_str, 1);
 		if (rc <= 0) break;
 
-		str = strstr((unsigned char *)buf, "\n");
-		if (str != NULL) break;
+		if (buf_str[0] == '\n') break;
+		buf_str++;
 	}	/* while */
 
 	GPFDPRINT_PROTO("%s:%s:%i: read data (%i, %p, %i) - rc (%i)\n",

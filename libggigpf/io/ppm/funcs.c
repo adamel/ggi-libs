@@ -38,8 +38,7 @@ int GPF_PPM_open(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
 	int rc = GGI_OK;
 	int flags = 0;
 	struct ppmgpf_priv *priv;
-	char str[MAX_LINELEN];
-	char *buf;
+	char buf[MAX_LINELEN];
 
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
@@ -66,117 +65,57 @@ read:
 		goto err0;
 	}	/* if */
 
-	GPFDPRINT_TARGET("%s:%s:%i: allocate %i bytes buffer\n",
-			DEBUG_INFO, MAX_LINELEN);
-	priv->buf = malloc(MAX_LINELEN);
-	if (!priv->buf) {
-		rc = GGI_ENOMEM;
-		goto err1;
-	}	/* if */
 
-	rc = opio->opproto->read_str(handle, opio, priv->buf, MAX_LINELEN);
-	if (rc < 0) {
-		/* read error occured */
-		GPFDPRINT_TARGET("%s:%s:%i: read error: %s\n",
-				DEBUG_INFO, strerror(rc));
-		goto err2;
-	}	/* if */
+#define READSTR	\
+	do {								\
+		rc = opio->opproto->read_str(handle, opio,		\
+					buf, MAX_LINELEN);		\
+		if (rc < 0) {						\
+			/* read error occured */			\
+			GPFDPRINT_TARGET("%s:%s:%i: read error: %s\n",	\
+					DEBUG_INFO, strerror(rc));	\
+			goto err1;					\
+		}	/* if */					\
+	} while ( (buf[0] == COMMENT_CHAR) || (isspace(buf[0])));
 
-	buf = priv->buf;
 
-	sprintf(str, "%c%c", buf[0], buf[1]);
+	READSTR;
 
 	fprintf(stderr, "%s:%s:%i: buf: %s\n", DEBUG_INFO, buf);
 
-	if (strncmp(str, "P6", 2) == 0) {
+	if (strncmp(buf, "P6", 2) == 0) {
 		fprintf(stderr, "%s:%s:%i: format: P6\n", DEBUG_INFO);
 		priv->format = PPM_FORMAT_P6;
-	} else if (strncmp(str, "P3", 2) == 0) {
+	} else if (strncmp(buf, "P3", 2) == 0) {
 		fprintf(stderr, "%s:%s:%i: format: P3\n", DEBUG_INFO);
 		priv->format = PPM_FORMAT_P3;
 	} else {
 		fprintf(stderr, "io-ppm: Unknown file format\n");
 		rc = GGI_ENODEVICE;
-		goto err2;
+		goto err1;
 	}	/* if */
 
-	rc = opio->opproto->read_str(handle, opio, priv->buf, MAX_LINELEN);
-	if (rc < 0) {
-		/* read error occured */
-		GPFDPRINT_TARGET("%s:%s:%i: read error: %s\n",
-				DEBUG_INFO, strerror(rc));
-		goto err2;
-	}	/* if */
+	READSTR;
 
-	fprintf(stderr, "%s:%s:%i: buf: %s\n", DEBUG_INFO, buf);
-	sscanf(buf, "%d", &priv->width);
+	sscanf(buf, "%d %d", &priv->width, &priv->height);
 
-	rc = opio->opproto->read_str(handle, opio, priv->buf, MAX_LINELEN);
-	if (rc < 0) {
-		/* read error occured */
-		GPFDPRINT_TARGET("%s:%s:%i: read error: %s\n",
-				DEBUG_INFO, strerror(rc));
-		goto err2;
-	}	/* if */
-
-	fprintf(stderr, "%s:%s:%i: buf: %s\n", DEBUG_INFO, buf);
-	sscanf(buf, "%d", &priv->height);
-
-	rc = opio->opproto->read_str(handle, opio, priv->buf, MAX_LINELEN);
-	if (rc < 0) {
-		/* read error occured */
-		GPFDPRINT_TARGET("%s:%s:%i: read error: %s\n",
-				DEBUG_INFO, strerror(rc));
-		goto err2;
-	}	/* if */
-
-	fprintf(stderr, "%s:%s:%i: buf: %s\n", DEBUG_INFO, buf);
-	sscanf(buf, "%d", &priv->depth);
-
-	fprintf(stderr, "%s:%s:%i: width: %i, height: %i, depth: %i\n",
-		DEBUG_INFO, priv->width, priv->height, priv->depth);
-
-#if 0
-	SKIPWHITE(buf);
-
-	fprintf(stderr, "%s:%s:%i: buf[0]: %c, buf[1]: %c\n",
-		DEBUG_INFO, buf[0], buf[1]);
-
-	rc = opio->opproto->read_str(handle, opio, priv->buf, MAX_LINELEN);
-	if (rc < 0) {
-		/* read error occured */
-		GPFDPRINT_TARGET("%s:%s:%i: read error: %s\n",
-				DEBUG_INFO, strerror(rc));
-		goto err2;
-	}	/* if */
-
-
-	while (isalpha(buf)) {
-		if (buf[0] == '#') {
-			SKIPTOEND(buf);
-		} else {
-			buf++;
-		}	/* if */
-	}	/* while */
+	READSTR;
 
 	sscanf(buf, "%d", &priv->depth);
-	SKIPWHITE(buf);
-
-	while (isalpha(buf)) {
-		if (buf[0] == '#') {
-			SKIPTOEND(buf);
-		} else {
-			buf++;
-		}	/* if */
-	}	/* while */
-#endif
 
 	priv->bypp = (priv->depth > 255) ? 2 : 1;
 	if (priv->depth > 65535) {
 		rc = GGI_ENODEVICE;
-		goto err2;
+		goto err1;
 	}	/* if */
+
+	fprintf(stderr, "%s:%s:%i: width: %i, height: %i, depth: %i, bypp: %i\n",
+		DEBUG_INFO, priv->width, priv->height, priv->depth, priv->bypp);
+
+	rc = GGI_OK;
 	goto exit;
+
+#undef READSTR
 
 
 write:
@@ -190,15 +129,15 @@ write:
 	priv->depth = ((int *)priv->buf)[2]; 
 
 	if (priv->format == PPM_FORMAT_P6) {
-		sprintf(str, "P6\n%d %d %i\n",
+		snprintf(buf, MAX_LINELEN, "P6\n%d %d\n%d\n",
 			priv->width, priv->height, priv->depth);
 	}	/* if */
 	if (priv->format == PPM_FORMAT_P3) {
-		sprintf(str, "P3\n%d %d %i\n", 
+		snprintf(buf, MAX_LINELEN, "P3\n%d %d\n%d\n", 
 			priv->width, priv->height, priv->depth);
 	}	/* if */
 
-	rc = opio->opproto->write(handle, opio, str, strlen(str));
+	rc = opio->opproto->write_str(handle, opio, buf, MAX_LINELEN);
 
 	goto exit;
 
@@ -207,9 +146,6 @@ exit:
 	LIB_ASSERT(rc == GGI_OK);
 	return GGI_OK;
 
-err2:
-	fprintf(stderr, "%s:%s:%i: err2\n", DEBUG_INFO);
-	if (priv->buf != NULL) free(priv->buf);
 err1:
 	fprintf(stderr, "%s:%s:%i: err1\n", DEBUG_INFO);
 	opio->opproto->close(handle, opio);
