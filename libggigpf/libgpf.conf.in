@@ -16,3 +16,6 @@ proto-file			proto/file.@DLLEXT@
 #proto-ftp			proto/ftp.@DLLEXT@
 #proto-tcp			proto/tcp.@DLLEXT@
 #proto-udp			proto/udp.@DLLEXT@
+pipe-auto			pipe/auto.@DLLEXT@
+pipe-vis2vis			pipe/vis2vis.@DLLEXT@
+pipe-raw			pipe/raw.@DLLEXT@

@@ -414,6 +414,17 @@ int _gpfCloseProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio)
 }	/* _gpfCloseProtocol */
 
 
+int _gpfOpenPipe(gpf_handle_t  hnd)
+{
+	return GGI_OK;
+}	/* _gpfOpenPipe */
+
+
+int _gpfClosePipe(gpf_handle_t hnd)
+{
+	return GGI_OK;
+}	/* _gpfClosePipe */
+
 
 gpf_handle_t _gpfNewHandle(void)
 {

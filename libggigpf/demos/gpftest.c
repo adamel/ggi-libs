@@ -63,11 +63,11 @@ static int do_demo(ggi_visual_t vis)
 	ggiFlush(vis);
 
 
-        /* Wait for any keypress.
-         * This is a blocking call which returns a 16 bit wide unicode
-         * character
-         */
-        (void) ggiGetc(vis);
+ 	/* Wait for any keypress.
+ 	 * This is a blocking call which returns a 16 bit wide unicode
+ 	 * character
+ 	 */
+ 	(void) ggiGetc(vis);
 
 
 	ggiClose(vismem);

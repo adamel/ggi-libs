@@ -179,6 +179,45 @@ struct gpf_handle_opio_t {
 };
 
 
+
+
+/* communication with the conversion module */
+typedef void *(GPFpipe_io_query)(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio,
+			size_t *size, int *flags);
+
+typedef int (GPFpipe_io_check)(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio,
+			const void *buf, size_t size,
+			int *flags);
+
+typedef int (GPFpipe_startstream)(gpf_handle_t handle);
+typedef int (GPFpipe_stopstream)(gpf_handle_t handle);
+
+typedef int (GPFpipe_DoNextStreamDataBlock)(gpf_handle_t handle,
+				gpfIndicatorCallback cbI);
+
+
+#define GPF_VERSION_HANDLE_PIPE		GPF_VERSION_MK(1)
+struct gpf_handle_pipe_t {
+	struct gpf_op_head head;
+
+	gpf_dlhandle_l	*dlhandle;
+
+	GPFpipe_io_query		*pipe_query;
+	GPFpipe_io_check		*pipe_check;
+
+	GPFpipe_startstream		*startstream;
+	GPFpipe_stopstream		*stopstream;
+
+	GPFpipe_DoNextStreamDataBlock	*donextstreamdatablock;
+
+	/* sublib specific data */
+	void *pipepriv;
+};
+
+
+
 #define GPF_VERSION_HANDLE		GPF_VERSION_MK(1)
 struct gpf_handle {
 	unsigned int	version;
@@ -198,6 +237,7 @@ struct gpf_handle {
 
 	struct gpf_handle_opio_t *opio_input;
 	struct gpf_handle_opio_t *opio_output;
+	struct gpf_handle_pipe_t *pipe;
 };
 
 

@@ -253,8 +253,10 @@ static int vgpfOpenInput(gpf_handle_t *handle, char *input,
 	}	/* if */
 
 
-#warning Open suitable conversion sublib to be able to transfer data from input to output
-
+	rc = _gpfOpenPipe(hnd);
+	if (rc != GGI_OK) {
+		goto err2;
+	}	/* if */
 
 exit:
 	GPFDPRINT_CORE("gpfOpenInput: returning %p\n", hnd);
@@ -262,6 +264,8 @@ exit:
 	LIB_ASSERT(rc == GGI_OK);
 	return GGI_OK;
 
+err2:
+	_gpfCloseTarget(hnd, GPF_DLTYPE_INPUT);
 err1:
 	_gpfDestroyHandle(hnd);
 err0:
@@ -347,13 +351,18 @@ static int vgpfOpenOutput(gpf_handle_t *handle, char *output,
 	}	/* if */
 
 
-#warning Open suitable conversion sublib to be able to transfer data from input to output
+	rc = _gpfOpenPipe(hnd);
+	if (rc != GGI_OK) {
+		goto err2;
+	}	/* if */
 
 exit:
 	GPFDPRINT_CORE("gpfOpenOutput: returning %p\n", hnd);
 	LIB_ASSERT(rc == GGI_OK);
 	return GGI_OK;
 
+err2:
+	_gpfCloseTarget(hnd, GPF_DLTYPE_OUTPUT);
 err1:
 	_gpfDestroyHandle(hnd);
 err0:
