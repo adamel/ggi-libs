@@ -1,5 +1,5 @@
 # Mapping file for suggest-strings to libraries
-.root: @libdir@/ggi/gic/recognizer
+.root: @static_libdir@/@ggi_subdir@/gic/recognizer
 #
 # suggest_name			library_name			      versions
 # ------------			-------------------------------	      --------

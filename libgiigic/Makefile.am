@@ -3,7 +3,7 @@ AUTOMAKE_OPTIONS = foreign
 
 SUBDIRS = include gic actionlib recognizers programs m4
 
-gicconfdatadir = $(sysconfdir)/@gic_confdir@
+gicconfdatadir = $(sysconfdir)/$(ggi_subdir)
 gicconfdata_DATA = libgic.conf
 
 DISTCLEANFILES = libgic.conf
