@@ -74,12 +74,24 @@ enum gpf_flags {
 
 
 enum gpf_colorformat_t {
+	GPF_CF_RAW	= 0,
 	GPF_CF_RGBA	= 1,
+	GPF_CF_BGRA	= 1,
 	GPF_CF_YUV	= 2,
 	GPF_CF_YIQ	= 3,
 	GPF_CF_YCbCr	= 4,
 };
 
+
+struct gpf_color_t {
+	enum gpf_colorformat_t cf;
+
+	union {
+		ggi_color rgba;
+		ggi_color bgra;
+		/* TODO: Add types for YUV, YIQ and YCbCr */
+	} type;
+};
 
 
 struct gpf_rgba_format_t {
@@ -110,8 +122,6 @@ struct gpf_rgba_format_t {
 	ggi_pixel	blue_mask;	/* Bitmask of blue bits */
 	int		blue_shift;	/* Shift  for blue bits */
 
-	/* A few common attributes :
-	 */
 	ggi_pixel	alpha_mask;	/* Bitmask of alphachannel bits */
 	int		alpha_shift;	/* Shift  for alpha bits */
 };
@@ -119,22 +129,37 @@ struct gpf_rgba_format_t {
 
 struct gpf_yuv_format_t {
 	unsigned char	y_mask[8];	/* 8 byte bitmask of y bits */
+	int		y_shift;	/* Shift for y bits */
+
 	ggi_pixel	u_mask;		/* 4 byte bitmask of u bits */
+	int		u_shift;	/* Shift for u bits */
+
 	ggi_pixel	v_mask;		/* 4 byte bitmask of v bits */
+	int		v_shift;	/* Shift for v bits */
 };
 
 
 struct gpf_yiq_format_t {
 	unsigned char	y_mask[8];	/* 8 byte bitmask of y bits */
+	int		y_shift;	/* Shift for y bits */
+
 	ggi_pixel	i_mask;		/* 4 byte bitmask of i bits */
-	ggi_pixel	q_mask;		/* 4 byte bitmask of v bits */
+	int		i_shift;	/* Shift for i bits */
+
+	ggi_pixel	q_mask;		/* 4 byte bitmask of q bits */
+	int		q_shift;	/* Shift for q bits */
 };
 
 
 struct gpf_ycbcr_format_t {
 	unsigned char	y_mask[8];	/* 8 byte bitmask of y bits */
+	int		y_shift;	/* Shift for y bits */
+
 	ggi_pixel	cb_mask;	/* 4 byte bitmask of Cb bits */
+	int		cb_shift;	/* Shift for Cb bits */
+
 	ggi_pixel	cr_mask;	/* 4 byte bitmask of Cr bits */
+	int		cr_shift;	/* Shift for Cr bits */
 };
 
 
@@ -144,13 +169,14 @@ struct gpf_pixelformat_t {
 	int		size;		/* Physical size in bits */
 
 	enum gpf_colorformat_t cf;
+	int flags;	/* for internal use - no meaning otherwise */
 
-	union type {
+	union {
 		struct gpf_rgba_format_t rgba;
 		struct gpf_yuv_format_t yuv;
 		struct gpf_yiq_format_t yiq;
 		struct gpf_ycbcr_format_t ycbcr;
-	};
+	} type;
 };
 
 

@@ -89,18 +89,35 @@ int GPF_LIBGGI_pipe_bufcheck(gpf_handle_t handle,
 
 int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
-			int *colorflags,
-			int input_colorflags, int output_colorflags)
+			struct gpf_pixelformat_t *pf,
+			struct gpf_pixelformat_t *pf_input,
+			struct gpf_pixelformat_t *pf_output)
 {
 	struct libggigpf_priv *priv;
+	ggi_pixelformat *ggi_pf = NULL;
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 
-	if (!(colorflags[0] & GPF_PIPE_DF_GIVEMEINFORMATION)) {
+	if (!(pf[0].flags & GPF_PIPE_DF_GIVEMEINFORMATION)) {
 		return GGI_OK;
 	}	/* if */
+
+
+	ggi_pf = ggiGetPixelFormat(priv->vis);
+
+	memset(pf, 0, sizeof(struct gpf_pixelformat_t));
+	pf[0].cf = GPF_CF_RGBA;
+	pf[0].type.rgba.red_mask = ggi_pf[0].red_mask;
+	pf[0].type.rgba.red_shift = ggi_pf[0].red_shift;
+	pf[0].type.rgba.green_mask = ggi_pf[0].green_mask;
+	pf[0].type.rgba.green_shift = ggi_pf[0].green_shift;
+	pf[0].type.rgba.blue_mask = ggi_pf[0].blue_mask;
+	pf[0].type.rgba.blue_shift = ggi_pf[0].blue_shift;
+	pf[0].type.rgba.alpha_mask = ggi_pf[0].alpha_mask;
+	pf[0].type.rgba.alpha_shift = ggi_pf[0].alpha_shift;
+
 
 
 	switch (priv->colorquery_count) {
@@ -108,41 +125,50 @@ int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 		switch (GT_SIZE(priv->mode.graphtype)) {
 #if 0
 		case 1:
-			colorflags[0] = GPF_PIPE_DF_BW_1
+			pf[0].flags = GPF_PIPE_DF_RGB_111
 					| GPF_PIPE_DF_GRAYSCALE;
 			break;
 		case 2:
-			colorflags[0] = GPF_PIPE_DF_BW_2
+			pf[0].flags = GPF_PIPE_DF_RGB_2
 					| GPF_PIPE_DF_GRAYSCALE;
 			break;
 		case 4:
-			colorflags[0] = GPF_PIPE_DF_RGB_121
+			pf[0].flags = GPF_PIPE_DF_RGB_121
 					| GPF_PIPE_DF_GRAYSCALE;
 			break;
 #endif
 		case 8:
-			colorflags[0] = GPF_PIPE_DF_RGB_332;
+			pf[0].flags = GPF_PIPE_DF_RGB_332;
 			break;
 		case 15:
-			colorflags[0] = GPF_PIPE_DF_RGB_555;
+			pf[0].flags = GPF_PIPE_DF_RGB_555;
 			break;
 		case 16:
-			colorflags[0] = GPF_PIPE_DF_RGB_565;
+			pf[0].flags = GPF_PIPE_DF_RGB_565;
 			break;
 		case 24:
-			colorflags[0] = GPF_PIPE_DF_RGB_888;
+			pf[0].flags = GPF_PIPE_DF_RGB_888;
 			break;
 		case 32:
-			colorflags[0] = GPF_PIPE_DF_RGBA_8888;
+			pf[0].flags = GPF_PIPE_DF_RGBA_8888;
 			break;
 		}	/* switch */
-		priv->colorflags = colorflags[0];
+
+		memcpy(&priv->pf, pf,
+			sizeof(struct gpf_pixelformat_t));
 		priv->colorquery_count++;
 		break;
 
 	case 1:
-		colorflags[0] = GPF_PIPE_DF_RGBA_FFFF | GPF_PIPE_DF_ARRAY;
-		priv->colorflags = colorflags[0];
+		pf[0].flags = GPF_PIPE_DF_RGBA_FFFF | GPF_PIPE_DF_ARRAY;
+
+		pf[0].type.rgba.red_mask = 0xFFFF;
+		pf[0].type.rgba.green_mask = 0xFFFF;
+		pf[0].type.rgba.blue_mask = 0xFFFF;
+		pf[0].type.rgba.alpha_mask = 0xFFFF;
+
+		memcpy(&priv->pf, pf,
+			sizeof(struct gpf_pixelformat_t));
 		priv->colorquery_count++;
 		break;
 
@@ -150,44 +176,52 @@ int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 		switch (GT_SIZE(priv->mode.graphtype)) {
 #if 0
 		case 1:
-			colorflags[0] = GPF_PIPE_DF_BW_1
+			pf[0].flags = GPF_PIPE_DF_RGB_111
 					| GPF_PIPE_DF_GRAYSCALE;
 			break;
 		case 2:
-			colorflags[0] = GPF_PIPE_DF_BW_2
+			pf[0].flags = GPF_PIPE_DF_RGB_2
 					| GPF_PIPE_DF_GRAYSCALE;
 			break;
 		case 4:
-			colorflags[0] = GPF_PIPE_DF_RGB_121
+			pf[0].flags = GPF_PIPE_DF_RGB_121
 					| GPF_PIPE_DF_GRAYSCALE;
 			break;
 #endif
 		case 8:
-			colorflags[0] = GPF_PIPE_DF_RGB_332;
+			pf[0].flags = GPF_PIPE_DF_RGB_332;
 			break;
 		case 15:
-			colorflags[0] = GPF_PIPE_DF_RGB_555;
+			pf[0].flags = GPF_PIPE_DF_RGB_555;
 			break;
 		case 16:
-			colorflags[0] = GPF_PIPE_DF_RGB_565;
+			pf[0].flags = GPF_PIPE_DF_RGB_565;
 			break;
 		case 24:
-			colorflags[0] = GPF_PIPE_DF_RGB_888;
+			pf[0].flags = GPF_PIPE_DF_RGB_888;
 			break;
 		case 32:
-			colorflags[0] = GPF_PIPE_DF_RGBA_8888;
+			pf[0].flags = GPF_PIPE_DF_RGBA_8888;
 			break;
 		}	/* switch */
-		colorflags[0] |= GPF_PIPE_DF_RAW;
-		priv->colorflags = colorflags[0];
+		pf[0].flags |= GPF_PIPE_DF_RAW;
+		memcpy(&priv->pf, pf,
+			sizeof(struct gpf_pixelformat_t));
 		priv->colorquery_count++;
 		break;
 
 	default:
-		colorflags[0] = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGBA_FFFF
+		pf[0].flags = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGBA_FFFF
 			| GPF_PIPE_DF_ARRAY
 			| GPF_PIPE_DF_NOMOREALTERNATIVES;
-		priv->colorflags = colorflags[0];
+
+		pf[0].type.rgba.red_mask = 0xFFFF;
+		pf[0].type.rgba.green_mask = 0xFFFF;
+		pf[0].type.rgba.blue_mask = 0xFFFF;
+		pf[0].type.rgba.alpha_mask = 0xFFFF;
+
+		memcpy(&priv->pf, pf,
+			sizeof(struct gpf_pixelformat_t));
 		break;
 	}	/* switch */
 

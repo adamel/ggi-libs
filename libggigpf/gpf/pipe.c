@@ -52,7 +52,8 @@ static char *sublibname[GPF_SUBLIB_MAXNUM] = {
 
 
 static int _gpfCheckPipe(gpf_handle_t handle, char *pipe_modul,
-			int *input_colorflags, int *output_colorflags)
+			struct gpf_pixelformat_t *pf_input,
+			struct gpf_pixelformat_t *pf_output)
 {
 	int rc;
 
@@ -72,37 +73,38 @@ static int _gpfCheckPipe(gpf_handle_t handle, char *pipe_modul,
 	/* Query input target first
 	 */
 	rc = handle->opio_input->pipe_colorquery(handle,
-			handle->opio_input, input_colorflags,
-			input_colorflags[0], output_colorflags[0]);
+			handle->opio_input, pf_input,
+			pf_input, pf_output);
 	LIB_ASSERT(rc == GGI_OK);
 
 	/* then the output
 	 */
 	rc = handle->opio_output->pipe_colorquery(handle, 
-			handle->opio_output, output_colorflags,
-			input_colorflags[0], output_colorflags[0]);
+			handle->opio_output, pf_output,
+			pf_input, pf_output);
 	LIB_ASSERT(rc == GGI_OK);
 
 
-	if (input_colorflags[0] & GPF_PIPE_DF_RAW) {
+
+	if (pf_input[0].cf & GPF_CF_RAW) {
 		input_sublib = GPF_SUBLIB_RAW;
-	} else if ((input_colorflags[0] & GPF_PIPE_DF_RGBA_MASK)
-	   || (input_colorflags[0] & GPF_PIPE_DF_BGRA_MASK))
+	} else if ((pf_input[0].cf & GPF_CF_RGBA)
+	   || (pf_input[0].cf & GPF_CF_BGRA))
 	{
 		input_sublib = GPF_SUBLIB_RGBA;
-	} else if (input_colorflags[0] & GPF_PIPE_DF_YUV_MASK) {
+	} else if (pf_input[0].flags & GPF_CF_YUV) {
 		input_sublib = GPF_SUBLIB_YUV;
 	}	/* if */
 
 
 
-	if (output_colorflags[0] & GPF_PIPE_DF_RAW) {
+	if (pf_output[0].cf & GPF_CF_RAW) {
 		output_sublib = GPF_SUBLIB_RAW;
-	} else if ((output_colorflags[0] & GPF_PIPE_DF_RGBA_MASK)
-	   || (output_colorflags[0] & GPF_PIPE_DF_BGRA_MASK))
+	} else if ((pf_output[0].cf & GPF_CF_RGBA)
+	   || (pf_output[0].cf & GPF_CF_BGRA))
 	{
 		output_sublib = GPF_SUBLIB_RGBA;
-	} else if (output_colorflags[0] & GPF_PIPE_DF_YUV_MASK) {
+	} else if (pf_output[0].cf & GPF_CF_YUV) {
 		output_sublib = GPF_SUBLIB_YUV;
 	}	/* if */
 
@@ -433,7 +435,7 @@ int _gpfOpenPipe(gpf_handle_t hnd)
 {
 	struct gpf_handle_pipe_t *pipe = NULL;
 	char pipe_modul[GGI_MAX_APILEN];
-	int input_flags, output_flags;
+	struct gpf_pixelformat_t pf_input, pf_output;
 	va_list dl_args;
 
 	int rc;
@@ -457,19 +459,19 @@ int _gpfOpenPipe(gpf_handle_t hnd)
 		goto err1;
 	}	/* if */
 
-	input_flags = output_flags = GPF_PIPE_DF_GIVEMEINFORMATION;
+	pf_input.flags = pf_output.flags = GPF_PIPE_DF_GIVEMEINFORMATION;
 
 	for (;;) {
 		rc = _gpfCheckPipe(hnd, pipe_modul,
-				&input_flags, &output_flags);
+				&pf_input, &pf_output);
 		if (rc != GGI_OK) {
 			goto err1;
 		}	/* if */
 
-		dl_args = _gpfArgs2valist(NULL, input_flags, output_flags);
+		dl_args = _gpfArgs2valist(NULL, &pf_input, &pf_output);
 
 		rc = _gpfOpenDL(hnd, NULL, pipe_modul,
-				"-input=%X -output=%X",
+				"-pf_input=%p -pf_output=%p",
 				dl_args, GPF_DLTYPE_PIPE);
 		va_end(dl_args);
 
@@ -478,18 +480,18 @@ int _gpfOpenPipe(gpf_handle_t hnd)
 		}	/* if */
 
 
-		if ((input_flags & GPF_PIPE_DF_NOMOREALTERNATIVES)
-		  && (output_flags & GPF_PIPE_DF_NOMOREALTERNATIVES))
+		if ((pf_input.flags & GPF_PIPE_DF_NOMOREALTERNATIVES)
+		  && (pf_output.flags & GPF_PIPE_DF_NOMOREALTERNATIVES))
 		{
 			goto err2;
 		}	/* if */
 
-		if (!(input_flags & GPF_PIPE_DF_NOMOREALTERNATIVES)) {
-			input_flags |= GPF_PIPE_DF_GIVEMEINFORMATION;
+		if (!(pf_input.flags & GPF_PIPE_DF_NOMOREALTERNATIVES)) {
+			pf_input.flags |= GPF_PIPE_DF_GIVEMEINFORMATION;
 		}	/* if */
 
-		if (!(output_flags & GPF_PIPE_DF_NOMOREALTERNATIVES)) {
-			output_flags |= GPF_PIPE_DF_GIVEMEINFORMATION;
+		if (!(pf_output.flags & GPF_PIPE_DF_NOMOREALTERNATIVES)) {
+			pf_output.flags |= GPF_PIPE_DF_GIVEMEINFORMATION;
 		}	/* if */
 	}	/* for */
 

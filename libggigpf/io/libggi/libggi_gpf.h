@@ -68,9 +68,10 @@ struct libggigpf_priv {
 	int colorquery_count;
 
 	ggi_visual_t vis;
-	enum libggi_opmode_t opmode;	
+	enum libggi_opmode_t opmode;
 	ggi_mode mode;
-	int colorflags;
+
+	struct gpf_pixelformat_t pf;
 
 	int openvis;
 	char target[GPF_MAXPARAM_LEN];

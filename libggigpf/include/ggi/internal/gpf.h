@@ -139,9 +139,9 @@ typedef int (GPFio_pipe_bufcheck)(gpf_handle_t handle,
 
 typedef int (GPFio_pipe_colorquery)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
-			int *colorflags,
-			int input_colorflags,
-			int output_colorflags);
+			struct gpf_pixelformat_t *pf,
+			struct gpf_pixelformat_t *pf_input,
+			struct gpf_pixelformat_t *pf_output);
 
 
 

@@ -31,12 +31,12 @@
 
 static const gg_option optlist[] =
 {
-	{ "input", "" },
-	{ "output", "" },
+	{ "pf_input", "" },
+	{ "pf_output", "" },
 };
 
-#define OPT_INPUT	0
-#define OPT_OUTPUT	1
+#define OPT_PFINPUT	0
+#define OPT_PFOUTPUT	1
 
 #define NUM_OPTS        (sizeof(optlist)/sizeof(gg_option))
 
@@ -47,8 +47,8 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 {
 	gg_option options[NUM_OPTS];
 
-	int colorformat_input = 0;
-	int colorformat_output = 0;
+	struct gpf_pixelformat_t *pf_input = NULL;
+	struct gpf_pixelformat_t *pf_output = NULL;
 
 
 	GPFDPRINT_TARGET("%s:%s:%i: entered\n", DEBUG_INFO);
@@ -67,37 +67,39 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		return GGI_EARGINVAL;
 	}	/* if */
 
-	fprintf(stderr, "%s:%s:%i: options[OPT_INPUT].result (%s)\n",
-		DEBUG_INFO, options[OPT_INPUT].result);
-	fprintf(stderr, "%s:%s:%i: options[OPT_OUTPUT].result (%s)\n",
-		DEBUG_INFO, options[OPT_OUTPUT].result);
+	fprintf(stderr, "%s:%s:%i: options[OPT_PFINPUT].result (%s)\n",
+		DEBUG_INFO, options[OPT_PFINPUT].result);
+	fprintf(stderr, "%s:%s:%i: options[OPT_PFOUTPUT].result (%s)\n",
+		DEBUG_INFO, options[OPT_PFOUTPUT].result);
 
 
 	GPFDPRINT_TARGET("%s:%s:%i: pipe-rgba has args.\n",
 			DEBUG_INFO);
 
-	if (options[OPT_INPUT].result) {
-		GPFDPRINT_TARGET("pipe-rgba: input=\"%s\"\n",
-				options[OPT_INPUT].result);
+	if (options[OPT_PFINPUT].result) {
+		GPFDPRINT_TARGET("pipe-rgba: pf_input=\"%s\"\n",
+				options[OPT_PFINPUT].result);
 
-		_gpfParseArgs(options[OPT_INPUT].result, &ap, &colorformat_input);
+		_gpfParseArgs(options[OPT_PFINPUT].result, &ap, &pf_input);
 
-		RGBA_PRIV(hnd)->colorformat_input = colorformat_input;
+		memcpy(&(RGBA_PRIV(hnd)->pf_input), pf_input,
+			sizeof(struct gpf_pixelformat_t));
 	}	/* if */
 
-	if (options[OPT_OUTPUT].result) {
-		GPFDPRINT_TARGET("pipe-rgba: output=\"%s\"\n",
-				options[OPT_OUTPUT].result);
+	if (options[OPT_PFOUTPUT].result) {
+		GPFDPRINT_TARGET("pipe-rgba: pf_output=\"%s\"\n",
+				options[OPT_PFOUTPUT].result);
 
-		_gpfParseArgs(options[OPT_OUTPUT].result, &ap, &colorformat_output);
+		_gpfParseArgs(options[OPT_PFOUTPUT].result, &ap, &pf_output);
 
-		RGBA_PRIV(hnd)->colorformat_output = colorformat_output;
+		memcpy(&(RGBA_PRIV(hnd)->pf_output), pf_output,
+			sizeof(struct gpf_pixelformat_t));
 	}	/* if */
 
-	fprintf(stderr, "%s:%s:%i:  colorformat (input: %X, output: %X)\n",
-		DEBUG_INFO, colorformat_input, colorformat_output);
+	fprintf(stderr, "%s:%s:%i:  pixelformat (pf_input: %p, pf_output: %p)\n",
+		DEBUG_INFO, pf_input, pf_output);
 
-	if ((colorformat_input == 0) || (colorformat_output == 0)) {
+	if ((pf_input == NULL) || (pf_output == NULL)) {
 		return GGI_EARGINVAL;
 	}	/* if */
 

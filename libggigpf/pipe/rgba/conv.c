@@ -310,60 +310,30 @@ static int calc_nbits(ggi_pixel mask)
 
 static void do_setup_color_info(gpf_handle_t handle)
 {
-	uint32 red_mask, green_mask, blue_mask, alpha_mask;
-
 	struct rgbagpf_priv *priv;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = RGBA_PRIV(handle);
 
 
-	alpha_mask = 0x0;
-	if (priv->colorformat_input & GPF_PIPE_DF_RGB_332) {
-		red_mask = 0xE0;
-		green_mask = 0x1C;
-		blue_mask = 0x03;
+	if (priv->pf_input.flags & GPF_PIPE_DF_RGB_332) {
 
-	} else if (priv->colorformat_input & GPF_PIPE_DF_RGB_555) {
-		red_mask = 0x7C00;
-		green_mask = 0x03E0;
-		blue_mask = 0x001F;
+	} else if (priv->pf_input.flags & GPF_PIPE_DF_RGB_555) {
 		
-	} else if (priv->colorformat_input & GPF_PIPE_DF_RGB_565) {
-		red_mask = 0xF800;
-		green_mask = 0x07E0;
-		blue_mask = 0x001F;
+	} else if (priv->pf_input.flags & GPF_PIPE_DF_RGB_565) {
 
-	} else if (priv->colorformat_input & GPF_PIPE_DF_RGB_888) {
-		red_mask = 0xFF0000;
-		green_mask = 0x00FF00;
-		blue_mask = 0x0000FF;
+	} else if (priv->pf_input.flags & GPF_PIPE_DF_RGB_888) {
 
-	} else if (priv->colorformat_input & GPF_PIPE_DF_RGBA_8888) {
-		red_mask = 0xFF000000;
-		green_mask = 0x00FF0000;
-		blue_mask = 0x0000FF00;
-		alpha_mask = 0x000000FF;
+	} else if (priv->pf_input.flags & GPF_PIPE_DF_RGBA_8888) {
 
-	} else if (priv->colorformat_input & GPF_PIPE_DF_RGBA_AAA2) {
-		red_mask = 0xFFC00000;
-		green_mask = 0x003FF000;
-		blue_mask = 0x00000FFC0;
-		alpha_mask = 0x00000003;
+	} else if (priv->pf_input.flags & GPF_PIPE_DF_RGBA_AAA2) {
 
 	}	/* if */
 
-	if (priv->colorformat_input & GPF_PIPE_DF_ARRAY) {
-		if (priv->colorformat_input & GPF_PIPE_DF_RGB_FFF) {
-			red_mask = 0xFFFF;
-			green_mask = 0xFFFF;
-			blue_mask = 0xFFFF;
+	if (priv->pf_input.flags & GPF_PIPE_DF_ARRAY) {
+		if (priv->pf_input.flags & GPF_PIPE_DF_RGB_FFF) {
 
-		} else if (priv->colorformat_input & GPF_PIPE_DF_RGBA_FFFF) {
-			red_mask = 0xFFFF;
-			green_mask = 0xFFFF;
-			blue_mask = 0xFFFF;
-			alpha_mask = 0xFFFF;
+		} else if (priv->pf_input.flags & GPF_PIPE_DF_RGBA_FFFF) {
 
 		}	/* if */
 	}	/* if */

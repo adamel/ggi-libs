@@ -85,8 +85,8 @@ typedef struct {
 /* Structure holding private data.
  */
 struct rgbagpf_priv {
-	int colorformat_input;
-	int colorformat_output;
+	struct gpf_pixelformat_t pf_input;
+	struct gpf_pixelformat_t pf_output;
 
 	DoConversion	*doconversion;
 
