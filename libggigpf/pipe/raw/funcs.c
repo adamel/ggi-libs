@@ -28,68 +28,6 @@
 #include "raw_gpf.h"
 
 
-int GPF_RAW_startstream(gpf_handle_t handle)
-{
-	struct rawgpf_priv *priv;
-
-	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = RAW_PRIV(handle);
-
-	if (gpfIsEOF(handle)) {
-		GPFDPRINT_PIPE("%s:%s:%i: stream is at the end - don't start it\n",
-				DEBUG_INFO);
-		gpfStopStream(handle);
-	} else {
-		handle->started = 1;
-		GPFDPRINT_PIPE("%s:%s:%i: stream started\n",
-				DEBUG_INFO);
-	}	/* if */
-
-	return GGI_OK;
-}	/* GPF_RAW_startstream */
-
-
-int GPF_RAW_stopstream(gpf_handle_t handle)
-{
-	struct rawgpf_priv *priv;
-
-	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = RAW_PRIV(handle);
-
-	handle->started = 0;
-	GPFDPRINT_PIPE("%s:%s:%i: stream stopped\n",
-			DEBUG_INFO);
-
-	return GGI_OK;
-}	/* GPF_RAW_stopstream */
-
-
-int GPF_RAW_feof(gpf_handle_t handle)
-{
-	struct rawgpf_priv *priv;
-	int is_eof;
-
-	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = RAW_PRIV(handle);
-
-	is_eof = handle->opio_input->opproto->feof(handle,
-					handle->opio_input);
-	GPFDPRINT_PIPE("%s:%s:%i: input stream is %s\n",
-			DEBUG_INFO, (is_eof) ? "eof" : "not eof");
-	if (is_eof) return is_eof;
-
-	is_eof = handle->opio_output->opproto->feof(handle,
-					handle->opio_output);
-	GPFDPRINT_PIPE("%s:%s:%i: output stream is %s\n",
-			DEBUG_INFO, (is_eof) ? "eof" : "not eof");
-	if (is_eof) return is_eof;
-
-	GPFDPRINT_PIPE("%s:%s:%i: no stream is eof\n",
-			DEBUG_INFO);
-	return 0;
-}	/* GPF_RAW_feof */
-
-
 int GPF_RAW_donextstreamdatablock(gpf_handle_t handle,
                                 gpfIndicatorCallback cbI)
 {

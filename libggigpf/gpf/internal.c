@@ -148,8 +148,6 @@ static void *_gpf_init_pipe(struct gpf_handle_pipe_t *pipe)
 	pipe->head.dlhandle = NULL;
 	pipe->head.dummy = NULL;
 
-	pipe->startstream = (void *)_default_error;
-	pipe->stopstream = (void *)_default_error;
 	pipe->donextstreamdatablock = (void *)_default_error;
 
 	return &(pipe->head);

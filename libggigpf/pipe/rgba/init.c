@@ -135,10 +135,6 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	if (rc != GGI_OK) goto exit;
 
 
-	hnd->pipe->startstream = GPF_RGBA_startstream;
-	hnd->pipe->stopstream = GPF_RGBA_stopstream;
-	hnd->pipe->feof = GPF_RGBA_feof;
-
 	hnd->pipe->donextstreamdatablock = GPF_RGBA_donextstreamdatablock;
 
 exit:

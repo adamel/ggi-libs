@@ -96,3 +96,53 @@ int gpfIsStopped(gpf_handle_t handle)
 {
 	return (!handle->started) ? 1 : 0;
 }	/* gpfIsStopped */
+
+
+
+int gpfStartStream(gpf_handle_t handle)
+{
+	if (gpfIsEOF(handle)) {
+		GPFDPRINT_CORE("%s:%s:%i: stream is at the end - don't start it\n",
+			DEBUG_INFO);
+		gpfStopStream(handle);
+	} else {
+		handle->started = 1;
+		GPFDPRINT_CORE("%s:%s:%i: stream started\n",
+			DEBUG_INFO);
+	}	/* if */
+
+	return GGI_OK;
+}	/* gpfStartStream */
+
+
+int gpfStopStream(gpf_handle_t handle)
+{
+	handle->started = 0;
+	GPFDPRINT_CORE("%s:%s:%i: stream stopped\n",
+			DEBUG_INFO);
+	return GGI_OK;
+}	/* gpfStopStream */
+
+
+int gpfIsEOF(gpf_handle_t handle)
+{
+	int is_eof;
+
+	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
+
+	is_eof = handle->opio_input->opproto->feof(handle,
+					handle->opio_input);
+	GPFDPRINT_CORE("%s:%s:%i: input stream is %s\n",
+			DEBUG_INFO, (is_eof) ? "eof" : "not eof");
+	if (is_eof) return is_eof;
+
+	is_eof = handle->opio_output->opproto->feof(handle,
+					handle->opio_output);
+	GPFDPRINT_CORE("%s:%s:%i: output stream is %s\n",
+			DEBUG_INFO, (is_eof) ? "eof" : "not eof");
+	if (is_eof) return is_eof;
+
+	GPFDPRINT_CORE("%s:%s:%i: no stream is eof\n",
+			DEBUG_INFO);
+	return GGI_OK;
+}	/* gpfIsEOF */

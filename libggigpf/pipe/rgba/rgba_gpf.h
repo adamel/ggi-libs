@@ -35,10 +35,6 @@
  *      "exported" Function prototypes
  */
 
-GPFpipe_startstream		GPF_RGBA_startstream;
-GPFpipe_stopstream		GPF_RGBA_stopstream;
-GPFpipe_feof			GPF_RGBA_feof;
-
 GPFpipe_DoNextStreamDataBlock	GPF_RGBA_donextstreamdatablock;
 
 

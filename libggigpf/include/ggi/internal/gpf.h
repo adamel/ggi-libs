@@ -184,12 +184,7 @@ struct gpf_handle_opio_t {
 
 
 
-
 /* communication with the conversion module */
-typedef int (GPFpipe_startstream)(gpf_handle_t handle);
-typedef int (GPFpipe_stopstream)(gpf_handle_t handle);
-typedef int (GPFpipe_feof)(gpf_handle_t handle);
-
 typedef int (GPFpipe_DoNextStreamDataBlock)(gpf_handle_t handle,
 				gpfIndicatorCallback cbI);
 
@@ -209,11 +204,7 @@ struct gpf_handle_pipe_t {
 	int output_flags;
 
 
-	GPFpipe_startstream		*startstream;
-	GPFpipe_stopstream		*stopstream;
-	GPFpipe_feof			*feof;
-
-	GPFpipe_DoNextStreamDataBlock	*donextstreamdatablock;
+	GPFpipe_DoNextStreamDataBlock   *donextstreamdatablock;
 
 	/* sublib specific data */
 	void *pipepriv;

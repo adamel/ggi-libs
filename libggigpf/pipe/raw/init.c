@@ -47,10 +47,6 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 	memset(priv, 0, sizeof(struct rawgpf_priv));
 
-	hnd->pipe->startstream = GPF_RAW_startstream;
-	hnd->pipe->stopstream = GPF_RAW_stopstream;
-	hnd->pipe->feof = GPF_RAW_feof;
-
 	hnd->pipe->donextstreamdatablock = GPF_RAW_donextstreamdatablock;
 
 	*dlret = (GPF_DL_OPPIPE);
