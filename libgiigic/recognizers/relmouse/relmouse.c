@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.4 2004/10/16 21:25:11 cegger Exp $
+/* $Id: relmouse.c,v 1.5 2004/11/03 18:58:24 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -248,7 +248,7 @@ static int relmouse_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 	int x;
 
 	relmousep=ctrl->privdata=malloc(sizeof(struct relmouse));
-	sscanf(string,"%c %x",&hlp,&relmousep->max);
+	sscanf(string, "%c %x", &hlp, (uint32 *)&relmousep->max);
 	for(x=0;x<NUM_MODES;x++)
 	{
 		if (hlp==modemap[x]) {
