@@ -82,14 +82,6 @@ struct gpf_pipeline_t {
 
 	int type;
 
-	/* runtime (summary) */
-	double runtime;
-
-	/* memory usage (summary) */
-	size_t memory_usage;
-
-	double speed_memory_ratio;
-
 	/* resolution in pixels */
 	int width, height;
 };
