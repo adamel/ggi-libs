@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.2 2003/04/26 14:07:16 cegger Exp $
+/* $Id: init.c,v 1.3 2004/06/05 00:20:24 aldot Exp $
 ******************************************************************************
 
    Bse extension initialization.
@@ -35,6 +35,9 @@
 #include <stdio.h>
 #include <string.h>
 
+
+/* Exported variables */
+uint32 _ggibseDebug = 0;
 
 
 /* Static variables 
