@@ -246,7 +246,7 @@ struct gpf_handle {
 	void		*mutex;		/* Lock when changing.. */
 	gpf_handle_t	next;		/* Next one in the list... */
 
-	enum gpf_flags	flags;		/* Flags */
+	struct gpf_properties_t props;
 
 
 	struct gpf_fileinfo_t fileinfo;

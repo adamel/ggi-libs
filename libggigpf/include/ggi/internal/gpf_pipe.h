@@ -85,6 +85,11 @@ struct gpf_pipeline_t {
 	/* runtime (summary) */
 	double runtime;
 
+	/* memory usage (summary) */
+	size_t memory_usage;
+
+	double speed_memory_ratio;
+
 	/* resolution in pixels */
 	int width, height;
 };
@@ -117,7 +122,7 @@ struct gpf_pipeline_t {
 		for (index = head; condition; index = index->next)
 
 #define for_each_pipeline(head, index)		\
-		for_each_pipeline_item_c(head, index != NULL, index)
+		for_each_pipeline_c(head, index != NULL, index)
 
 
 
@@ -131,11 +136,18 @@ struct gpf_pipeline_t *_gpfFindPipeline(gpf_handle_t handle,
                                         struct gpf_pipeline_t *head);
 struct gpf_pipeline_t *_gpfFindOptimalPipeline(gpf_handle_t handle);
 
+int _gpfPipelineIsEqual(struct gpf_pipeline_t *pipeline1,
+			struct gpf_pipeline_t *pipeline2);
+
 int _gpfPipelineIsUnique(struct gpf_pipeline_t *pipeline_head,
 			struct gpf_pipeline_t *pipeline);
 
 struct gpf_pipeline_t *_gpfSelectPipeline(struct gpf_pipeline_t *pipeline_head,
-					int flags);
+					struct gpf_properties_t *props);
+
+struct gpf_pipeline_item_t *_gpfFindSuitablePipelineItem(
+					struct gpf_pipeline_t *pipeline);
+
 
 
 
@@ -151,8 +163,8 @@ int _gpfAppendPipelineItem(struct gpf_pipeline_t *pipeline,
 int _gpfInsertPipelineItem(struct gpf_pipeline_item_t *item,
                         struct gpf_pipeline_item_t *pipe);
 
-struct gpf_pipeline_item_t *_gpfFindSuitablePipelineItem(struct gpf_pipeline_t *pipeline);
-
+int _gpfPipelineItemIsEqual(struct gpf_pipeline_item_t *pipe1,
+			struct gpf_pipeline_item_t *pipe2);
 
 
 

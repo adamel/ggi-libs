@@ -32,6 +32,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 
 /********************************
@@ -92,11 +93,12 @@ int _gpfInsertPipelineItem(struct gpf_pipeline_item_t *item,
 
 
 
-struct gpf_pipeline_item_t *_gpfFindSuitablePipelineItem(struct gpf_pipeline_t *pipeline)
+
+int _gpfPipelineItemIsEqual(struct gpf_pipeline_item_t *pipe1,
+                        struct gpf_pipeline_item_t *pipe2)
 {
 #warning Implement
-}	/* _gpfFindSuitablePipelineItem */
-
+}	/* _gpfPipelineItemIsEqual */
 
 
 
@@ -139,7 +141,7 @@ static int _gpfCompareYUV(const struct gpf_pixelformat_t *pf_src,
 	LIB_ASSERT(pf_src != NULL);
 	LIB_ASSERT(pf_sink != NULL);
 
-#warning TODO
+#warning Implement
 
 	return 0;
 }	/* _gpfCompareYUV */
@@ -152,7 +154,7 @@ static int _gpfCompareYIQ(const struct gpf_pixelformat_t *pf_src,
 	LIB_ASSERT(pf_src != NULL);
 	LIB_ASSERT(pf_sink != NULL);
 
-#warning TODO
+#warning Implement
 
 	return 0;
 }	/* _gpfCompareYIQ */
@@ -165,7 +167,7 @@ static int _gpfCompareYCBCR(const struct gpf_pixelformat_t *pf_src,
 	LIB_ASSERT(pf_src != NULL);
 	LIB_ASSERT(pf_sink != NULL);
 
-#warning TODO
+#warning Implement
 
 	return 0;
 }	/* _gpfCompareYCBCR */
@@ -327,21 +329,168 @@ int _gpfAppendPipeline(struct gpf_pipeline_t *pipeline_head,
 }	/* _gpfAppendPipeline */
 
 
+int _gpfPipelineIsEqual(struct gpf_pipeline_t *pipeline1,
+			struct gpf_pipeline_t *pipeline2)
+{
+	struct gpf_pipeline_item_t *index1 = NULL;
+	struct gpf_pipeline_item_t *index2 = NULL;
+
+	LIB_ASSERT(pipeline1 != NULL);
+	LIB_ASSERT(pipeline2 != NULL);
+
+	index1 = pipeline1->item_head;
+	index2 = pipeline2->item_head;
+
+	while ((index1 != NULL) && (index2 != NULL)) {
+
+		if (!_gpfPipelineItemIsEqual(index1, index2)) {
+			return 0;
+		}	/* if */
+
+		index1 = index1->next;
+		index2 = index2->next;
+	}	/* while */
+
+	if ((index1 == NULL) && (index2 == NULL)) {
+		return 1;
+	}	/* if */
+
+	if (index1 == NULL) return 0;
+	if (index2 == NULL) return 0;
+
+	return 1;
+}	/* _gpfPipelineIsEqual */
+
 
 int _gpfPipelineIsUnique(struct gpf_pipeline_t *pipeline_head,
                         struct gpf_pipeline_t *pipeline)
 {
-#warning Implement
+	struct gpf_pipeline_t *index = NULL;
+
+	LIB_ASSERT(pipeline_head != NULL);
+	LIB_ASSERT(pipeline != NULL);
+
+	for_each_pipeline(pipeline_head, index) {
+
+		if (index == pipeline) continue;
+
+		/* compare pipelines */
+		if (_gpfPipelineIsEqual(pipeline, index)) {
+			return 0;
+		}	/* if */
+	}	/* for */
+
+	return 1;
 }	/* _gpfPipelineIsUnique */
 
 
-struct gpf_pipeline_t *_gpfSelectPipeline(struct gpf_pipeline_t *pipeline_head,
-                                        int flags)
+
+double _gpfPipelineComputeRuntime(struct gpf_pipeline_t *pipeline)
 {
 #warning Implement
+}	/* _gpfPipelineComputeRuntime */
+
+
+size_t _gpfPipelineGetMemoryUsage(struct gpf_pipeline_t *pipeline)
+{
+#warning Implement
+}	/* _gpfPipelineGetMemoryUsage */
+
+
+
+struct gpf_pipeline_t *_gpfSelectPipeline(struct gpf_pipeline_t *pipeline_head,
+					struct gpf_properties_t *props)
+{
+	struct gpf_pipeline_t *index = NULL;
+	struct gpf_pipeline_t *best = NULL;
+
+	double runtime, diff_ratio, best_diff_ratio;
+	size_t memory_usage;
+
+	LIB_ASSERT(pipeline_head != NULL);
+	LIB_ASSERT(props != NULL);
+
+	diff_ratio = best_diff_ratio = 0.0;
+
+	memory_usage = (~0) - 1; /* maximum positive value */
+	runtime = (double)memory_usage;
+
+
+#warning Handle case, when GPF_RATE_* and/or GPF_PIPE_REALTIME flags are set.
+
+	switch (props->flags & GPF_PIPE_MASK) {
+	case (GPF_PIPE_OPT4MEMORY | GPF_PIPE_OPT4SPEED):
+
+		if (props->speed_memory_ratio < 1E-5) {
+			fprintf(stderr, "%s:%s:%i: no proper speed<->memory"
+				"optimization ratio given\n",
+				DEBUG_INFO);
+			return NULL;
+		}	/* if */
+
+		for_each_pipeline(pipeline_head, index) {
+
+			index->runtime = _gpfPipelineComputeRuntime(index);
+			index->memory_usage = _gpfPipelineGetMemoryUsage(index);
+			index->speed_memory_ratio =
+				index->runtime / index->memory_usage;
+
+			diff_ratio = fabs(props->speed_memory_ratio
+					- index->speed_memory_ratio);
+
+			if (diff_ratio < best_diff_ratio) {
+				best_diff_ratio = diff_ratio;
+				best = index;
+			}	/* if */
+		}	/* for */
+		break;
+
+
+	case (GPF_PIPE_OPT4MEMORY):
+		for_each_pipeline(pipeline_head, index) {
+
+			index->runtime = _gpfPipelineComputeRuntime(index);
+			index->memory_usage = _gpfPipelineGetMemoryUsage(index);
+
+			if (index->memory_usage < memory_usage) {
+				memory_usage = index->memory_usage;
+				best = index;
+			}	/* if */
+		}	/* for */
+		break;
+
+
+	case (GPF_PIPE_OPT4SPEED):
+		for_each_pipeline(pipeline_head, index) {
+
+			index->runtime = _gpfPipelineComputeRuntime(index);
+			index->memory_usage = _gpfPipelineGetMemoryUsage(index);
+
+			if (index->runtime < runtime) {
+				runtime = index->runtime;
+				best = index;
+			}	/* if */
+		}	/* for */
+		break;
+
+	default:
+		/* Unknown flags */
+		fprintf(stderr, "%s:%s:%i: Unknown flags\n", DEBUG_INFO);
+		return NULL;
+	}	/* switch */
+
+	return best;
 }	/* _gpfSelectPipeline */
 
 
+
+struct gpf_pipeline_item_t *_gpfFindSuitablePipelineItem(
+					struct gpf_pipeline_t *pipeline)
+{
+	LIB_ASSERT(pipeline != NULL);
+
+#warning Implement
+}	/* _gpfFindSuitablePipelineItem */
 
 
 struct gpf_pipeline_t *_gpfFindPipeline(gpf_handle_t handle,
@@ -471,7 +620,7 @@ struct gpf_pipeline_t *_gpfFindOptimalPipeline(gpf_handle_t handle)
 	/* Select the right pipeline in dependence of some flags
 	 * being set.
 	 */
-	pipeline = _gpfSelectPipeline(head, handle->flags);
+	pipeline = _gpfSelectPipeline(head, &(LIBGPF_PROPS(handle)));
 
 
 	/* Destroy all pipelines, except 'pipeline' */

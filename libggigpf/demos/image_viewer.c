@@ -28,6 +28,7 @@
 static int do_demo(ggi_visual_t vis, const char *filename)
 {
 	gpf_handle_t handle;
+	struct gpf_properties_t props;
 
 
 	handle = gpfOpen("ppm", filename, 
@@ -35,7 +36,10 @@ static int do_demo(ggi_visual_t vis, const char *filename)
 
 	if (!handle) gpfPanic("Couldn't create handle\n");
 
-	gpfSetFlags(handle, GPF_FIRST_FRAME);
+	gpfClearProperties(&props);
+	gpfSetFlags(&props, GPF_FRAME_FIRST);
+	gpfSetProperties(handle, &props);
+
 
 	printf("start data-transfer\n");
 	gpfStartStream(handle);

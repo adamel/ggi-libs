@@ -139,8 +139,13 @@ enum gpf_pipe_dataformats_t {
 
 /* handle macros */
 
+/* properties */
+#define LIBGPF_PROPS(hnd)		((hnd)->props)
+#define LIBGPF_RATIO(hnd)		(LIBGPF_PROPS(hnd).speed_memory_ratio)
+#define LIBGPF_RATE(hnd)		(LIBGPF_PROPS(hnd).transfer_rate)
+
 /* dltype flags */
-#define LIBGPF_FLAGS(hnd)		((hnd)->flags)
+#define LIBGPF_FLAGS(hnd)		(LIBGPF_PROPS(hnd).flags)
 
 /* io macros */
 #define LIBGPF_IO_PRIVATE(opio)		((opio)->iopriv)

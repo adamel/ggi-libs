@@ -60,14 +60,11 @@ int gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
 }	/* gpfDoNextStreamDataBlock */
 
 
-int gpfSetTransferRate(gpf_handle_t handle, int rate)
+int gpfSetTransferRate(struct gpf_properties_t *props, int rate)
 {
-#if 0
-	return handle->pipe->settransferrate(handle, rate);
-#else
-	/* Not yet implemented */
-	return -1;
-#endif
+	props->transfer_rate = rate;
+
+	return 0;
 }	/* gpfSetTransferRate */
 
 
@@ -76,7 +73,8 @@ int gpfGetTransferRate(gpf_handle_t handle)
 #if 0
 	return handle->pipe->gettransferrate(handle);
 #else
-	/* not yet implemented */
+#warning Implement
 	return -1;
 #endif
 }	/* gpfGetTransferRate */
+

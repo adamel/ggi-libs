@@ -28,6 +28,7 @@
 static int do_demo(ggi_visual_t vis)
 {
 	gpf_handle_t handle;
+	struct gpf_properties_t props;
 	ggi_visual_t vismem = NULL;
 	ggi_mode mode;
 	ggi_color color = { 0x0000, 0x0000, 0xFFFF, 0xFFFF };
@@ -55,7 +56,9 @@ static int do_demo(ggi_visual_t vis)
 	ggiSetGCForeground(vismem, ggiMapColor(vismem, &color));
 	ggiDrawBox(vismem, 0,0, 200,200);
 
-	gpfSetFlags(handle, GPF_FIRST_FRAME);
+	gpfClearProperties(&props);
+	gpfSetFlags(&props, GPF_FRAME_FIRST);
+	gpfSetProperties(handle, &props);
 
 	printf("start data-transfer\n");
 	gpfStartStream(handle);

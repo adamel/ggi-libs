@@ -1,5 +1,5 @@
 INCLUDES = -DBUILDING_LIBGPF  -I$(top_srcdir)/include $(extra_includes)
-libgpf_la_LIBADD = -lggi -lgg
+libgpf_la_LIBADD = -lggi -lgg -lm
 
 lib_LTLIBRARIES = libgpf.la
 

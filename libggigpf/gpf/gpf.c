@@ -72,25 +72,6 @@ err0:
 }	/* gpfGetFileInfo */
 
 
-enum gpf_flags gpfSetFlags(gpf_handle_t handle, enum gpf_flags flags)
-{
-	enum gpf_flags tmp;
-
-	tmp = (LIBGPF_FLAGS(handle) & GPF_RESPONSE_MASK);
-	flags &= GPF_REQUEST_MASK;
-	flags |= (LIBGPF_FLAGS(handle) & ~GPF_REQUEST_MASK);
-
-	LIBGPF_FLAGS(handle) = flags;
-
-	return tmp;
-}	/* gpfSetFlags */
-
-
-enum gpf_flags gpfGetFlags(gpf_handle_t handle)
-{
-	return (handle->flags & GPF_RESPONSE_MASK);
-}	/* gpfGetFlags */
-
 
 int gpfIsStopped(gpf_handle_t handle)
 {
@@ -146,3 +127,69 @@ int gpfIsEOS(gpf_handle_t handle)
 			DEBUG_INFO);
 	return GGI_OK;
 }	/* gpfIsEOS */
+
+
+
+enum gpf_flags gpfSetFlags(struct gpf_properties_t *props,
+			enum gpf_flags flags)
+{
+	enum gpf_flags tmp;
+
+	LIB_ASSERT(props != NULL);
+
+	tmp = (props->flags & GPF_RESPONSE_MASK);
+	flags &= GPF_REQUEST_MASK;
+	flags |= (props->flags & ~GPF_REQUEST_MASK);
+
+	props->flags = flags;
+
+	return tmp;
+}	/* gpfSetFlags */
+
+
+enum gpf_flags gpfGetFlags(struct gpf_properties_t *props)
+{
+	LIB_ASSERT(props != NULL);
+
+	return (props->flags & GPF_RESPONSE_MASK);
+}	/* gpfGetFlags */
+
+
+
+int gpfClearProperties(struct gpf_properties_t *props)
+{
+	LIB_ASSERT(props != NULL);
+	memset(props, GPF_AUTO, sizeof(struct gpf_properties_t));
+
+	props->flags = GPF_FRAME_CONTINUE;
+	props->flags |= GPF_PIPE_OPT4SPEED;
+	props->flags |= GPF_RATE_KBYTE;
+
+	return GGI_OK;
+}	/* gpfClearProperties */
+
+
+int gpfSetProperties(gpf_handle_t handle, struct gpf_properties_t *props)
+{
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(props != NULL);
+
+	if (!gpfIsStopped(handle)) {
+		return GGI_EBUSY;
+	}	/* if */
+
+	memcpy(&(handle->props), props, sizeof(struct gpf_properties_t));
+
+	return GGI_OK;
+}	/* gpfSetProperties */
+
+
+int gpfGetProperties(gpf_handle_t handle, struct gpf_properties_t *props)
+{
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(props != NULL);
+
+	memcpy(props, &(handle->props), sizeof(struct gpf_properties_t));
+
+	return GGI_OK;
+}	/* gpfGetProperties */
