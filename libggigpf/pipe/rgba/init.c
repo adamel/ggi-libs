@@ -29,11 +29,98 @@
 #include <ggi/internal/gpf_internal.h>
 
 
+static const gg_option optlist[] =
+{
+	{ "input", "" },
+	{ "output", "" },
+};
+
+#define OPT_INPUT	0
+#define OPT_OUTPUT	1
+
+#define NUM_OPTS        (sizeof(optlist)/sizeof(gg_option))
+
+
+
+static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+		const char *args, va_list ap)
+{
+	gg_option options[NUM_OPTS];
+
+	int colorformat_input = 0;
+	int colorformat_output = 0;
+
+
+	GPFDPRINT_TARGET("%s:%s:%i: entered\n", DEBUG_INFO);
+	fprintf(stderr, "%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
+
+
+	if (!args && !*args) {
+		/* there are no arguments given */
+		return GGI_EARGINVAL;
+	}	/* if */
+
+	memcpy(options, optlist, sizeof(options));
+	args = ggParseOptions(args, options, NUM_OPTS);
+	if (args == NULL) {
+		fprintf(stderr, "pipe-rgba: error in arguments.\n");
+		return GGI_EARGINVAL;
+	}	/* if */
+
+	memcpy(options, optlist, sizeof(options));
+	args = ggParseOptions(args, options, NUM_OPTS);
+	if (args == NULL) {
+		fprintf(stderr, "pipe-rgba: error in arguments.\n");
+		return GGI_EARGINVAL;
+	}	/* if */
+
+	fprintf(stderr, "%s:%s:%i: options[OPT_INPUT].result (%s)\n",
+		DEBUG_INFO, options[OPT_INPUT].result);
+	fprintf(stderr, "%s:%s:%i: options[OPT_OUTPUT].result (%s)\n",
+		DEBUG_INFO, options[OPT_OUTPUT].result);
+
+
+	GPFDPRINT_TARGET("%s:%s:%i: pipe-rgba has args.\n",
+			DEBUG_INFO);
+
+	if (options[OPT_INPUT].result) {
+		GPFDPRINT_TARGET("pipe-rgba: input=\"%s\"\n",
+				options[OPT_INPUT].result);
+
+		_gpfParseArgs(options[OPT_INPUT].result, &ap, &colorformat_input);
+
+		RGBA_PRIV(hnd)->colorformat_input = colorformat_input;
+	}	/* if */
+
+	if (options[OPT_OUTPUT].result) {
+		GPFDPRINT_TARGET("pipe-rgba: output=\"%s\"\n",
+				options[OPT_OUTPUT].result);
+
+		_gpfParseArgs(options[OPT_OUTPUT].result, &ap, &colorformat_input);
+
+		RGBA_PRIV(hnd)->colorformat_output = colorformat_output;
+	}	/* if */
+
+	fprintf(stderr, "%s:%s:%i:  colorformat (input: %X, output: %X)\n",
+		DEBUG_INFO, colorformat_input, colorformat_output);
+
+	if ((colorformat_input == 0) || (colorformat_output == 0)) {
+		return GGI_EARGINVAL;
+	}	/* if */
+
+
+	GPFDPRINT_TARGET("%s:%s:%i: leaving\n", DEBUG_INFO);
+
+	return GGI_OK;
+}	/* GPFinit */
+
+
 
 static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		   struct gpf_dlhandle *dlh, const char *args,
 		   va_list ap, uint32 *dlret)
 {
+	int rc;
 	struct rgbagpf_priv *priv;
 
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for rgba sublib\n",
@@ -47,14 +134,19 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 	memset(priv, 0, sizeof(struct rgbagpf_priv));
 
-	hnd->pipe->startstream = GPF_RGBA_startstream;
-	hnd->pipe->stopstream = GPF_RGBA_stopstream;
-	hnd->pipe->feof = GPF_RGBA_feof;
 
-	hnd->pipe->donextstreamdatablock = GPF_RGBA_donextstreamdatablock;
+	rc = GPFinit(hnd, opio, args, ap);
+
+	if (rc == GGI_OK) {
+		hnd->pipe->startstream = GPF_RGBA_startstream;
+		hnd->pipe->stopstream = GPF_RGBA_stopstream;
+		hnd->pipe->feof = GPF_RGBA_feof;
+
+		hnd->pipe->donextstreamdatablock = GPF_RGBA_donextstreamdatablock;
+	}	/* if */
 
 	*dlret = (GPF_DL_OPPIPE);
-	return GGI_OK;
+	return rc;
 }	/* GPFopen */
 
 

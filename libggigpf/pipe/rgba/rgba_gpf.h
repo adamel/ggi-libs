@@ -53,11 +53,48 @@ int _gpfRGBA_doconversion(gpf_handle_t handle,
 
 
 
+/* Structures needed by private structure
+ */
+
+typedef struct {
+	/* total = length(mask) + shift(mask)
+	 */
+	int red_map;
+	int red_unmap;
+	int red_mask;
+	int red_nbits;
+	int green_map;
+	int green_unmap;
+	int green_mask;
+	int green_nbits;
+	int blue_map;
+	int blue_unmap;
+	int blue_mask;
+	int blue_nbits;
+} color_truepriv;
+
+typedef struct {
+	int numcols;
+	ggi_color prev_col;
+	ggi_pixel prev_val;
+} color_palpriv;
+
+typedef struct {
+	int shift;
+} color_greypriv;
+
+
 /* Structure holding private data.
  */
 struct rgbagpf_priv {
 	int colorformat_input;
 	int colorformat_output;
+
+	union color_priv {
+		color_truepriv truecol;
+		color_palpriv  pal;
+		color_greypriv grey;
+	};
 };
 
 #define RGBA_PRIV(hnd)		\
