@@ -25,15 +25,15 @@
  ******************************************************************************
  */
 
-#ifndef _GGI_GPF_INT_H
-#define _GGI_GPF_INT_H
+#ifndef _GPF_INT_H
+#define _GPF_INT_H
 
 
 #define HAVE_STRUCT_GPF
 
 #include <ggi/internal/internal.h>
 #include <ggi/gpf.h>
-
+#include <ggi/internal/gpf_internal.h>
 
 enum gpf_protocol_type {
 
@@ -110,7 +110,7 @@ struct gpf_protocol_t {
 struct gpf_handle {
 	unsigned int	version;
 	void		*mutex;		/* Lock when changing.. */
-	gpf_handle_t	*next;		/* Next one in the list... */
+	gpf_handle_t	next;		/* Next one in the list... */
 
 	enum gpf_flags	flags;		/* Flags */
 
@@ -129,4 +129,4 @@ struct gpf_handle {
 
 
 
-#endif	/* _GGI_GPF_INT_H */
+#endif	/* _GPF_INT_H */

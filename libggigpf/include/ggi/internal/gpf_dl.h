@@ -26,8 +26,8 @@
  */
 
 
-#ifndef __GPF_INTERNAL_DL_H
-#define __GPF_INTERNAL_DL_H
+#ifndef _GPF_INTERNAL_DL_H
+#define _GPF_INTERNAL_DL_H
 
 
 #include <ggi/internal/gpf.h>
@@ -41,18 +41,20 @@ extern void *_gpfConfigHandle;
 
 
 /* Sublib functions */
+struct gpf_dlhandle;
+
 #define GPFFUNC_open    1
 #define GPFFUNC_exit    2
 #define GPFFUNC_close   3
 
 typedef int (gpffunc_dlentry)(int func, void **funcptr);
 
-typedef int (gpffunc_open)(struct gpf_handle *hnd, struct ggi_dlhandle *dlh,
+typedef int (gpffunc_open)(struct gpf_handle *hnd, struct gpf_dlhandle *dlh,
 			const char *arg, void *argptr, uint32 *dlret);
-typedef int (gpffunc_exit)(struct ggi_handle *hnd,
-			struct ggi_dlhandle *dlh);
+typedef int (gpffunc_exit)(struct gpf_handle *hnd,
+			struct gpf_dlhandle *dlh);
 typedef int (gpffunc_close)(struct gpf_handle *hnd,
-			struct ggi_dlhandle *dlh);
+			struct gpf_dlhandle *dlh);
 
 
 /*
@@ -97,6 +99,5 @@ struct gpf_op_head {
 };
 
 
-
-#endif	/* __GPF_INTERNAL_DL_H */
+#endif	/* _GPF_INTERNAL_DL_H */
 

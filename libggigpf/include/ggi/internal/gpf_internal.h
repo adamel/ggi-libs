@@ -1,0 +1,53 @@
+/*
+ ******************************************************************************
+
+ LIBGPF: library internals
+
+ Copyright (C) 2001 Christoph Egger	[Christoph_Egger@t-online.de]
+
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom the
+ Software is furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+ THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+ ******************************************************************************
+ */
+
+#ifndef _GPF_INTERNAL_INTERNAL_H
+#define _GPF_INTERNAL_INTERNAL_H
+
+
+#include <ggi/internal/gpf.h>
+
+
+int _gpfArgsParse(const char *input, const char *inputargf, void *argptr,
+		char *target, void *inp_argptr);
+
+void *_gpfOpenTarget(const char *target, const char *inputargf,
+		const char *inp_argptr);
+
+int *_gpfCloseTarget(void *target);
+
+
+struct gpf_protocol_t *_gpfOpenProtocol(const char *protocol,
+					const char *params);
+
+
+
+gpf_handle_t _gpfNewHandle(void);
+int _gpfDestroyHandle(gpf_handle_t hnd);
+
+
+#endif	/* _GPF_INTERNAL_INTERNAL_H */

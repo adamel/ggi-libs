@@ -207,12 +207,11 @@ gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputarg
 	char *inp_protolist, *outp_protolist;
 	char *cp, *inp, *outp;
 	char str[1024];
-	char target[1024];
-	int  success = 0;
 	void *argptr;
+	char *target;
 	void *inp_argptr, *outp_argptr;
-	static int globalopencount=0;
-	void *ret;
+	void *ret_input, *ret_output;
+	static int globalopencount = 0;
 
 	if (!_gpfLibIsUp) return NULL;
 
@@ -225,61 +224,44 @@ gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputarg
 	va_end(args);
 
 
+
 	if (input == NULL) {
-		void *ret;
-
-		/* If GPF_INPUT is set, use it. Fall back to "auto"
-		 * otherwise.
-		 */
-
-		cp = getenv("GPF_INPUT");
-		if (cp != NULL) {
-			_gpfEnvParse(cp, target, inputargf, inp_argptr);
-
-			ret = _gpfOpenTarget(target, inputargf, inp_argptr);
-			return ret;
-		}	/* if */
-		input="auto";
+		input = "auto";
 	}	/* if */
 
-	_gpfArgsParse(input, inputargf, argptr, target, inp_argptr);
+	while (_gpfArgsParse(input, inputargf, argptr,
+			target, inp_argptr) == GGI_OK)
+	{
+		/* Try the target.. */
+		ret_input = _gpfOpenTarget(target, inputargf, inp_argptr);
+		if (ret_input != NULL) break;		
+	}	/* while */
 
-	/* Try the target.. */
-	ret = _gpfOpenTarget(target, inputargf, inp_argptr);
-	if (ret != NULL) {
-		return ret;
+	if (ret_input == NULL) {
+		goto err0;
 	}	/* if */
 
 
 
 	if (output == NULL) {
-		void *ret;
-
-		/* If GPF_INPUT is set, use it. Fall back to "auto"
-		 * otherwise.
-		 */
-
-		cp = getenv("GPF_OUTPUT");
-		if (cp != NULL) {
-			_gpfEnvParse(cp, target, outputargf, outp_argptr);
-
-			ret = _gpfOpenTarget(target, outputargf, outp_argptr);
-			return ret;
-		}	/* if */	
-		output="auto";
+		output = "auto";
 	}	/* if */
 
-	_gpfArgsParse(output, outputargf, argptr, target, outp_argptr);
+	while (_gpfArgsParse(output, outputargf, argptr,
+			target, outp_argptr) == GGI_OK)
+	{
+		/* Try the target.. */
+		ret_output = _gpfOpenTarget(target, outputargf, outp_argptr);
+		if (ret_output != NULL) break;
+	}	/* while */
 
-	/* Try the target.. */
-	ret = gpfOpenTarget(target, outputargf, outp_argptr);
-	if (ret != NULL) {
-		return ret;
+	if (ret_output == NULL) {
+		goto err1;
 	}	/* if */
 
 
 	if ((hnd = _gpfNewHandle()) == NULL) {
-		return NULL;
+		goto err2;
 	}	/* if */
 
 #if 0
@@ -302,26 +284,22 @@ gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputarg
 		if (cp != NULL) {
 			*cp++ = 0;
 		}	/* if */
-		if (_gpfOpenDL(hnd,target,cp,argptr) == 0) {
-			success = 1;
+		if (_gpfOpenDL(hnd,target,cp,argptr) != 0) {
+			goto err3;
 		}	/* if */
 
 	} while (0);
 #endif
 
 
-	if (success) {
-		ggLock(_gpfHandles.mutex);
-		hnd->next = _gpfHandles.handle;
-		_gpfHandles.handle = hnd;
-		_gpfHandles.handles++;
-		ggUnlock(_gpfHandles.mutex);
-		GPFDPRINT_CORE("gpfOpen: returning %p\n", hnd);
-	} else {
-		_gpfDestroyHandle(hnd);
-		GPFDPRINT_CORE("gpfOpen: failure\n");
-		return NULL;
-	}	/* if */
+	ggLock(_gpfHandles.mutex);
+	hnd->next = _gpfHandles.handle;
+	_gpfHandles.handle = hnd;
+	_gpfHandles.handles++;
+	ggUnlock(_gpfHandles.mutex);
+	GPFDPRINT_CORE("gpfOpen: returning %p\n", hnd);
+
+
 
 	GPFDPRINT_CORE("Loading protocols for %s\n", input);
 
@@ -350,7 +328,7 @@ gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputarg
 	if (inp_protolist) {
 		struct gpf_protocol_t *in_proto;
 
-		in_proto = gpfOpenProtocol(inp_protolist, NULL);
+		in_proto = _gpfOpenProtocol(inp_protolist, NULL);
 
 		if (inp == NULL) {
 			fprintf(stderr, "LibGPF: failed to load input: %s\n",
@@ -362,7 +340,7 @@ gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputarg
 
 	if (hnd->proto == NULL) {
 		/* Add dummy input source so we can use sendevent */
-		hnd->proto = gpfOpenProto("null", NULL);
+		hnd->proto = _gpfOpenProtocol("null", NULL);
 		if (hnd->proto == NULL) {
 			/* Something is wrong here - bail out */
 			GPFDPRINT_CORE("Cannot open proto-null\n");
@@ -372,6 +350,16 @@ gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputarg
 	}	/* if */
 
 	return hnd;
+
+err3:
+	_gpfDestroyHandle(hnd);
+err2:
+	gpfCloseTarget(ret_output);
+err1:
+	gpfCloseTarget(ret_input);
+err0:
+	GPFDPRINT_CORE("gpfOpen: failure\n");
+	return NULL;
 }	/* gpfOpen */
 
 
