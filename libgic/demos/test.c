@@ -4,8 +4,10 @@ void my_action(gic_feature *feature,int newstate,void *privdata)
 {
 	printf("my_action called with newstate=0x%x,pridata=%p.\n",
 		newstate,privdata);
-	return 0;
+	return;
 }
+
+gic_recognizer *key_init(void);
 
 int main(void)
 {
@@ -14,7 +16,10 @@ int main(void)
 	gic_control	*menu_ctrl,*bosskey;
 	gic_feature	*next,*prev,*level_down,*level_up,*select,*escape;
 	gic_feature	*boss;
+	gic_recognizer	*keyrec;
 	int error;
+	struct { int x,y; } keydata = {0,0x41};
+	gii_event	event;
 
 	head=gicHeadAllocate	("My first test application");
 	printf("Allocated a head: %p.\n",head);
@@ -49,6 +54,11 @@ int main(void)
 	printf("Attached next feature to menu_ctrl: %d.\n",error);
 	error=gicControlAttachFeature(menu_ctrl,prev);
 	printf("Attached prev feature to menu_ctrl: %d.\n",error);
+	
+	keyrec=key_init();
+	printf("Registered key recognizer ...: %p.\n",keyrec);
+	error=gicFeatureAttachRecognizer(next,keyrec,&keydata);
+	printf("Attached recognizer to next with NULL: %d.\n",error);
 
 	error=gicFeatureAttachAction(next,my_action,NULL);
 	printf("Attached my_action to next with NULL: %d.\n",error);
@@ -63,6 +73,25 @@ int main(void)
 	error=gicFeatureDetachAction(next,my_action,next);
 	printf("Detached my_action from next with next: %d.\n",error);
 	gicFeatureActivate(next,0x9abc);
+	printf("Manual activation ends.\n");
+
+	printf("Context handling events.\n");
+	event.any.type=evCommand;
+	gicContextHandleEvent(menu, &event);
+
+	event.any.type=evKeyPress;
+	event.key.sym=0x41;
+	event.key.sym=0x40;
+	gicContextHandleEvent(menu, &event);
+
+	event.any.type=evKeyPress;
+	event.key.label=0x41;
+	gicContextHandleEvent(menu, &event);
+
+	event.any.type=evKeyRelease;
+	gicContextHandleEvent(menu, &event);
+	
+	gicHeadWrite(head,stdout);
 
 	error=gicFeatureDetachAction(next,my_action,NULL);
 	printf("Detached my_action from next with NULL: %d.\n",error);
@@ -97,14 +126,4 @@ int main(void)
 
 	return 0;
 }
-
-/*
- * Stage 4: Features.
- * Features are individual "moves" that control something. They can have multiple
- * actions and recognizers attached.
- */
-
-int		gicFeatureAttachRecognizer(gic_feature *feature, gic_recognizer *recognizer);
-int		gicFeatureDetachRecognizer(gic_feature *feature, gic_recognizer *recognizer);
-
 

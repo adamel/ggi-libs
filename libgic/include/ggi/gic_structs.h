@@ -9,19 +9,24 @@
 #include <stdlib.h>
 #include <ggi/gii.h>
 
+typedef sint32 gic_state;
+#define GIC_STATE_MIN (0)
+#define GIC_STATE_MAX (0x7fffffff)
+#define GIC_NOACTION  (-1)
+
 struct gic_recognizerlist;
 
 typedef struct gic_recognizer {
 
 	const  char *drivername;	/* DLL responsible for this control */
-	int    (*check)         (struct gic_recognizerlist *ctrl,gii_event *event);
-	int    (*get_name)      (struct gic_recognizerlist *ctrl,char *string,int maxlen);
+	gic_state (*check)         (struct gic_recognizerlist *ctrl,gii_event *event);
+	int	  (*get_name)      (struct gic_recognizerlist *ctrl,char *string,int maxlen);
 
-	int    (*write_pvtdata) (struct gic_recognizerlist *ctrl,char *string,int maxlen);
-	int    (*read_pvtdata)  (struct gic_recognizerlist *ctrl,const char *string);
-	void   (*free_pvtdata)  (struct gic_recognizerlist *ctrl);
+	int	  (*write_pvtdata) (struct gic_recognizerlist *ctrl,char *string,int maxlen);
+	int	  (*read_pvtdata)  (struct gic_recognizerlist *ctrl,const char *string);
+	void	  (*free_pvtdata)  (struct gic_recognizerlist *ctrl);
 
-	int    (*detect)        (struct gic_recognizerlist *ctrl,gii_event *event);
+	int	  (*detect)        (struct gic_recognizerlist *ctrl,gii_event *event);
 
 } gic_recognizer;
 
@@ -35,7 +40,7 @@ struct gic_feature;	/* forward declaration */
 
 typedef struct gic_actionlist {
 	struct gic_actionlist	*next;
-	void (*action)(struct gic_feature *feature,int newstate,void *privdata);
+	void (*action)(struct gic_feature *feature,gic_state newstate,void *privdata);
 	void *privdata;
 } gic_actionlist;
 
@@ -46,9 +51,9 @@ typedef struct gic_actionlist {
  */
 
 typedef struct gic_feature {
-	char 	name[64];			/* name of the feature */
-	char 	shortname[4];			/* name of the feature */
-	int	state;				/* current state*/
+	char 	name[65];			/* name of the feature */
+	char 	shortname[5];			/* name of the feature */
+	gic_state state;			/* current state*/
 	gic_recognizerlist	*recognizers;	/* list of attached recognizers */
 	gic_actionlist		*actions;	/* list of attached actions */
 } gic_feature;
@@ -65,8 +70,8 @@ typedef struct gic_featurelist {
  */
 
 typedef struct gic_control {
-	char 	name[64];			/* name of the control */
-	char 	shortname[4];			/* name of the control */
+	char 	name[65];			/* name of the control */
+	char 	shortname[5];			/* name of the control */
 	gic_featurelist		*features;	/* list of attached features */
 } gic_control;
 
@@ -83,7 +88,7 @@ typedef struct gic_controllist {
 
 typedef struct gic_context {
 	struct gic_context	*next;	/* linked list of all available contexts for auto-destroy */
-	char 	name[64];			/* name of the context */
+	char 	name[65];			/* name of the context */
 	gic_controllist		*controls;	/* list of attached controls */
 } gic_context;
 
@@ -100,7 +105,7 @@ typedef struct gic_contextlist {
  */
 
 typedef struct gic_head {
-	char 		 name[64];	/* name of the context */
+	char 		 name[65];	/* name of the context */
 	gic_contextlist	*contexts;	/* list of attached controls */
 } gic_head;
 

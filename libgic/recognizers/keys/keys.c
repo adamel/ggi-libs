@@ -8,17 +8,47 @@
 #include <ggi/gic.h>
 
 struct keypress
-{ enum mode { LABEL, CODE, SYMBOL } mode;
+{ enum mode { LABEL, BUTTON, SYMBOL, NUM_MODES} mode;
   int value;
 };
 
-int key_check(gic_recognizerlist *ctrl,gii_event *event)
+static char modemap[NUM_MODES]="LBS";
+
+static int chkkey(struct keypress *kp,gii_event *event)
 {
-	return 99;
+	switch(kp->mode) {
+		case LABEL:
+			return event->key.label==kp->value;
+		case BUTTON:
+			return event->key.button==kp->value;
+		case SYMBOL:
+			return event->key.sym==kp->value;
+		default:
+			return 0;
+	}
+	return 0;
+}
+
+static gic_state key_check(gic_recognizerlist *ctrl,gii_event *event)
+{
+	printf("Keys: Check with %p,%p.\n",ctrl,event);
+
+	switch(event->any.type) {
+		case evKeyPress:
+		case evKeyRepeat:
+			return chkkey(ctrl->privdata,event) ? 
+				GIC_STATE_MAX : GIC_NOACTION;
+		case evKeyRelease:
+			return chkkey(ctrl->privdata,event) ? 
+				GIC_STATE_MIN : GIC_NOACTION;
+	}
+	return GIC_NOACTION;
 }
 
 int    key_detect(gic_recognizerlist *ctrl,gii_event *event)
-{}
+{
+	return 42;
+}
 
 /*
  * Privatedata format is :
@@ -34,7 +64,7 @@ int    key_write_pvtdata(gic_recognizerlist *ctrl,char *string,int maxlen)
 	if (maxlen<7) {
 		*string='\0';return -1;
 	}
-	sprintf(string,"%c %4x",'0'+keyp->mode,keyp->value);
+	sprintf(string,"%c %04x",modemap[keyp->mode],keyp->value);
 
 	return 0;
 }
@@ -43,9 +73,16 @@ int    key_read_pvtdata(gic_recognizerlist *ctrl,const char *string)
 {
 	struct keypress *keyp=ctrl->privdata;
 	char hlp;
+	int x;
 
 	sscanf(string,"%c %x",&hlp,&keyp->value);
-	keyp->mode=hlp-'0';
+	for(x=0;x<NUM_MODES;x++)
+	{
+		if (hlp==modemap[0]) {
+			keyp->mode=x;
+			break;
+		}
+	}
 
 	return 0;
 }
@@ -66,13 +103,13 @@ int    key_get_name(gic_recognizerlist *ctrl,char *string,int maxlen)
 
 	switch(keyp->mode)
 	{ case LABEL :	sprintf(hlpstr,"L%4x",keyp->value);break;
-	  case CODE  :	sprintf(hlpstr,"C%4x",keyp->value);break;
+	  case BUTTON:	sprintf(hlpstr,"B%4x",keyp->value);break;
 	  case SYMBOL:	sprintf(hlpstr,"S%4x",keyp->value);break;
+	  default:	break;
 	}
 	strncpy(string,hlpstr,maxlen);
 	return 0;
 }
-
 
 static gic_recognizer mycontrols= {
 	"Key",
@@ -83,3 +120,8 @@ static gic_recognizer mycontrols= {
 	key_free_pvtdata,
 	key_detect
 };
+
+gic_recognizer *key_init(void)
+{
+	return gicRecognizerRegister(&mycontrols);
+}
