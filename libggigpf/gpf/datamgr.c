@@ -160,7 +160,7 @@ ssize_t gpfDataMgrProducer(struct gpf_handle_pipeline_t *hnd_pipeline,
 		opio = hnd_pipeline->opio_input;
 		GPFDPRINT_TRANSFER("gpfDataMgrProducer (input): try to read %i bytes, %i bytes are cached\n",
 			transfer_size - PIPE_READCACHESIZE(pipe), PIPE_READCACHESIZE(pipe));
-		rc = opio->read(opio, (PIPE_READBUF(pipe) + PIPE_READCACHESIZE(pipe)),
+		rc = opio->read(opio, ((char *)PIPE_READBUF(pipe) + PIPE_READCACHESIZE(pipe)),
 			transfer_size - PIPE_READCACHESIZE(pipe));
 		break;
 

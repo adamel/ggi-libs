@@ -238,13 +238,13 @@ enum gpf_pipe_dataformats_t {
 
 
 #define PIPE_READCACHEDATA(pipe, size)				\
-	memmove(PIPE_READBUF(pipe), PIPE_READBUF(pipe) +	\
+	memmove(PIPE_READBUF(pipe), (char *)PIPE_READBUF(pipe) +	\
 		(PIPE_READBUFPOS(pipe) - 			\
 		(pipe->readbytes - pipe->writebytes)), size);	\
 	PIPE_READCACHESIZE(pipe) = size;
 
 #define PIPE_WRITECACHEDATA(pipe, size)				\
-	memmove(PIPE_WRITEBUF(pipe), PIPE_WRITEBUF(pipe) +	\
+	memmove(PIPE_WRITEBUF(pipe), (char *)PIPE_WRITEBUF(pipe) +	\
 		(PIPE_WRITEBUFPOS(pipe) -			\
 		(pipe->readbytes - pipe->writebytes)), size);	\
 	PIPE_WRITECACHESIZE(pipe) = size;
