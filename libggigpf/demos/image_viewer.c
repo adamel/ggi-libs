@@ -25,40 +25,25 @@
 #include <ggi/gpf.h>
 
 
-static int do_scroll(ggi_visual_t vis)
+static int do_scroll(ggi_visual_t vis, ggi_mode *mode,
+		int *x, int *y, int *xstep, int *ystep)
 {
 	int xdot, ydot;
-	int x, y;
-	int xstep, ystep;
-	ggi_mode mode;
-	char mode_str[40];
 
-	xstep = 5;
-	ystep = 5;
+	if (x[0]+mode->visible.x >= mode->virt.x || x[0] < 0) {
+		xstep[0] = -xstep[0];
+	}	/* if */
 
-	ggiGetMode(vis, &mode);
+	if (y[0]+mode->visible.y >= mode->virt.y || y[0] < 0) {
+		ystep[0] = -ystep[0];
+	}	/* if */
 
-	ggiSPrintMode(mode_str, &mode);
-	fprintf(stderr, "mode: %s\n", mode_str);
-
-
-	/* Bad code: Never do this in real applications
-	 */
-	for (x = 0, y = 0; ! ggiKbhit(vis) ; x += xstep, y += ystep) {
-
-		if (x+mode.visible.x >= mode.virt.x || x < 0) {
-			xstep = -xstep;
-		}	/* if */
-
-		if (y+mode.visible.y >= mode.virt.y || y < 0) {
-			ystep = -ystep;
-		}	/* if */
-
-		xdot = x * mode.dpp.x;
-		ydot = y * mode.dpp.y;
-		ggiSetOrigin(vis, xdot, ydot);
-		ggiFlush(vis);
-	}	/* for */
+	xdot = x[0] * mode->dpp.x;
+	ydot = y[0] * mode->dpp.y;
+	x[0] += xstep[0];
+	y[0] += ystep[0];
+	ggiSetOrigin(vis, xdot, ydot);
+	ggiFlush(vis);
 
 	return 0;
 }	/* do_scroll */
@@ -72,6 +57,15 @@ static int do_demo(ggi_visual_t vis, const char *filename)
 	int rc;
 	gpf_handle_t handle;
 	struct gpf_properties_t props;
+	ggi_mode mode;
+	char mode_str[40];
+	int x, y;
+	int xstep, ystep;
+
+	ggiGetMode(vis, &mode);
+
+	ggiSPrintMode(mode_str, &mode);
+	printf("mode: %s\n", mode_str);
 
 
 	handle = gpfOpen("ppm", filename, 
@@ -90,8 +84,12 @@ static int do_demo(ggi_visual_t vis, const char *filename)
 	printf("start data-transfer\n");
 	gpfStartStream(handle);
 
-	while (!gpfIsStopped(handle)) {
+	x = y = 0;
+	xstep = ystep = 5;
+
+	while (!gpfIsStopped(handle) && !ggiKbhit(vis)) {
 		gpfTransferNextStreamBlock(handle, NULL);
+		do_scroll(vis, &mode, &x, &y, &xstep, &ystep);
 	}	/* while */
 
 	printf("finished data-transfer\n");
@@ -105,9 +103,9 @@ static int do_demo(ggi_visual_t vis, const char *filename)
 	 */
 	(void) ggiGetc(vis);
 #else
-
-	do_scroll(vis);
-
+	while (!ggiKbhit(vis)) {
+		do_scroll(vis, &mode, &x, &y, &xstep, &ystep);
+	}	/* while */
 #endif
 
 	gpfClose(handle);

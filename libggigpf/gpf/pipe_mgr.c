@@ -3,7 +3,7 @@
 
  LIBGPF: pipe functions
 
- Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
+ Copyright (C) 2001-2002 Christoph Egger	[Christoph_Egger@t-online.de]
 
  Permission is hereby granted, free of charge, to any person obtaining a
  copy of this software and associated documentation files (the "Software"),
@@ -431,17 +431,17 @@ ssize_t _gpfPipelineItemRead(struct gpf_pipeline_item_t *pipe,
 	LIB_ASSERT(readsize <= pipe->buf_conv_size);
 
 	bufc = (char *)PIPE_READBUF(pipe);
-	bufc += pipe->read_buf_pos;
+	bufc += PIPE_READBUFPOS(pipe);
 
 	read_buf_size = PIPE_READBUFSIZE(pipe);
 
-	if ((pipe->read_buf_pos + readsize)
+	if ((PIPE_READBUFPOS(pipe) + readsize)
 		> read_buf_size)
 	{
 		GPFDPRINT_CORE("%s:%s:%i: read_buf_size: %i\n",
 			DEBUG_INFO, read_buf_size);
 		GPFDPRINT_CORE("%s:%s:%i: read_buf_pos: %i, readsize: %i\n",
-			DEBUG_INFO, pipe->read_buf_pos,
+			DEBUG_INFO, PIPE_READBUFPOS(pipe),
 			readsize);
 
 		if (cache) {
@@ -449,7 +449,7 @@ ssize_t _gpfPipelineItemRead(struct gpf_pipeline_item_t *pipe,
 			return 0;
 		}	/* if */
 
-		readbytes = read_buf_size - pipe->read_buf_pos - 1;
+		readbytes = read_buf_size - PIPE_READBUFPOS(pipe);
 		LIB_ASSERT(readbytes >= 0);
 		LIB_ASSERT(readsize <= readbytes);
 		if (readbytes == 0) {
@@ -457,13 +457,13 @@ ssize_t _gpfPipelineItemRead(struct gpf_pipeline_item_t *pipe,
 			return 0;
 		}	/* if */
 
-		pipe->read_buf_pos += readbytes;
+		PIPE_READBUFPOS(pipe) += readbytes;
 		memcpy(pipe->buf_conv, bufc, readbytes);
 		return readbytes;
 	}	/* if */
 
 	readbytes = readsize;
-	pipe->read_buf_pos += readbytes;
+	PIPE_READBUFPOS(pipe) += readbytes;
 	memcpy(pipe->buf_conv, bufc, readbytes);
 
 	return readbytes;
@@ -484,57 +484,61 @@ ssize_t _gpfPipelineItemWrite(struct gpf_pipeline_item_t *pipe,
 	LIB_ASSERT(writesize <= pipe->buf_conv_size);
 
 	bufc = (char *)PIPE_WRITEBUF(pipe);
-	bufc += pipe->write_buf_pos;
+	bufc += PIPE_WRITEBUFPOS(pipe);
 
 	write_buf_size = PIPE_WRITEBUFSIZE(pipe);
 
-	if ((pipe->write_buf_pos + writesize)
+	if ((PIPE_WRITEBUFPOS(pipe) + writesize)
 		> write_buf_size)
 	{
 		GPFDPRINT_CORE("%s:%s:%i: write_buf_size: %i\n",
 			DEBUG_INFO, write_buf_size);
 		GPFDPRINT_CORE("%s:%s:%i: write_buf_pos: %i, writesize: %i\n",
-			DEBUG_INFO, pipe->write_buf_pos,
+			DEBUG_INFO, PIPE_WRITEBUFPOS(pipe),
 			writesize);
 
 		if (_realloc) {
 			void *buf_tmp;
 			buf_tmp = realloc(PIPE_WRITEBUF(pipe),
-				write_buf_size + pipe->write_buf_pos - writesize);
+				write_buf_size + PIPE_WRITEBUFPOS(pipe) - writesize);
 			if (buf_tmp == NULL) {
 				goto norealloc;
 			}	/* if */
 
 			PIPE_WRITEBUF(pipe) = bufc = buf_tmp;
-			PIPE_WRITEBUFSIZE(pipe) += pipe->write_buf_pos;
+			PIPE_WRITEBUFSIZE(pipe) += PIPE_WRITEBUFPOS(pipe);
 
 			writebytes = writesize;
-			pipe->write_buf_pos += writebytes;
+			PIPE_WRITEBUFPOS(pipe) += writebytes;
 			memcpy(bufc, pipe->buf_conv, writebytes);
 
-			pipe->write_buf_pos = 0;
+			PIPE_WRITEBUFPOS(pipe) = 0;
 
 			return writebytes;
 		}	/* if */
 
 norealloc:
-		writebytes = write_buf_size - pipe->write_buf_pos;
+		writebytes = write_buf_size - PIPE_WRITEBUFPOS(pipe);
 		LIB_ASSERT(writebytes >= 0);
-		LIB_ASSERT(writesize <= writebytes);
-
-		if (writebytes == 0) {
-			/* EOS case */
+		if (writesize > writebytes) {
+			/* EOS case 
+			 * The function using this, has to decrease
+			 * the PIPE_READBUFPOS(pipe) variable by
+			 * the value of read bytes.
+			 */
 			return 0;
 		}	/* if */
 
-		pipe->write_buf_pos += writebytes;
+		LIB_ASSERT(writesize == writebytes);
+
+		PIPE_WRITEBUFPOS(pipe) += writebytes;
 		memcpy(bufc, pipe->buf_conv, writebytes);
 
 		return writebytes;
 	}	/* if */
 
 	writebytes = writesize;
-	pipe->write_buf_pos += writebytes;
+	PIPE_WRITEBUFPOS(pipe) += writebytes;
 
 	memcpy(bufc, pipe->buf_conv, writebytes);
 

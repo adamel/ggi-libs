@@ -3,7 +3,7 @@
 
  LIBGPF: plain functions
 
- Copyright (C) 2001 Christoph Egger	[Christoph_Egger@t-online.de]
+ Copyright (C) 2001-2002 Christoph Egger	[Christoph_Egger@t-online.de]
 
  Permission is hereby granted, free of charge, to any person obtaining a
  copy of this software and associated documentation files (the "Software"),
@@ -207,7 +207,6 @@ int gpfGetProperties(gpf_handle_t handle, struct gpf_properties_t *props)
 ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
 				gpfIndicatorCallback cbI)
 {
-	ssize_t rc = 0;
 	ssize_t bytes_transfered, sum_bytes_transfered;
 
 
@@ -218,58 +217,53 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
 		GPFDPRINT_CORE("%s:%s:%i: transfer is stopped - abort\n",
 				DEBUG_INFO);
 
-		/* stream is stopped/hasn't started */
+		/* stream is stopped/hasn't been started */
 		return 0;
 	}	/* if */
 
 
 	sum_bytes_transfered = 0;
-	while (handle->pipe_index != NULL) {
-		GPFDPRINT_CORE("%s:%s:%i: do transfer\n", DEBUG_INFO);
+	GPFDPRINT_CORE("%s:%s:%i: do transfer\n", DEBUG_INFO);
 
-		bytes_transfered = handle->pipe_index->transfernextstreamblock(
-						handle, handle->pipe_index);
+	bytes_transfered = handle->pipe_index->transfernextstreamblock(
+				handle, handle->pipe_index);
+	GPFDPRINT_CORE("%s:%s:%i: bytes transfered: %i\n",
+			DEBUG_INFO, bytes_transfered);
+	if (handle->pipe_index == NULL) {
+		gpfStopStream(handle);
+		fprintf(stderr, "%s:%s:%i: transfer stopped!\n",
+				DEBUG_INFO);
+		goto exit;
+	}	/* if */
 
-		GPFDPRINT_CORE("%s:%s:%i: bytes transfered: %i\n",
-				DEBUG_INFO, bytes_transfered);
+	if (bytes_transfered < 0) {
+		/* error occured */
+		fprintf(stderr, "unexpected conversion error: %i\n",
+			bytes_transfered);
+		fprintf(stderr, "transfer stopped\n");
+		gpfStopStream(handle);
 
-		if (bytes_transfered < 0) {
-			/* error occured */
-			rc = bytes_transfered;
-			fprintf(stderr, "unexpected conversion error: %i\n", rc);
-			fprintf(stderr, "transfer stopped\n");
-			gpfStopStream(handle);
+		handle->pipe_index = handle->pipeline->item_head;
 
-			handle->pipe_index = handle->pipeline->item_head;
+		goto exit;
+	}	/* if */
 
-			goto exit;
-		}	/* if */
+	LIB_ASSERT(bytes_transfered > 0);
 
-		LIB_ASSERT(bytes_transfered > 0);
+	handle->pipeline->current_transfer += bytes_transfered;
 
-		handle->pipeline->current_transfer += bytes_transfered;
+	/* status indicator */
+	if (cbI != NULL) {
+		cbI(handle->pipeline->current_transfer,
+			handle->pipeline->total_transfer);
+	}	/* if */
 
-		/* status indicator */
-		if (cbI != NULL) {
-			cbI(handle->pipeline->current_transfer,
-				handle->pipeline->total_transfer);
-		}	/* if */
+	sum_bytes_transfered += bytes_transfered;
 
-		sum_bytes_transfered += bytes_transfered;
-		handle->pipe_index = handle->pipe_index->next;
-
-		GPFDPRINT_CORE("%s:%s:%i: bytes transfered (status): %i\n",
-				DEBUG_INFO, sum_bytes_transfered);
-	}	/* while */
-
-#warning Has only to stop automatically, when transfer has been completely completed
-	gpfStopStream(handle);
-
-	rc = sum_bytes_transfered;
-
-	GPFDPRINT_CORE("%s:%s:%i: bytes transfered (summary): %i\n",
-			DEBUG_INFO, sum_bytes_transfered);
+	GPFDPRINT_CORE("%s:%s:%i: bytes transfered/total bytes transfered (status): %i, %i\n",
+			DEBUG_INFO, sum_bytes_transfered,
+			handle->pipeline->current_transfer);
 
 exit:
-	return rc;
+	return sum_bytes_transfered;
 }	/* gpfDoNextStreamDataBlock */

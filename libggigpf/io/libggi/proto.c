@@ -3,7 +3,7 @@
 
  LIBGPF: libggi io target functions (read/write)
 
- Copyright (C) 2001 Christoph Egger     [Christoph_Egger@t-online.de]
+ Copyright (C) 2001-2002 Christoph Egger	[Christoph_Egger@t-online.de]
 
  Permission is hereby granted, free of charge, to any person obtaining a
  copy of this software and associated documentation files (the "Software"),
@@ -121,6 +121,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 
 	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
+
+	if (LIBGPF_IO_IS_EOS(opio)) return 0;
 
 	if (priv->doconv) {
 		read_buf = (char *)malloc(size);
@@ -378,7 +380,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 	}	/* switch */
 
 	rc = (size_bypp_total - size_bypp) * ByPP(priv->pf.size);
-	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+	GPFDPRINT_PROTO("%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 
 	if (priv->doconv) {
 		size_t size_bypp, conv_size;
@@ -387,7 +389,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		size_bypp = ByPP(priv->pf.size);
 		conv_size = size_bypp_total;
 
-		fprintf(stderr, "%s:%s:%i: priv->pf.size: %i, size_bypp: %i\n",
+		GPFDPRINT_PROTO("%s:%s:%i: priv->pf.size: %i, size_bypp: %i\n",
 			DEBUG_INFO, priv->pf.size, size_bypp);
 
 		while (conv_size > size_bypp || conv_size == size_bypp) {
@@ -403,7 +405,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		free(base_buf);
 	}	/* if */
 
-	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+	GPFDPRINT_PROTO("%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 	return rc;
 }	/* GPF_proto_read */
 
@@ -441,7 +443,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		size_bypp = ByPP(priv->pf.size);
 		conv_size = size_bypp_total;
 
-		fprintf(stderr, "%s:%s:%i: priv->pf.size: %i, size_bypp: %i\n",
+		GPFDPRINT_PROTO("%s:%s:%i: priv->pf.size: %i, size_bypp: %i\n",
 			DEBUG_INFO, priv->pf.size, size_bypp);
 
 		while (conv_size > size_bypp || conv_size == size_bypp) {
@@ -615,6 +617,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		if ((size_bypp % width) != 0) height--;
 		if (width > priv->mode.virt.x) width = priv->mode.virt.x;
 		if (height > priv->mode.virt.y) height = priv->mode.virt.y;
+
 		while (height--) {
 			ggiPutHLine(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
@@ -626,6 +629,15 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 			LIMIT_X(priv->write_xoffset, priv->write_yoffset,
 				maxwidth);
+
+			if (priv->write_yoffset >= priv->mode.virt.y) {
+				/* happens, when image is larger
+				 * than virtual y size
+				 */
+				size_bypp = 0;
+				break;
+			}	/* if */
+
 			LIMIT_Y(priv->write_xoffset, priv->write_yoffset,
 				maxheight, opio);
 			LIB_ASSERT(priv->write_xoffset < maxwidth);
@@ -634,7 +646,8 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 		if (size_bypp > 0) {
 			if (maxheight < opio->pipe->height) {
-				/* happens, when image is larger than virtual y size
+				/* happens, when image is larger
+				 * than virtual y size
 				 */
 				size_bypp = 0;
 				break;
@@ -729,6 +742,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		if ((size_bypp % height) != 0) width--;
 		if (width > priv->mode.virt.x) width = priv->mode.virt.x;
 		if (height > priv->mode.virt.y) height = priv->mode.virt.y;
+
 		while (width--) {
 			ggiPutVLine(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
@@ -742,6 +756,15 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 				priv->write_xoffset++;
 				priv->write_yoffset = 0;
 			}	/* if */
+
+			if (priv->write_xoffset >= priv->mode.virt.x) {
+				/* happens, when image is larger
+				 * than virtual y size
+				 */
+				size_bypp = 0;
+				break;
+			}	/* if */
+
 			if (priv->write_xoffset >= maxwidth) {
 				priv->write_xoffset = 0;
 				priv->write_yoffset = 0;
@@ -797,7 +820,10 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		free(base_buf);
 	}	/* if */
 
-	ggiFlush(priv->vis);
+	if (priv->flush) {
+#warning Use ggiFlushRegion() instead
+		ggiFlush(priv->vis);
+	}	/* if */
 
 	return rc;
 }	/* GPF_proto_write */

@@ -3,7 +3,7 @@
 
  LIBGPF: ppm io target initialisation
 
- Copyright (C) 2001 Christoph Egger     [Christoph_Egger@t-online.de]
+ Copyright (C) 2002 Christoph Egger	[Christoph_Egger@t-online.de]
 
  Permission is hereby granted, free of charge, to any person obtaining a
  copy of this software and associated documentation files (the "Software"),
@@ -50,9 +50,8 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 	enum ppm_opmode_t opmode;
 	enum ppm_format_t format;
 
-	GPFDPRINT_TARGET("%s:%s:%i: entered\n", DEBUG_INFO);
-	fprintf(stderr, "%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
-
+	GPFDPRINT_TARGET("%s:%s:%i: entered - args (%s)\n",
+			DEBUG_INFO, args);
 
 	if (!args) {
 		/* there are no arguments given */
@@ -65,9 +64,6 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 		fprintf(stderr, "io-ppm: error in arguments.\n");
 		return GGI_EARGINVAL;
 	}	/* if */
-
-	fprintf(stderr, "%s:%s:%i: options[OPT_OPMODE].result (%s)\n",
-		DEBUG_INFO, options[OPT_OPMODE].result);
 
 	GPFDPRINT_TARGET("%s:%s:%i: io-ppm has args.\n",
 			DEBUG_INFO);
@@ -177,6 +173,12 @@ static int GPFclose(struct gpf_pipeline_item_t *pipe,
 {
 	GPFDPRINT_LIBS("GPFclose(%p, %p) called for ppm sublib\n",
 			pipe, dlh);
+
+	if (pipe->buf_conv_size > 0) {
+		free(pipe->buf_conv);
+		pipe->buf_conv = NULL;
+		pipe->buf_conv_size = 0;
+	}	/* if */
 
 	free(LIBGPF_PIPE_PRIVATE(pipe));
 	LIBGPF_PIPE_PRIVATE(pipe) = NULL;

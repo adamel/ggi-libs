@@ -63,8 +63,8 @@ static ssize_t _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 				ByPP(priv->pf_output.size),
 				0 /* don't realloc */);
 		if (writebytes == 0) {
-			pipe->read_buf_pos -= readbytes;
-			return sum_bytes;
+			PIPE_READBUFPOS(pipe) -= readbytes;
+			goto exit;
 		}	/* if */
 
 		LIB_ASSERT(writebytes == ByPP(priv->pf_output.size));
@@ -72,6 +72,10 @@ static ssize_t _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 		sum_bytes += readbytes;
 	}	/* while */
 
+exit:
+	LIB_ASSERT(pipe->next != NULL);
+	PIPE_READBUFPOS(pipe->next) = 0;
+	PIPE_WRITEBUFPOS(pipe) = 0;
 	return sum_bytes;
 }	/* _gpfRGBA_conv_rgba2rgba */
 
@@ -436,15 +440,13 @@ int GPF_RGBA_setup(gpf_handle_t handle,
 			priv->pf_input.flags,
 			priv->pf_output.flags);
 
-	GPFDPRINT_PIPE("%s:%s:%i: verify rgba formats!\n",
-			DEBUG_INFO);
-
-
-	fprintf(stderr, "input mask (r: %X, g: %X, b: %X)\n",
+	GPFDPRINT_PIPE("%s:%s:%i: input mask (r: %X, g: %X, b: %X)\n",
+			DEBUG_INFO,
 			priv->pf_input.type.rgba.red_mask,
 			priv->pf_input.type.rgba.green_mask,
 			priv->pf_input.type.rgba.blue_mask);
-	fprintf(stderr, "output mask (r: %X, g: %X, b: %X)\n",
+	GPFDPRINT_PIPE("%s:%s:%i: output mask (r: %X, g: %X, b: %X)\n",
+			DEBUG_INFO,
 			priv->pf_output.type.rgba.red_mask,
 			priv->pf_output.type.rgba.green_mask,
 			priv->pf_output.type.rgba.blue_mask);
@@ -457,7 +459,7 @@ int GPF_RGBA_setup(gpf_handle_t handle,
 		col_greypriv->shift_input = 24 - priv->pf_input.depth;
 		priv->dounmap = GPF_color_GREY_unmappixel;
 
-		fprintf(stderr, "%s:%s:%i: input: shift_input: %i\n",
+		GPFDPRINT_PIPE("%s:%s:%i: input: shift_input: %i\n",
 			DEBUG_INFO, col_greypriv->shift_input);
 
 	} else {
@@ -477,8 +479,10 @@ int GPF_RGBA_setup(gpf_handle_t handle,
 		col_truepriv->blue_mask_input	= priv->pf_input.type.rgba.blue_mask;
 		col_truepriv->blue_nbits_input	= calc_nbits(priv->pf_input.type.rgba.blue_mask);
 
-		fprintf(stderr, "%s:%s:%i: input: tot (r: 0x%X, g: 0x%X, b: 0x%X), unmap (r: 0x%X, g: 0x%X, b: 0x%X), "
-			"mask (r: 0x%X, g: 0x%X, b: 0x%X), nbits (r: 0x%X, g: 0x%X, b: 0x%X)\n",
+		GPFDPRINT_PIPE("%s:%s:%i: input: tot (r: 0x%X, g: 0x%X, b: 0x%X), "
+			"unmap (r: 0x%X, g: 0x%X, b: 0x%X), "
+			"mask (r: 0x%X, g: 0x%X, b: 0x%X), "
+			"nbits (r: 0x%X, g: 0x%X, b: 0x%X)\n",
 			DEBUG_INFO,
 			redtot_input, greentot_input, bluetot_input,
 
@@ -527,7 +531,7 @@ int GPF_RGBA_setup(gpf_handle_t handle,
 		col_greypriv->shift_output = 24 - priv->pf_output.depth;
 		priv->domap = GPF_color_GREY_mapcolor;
 
-		fprintf(stderr, "%s:%s:%i: output: shift_output: %i\n",
+		GPFDPRINT_PIPE("%s:%s:%i: output: shift_output: %i\n",
 			DEBUG_INFO, col_greypriv->shift_output);
 	} else {
 		redtot_output   = calc_total(priv->pf_output.type.rgba.red_mask);
@@ -546,8 +550,10 @@ int GPF_RGBA_setup(gpf_handle_t handle,
 		col_truepriv->blue_mask_output	= priv->pf_output.type.rgba.blue_mask;
 		col_truepriv->blue_nbits_output	= calc_nbits(priv->pf_output.type.rgba.blue_mask);
 
-		fprintf(stderr, "%s:%s:%i: output: tot (r: 0x%X, g: 0x%X, b: 0x%X), map (r: 0x%X, g: 0x%X, b: 0x%X), "
-			"mask (r: 0x%X, g: 0x%X, b: 0x%X)\n", DEBUG_INFO,
+		GPFDPRINT_PIPE("%s:%s:%i: output: tot (r: 0x%X, g: 0x%X, b: 0x%X), "
+			"map (r: 0x%X, g: 0x%X, b: 0x%X), "
+			"mask (r: 0x%X, g: 0x%X, b: 0x%X)\n",
+			DEBUG_INFO,
 			redtot_output, greentot_output, bluetot_output,
 
 			col_truepriv->red_map_output,

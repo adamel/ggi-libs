@@ -109,6 +109,8 @@ enum gpf_pipe_dataformats_t {
 #define PIPE_WRITEBUF(pipe)		(pipe)->next->buf
 #define PIPE_READBUFSIZE(pipe)		(pipe)->bufsize
 #define PIPE_WRITEBUFSIZE(pipe)		(pipe)->next->bufsize
+#define PIPE_READBUFPOS(pipe)		(pipe)->read_buf_pos
+#define PIPE_WRITEBUFPOS(pipe)		(pipe)->write_buf_pos
 
 #define PIPELINEITEM_MARK(pipe, chain)	pipe->mark[PIPELINEITEM_FITS][chain]
 #define PIPELINEITEM_STRMARK(pipe, chain)	pipe->mark[PIPELINEITEM_FINDSTRING][chain]

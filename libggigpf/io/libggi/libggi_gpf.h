@@ -3,7 +3,7 @@
 
  LIBGPF: libggi io target header
 
- Copyright (C) 2001 Christoph Egger     [Christoph_Egger@t-online.de]
+ Copyright (C) 2001-2002 Christoph Egger	[Christoph_Egger@t-online.de]
 
  Permission is hereby granted, free of charge, to any person obtaining a
  copy of this software and associated documentation files (the "Software"),
@@ -74,6 +74,7 @@ struct libggigpf_priv {
 	ggi_visual_t vis;
 	enum libggi_opmode_t opmode;
 	ggi_mode mode;
+	int flush;
 
 	struct gpf_pixelformat_t pf;
 

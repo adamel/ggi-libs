@@ -3,7 +3,7 @@
 
  LIBGPF: ppm io target functions
 
- Copyright (C) 2001 Christoph Egger     [Christoph_Egger@t-online.de]
+ Copyright (C) 2002 Christoph Egger	[Christoph_Egger@t-online.de]
 
  Permission is hereby granted, free of charge, to any person obtaining a
  copy of this software and associated documentation files (the "Software"),
@@ -227,7 +227,7 @@ read:
 
 	READSTR;
 
-	fprintf(stderr, "%s:%s:%i: buf: %s\n", DEBUG_INFO, buf);
+	GPFDPRINT_TARGET("%s:%s:%i: buf: %s\n", DEBUG_INFO, buf);
 
 	if (strncmp(buf, "P6", 2) == 0) {
 		GPFDPRINT_TARGET("%s:%s:%i: format: P6\n", DEBUG_INFO);
@@ -406,8 +406,8 @@ ssize_t GPF_PPM_read(struct gpf_handle_opio_t *opio,
 
 		rc = opio->opproto->read(opio, priv->buf,
 					priv->bufsize);
-		fprintf(stderr, "%s:%s:%i: rc: %i\n",
-			DEBUG_INFO, rc);
+		GPFDPRINT_TARGET("%s:%s:%i: read data: %i\n",
+				DEBUG_INFO, rc);
 
 		if (rc < 0) {
 			/* error occured */
@@ -419,7 +419,7 @@ ssize_t GPF_PPM_read(struct gpf_handle_opio_t *opio,
 	} else {
 		rc = opio->opproto->read(opio, buf, size);
 
-		fprintf(stderr, "%s:%s:%i: rc: %i\n",
+		GPFDPRINT_TARGET("%s:%s:%i: read data: %i\n",
 			DEBUG_INFO, rc);
 		if (rc < 0) {
 			/* error occured */
