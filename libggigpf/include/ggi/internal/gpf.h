@@ -108,6 +108,12 @@ struct gpf_protocol_t {
 
 
 struct gpf_handle {
+	unsigned int	version;
+	void		*mutex;		/* Lock when changing.. */
+	gpf_handle_t	*next;		/* Next one in the list... */
+
+	enum gpf_flags	flags;		/* Flags */
+
 
 	struct gpf_fileinfo_t fileinfo;
 

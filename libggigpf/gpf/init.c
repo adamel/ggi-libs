@@ -46,12 +46,9 @@ void *_gpfConfigHandle = NULL;
 
 /* Static variables 
  */
-static int _gpfLibIsUp = 0;
-static char _gpfconfstub[512] = GPFCONFFILE;
-static char *_gpfconffile = _gpfconfstub+GPFTAGLEN;
-
-static char gpfconfstub[512] = GPFCONFDIR;
-static char *gpfconfdir	= _gpfconfstub + GPFTAGLEN;
+static int _gpfLibIsUp		= 0;
+static char _gpfconfstub[512]	= GPFCONFDIR;
+static char *_gpfconfdir	= _gpfconfstub + GPFTAGLEN;
 
 
 
@@ -74,7 +71,7 @@ const char *gpfGetConfDir(void)
 	const char *envdir = getenv("GPF_CONFDIR");
 	if (envdir) return envdir;
 #endif
-	return gpfconfdir;
+	return _gpfconfdir;
 }	/* gpfGetConfDir */
 
 
@@ -201,7 +198,7 @@ static void mangle_variable(char *str)
 }	/* mangle_variable */
 
 
-/* Opens a visual.
+/* Opens a handle.
  */
 gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputargf, ...)
 {
@@ -215,10 +212,12 @@ gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputarg
 	void *argptr;
 	void *inp_argptr, *outp_argptr;
 	static int globalopencount=0;
+	void *ret;
 
 	if (!_gpfLibIsUp) return NULL;
 
-	GPFDPRINT_CORE("gpfOpen(\"%s\") called\n", driver);
+	GPFDPRINT_CORE("gpfOpen(\"%s -> %s\") called\n",
+			input, output);
 
 
 	va_start(args, outputargf);
@@ -243,18 +242,13 @@ gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputarg
 		input="auto";
 	}	/* if */
 
-	{
-	void *ret;
-
-	_gpfArgsParse(input, inputargf, argptr, target, inp_argptr,);
+	_gpfArgsParse(input, inputargf, argptr, target, inp_argptr);
 
 	/* Try the target.. */
 	ret = _gpfOpenTarget(target, inputargf, inp_argptr);
 	if (ret != NULL) {
 		return ret;
 	}	/* if */
-	}
-
 
 
 
@@ -275,17 +269,13 @@ gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputarg
 		output="auto";
 	}	/* if */
 
-	{
-	void *ret;
-
-	_gpfArgsParse(output, outputargf, argptr, target, outp_argptr,);
+	_gpfArgsParse(output, outputargf, argptr, target, outp_argptr);
 
 	/* Try the target.. */
 	ret = gpfOpenTarget(target, outputargf, outp_argptr);
 	if (ret != NULL) {
 		return ret;
 	}	/* if */
-	}
 
 
 	if ((hnd = _gpfNewHandle()) == NULL) {
@@ -328,12 +318,12 @@ gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputarg
 		ggUnlock(_gpfHandles.mutex);
 		GPFDPRINT_CORE("gpfOpen: returning %p\n", hnd);
 	} else {
-		_gpfDestroyHandle(vis);
+		_gpfDestroyHandle(hnd);
 		GPFDPRINT_CORE("gpfOpen: failure\n");
 		return NULL;
 	}	/* if */
 
-	GPFDPRINT_CORE("Loading protocols for %s\n", source);
+	GPFDPRINT_CORE("Loading protocols for %s\n", input);
 
 	inp_protolist=NULL;
 
@@ -358,10 +348,12 @@ gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputarg
 	}	/* if */
 
 	if (inp_protolist) {
-		struct gpf_protocol_t *in_proto = gpfOpenProtocol(inp_protolist, NULL);
+		struct gpf_protocol_t *in_proto;
+
+		in_proto = gpfOpenProtocol(inp_protolist, NULL);
 
 		if (inp == NULL) {
-			fprintf(stderr, "LibGFP: failed to load input: %s\n",
+			fprintf(stderr, "LibGPF: failed to load input: %s\n",
 				inp_protolist);
 		} else {
 			hnd->proto = gpfJoinProto(hnd->proto, in_proto);
@@ -385,12 +377,12 @@ gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputarg
 
 
 /* gpfClose
- *      Closes the requested visual
+ *      Closes the requested handle
  *      Returns 0 on success, < 0 on error
  */
 int gpfClose(gpf_handle_t handle)
 {
-	gpf_handle_t hnd,*phnd=NULL;
+	gpf_handle_t hnd,phnd = NULL;
 
 	GPFDPRINT_CORE("gpfClose(\"%p\") called\n", handle);
 	if (!_gpfLibIsUp) return GGI_ENOTALLOC;
