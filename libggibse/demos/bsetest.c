@@ -1,4 +1,4 @@
-/* $Id: wmhtest.c,v 1.5 1999/06/07 23:34:58 marcus Exp $
+/* $Id: bsetest.c,v 1.1.1.1 2001/05/01 18:45:16 cegger Exp $
 ******************************************************************************
 
    Test program for the "BSE" i.e. BobSpriteEmusprite extension.
@@ -28,6 +28,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "config.h"
 #include <ggi/gg.h>
 #include <ggi/ggi.h>
 #include <ggi/ggi_ext.h>

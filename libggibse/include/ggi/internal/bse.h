@@ -1,4 +1,4 @@
-/* $Id: wmh_int.h,v 1.3 1999/06/08 00:38:20 marcus Exp $
+/* $Id: bse.h,v 1.1.1.1 2001/05/01 18:46:59 cegger Exp $
 ******************************************************************************
 
    LibGGI BSE internals
@@ -50,7 +50,8 @@ enum bsetype {
 };
 
 struct ggi_emusprite_t {
-	ggiBlt_t bob;
+	ggiBlt_t blt;
+	ggiBlt_source_t blt_source;
 	void *backgr;
 };
 
@@ -63,6 +64,7 @@ struct ggiBse {
 	int hidecount;
 	union {
 		ggiBlt_t		bob;
+		ggiBlt_source_t		bob_source;
 		ggiOvl_t		sprite;
 		struct ggi_emusprite_t	emusprite;
 	} subtype;

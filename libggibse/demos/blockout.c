@@ -1,4 +1,4 @@
-/* $Id: blockout.c,v 1.1.1.1 2001/05/01 18:45:17 cegger Exp $
+/* $Id: blockout.c,v 1.2 2001/05/05 21:27:11 cegger Exp $
 ******************************************************************************
 
    Test program for the "BSE" i.e. BobSpriteEmusprite extension.
@@ -35,6 +35,7 @@
 #include <ggi/ggi.h>
 #include <ggi/ggi_ext.h>
 
+#include "config.h"
 #include <ggi/bse.h>
 
 void make_alphahardcircle(unsigned char *alpha,int width,int height)

@@ -1,4 +1,4 @@
-/* $Id: bse.c,v 1.6 2001/07/25 12:57:22 cegger Exp $
+/* $Id: bse.c,v 1.7 2003/04/26 14:05:52 cegger Exp $
 ******************************************************************************
 
    Bse extension stubs.
@@ -40,8 +40,9 @@ ggiBse_t ggiBseCreateSprite(ggi_visual_t vis, int width, int height,
 	ggiBse_t bse_index;
 
 	struct resourcelist_t *cur_res = NULL;
-	struct ggiGA_resource_props props;
 	enum bsetype type;
+
+	enum ggiOvl_flags ovl_flags = 0;
 
 	if (vis == NULL) return NULL;	/* invalid argument */
 
@@ -50,7 +51,7 @@ ggiBse_t ggiBseCreateSprite(ggi_visual_t vis, int width, int height,
 	FIND_RESOURCE(vis, cur_res);
 	if (cur_res == NULL) {
 		fprintf(stderr, "Sorry! This visual was never attached before!\n");
-		return NULL;
+		goto err0;
 	}	/* if */
 
 
@@ -59,19 +60,14 @@ ggiBse_t ggiBseCreateSprite(ggi_visual_t vis, int width, int height,
 	newsprite = malloc(sizeof(*newsprite));
 	if (!newsprite) {
 		/* GGI_ENOMEM error */
-		return NULL;
+		goto err0;
 	}	/* if */
-
-	ggiGAClearProperties(&props);
-	props.size.area.x = width;
-	props.size.area.y = height;
-	props.sub.tank.gt = gt;
 
 
 	printf("%s:%s:%i: call ggiOvlCreateSprite\n", DEBUG_INFO);
 	type = BSE_SPRITE;
-	newsprite->subtype.sprite = ggiOvlCreateSprite(vis, &props,
-					GA_RT_SPRITE_SPRITE /*, gt */ );
+	newsprite->subtype.sprite = ggiOvlCreateSprite(vis, width, height,
+						GA_RT_SPRITE_SPRITE, ovl_flags);
 
 	printf("%s:%s:%i: after ggiOvlCreateSprite()\n", DEBUG_INFO);
 
@@ -80,12 +76,24 @@ ggiBse_t ggiBseCreateSprite(ggi_visual_t vis, int width, int height,
 		printf("sprite allocation failed! Fall back to emusprite!\n");
 
 		type = BSE_EMUSPRITE;
-		newsprite->subtype.emusprite.bob = ggiBltCreateBob(vis, &props);
+		newsprite->subtype.emusprite.blt = ggiBltCreate(vis,
+					GA_STORAGE_DONTCARE, 0, LL_ROP_NOP, 0);
 
-		if (!newsprite->subtype.emusprite.bob) {
-			printf("%s:%s:%i: emusprite allocation failed!\n",
+		if (!newsprite->subtype.emusprite.blt) {
+			fprintf(stderr, "%s:%s:%i: emusprite allocation failed!\n",
 				DEBUG_INFO);
-			return NULL;
+			goto err1;
+		}	/* if */
+
+		newsprite->subtype.emusprite.blt_source = ggiBltCreateBob(vis, 
+					newsprite->subtype.emusprite.blt,
+					GA_STORAGE_DONTCARE, width, height,
+					1, gt);
+
+		if (!newsprite->subtype.emusprite.blt_source) {
+			fprintf(stderr, "%s:%s:%i: emusprite storage allocation failed!\n",
+				DEBUG_INFO);
+			goto err2;
 		}	/* if */
 		newsprite->subtype.emusprite.backgr = NULL;
 	}	/* if */
@@ -108,6 +116,13 @@ ggiBse_t ggiBseCreateSprite(ggi_visual_t vis, int width, int height,
 		DEBUG_INFO, (type == BSE_SPRITE) ? "sprite" : "emusprite");
 
 	return newsprite;
+
+err2:
+	ggiBltDestroy(&newsprite->subtype.emusprite.blt);
+err1:
+	free(newsprite);
+err0:
+	return NULL;
 }	/* ggiBseCreateSprite */
 
 
@@ -120,7 +135,6 @@ ggiBse_t ggiBseCreateBob(ggi_visual_t vis, int width, int height,
 	ggiBse_t bse_index;
 
 	struct resourcelist_t *cur_res = NULL;
-	struct ggiGA_resource_props props;
 
 	if (vis == NULL) return NULL;	/* invalid argument */
 
@@ -128,14 +142,14 @@ ggiBse_t ggiBseCreateBob(ggi_visual_t vis, int width, int height,
 	FIND_RESOURCE(vis, cur_res);
 	if (cur_res == NULL) {
 		fprintf(stderr, "Sorry! This visual was never attached before!\n");
-		return NULL;
+		goto err0;
 	}	/* if */
 
 
 	newbob = malloc(sizeof(*newbob));
 	if (!newbob) {
 		/* GGI_ENOMEM error */
-		return NULL;
+		goto err0;
 	}	/* if */
 
 	newbob->vis = vis;
@@ -145,23 +159,36 @@ ggiBse_t ggiBseCreateBob(ggi_visual_t vis, int width, int height,
 	newbob->h   = height;
 
 	/* BOBs have no notion of being hidden */
-	newbob->hidecount = 0; 
+	newbob->hidecount = 0;
 	newbob->type = BSE_BOB;
 
-	ggiGAClearProperties(&props);
-	props.size.area.x = width;
-	props.size.area.y = height;
-	props.sub.tank.gt = gt;
-
-	newbob->subtype.bob = ggiBltCreateBob(vis, &props /* , gt */);
+	newbob->subtype.bob = ggiBltCreate(vis,
+					GA_STORAGE_DONTCARE,
+					0, LL_ROP_NOP, 0);
 	if (!newbob->subtype.bob) {
-		printf("bob allocation failed!\n");
-		return NULL;
+		fprintf(stderr, "bob allocation failed!\n");
+		goto err1;
+	}	/* if */
+
+	newbob->subtype.bob_source = ggiBltCreateBob(vis,
+					newbob->subtype.bob,
+					GA_STORAGE_DONTCARE,
+					width, height, 1, gt);
+	if (!newbob->subtype.bob_source) {
+		fprintf(stderr, "bob_source allocation failed!\n");
+		goto err2;
 	}	/* if */
 
 	ADD_NEW_BSE(bse_index, cur_res->first, newbob);
 
 	return newbob;
+
+err2:
+	ggiBltDestroy(&newbob->subtype.bob);
+err1:
+	free(newbob);
+err0:
+	return NULL;
 }	/* ggiBseCreateBob */
 
 
@@ -185,18 +212,20 @@ int ggiBseDestroy(ggiBse_t bse)
 
 	switch (bse->type) {
 	case BSE_BOB:
-		rc = ggiBltDestroyBob(&(bse->subtype.bob));
+		rc = ggiBltDestroyBob(&(bse->subtype.bob_source));
+		rc = ggiBltDestroy(&(bse->subtype.bob));
 		break;
 
 	case BSE_SPRITE:
-		rc = ggiOvlDestroySprite(&(bse->subtype.sprite));
+		rc = ggiOvlDestroyOvl(&(bse->subtype.sprite));
 		break;
 
 	case BSE_EMUSPRITE:
 		if (bse->subtype.emusprite.backgr) {
 			free(bse->subtype.emusprite.backgr);
 		}	/* if */
-		rc = ggiBltDestroyBob(&(bse->subtype.emusprite.bob));
+		rc = ggiBltDestroyBob(&(bse->subtype.emusprite.blt_source));
+		rc = ggiBltDestroy(&(bse->subtype.emusprite.blt));
 		break;
 
 	}	/* switch */
@@ -293,7 +322,9 @@ int ggiBseSetImage(ggiBse_t bse, ggi_visual_t vis, int x,int y,
 
 	switch(bse->type) {
 	case BSE_BOB:
-		rc = ggiBltSetImage(bse->subtype.bob, vis, x, y, alpha);
+#warning Use alpha Bitmap via libbuf (see ggiBltPutABlit)
+		rc = ggiBltPutBlit(bse->subtype.bob, bse->subtype.bob_source,
+				x, y, bse->w, bse->h);
 		break;
 
 	case BSE_SPRITE:
@@ -309,8 +340,9 @@ int ggiBseSetImage(ggiBse_t bse, ggi_visual_t vis, int x,int y,
 			}	/* if */
 		}	/* if */
 
-		rc = ggiBltSetImage(bse->subtype.emusprite.bob,
-				    vis, x,y, alpha);
+#warning Use alpha Bitmap via libbuf (see ggiBltPutABlit)
+		rc = ggiBltPutBlit(bse->subtype.bob, bse->subtype.bob_source,
+				x, y, bse->w, bse->h);
 		break;
 	}	/* switch */
 
@@ -334,7 +366,10 @@ int ggiBseMove(ggiBse_t bse, int x,int y)
 
 	switch(bse->type) {
 	case BSE_BOB:
-		rc = ggiBltBlit2Vis(bse->subtype.bob, x,y, 0,0, ROP_NOP);
+		#warning TODO
+#if 0
+		rc = ggiBltBlit2Vis(bse->subtype.bob, x,y, 0,0, LL_ROP_NOP);
+#endif
 		break;
 
 	case BSE_SPRITE:
@@ -377,8 +412,11 @@ int ggiBseMove(ggiBse_t bse, int x,int y)
 		ggiGetBox(bse->vis, x,y, bse->cw,bse->ch,
 			  bse->subtype.emusprite.backgr);
 
-		rc = ggiBltBlit2Vis(bse->subtype.emusprite.bob, x,y,
-				    0,0, ROP_NOP);
+#warning TODO
+#if 0
+		rc = ggiBltBlit2Vis(bse->subtype.emusprite.blt, x,y,
+				    0,0, LL_ROP_NOP);
+#endif
 
 		ggiBseShowAboveCollide(bse, x, y);
 		ggiBseShowAboveCollide(bse, oldx, oldy);
@@ -489,8 +527,11 @@ int ggiBseShow(ggiBse_t bse)
 		ggiGetBox(bse->vis, bse->x,bse->y, bse->cw,bse->ch,
 			  bse->subtype.emusprite.backgr);
 
-		rc = ggiBltBlit2Vis(bse->subtype.emusprite.bob,
-				    bse->x,bse->y, 0,0, ROP_NOP);
+#warning TODO
+#if 0
+		rc = ggiBltBlit2Vis(bse->subtype.emusprite.blt,
+				    bse->x,bse->y, 0,0, LL_ROP_NOP);
+#endif
 
 		ggiBseShowAboveCollide(bse, bse->x,bse->y);
 		break;
