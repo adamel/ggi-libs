@@ -37,8 +37,6 @@ int GPF_FILE_open(gpf_handle_t handle,
 
 	priv = FILE_PRIV(opio);
 
-	if (flags == 0) return GGI_EARGINVAL;
-
 	priv->fd = open(priv->location, flags);
 	if (priv->fd == -1) {
 		rc = errno;
@@ -77,11 +75,13 @@ ssize_t GPF_FILE_read(gpf_handle_t handle,
 	ssize_t rc;
 	struct filegpf_priv *priv;
 
-	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = FILE_PRIV(opio);
 
+	GPFDPRINT_PROTO("%s:%s:%i: called (fd: %i, buf: %p, size: %i)\n",
+			DEBUG_INFO, priv->fd, buf, size);
+
 	rc = read(priv->fd, buf, size);
-	if (rc == -1) rc = errno;
+	if (rc == -1) rc = (errno >= 0) ? -errno : errno;
 
 	if (rc != size && rc >= 0) {
 		opio->opproto->is_eos = 1;
@@ -101,8 +101,10 @@ ssize_t GPF_FILE_write(gpf_handle_t handle,
 	ssize_t rc;
 	struct filegpf_priv *priv;
 
-	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = FILE_PRIV(opio);
+
+	GPFDPRINT_PROTO("%s:%s:%i: called (fd: %i, buf: %p, size: %i)\n",
+			DEBUG_INFO, priv->fd, buf, size);
 
 	rc = write(priv->fd, buf, size);
 	if (rc == -1) rc = errno;

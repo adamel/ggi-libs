@@ -53,8 +53,7 @@ void *GPF_PPM_pipe_bufquery(gpf_handle_t handle,
 	/* But we tell them, which size we wanna have for
 	 * optimal speed.
 	 */
-	size[0] = priv->width * priv->height *
-		  ((priv->bitdepth + 7) / 8);
+	size[0] = priv->width * priv->height * priv->bypp;
 
 	return NULL;
 }	/* GPF_PPM_pipe_bufquery */
