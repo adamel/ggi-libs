@@ -1,0 +1,83 @@
+/*
+ ******************************************************************************
+
+ LIBGPF: libggi io target initialisation
+
+ Copyright (C) 2001 Christoph Egger     [Christoph_Egger@t-online.de]
+
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom the
+ Software is furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+ THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+ ******************************************************************************
+ */
+
+#include "libggi_gpf.h"
+
+static int GPFopen(gpf_handle_t hnd, struct gpf_dlhandle *dlh,
+		   const char *args, void *argptr, uint32 *dlret)
+{
+	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for libggi sublib
+		hnd, dlh, args ? args : "(NULL)", argptr, dlret);
+
+	LIBGPF_PRIVATE(hnd) = malloc(sizeof(struct libggi_priv));
+	if (LIBGPF_PRIVATE(hnd) == NULL) return GGI_ENOMEM;
+
+#if 0
+	LIBGPF_PRIVATE(hnd)->function1 = GPF_LIBGGI_function1;
+	LIBGPF_PRIVATE(hnd)->function2 = GPF_LIBGGI_function2;
+#endif
+
+        *dlret = (GPF_DL_OPIO);
+        return 0;
+}	/* GPFopen */
+
+
+static int GPFclose(gpf_handle_t hnd, struct gpf_dlhandle *dlh)
+{
+	GPFDPRINT_LIBS("GPFclose(%p, %p) called for libggi sublib\n",
+			hnd, dlh);
+
+	free(LIBGPF_PRIVATE(hnd));
+
+	LIBGPF_PRIVATE(hnd) = NULL;
+
+	return 0;
+}	/* GPFclose */
+
+
+int GPFdl_libggi(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GPFopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GPFclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}	/* switch */
+
+	return GGI_ENOTFOUND;
+}	/* GPFdl_libggi */
+
+
+/* This should be included by exactly _one_ file in each sublib. */
+#include <ggi/internal/ggidlinit.h>

@@ -1,0 +1,13 @@
+INCLUDES = -I$(top_srcdir)/include $(extra_includes)
+libggi_la_LIBADD = $(top_builddir)/ggi/libggi.la -lgii -lgg
+libggi_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
+        -export-symbols $(srcdir)/EXPSYMS
+
+sublib_LTLIBRARIES = libggi.la
+
+libggi_la_SOURCES = init.c funcs.c
+
+sublibdir = $(libdir)/$(ggi_subdir)/io
+
+EXTRA_DIST = EXPSYMS
+
