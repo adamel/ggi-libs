@@ -1,6 +1,6 @@
 At first a hint: LibGPF is still in pre-alpha state, while this document
 is shortly before LibGPF's beta state. So, please don't wonder, when the
-code doesn't do, what is mentioned here in many cases. Please keep that in
+code doesn't do what is mentioned here in many cases. Please keep that in
 mind. If you feel you want to change that state, you'll welcome to help
 out in the development of LibGPF. Thanks.
 
@@ -8,18 +8,17 @@ out in the development of LibGPF. Thanks.
 Introduction
 ============
 
-The initial motivation for LibGPF was to load still-image files and
-convert between formats, without incurring the huge overhead that trivial
-systems such as the pnmtools package do, by converting the entire image to
-a common intermediate format.  LibGPF includes provisions for
+The initial motivation for LibGPF was to load still-image files and convert
+between formats, without incurring the huge overhead that trivial systems
+such as the pnmtools package do, because of their converting the entire
+image to a common intermediate format.  LibGPF includes provisions for
 shallow-buffered conversion in a tile or row based method.  LibGPF's
-conversion sublibs (pipe) would find the shallowest buffer length needed
-to perform the conversion between an input sublib and an output sublib,
-while still maintaining modularity of image readers and loaders.  To our
-knowlege, though more advanced graphics programs such as the GIMP use
-tile-based algorithms, LibGPF is the only API that has been concieved to
-process format conversion in this way and retain all the benefits of a
-plugin system.
+conversion sublibs (pipe) would find the shallowest buffer length needed to
+perform the conversion between an input sublib and an output sublib, while
+still maintaining modularity of image readers and loaders.  To our knowlege,
+though more advanced graphics programs such as the GIMP use tile-based
+algorithms, LibGPF is the only API that has been conceived to process format
+conversion in this way and retain all the benefits of a plugin system.
 
 It was decided early in the design stage that LibGPF should also encompass
 motion image files, since many of the same concepts and API apply, rather
@@ -28,13 +27,13 @@ functionality in LibGPF was not at that time attempted. A recent review of
 <link to "http://www.gstreamer.net/">GStreamer</link> has led to some
 rethinking of the LibGPF API to include equivalent features, and to make
 use of GStreamer plugins as a fallback source of io and conversion
-routines.  This refactoring is not entirely complete as of yet.
+routines.  This refactoring is not entirely complete as of yet.
 
-Where LibGPF differs from GStreamer are the following intrinsic points:
+LibGPF differs from GStreamer in the following intrinsic points:
 
 1) Decisions about threading are left to the user, who is provided with
 the necessary information about the real-time and flow control
-characteristics and entry points of a pipeline once it is built.  Threads
+characteristics and entry points of a pipeline once it is built.  Threads
 are never automatically created unless they are absolutely necessary, and
 libpthreads is not required in the base library.  However, there is room
 in LibGPF for common-sense convenience functions to aid spawning threads.
@@ -91,25 +90,25 @@ The big picture
 LibGPF is very modular. It consists of the base lib, target- , protocol-
 and the pipe sublibs.
 
-The base lib handles the dynamic loading of all sublibs plus computes the
+The base lib handles the dynamic loading of all sublibs and computes the
 fastest/optimal way for the data transfer.
 
 The targets are used to be either the source (input) or the destination
 (output) of the data-stream, where the data is transfered between. They
-have all information about the data, they manage, but they don't know,
+have all information about the data; they manage, but they don't know,
 where the data actually comes from or goes to physically. The targets can
 also perform some format conversions of the data as a kind of
 pre/post-conversion in order to optimize the pipeline more or less
 agressively.
 
-The protocol sublibs are those, which knows where the data physically
-comes from or goes to. They are used by the targets to transparently
-read/save data from/to the memory/disk/network/internet.
+The protocol sublibs know where the data physically comes from or goes to.
+They are used by the targets to transparently read/save data from/to the
+memory/disk/network/internet.
 
-The pipe sublibs are the ones, which are intended to convert the data
-coming from the input target into a suitable form for the output target.
+The pipe sublibs are intended to convert the data coming from the input
+target into a suitable form for the output target.
 
-Now, you're surely wondering how these parts interact on each other. Have
+Now, you're surely wondering how these parts interact with each other. Have
 a look at this figure to get a rough picture how things work together:
 
 
@@ -117,29 +116,28 @@ a look at this figure to get a rough picture how things work together:
 
 
 Here, target1 and target2 are target sublibs, where target1 is used as the
-input and target2 as the output. protocol1, protocol2, target1, target2
-and pipe can be any sort of actually available sublibs in the
-correspondent directories. Each protocol sublib can be used with each
-other. protocol1 and protocol2 can even be the same sublib. Same for
-target1 and target2.
+input and target2 as the output. protocol1, protocol2, target1, target2 and
+pipe can be any sort of actually available sublibs in the correspondent
+directories. Each protocol sublib can be used with another one. protocol1
+and protocol2 can even be the same sublib. Same for target1 and target2.
 
 So LibGPF's pipeline can be imagined as a powerful blitting operation:
 from disk to disk, from LAN to disk, from disk to screen, from screen to
 screen, from screen to disk, from LAN to LAN, etc... The only _real_ limit
 is your hardware (i.e. if you have a diskless machine :). Other limits
-comes from the sublibs.
+come from the sublibs.
 
-The user opens two targets telling them, which protocols they have to use,
-and specifies, which target interacts as the input and the output. A
-target can be everything, that has detailed information about a certain
-form of data as like as a picture or a video. All this can be with <link
-to "gpfOpen() in the API section">gpfOpen()</link>.
+The user opens two targets, tells them which protocols they have to use, and
+specifies which target interacts as the input and the output. A target can
+be everything that has detailed information about a certain form of data as
+like as a picture or a video. All this can be with <link to "gpfOpen() in
+the API section">gpfOpen()</link>.
 
 After setting up some <link to "Stream control section">parameters</link>
 you can start the the data-transfer with <link to "gpfStartStream() in the
 API section">gpfStartStream()</link>.
 
-Here is a example, the code looks like:
+Here is an example:
 
     gpf_handle_t handle;
 
@@ -168,21 +166,20 @@ management. It asks the targets for the exact format of the data and
 searches for one or more suitable pipe sublibs. But why more than one pipe
 sublibs? Isn't one enough? Well, that makes even conversions over several
 pipe sublibs possible in case one suitable pipe sublib isn't available.
-But how it is determined/figured out, _if_ a target should or shouldn't
+But how is it determined/figured out, _if_ a target should or shouldn't
 perform pre/post-conversion? How reliable is the most optimal pipeline
 found? A target may offer more than one possible formats (i.e. different
 colordepth of a picture)!
 
 That's a good point. Both the targets and the pipes know how fast or slow
-their algorithm is (i.e. O(1), O(n), O(log n), O(n^2), etc.) and they
-know, how much memory they need. The pipeline management gets all the
-detailed information of all of them. So it accummulates them up and
-chooses the fastest pipeline by default. The user can influence the
-algorithm, which pipeline will be choosed by setting some flags. So, the
-pipeline management can choose that pipeline, which uses the less memory,
-for example. The user can also give a ratio of speed<->memory usage. Then
-the pipeline management chooses that pipeline with the best ratio that
-fits.
+their algorithm is (i.e. O(1), O(n), O(log n), O(n^2), etc.) and they know,
+how much memory they need. The pipeline management gets all the detailed
+information of all of them. So it accumulates them up and chooses the
+fastest pipeline by default. The user can choose the pipeline by setting
+some flags. So, the pipeline management can choose a pipeline, that uses
+the less memory, for example. The user can also give a ratio of
+speed<->memory usage. Then the pipeline management chooses the pipeline
+with the best ratio that fits.
 
 For more information about this algorithm go to the <link to
 "Developers guide section">Developers section</link>.
@@ -224,7 +221,7 @@ LibGGI</link>. What you need else depends on what you intend to do with
 LibGPF.
 
 All other packages are optional, but some might be needed by a particular
-program. Keep in mind that the highlevel family extensions internaly rely
+program. Keep in mind that the highlevel family extensions internally rely
 on lowlevel ones, which provide common functionality found in modern
 hardware. You'll need them, when you wanna use the some targets like <link
 to "http://www.ggi-project.org/docs/lowlevel-book.html">LibOVL</link>,
@@ -243,7 +240,7 @@ Targets
 Whereas the source packages include the code for all available targets,
 binary packages provide only the core libraries. Thus, you only need to
 download and install the target you actually need. E.g. a MS-Windows? or a
-FreeBSD? user won't need DirectFB libraries and doesn't care much about
+FreeBSD? User won't need DirectFB libraries and doesn't care much about
 it.
 
 Anyway, unless you're very short on disk space, having more libraries than
@@ -358,7 +355,7 @@ Now, we create a gpf handle:
 This tells gpfOpen to use the ppm target as the input and the libggi
 target as the output. We tell the ppm target to use the file protocol and
 we tell the file protocol the location of the file on the disk. Further,
-we tell the libggi target to use the visual, we already opened.
+we tell the libggi target to use the visual we just opened.
 
 Here is a one-liner to do a error handling. I know, there are other/better
 ways than exiting the hard way :)
@@ -374,7 +371,7 @@ section">stream control</link> of the data transfer.
     gpfSetFlags(&props, GPF_FRAME_FIRST);
     gpfSetProperties(handle, &props);
 
-Now here we come! You surely guess right, what this line does... ;-)
+Now here we come! You surely guess right what this line does... ;-)
 
     gpfStartStream(handle);
 
@@ -407,7 +404,7 @@ programs cleanly ;-)
     ggiExit();
 
 
-The emphustiastic reader might want to do an exercise: Draw anything on a
+The enthustiastic reader might want to do an exercise: Draw anything on a
 GGI visual and save it anywhere as a ppm image using LibGPF. You have 15
 minutes! ;-)
 
@@ -417,7 +414,7 @@ Another simple data-transfer aka "My second hello world program"
 
 This time, there's nothing to see on the screen. But you'll notice, that
 you'll have some less bytes of free disk space on your disk! ;-)) You
-wonder how do so? Well, when you load a ppm file (again) and save it in
+wonder why? Well, when you load a ppm file (again) and save it in
 the jpeg format, you'll surely have some less bytes free on your disk,
 right? :) Ok, enough spoken - let's go on.
 
@@ -468,7 +465,7 @@ Then same as above:
     /* Deinitialize libGPF */
     gpfExit();
 
-The emphustiastic reader (again :) might want to do an exercise (again):
+The enthustiastic reader (again :) might want to do an exercise (again):
 Load a ppm file, display it on the screen and then save it in the jpeg
 format. Hint: You need to open an another handle for this. You have 15
 minutes again! ;-)
@@ -477,7 +474,7 @@ minutes again! ;-)
 Create a video
 --------------
 
-Ok, let's become us more serious now! We create a mpeg1 video from a
+Ok, let's get more serious now! We create a mpeg1 video from a
 couple of ppm files. You'll be astonished how easy that is: Use the
 code lines from the previous example and replace
 
@@ -486,7 +483,7 @@ code lines from the previous example and replace
         "jpeg",
         "file:/home/myself/picture-collection/foo.jpg");
 
-by
+with
 
     handle = gpfOpen("ppm",
         "file:/home/myself/picture-collection/foo-%i.ppm
@@ -501,13 +498,13 @@ That's it! Yes, you read correctly! That's all! Compile it! Run it!
 Combine a picture and a audio stream to a video stream
 ------------------------------------------------------
 
-The last example was very amazing and amusing at once, wasn't it? But
+The previous example was very amazing and amusing at once, wasn't it? But
 nontheless, we believe, you missed something: Sound! So we want to
-compound a picture and a audio stream to a video stream. Assumed we have a
+compound a picture and a audio stream to a video stream. Assume we have a
 FLI video - a video format, that AFAIK supports no sound, and the sound is
-stored in a wav audio-file. We fit them together into a mpeg2 file. We
-make use of a multi pseudo-target as the input. "pseudo" means, that it
-uses another targets in order to get tricky things working. Here is the
+stored in a wav audio-file. We fit them together into an mpeg2 file. We
+make use of a multi pseudo-target as the input ("pseudo" meaning, that it
+uses another targets in order to get tricky things working). Here is the
 code:
 
 #include <ggi/gpf.h>
@@ -1028,7 +1025,7 @@ section">Introduction</link> and <link to "The big picture section">the
 big picture</link> section. Thus, I assume here, that you have a rough
 overview how things _might_ work internally.
 
-In this section, you should get a detailed picture about what's going on,
+In this section, you should get a detailed picture about what's going on
 when a handle is opened, how the pipeline management works and what's
 actually going on, when a transfer happens. This should give you a deep
 understanding how things work and why you should do what, when you write a
@@ -1046,7 +1043,7 @@ when opening any sublib fails or when no pipeline is found.
 
 gpfOpen() is part of LibGPF's base lib. Its files are in the libgpf/gpf
 subdirectory. You can find it in the init.c file. You will be surprised
-how easy this function is realized.
+how easily this function is realized.
 
 First it calls vgpfOpenInput(), which opens the input target and its
 protocol. Then it calls vgpfOpenOutput(), which does the smae for the
@@ -1059,7 +1056,7 @@ to avoid to reopen the input target, which would cause problems. Then it
 opens the target and its protocol using _gpfOpenTarget(). When
 _gpfOpenTarget() fails, then vgpfOpenInput() fails as well. If the output
 target is already opened, then _gpfPipelineSetup() is called. What happens
-in there, is explained in the section below. Then it makes sure, that it
+in there, is explained in the section below. Then it makes sure that it
 will be threadsafe and returns.
 
 vgpfOpenOutput() works analogous to vgpfOpenInput(), so I don't go in
@@ -1223,7 +1220,7 @@ how the conversion happens is the same as in a).
 The transfer - in a pipe sublib
 -------------------------------
 
-In the setup routine, it can assume that the input buffer is non-NULL and
+In the setup routine, it can assumed that the input buffer is non-NULL and
 that the size is correct. Only the output buffer may be resized to be able
 to write the converted data to the output buffer. Further, everything gets
 finally prepared to get the conversion working (setting up the bitshifts,
@@ -1494,21 +1491,43 @@ Description: Height of the image in pixels.
 
 
 
-
 Developer guide
 ===============
 
 
+I assume here, that you already read the <link to "Developer Documentation
+section">Developer Documentation</link>. Thus, I assume here, that you
+have a detailed understanding how things _does_ work internally.
 
 
 Writing a target sublib
 -----------------------
 
+All targets are in the libgpf/io directory, so change to there.
+
+Step 1 is to build a compiling framework. So, at first copy the sample
+target (don't forget the hidden .cvsignore file :) and rename it to your
+targets name. If you don't use a library providing its own methods to
+access the physical data, then you should remove the proto.c file.
+
+Then go through all the files and replace the <sample> tag by the targets
+name. Then go through all the files and read the #warnings and the comments in
+the source and follow them.
+
+Now, add your targets name in the libgpf/io/Makefile.am file (line DIST_SUBDIRS).
+Then go add your target to the libgpf/configure.in file. There are already some
+sample blocks too. Copy and change them appropriatly to your target.
+
+
 Writing a protocol sublib
 -------------------------
 
+
+
 Writing a pipe sublib
 ---------------------
+
+
 
 
 <!-- Ignore this stuff
