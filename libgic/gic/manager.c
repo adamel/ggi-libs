@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.14 1999/02/20 02:18:28 becka Exp $
+/* $Id: manager.c,v 1.15 1999/02/20 07:12:51 ajapted Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -366,6 +366,14 @@ static void initial_feature(confmgr_info *info)
 		info->section_border.top - info->section_border.bottom,
 		info->small_size.y, info->binding_gap.y);
 
+	if (priv->feature_w.room > priv->feature_w.total) {
+		int diff = priv->feature_w.room - priv->feature_w.total;
+		priv->feature_w.h -= MAX(0,
+			diff * info->small_size.y +
+			(diff-1) * info->binding_gap.y -
+			info->big_size.y);
+	}
+
 	priv->feature_p = gicControlGetFeature(priv->control_p,
 		priv->feature_w.current);
 }
@@ -588,11 +596,21 @@ static void draw_features(confmgr_info *info, gic_state *states)
 
 	if (priv->feature_w.refresh >= REFRESH_SECTION) {
 
+		int bottom_y = priv->feature_w.y + priv->feature_w.h;
+
 		if (priv->feature_w.total == 0) {
 
 			empty_box(info, &priv->feature_w);
 		} else {
 			clear_box(info, &priv->feature_w, is_sect);
+		}
+
+		if (bottom_y < info->screen_size.y) {
+
+			info->draw_box(info, CONFMGR_STYLE_BACKGROUND,
+				       priv->feature_w.x, bottom_y,
+				       priv->feature_w.w,
+				       info->screen_size.y - bottom_y);
 		}
 	}
 
@@ -1272,5 +1290,6 @@ int gicConfigManager(confmgr_info *info)
 
 	free(priv);
 
-	return 0;
+	/* !!! Have a nice exit menu to determine the return code */
+	return CONFMGR_SAVE;
 }
