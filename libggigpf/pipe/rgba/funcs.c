@@ -78,8 +78,10 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 
 
 	GPFDPRINT_PIPE("%s:%s:%i: input/output buf-size (%i, %i), "
-			"data_size (%i)\n",
+			"priv->io_data_size (%i, %i), data_size (%i)\n",
 			DEBUG_INFO,
+			PIPELINE_READBUFSIZE(pipeline),
+			PIPELINE_WRITEBUFSIZE(pipeline),
 			priv->input_data_size,
 			priv->output_data_size,
 			data_size);

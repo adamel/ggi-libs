@@ -70,6 +70,21 @@ static int _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 /* ---------------------------------------------------------------------- */
 
 
+int GPF_color_TRUE_mapcolor_gte16(struct rgbagpf_priv *rgba, char *buf_map,
+				size_t input_size, size_t output_size)
+{
+	LIB_ASSERT(input_size == sizeof(ggi_color));
+	LIB_ASSERT(output_size == sizeof(ggi_color));
+
+	GPFDPRINT_PIPE("%s:%s:%i: input_size: %i, output_size: %i\n",
+			DEBUG_INFO, input_size, output_size);
+
+	/* nothing to do here as the values are already in the right
+	 * format
+	 */
+	return GGI_OK;
+}	/* GPF_color_TRUE_mapcolor_gte16 */
+
 
 int GPF_color_TRUE_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
 				size_t input_size, size_t output_size)
@@ -552,12 +567,15 @@ int GPF_RGBA_setup(gpf_handle_t handle,
 
 		col_truepriv->red_map_output	= redtot_output - 16;
 		col_truepriv->red_mask_output	= priv->pf_output.type.rgba.red_mask;
+		col_truepriv->red_nbits_output	= calc_nbits(priv->pf_output.type.rgba.red_mask);
 
 		col_truepriv->green_map_output	= greentot_output - 16;
 		col_truepriv->green_mask_output	= priv->pf_output.type.rgba.green_mask;
+		col_truepriv->green_nbits_output= calc_nbits(priv->pf_output.type.rgba.green_mask);
 
 		col_truepriv->blue_map_output	= bluetot_output - 16;
 		col_truepriv->blue_mask_output	= priv->pf_output.type.rgba.blue_mask;
+		col_truepriv->blue_nbits_output	= calc_nbits(priv->pf_output.type.rgba.blue_mask);
 
 		fprintf(stderr, "%s:%s:%i: output: tot (r: 0x%X, g: 0x%X, b: 0x%X), map (r: 0x%X, g: 0x%X, b: 0x%X), "
 				"mask (r: 0x%X, g: 0x%X, b: 0x%X)\n", DEBUG_INFO,
@@ -571,7 +589,14 @@ int GPF_RGBA_setup(gpf_handle_t handle,
 			col_truepriv->green_mask_output,
 			col_truepriv->blue_mask_output);
 
-		priv->domap = GPF_color_TRUE_mapcolor;
+		if (COLOR_TRUEPRIV(priv)->red_nbits_output >= 16 &&
+		    COLOR_TRUEPRIV(priv)->green_nbits_output >= 16 &&
+		    COLOR_TRUEPRIV(priv)->blue_nbits_output >= 16)
+		{
+			priv->domap = GPF_color_TRUE_mapcolor_gte16;
+		} else {
+			priv->domap = GPF_color_TRUE_mapcolor;
+		}	/* if */
 	}	/* if */
 
 	priv->doconversion = _gpfRGBA_conv_rgba2rgba;
