@@ -486,6 +486,7 @@ gpf_handle_t _gpfNewHandle(void)
 
 	handle->opio_input = NULL;
 	handle->opio_output = NULL;
+	handle->pipeline = NULL;
 	handle->started = 0;
 	handle->mutex_valid = 0;
 

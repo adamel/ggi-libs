@@ -170,11 +170,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	priv->opmode = OPMODE_FRAME;
 	memset(&(priv->mode), GGI_AUTO, sizeof(ggi_mode));
 
-	fprintf(stderr, "check point A\n");
-
 	rc = GPFinit(opio, args, ap);
-
-	fprintf(stderr, "check point B\n");
 
 	if (rc == GGI_OK) {
 		opio->open = GPF_LIBGGI_open;

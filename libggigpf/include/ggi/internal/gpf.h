@@ -132,6 +132,8 @@ struct gpf_pipeline_item_t {
 	struct gpf_infolist_t *input_head;
 	struct gpf_infolist_t *output_head;
 
+	struct gpf_infolist_t *mark[2];
+
 	GPFpipe_getinfolist     *getinfolist;
 	GPFpipe_TransferNextStreamBlock   *transfernextstreamblock;
 
@@ -139,7 +141,7 @@ struct gpf_pipeline_item_t {
 	double runtime;
 
 	/* memory usage */
-	size_t buf_size;
+	size_t memory_usage;
 
 	/* sublib specific data */
 	void *pipepriv;

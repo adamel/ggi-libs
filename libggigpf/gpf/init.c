@@ -121,7 +121,12 @@ int gpfInit(void)
 	if (!conffile) {
 		fprintf(stderr, "LibGPF: unable to allocate memory for config filename.\n");
 	} else {
+#ifdef HAVE_SNPRINTF
+		snprintf(conffile, strlen(confdir) + strlen(GPFCONFFILE) + 2,
+			"%s/%s", confdir, GPFCONFFILE);
+#else
 		sprintf(conffile, "%s/%s", confdir, GPFCONFFILE);
+#endif
 		err = ggLoadConfig(conffile, &_gpfConfigHandle);
 		if (err == GGI_OK) {
 			free(conffile);

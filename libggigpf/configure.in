@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.23 2002/01/12 16:18:52 cegger Exp $
+dnl $Id: configure.in,v 1.24 2002/01/12 16:23:15 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -130,6 +130,7 @@ GGI_DLLEXT
 dnl ========================================================================
 dnl Checks for library functions.
 
+AC_CHECK_FUNCS(snprintf strncpy strncat)
 
 dnl ========================================================================
 dnl LibGGI must be built

@@ -126,6 +126,10 @@ int _gpfAddDL(struct gpf_handle_opio_t *opio, struct gpf_pipeline_item_t *pipe,
 	if (err) return err;
 
 	dlh->pipe = pipe;
+	if (opio != NULL) {
+		/* happens only, when opening a pipe sublib */
+		opio->type = type;
+	}	/* if */
 
 	err = dlh->open(opio, pipe, dlh, args, ap, &dlret);
 	GPFDPRINT_LIBS("%d = dlh->open(%p, %p, %p, \"%s\", %p, %d) - %s\n",
