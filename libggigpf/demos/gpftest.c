@@ -64,6 +64,7 @@ static int do_demo(ggi_visual_t vis)
 	ggiDrawBox(vismem, 200,0, 100,200);
 	ggiSetGCForeground(vismem, ggiMapColor(vismem, &white));
 	ggiDrawBox(vismem, 300,0, 100,200);
+	ggiFlush(vismem);
 
 	gpfClearProperties(&props);
 	gpfSetFlags(&props, GPF_FRAME_FIRST);
