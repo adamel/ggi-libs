@@ -88,9 +88,6 @@ static int _gpfCheckPipe(gpf_handle_t handle, char *pipe_modul,
 	LIB_ASSERT(rc == GGI_OK);
 
 
-	fprintf(stderr, "%s:%s:%i: colorflags (input: 0x%X, output: 0x%X)\n",
-		DEBUG_INFO, input_colorflags[0], output_colorflags[0]);
-
 	if (input_colorflags[0] & GPF_PIPE_DF_RAW) {
 		input_sublib = GPF_SUBLIB_RAW;
 	} else if ((input_colorflags[0] & GPF_PIPE_DF_RGBA_MASK)
