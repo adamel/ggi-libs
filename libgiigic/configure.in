@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.5 2001/07/16 15:08:53 thayne Exp $
+dnl $Id: configure.in,v 1.6 2002/01/12 16:44:54 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -42,7 +42,7 @@ AC_ARG_WITH(gii,
 [  --with-gii=DIR          use the LibGII installed with prefix DIR],
 CFLAGS="$CFLAGS -I$withval/include"
   CPPFLAGS="$CPPFLAGS -I$withval/include"
-  LDFLAGS="$LDFLAGS -L$withval/lib")
+  LDFLAGS="$LDFLAGS -L$withval/lib",
 CFLAGS="$CFLAGS -I$prefix/include"
   CPPFLAGS="$CPPFLAGS -I$prefix/include"
   LDFLAGS="$LDFLAGS -L$prefix/lib")
