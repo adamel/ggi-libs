@@ -1,0 +1,391 @@
+2003-12-27 16:25  cegger
+
+	* m4/Makefile.am: add missing files
+
+2003-12-27 16:19  cegger
+
+	* configure.in: bump version down to 0.9.9, which is effectively
+	1.0 without documentation.
+
+2003-12-27 16:18  cegger
+
+	* configure.in: make configure fail, when libgii is not found. Also
+	inform the user, wether configure builds the demos relying on
+	libggi or not
+
+2003-12-20 14:37  cegger
+
+	* gic/EXPSYMS: export symbol needed to compile the demos. Issue
+	found on Solaris.
+
+2003-12-20 14:10  cegger
+
+	* recognizers/valuator/EXPSYMS: don't export non-existing
+	GICdlcleanup symbol. Issue found on Solaris.
+
+2003-12-20 14:07  cegger
+
+	* recognizers/: mousebutton/EXPSYMS, relmouse/EXPSYMS: don't export
+	non-existing GICdlcleanup symbol. Issue found on Solaris.
+
+2003-12-20 14:03  cegger
+
+	* recognizers/: cheat/EXPSYMS, keys/EXPSYMS: don't export
+	non-existing GICdlcleanup symbol. Issue found on Solaris.
+
+2003-12-15 17:34  cegger
+
+	* configure.in, gic/Makefile.am: bump version to 1.0.0
+
+2003-12-15 17:28  cegger
+
+	* include/ggi/internal/Makefile.am: don't install internal header.
+	Was introduced in previous.
+
+2003-12-15 09:36  cegger
+
+	* gic/Makefile.am: sync structure with libgii/gii/Makefile.am
+
+2003-12-15 09:33  cegger
+
+	* include/ggi/internal/Makefile.am: use correct automake settings.
+	'make distcheck' works again.
+
+2003-12-13 15:52  cegger
+
+	* config.guess, config.sub, depcomp, missing: update to version
+	shipped by automake 1.7.9
+
+2003-11-27 21:11  cegger
+
+	* configure.in: libgic has no obscure structure initialization
+	causing gcc to produce false warnings.
+
+2003-10-09 17:09  cegger
+
+	* configure.in: tell gcc to notice deverlopers to add missing
+	includes :)
+
+2003-09-22 21:53  cegger
+
+	* depcomp, install-sh: update to version shipped by automake 1.7.6
+
+2003-08-04 00:31  cegger
+
+	* gic/: action.c, context.c, control.c, feature.c, head.c, init.c,
+	manager.c, recognizer.c: - use K&R coding style - fix compiler
+	warnings found on 64bit archs
+
+2003-07-16 21:05  cegger
+
+	* configure.in: disable -Werror
+
+2003-07-14 21:14  cegger
+
+	* configure.in, gic/EXPSYMS, gic/context.c, gic/control.c,
+	gic/feature.c, gic/init.c, gic/manager.c, gic/recognizer.c,
+	include/ggi/gic.h, include/ggi/gic_confmgr.h,
+	include/ggi/gic_structs.h, include/ggi/internal/gic.h,
+	programs/demos/demo.c, programs/demos/ggidemo.c,
+	programs/demos/ggidemo.gic.c, programs/snazzymgr/main.c,
+	programs/snazzymgr/util.c, programs/utils/gic2c.c,
+	recognizers/cheat/cheat.c, recognizers/keys/keys.c,
+	recognizers/mousebutton/mousebutton.c,
+	recognizers/relmouse/relmouse.c, recognizers/valuator/valuator.c:
+	lots of warning fixes
+
+2003-07-14 18:31  cegger
+
+	* autogen.sh: synchronize with libgii
+
+2003-07-09 10:58  cegger
+
+	* config.guess, config.sub: update from
+	ftp://ftp.gnu.org/gnu/config/
+
+2003-06-12 10:08  cegger
+
+	* config.guess, config.sub, install-sh: update to the version
+	shipped by automake 1.7.5
+
+2003-05-11 14:15  cegger
+
+	* gic/init.c: fix warning: 'function declaration isn't a prototype'
+
+2003-05-10 00:09  cegger
+
+	* configure.in: warn on incomplete switch/case handling
+
+2003-04-22 22:36  cegger
+
+	* configure.in: make gcc more silence and warn about more serious
+	things
+
+2003-02-26 22:44  cegger
+
+	* config.guess, config.sub, depcomp: update to the version shipped
+	by automake 1.7.3
+
+2003-01-28 16:25  cegger
+
+	* ltmain.sh: merge OpenBSD fixes from libggi
+
+2002-12-18 10:50  cegger
+
+	* configure.in: more checks
+
+2002-12-18 10:45  cegger
+
+	* programs/demos/ggidemo.c: add missing include
+
+2002-12-18 01:16  cegger
+
+	* configure.in, gic/init.c, include/ggi/internal/Makefile.am,
+	include/ggi/internal/gic_debug.h,
+	programs/snazzymgr/configmanager.gic: libgic works under Darwin now
+
+2002-12-18 00:45  cegger
+
+	* gic/init.c: more cleanups
+
+2002-12-18 00:15  cegger
+
+	* programs/demos/ggidemo.c: cleanups
+
+2002-12-18 00:06  cegger
+
+	* gic/init.c: initialization fixes
+
+2002-12-17 23:28  cegger
+
+	* programs/demos/ggidemo.c: gcc 3.1 says, inline must be at the
+	beginning of the declaration.
+
+2002-12-17 23:23  cegger
+
+	* recognizers/valuator/valuator.c: fixed comparison between signed
+	and unsigned
+
+2002-12-17 23:20  cegger
+
+	* recognizers/mousebutton/mousebutton.c: fixed comparison between
+	signed and unsigned
+
+2002-12-17 23:19  cegger
+
+	* recognizers/keys/keys.c: cleanups plus fixed some comparisons
+	between signed and unsigned
+
+2002-12-17 22:48  cegger
+
+	* recognizers/cheat/cheat.c: cleanups plus fix comparison of
+	unsigned < 0
+
+2002-12-17 22:34  cegger
+
+	* gic/: init.c, manager.c: some cleanups and implicit declaration
+	fixes
+
+2002-12-17 22:24  cegger
+
+	* gic/recognizer.c: add missing header
+
+2002-12-17 21:51  cegger
+
+	* gic/EXPSYMS: remove trailing whitespaces
+
+2002-12-17 21:45  cegger
+
+	* gic/action.c: add missing include
+
+2002-12-17 19:21  cegger
+
+	* config.guess, config.sub, install-sh: update to the version
+	coming along with autoconf 2.57/automake 1.7.2
+
+2002-12-17 00:37  cegger
+
+	* Makefile.am, configure.in, libggigic.conf.in, libgic.conf.in,
+	gic/Makefile.am, include/ggi/internal/Makefile.am,
+	programs/demos/Makefile.am, programs/snazzymgr/Makefile.am,
+	recognizers/cheat/Makefile.am, recognizers/keys/Makefile.am,
+	recognizers/mousebutton/Makefile.am,
+	recognizers/relmouse/Makefile.am, recognizers/valuator/Makefile.am:
+	renamed libgic to libggigic
+
+2002-12-17 00:23  cegger
+
+	* include/ggi/internal/gic_debug.h: compile fixes
+
+2002-12-08 22:37  cegger
+
+	* ltmain.sh: add fixes from debian
+
+2002-11-27 22:18  cegger
+
+	* configure.in, m4/ggi_paths.m4, m4/gii_paths.m4: configure cleanup
+
+2002-11-27 11:07  cegger
+
+	* m4/extrapaths.m4: quoting fixes
+
+2002-11-25 15:41  cegger
+
+	* config.guess, config.sub, install-sh, mkinstalldirs: update to
+	the versions shipped with autoconf 2.55
+
+2002-11-07 00:40  cegger
+
+	* m4/extrapaths.m4: robustness fix
+
+2002-10-24 17:21  cegger
+
+	* config.guess, ltmain.sh, m4/libtool.m4, m4/ltdl.m4: update to
+	libtool 1.4.3
+
+2002-10-17 23:06  cegger
+
+	* config.guess, config.sub: update to versions shipped with
+	automake 1.7. This let configure recognize more CPU variants (i.e.
+	of mips, powerpc64 and athlon (XP))
+
+2002-10-07 23:11  cegger
+
+	* config.guess, config.sub, depcomp, install-sh, missing,
+	mkinstalldirs: update to the version shipped with automake 1.6.3
+
+2002-10-06 14:52  cegger
+
+	* compile, config.guess, config.sub, configure.in, depcomp,
+	install-sh, ltmain.sh, missing, mkinstalldirs, m4/libtool.m4: merge
+	build system update from libgii
+
+2002-09-28 17:41  cegger
+
+	* Makefile.am: merge automake 1.6 fix from libgii
+
+2002-01-12 17:44  cegger
+
+	* configure.in: --with-ggi defaults to --prefix
+
+2001-07-16 17:08  thayne
+
+	* configure.in: revert to AM_PROG_LIBTOOL and AM_DISABLE_STATIC to
+	fix "LIBTOOL no set in configure.in" bug and inconsistency with
+	LIBTOOL docs.
+
+2001-07-10 07:22  thayne
+
+	* configure.in: AM_PROG_LIBTOOL and AM_DISABLE_STATIC are
+	deprecated - use 'AC_' names.
+
+2001-07-09 16:49  thayne
+
+	* ltconfig, m4/libtool.m4: libtool 1.4 has moved tests from
+	ltconfig to libtool.m4.  Delete unecessary ltconfig and update
+	libtool.m4.
+
+2001-07-07 19:26  thayne
+
+	* Makefile.am, configure.in, libgic.conf.in: Update configure.in
+	and associated files to be consistent across libs
+
+2001-07-07 17:04  thayne
+
+	* ltmain.sh: Fixing bug in libtool 1.4 where it won't find
+	interdependency libraries during install to a packaging dir
+
+2001-07-07 10:12  thayne
+
+	* config.guess, config.sub, ltmain.sh: Updating to libtool 1.4
+
+2001-07-03 22:14  cegger
+
+	* Makefile.am, configure.in, libgic.conf.in: confdir fixes
+
+2001-04-22 21:02  cegger
+
+	* Makefile.am, acconfig.h, autogen.sh, config.guess, config.sub,
+	configure.in, install-sh, libgic.conf.in, ltconfig, .cvsignore,
+	ltmain.sh, missing, mkinstalldirs, actionlib/.cvsignore,
+	actionlib/EXPSYMS, actionlib/Makefile.am, actionlib/lazy.c,
+	doc/.cvsignore, gic/EXPSYMS, gic/Makefile.am, gic/init.c,
+	gic/recognizer.c, gic/action.c, gic/context.c, gic/control.c,
+	gic/feature.c, gic/manager.c, gic/.cvsignore, gic/head.c,
+	include/.cvsignore, include/Makefile.am, include/ggi/Makefile.am,
+	include/ggi/gic_confmgr.h, include/ggi/gicaction_lazy.h,
+	include/ggi/.cvsignore, include/ggi/gic.h,
+	include/ggi/gic_aclib_lazy.h, include/ggi/gic_structs.h,
+	include/ggi/internal/.cvsignore, include/ggi/internal/Makefile.am,
+	include/ggi/internal/gic.h, include/ggi/internal/gic_debug.h,
+	m4/libtool.m4, m4/.cvsignore, m4/Makefile.am, m4/dllext.m4,
+	m4/extrapaths.m4, programs/.cvsignore, programs/Makefile.am,
+	programs/demos/demo.c, programs/demos/demo.gic,
+	programs/demos/ggidemo.gic.c, programs/demos/Makefile.am,
+	programs/demos/configmanager.gic, programs/demos/confmgrdemo.c,
+	programs/demos/.cvsignore, programs/demos/confmgrdemo.gic,
+	programs/demos/ggidemo.c, programs/snazzymgr/Makefile.am,
+	programs/snazzymgr/main.c, programs/snazzymgr/bigfont.c,
+	programs/snazzymgr/configmanager.gic, programs/snazzymgr/ggitex.c,
+	programs/snazzymgr/roughtex.c, programs/snazzymgr/smallfont.c,
+	programs/snazzymgr/smoothtex.c, programs/snazzymgr/.cvsignore,
+	programs/snazzymgr/snazzy.h, programs/snazzymgr/util.c,
+	programs/utils/.cvsignore, programs/utils/Makefile.am,
+	programs/utils/gic2c.c, recognizers/.cvsignore,
+	recognizers/Makefile.am, recognizers/cheat/.cvsignore,
+	recognizers/cheat/EXPSYMS, recognizers/cheat/Makefile.am,
+	recognizers/cheat/cheat.c, recognizers/keys/.cvsignore,
+	recognizers/keys/EXPSYMS, recognizers/keys/Makefile.am,
+	recognizers/keys/keys.c, recognizers/mousebutton/.cvsignore,
+	recognizers/mousebutton/EXPSYMS,
+	recognizers/mousebutton/Makefile.am,
+	recognizers/mousebutton/mousebutton.c,
+	recognizers/relmouse/.cvsignore, recognizers/relmouse/EXPSYMS,
+	recognizers/relmouse/Makefile.am, recognizers/relmouse/relmouse.c,
+	recognizers/valuator/.cvsignore, recognizers/valuator/EXPSYMS,
+	recognizers/valuator/Makefile.am, recognizers/valuator/valuator.c:
+	Initial revision
+
+2001-04-22 21:02  cegger
+
+	* Makefile.am, acconfig.h, autogen.sh, config.guess, config.sub,
+	configure.in, install-sh, libgic.conf.in, ltconfig, .cvsignore,
+	ltmain.sh, missing, mkinstalldirs, actionlib/.cvsignore,
+	actionlib/EXPSYMS, actionlib/Makefile.am, actionlib/lazy.c,
+	doc/.cvsignore, gic/EXPSYMS, gic/Makefile.am, gic/init.c,
+	gic/recognizer.c, gic/action.c, gic/context.c, gic/control.c,
+	gic/feature.c, gic/manager.c, gic/.cvsignore, gic/head.c,
+	include/.cvsignore, include/Makefile.am, include/ggi/Makefile.am,
+	include/ggi/gic_confmgr.h, include/ggi/gicaction_lazy.h,
+	include/ggi/.cvsignore, include/ggi/gic.h,
+	include/ggi/gic_aclib_lazy.h, include/ggi/gic_structs.h,
+	include/ggi/internal/.cvsignore, include/ggi/internal/Makefile.am,
+	include/ggi/internal/gic.h, include/ggi/internal/gic_debug.h,
+	m4/libtool.m4, m4/.cvsignore, m4/Makefile.am, m4/dllext.m4,
+	m4/extrapaths.m4, programs/.cvsignore, programs/Makefile.am,
+	programs/demos/demo.c, programs/demos/demo.gic,
+	programs/demos/ggidemo.gic.c, programs/demos/Makefile.am,
+	programs/demos/configmanager.gic, programs/demos/confmgrdemo.c,
+	programs/demos/.cvsignore, programs/demos/confmgrdemo.gic,
+	programs/demos/ggidemo.c, programs/snazzymgr/Makefile.am,
+	programs/snazzymgr/main.c, programs/snazzymgr/bigfont.c,
+	programs/snazzymgr/configmanager.gic, programs/snazzymgr/ggitex.c,
+	programs/snazzymgr/roughtex.c, programs/snazzymgr/smallfont.c,
+	programs/snazzymgr/smoothtex.c, programs/snazzymgr/.cvsignore,
+	programs/snazzymgr/snazzy.h, programs/snazzymgr/util.c,
+	programs/utils/.cvsignore, programs/utils/Makefile.am,
+	programs/utils/gic2c.c, recognizers/.cvsignore,
+	recognizers/Makefile.am, recognizers/cheat/.cvsignore,
+	recognizers/cheat/EXPSYMS, recognizers/cheat/Makefile.am,
+	recognizers/cheat/cheat.c, recognizers/keys/.cvsignore,
+	recognizers/keys/EXPSYMS, recognizers/keys/Makefile.am,
+	recognizers/keys/keys.c, recognizers/mousebutton/.cvsignore,
+	recognizers/mousebutton/EXPSYMS,
+	recognizers/mousebutton/Makefile.am,
+	recognizers/mousebutton/mousebutton.c,
+	recognizers/relmouse/.cvsignore, recognizers/relmouse/EXPSYMS,
+	recognizers/relmouse/Makefile.am, recognizers/relmouse/relmouse.c,
+	recognizers/valuator/.cvsignore, recognizers/valuator/EXPSYMS,
+	recognizers/valuator/Makefile.am, recognizers/valuator/valuator.c:
+	initial import
+
