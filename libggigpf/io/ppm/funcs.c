@@ -243,7 +243,8 @@ ssize_t GPF_PPM_read(struct gpf_handle_opio_t *opio,
 	ssize_t rc;
 	struct ppmgpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	GPFDPRINT_TARGET("%s:%s:%i: opio: %p, buf: %p, size: %i\n",
+			DEBUG_INFO, opio, buf, size);
 	priv = PPM_PRIV(opio);
 
 	if (priv->doconv) {
@@ -252,8 +253,8 @@ ssize_t GPF_PPM_read(struct gpf_handle_opio_t *opio,
 
 		rc = opio->opproto->read(opio, priv->buf,
 					priv->bufsize);
-		fprintf(stderr, "%s:%s:%i: \n",
-			DEBUG_INFO);
+		fprintf(stderr, "%s:%s:%i: rc: %i\n",
+			DEBUG_INFO, rc);
 
 		if (rc < 0) {
 			/* error occured */
@@ -264,6 +265,9 @@ ssize_t GPF_PPM_read(struct gpf_handle_opio_t *opio,
 					priv->bufsize, size);
 	} else {
 		rc = opio->opproto->read(opio, buf, size);
+
+		fprintf(stderr, "%s:%s:%i: rc: %i\n",
+			DEBUG_INFO, rc);
 		if (rc < 0) {
 			/* error occured */
 			goto exit;

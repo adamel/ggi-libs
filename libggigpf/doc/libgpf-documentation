@@ -17,7 +17,7 @@ conversion sublibs (pipe) would find the shallowest buffer length needed
 to perform the conversion between an input sublib and an output sublib,
 while still maintaining modularity of image readers and loaders.  To our
 knowlege, though more advanced graphics programs such as the GIMP use
-tile-based algorithms, LibGPF is the only API that has been conceived to
+tile-based algorithms, LibGPF is the only API that has been concieved to
 process format conversion in this way and retain all the benefits of a
 plugin system.
 
@@ -96,15 +96,15 @@ fastest/optimal way for the data transfer.
 
 The targets are used to be either the source (input) or the destination
 (output) of the data-stream, where the data is transfered between. They
-have all information about data, they manage, but they don't know, where
-the data actually comes from or goes to physically. The targets can also
-perform some format conversions of the data as a kind of
+have all information about the data, they manage, but they don't know,
+where the data actually comes from or goes to physically. The targets can
+also perform some format conversions of the data as a kind of
 pre/post-conversion in order to optimize the pipeline more or less
 agressively.
 
 The protocol sublibs are those, which knows where the data physically
 comes from or goes to. They are used by the targets to transparently
-read/save data from/to the disk/network/internet.
+read/save data from/to the memory/disk/network/internet.
 
 The pipe sublibs are the ones, which are intended to convert the data
 coming from the input target into a suitable form for the output target.
@@ -125,14 +125,15 @@ target1 and target2.
 
 So LibGPF's pipeline can be imagined as a powerful blitting operation:
 from disk to disk, from LAN to disk, from disk to screen, from screen to
-screen, from screen to disk, from LAN to LAN, etc... The only limit is
-your hardware (i.e. if you have a diskless machine :).
+screen, from screen to disk, from LAN to LAN, etc... The only _real_ limit
+is your hardware (i.e. if you have a diskless machine :). Other limits
+comes from the sublibs.
 
 The user opens two targets telling them, which protocols they have to use,
 and specifies, which target interacts as the input and the output. A
 target can be everything, that has detailed information about a certain
-form of data such a picture or a video. All this can be with <link to
-"gpfOpen() in the API section">gpfOpen()</link>.
+form of data as like as a picture or a video. All this can be with <link
+to "gpfOpen() in the API section">gpfOpen()</link>.
 
 After setting up some <link to "Stream control section">parameters</link>
 you can start the the data-transfer with <link to "gpfStartStream() in the
@@ -178,9 +179,10 @@ know, how much memory they need. The pipeline management gets all the
 detailed information of all of them. So it accummulates them up and
 chooses the fastest pipeline by default. The user can influence the
 algorithm, which pipeline will be choosed by setting some flags. So, the
-pipeline management can choose that pipeline, which uses the less memory.
-The user can also give a ratio of speed<->memory usage. Then the pipeline
-management chooses that pipeline with the best ratio that fits.
+pipeline management can choose that pipeline, which uses the less memory,
+for example. The user can also give a ratio of speed<->memory usage. Then
+the pipeline management chooses that pipeline with the best ratio that
+fits.
 
 For more information about this algorithm go to the <link to
 "Developers guide section">Developers section</link>.
@@ -350,7 +352,7 @@ open a default GGI visual with a suitable video mode
 Now, we create a gpf handle:
 
     handle = gpfOpen("ppm",
-        "-location=file:/home/myself/picture-collection/foo.ppm",
+        "file:/home/myself/picture-collection/foo.ppm",
         "libggi", "-vis=%p", vis);
 
 This tells gpfOpen to use the ppm target as the input and the libggi
@@ -413,11 +415,11 @@ minutes! ;-)
 Another simple data-transfer aka "My second hello world program"
 ----------------------------------------------------------------
 
-This time, there's nothing to see on the screen. But you'll only notice,
-that you'll have some less bytes of free disk space on your disk! ;-)) You
+This time, there's nothing to see on the screen. But you'll notice, that
+you'll have some less bytes of free disk space on your disk! ;-)) You
 wonder how do so? Well, when you load a ppm file (again) and save it in
 the jpeg format, you'll surely have some less bytes free on your disk,
-right? :) Ok, enough talked - let's go on.
+right? :) Ok, enough spoken - let's go on.
 
 First we include one header,
 
@@ -437,9 +439,9 @@ initialize LibGPF,
 and create a gpf handle:
 
     handle = gpfOpen("ppm",
-        "-location=file:/home/myself/picture-collection/foo.ppm",
+        "file:/home/myself/picture-collection/foo.ppm",
         "jpeg",
-        "-location=file:/home/myself/picture-collection/foo.jpg");
+        "file:/home/myself/picture-collection/foo.jpg");
 
 This tells gpfOpen to use the ppm target as the input and the jpeg target
 as the output. We tell the ppm target to use the file protocol and we tell
@@ -466,9 +468,10 @@ Then same as above:
     /* Deinitialize libGPF */
     gpfExit();
 
-The emphustiastic reader (again :) might want to do an exercise: Load a
-ppm file, display it on the screen and then save it in the jpeg format.
-Hint: You need two gpf handles for this. You have 15 minutes! ;-)
+The emphustiastic reader (again :) might want to do an exercise (again):
+Load a ppm file, display it on the screen and then save it in the jpeg
+format. Hint: You need to open an another handle for this. You have 15
+minutes again! ;-)
 
 
 Create a video
@@ -479,17 +482,17 @@ couple of ppm files. You'll be astonished how easy that is: Use the
 code lines from the previous example and replace
 
     handle = gpfOpen("ppm",
-        "-location=file:/home/myself/picture-collection/foo.ppm",
+        "file:/home/myself/picture-collection/foo.ppm",
         "jpeg",
-        "-location=file:/home/myself/picture-collection/foo.jpg");
+        "file:/home/myself/picture-collection/foo.jpg");
 
 by
 
     handle = gpfOpen("ppm",
-        "-location=file:/home/myself/picture-collection/foo-%i.ppm
+        "file:/home/myself/picture-collection/foo-%i.ppm
             -multiple_images -use_internal_counter",
         "mpeg",
-        "-location=file:/home/myself/picture-collection/foo.mpeg
+        "file:/home/myself/picture-collection/foo.mpeg
             -format=mpeg1");
 
 That's it! Yes, you read correctly! That's all! Compile it! Run it!
@@ -521,10 +524,10 @@ int main(void)
 
 
     handle = gpfOpen("multi",
-        "-targets=fli(-location=file:/home/myself/picture-collection/foo.fli):
-        wav(-location=file:/home/myself/sound-collection/foo.wav)",
+        "-targets=fli(file:/home/myself/picture-collection/foo.fli):
+        wav(file:/home/myself/sound-collection/foo.wav)",
         "mpeg",
-        "-location=file:/home/myself/picture-collection/foo.mpeg
+        "file:/home/myself/picture-collection/foo.mpeg
             -format=mpeg2");
 
     if (!handle) gpfPanic("Couldn't create handle\n");
@@ -554,21 +557,21 @@ int main(void)
 Playing a video
 ---------------
 
-You surely expect a lot from LibGPF now, no? To play a video with LibGPF
-you need to do, what <link to "libvideo's doc index>LibVIDEO</link> does
-internally. Yes, LibVIDEO uses LibGPF (and some more libs) internally. So
-I refer to <link to "libvideo's developers section">Developers
-documentation </link> of LibVIDEO here.
+You surely expect a lot from LibGPF now, right? To play a video with
+LibGPF you need to do, what <link to "libvideo's doc index>LibVIDEO</link>
+does internally. Yes, LibVIDEO uses LibGPF (and some more libs)
+internally. So I refer to <link to "libvideo's developers
+section">Developers documentation </link> of LibVIDEO here.
 
 
 Stream control
 --------------
 
-When playing videos, you might want to halt, rewind, forward the video
+When playing videos, you surely want to halt, rewind, forward the video
 stream. The family word for that is "stream manipulation" or "stream
 control". Obviously, you need control over the data stream. LibGPF
 provides everything you need, if stream manipulation is possible. What
-does that mean? Well, when you play a AVI, Quicktime or a DVD video, then
+does that mean? Well, when you play an AVI, Quicktime or a DVD video, then
 that's possible, because those videos are stored contents. But a video
 conference, for example, is an endless data-stream, so you can't do that
 (except you store the video on disk and replay it because it's a stored
@@ -582,18 +585,20 @@ Using Flags you can control the behaviour of the whole API. That makes the
 API much more powerful than it looks like to be.
 
 The data transfer can be stopped and restarted again and again.
-gpfStartStream() starts always from the first frame, when the
+gpfStartStream() starts always from the beginning, when the
 GPF_FRAME_FIRST flag is set, or continues from the last frame being
 transfered, when GPF_FRAME_CONTINUE is set (= default).
 
 gpfStopStream() is the way to stop an transfer. If you don't do a tranfer
-from a stored content, then gpfStopStream() is the only way to stop it.
+from a stored content, then calling gpfStopStream() is the only way to do
+that.
 
 gpfTransferNextStreamBlock() has no effect, when transfer isn't started.
-After creating a handle, you have to call gpfStartStream() explicitely,
-as the transfer is stopped by default. It may also skip some data, when
-the GPF_FRAME_MAYSKIP flag is set and the transfer rate is set too high set
-by gpfSetTransferrate.
+After creating a handle, you have to call gpfStartStream() explicitely, as
+the transfer is stopped by default. The reason is, that you might set some
+properties before. It may also skip some data, when the GPF_FRAME_MAYSKIP
+flag is set and the transfer rate is set too high set by
+gpfSetTransferrate.
 
 BTW: When you want to set GPF_FRAME_MAYSKIP | GPF_PIPE_REALTIME, you should
 know what you're doing, because gpfSetTransferRate() won't fail anymore.
@@ -606,13 +611,13 @@ LibGPF chooses the fastest pipeline per default automatically. When the
 data transfer is stopped, gpfGetTransferRate() gives you the transfer
 rate, LibGPF can guarantee you absolutely. During the data transfer, it
 gives you either the _current_ transfer rate at calling time or the
-average transfer rate, depending how the flags are set by gpf*Flags().
+average transfer rate, depending on how the flags are set by gpf*Flags().
 With gpfSetTransferRate(), you can determine a certain transfer rate. It
 fails, when LibGPF can't guarantee you the given one. If LibGPF can
 guarantee an even higher rate, then it is slowed down automatically, when
-the GPF_RATE_FIXED flag was set _before_. When this flag is set without
-setting a certain transfer rate, then the default behaviour is to take the
-transfer rate LibGPF can guarantee.
+the GPF_RATE_FIXED flag is set. When this flag is set without setting a
+certain transfer rate, then the default behaviour is to take the transfer
+rate LibGPF can guarantee.
 
 If gpfSetTransferRate() fails, and you're sure, that both your hardware
 and your OS can guarantee the transfer rate you want/need, then please
@@ -1012,8 +1017,59 @@ SEE ALSO
 
 
 
+
+
 Developer documentation
 =======================
+
+
+I assume here, that you already read the <link to "Introduction
+section">Introduction</link> and <link to "The big picture section">the
+big picture</link> section. Thus, I assume here, that you have a rough
+overview how things _might_ work internally.
+
+In this section, you should get a detailed picture about what's going on,
+when a handle is opened, how the pipeline management works and what's
+actually going on, when a transfer happens. This should give you a deep
+understanding how things work and why you should do what, when you write a
+target, protocol or pipe sublib.
+
+
+How does gpfOpen() work
+-----------------------
+
+
+The pipeline management
+-----------------------
+
+The pipeline management is part of LibGPF's base lib. Its files are in the
+libgpf/gpf subdirectory. The pipeline management is in the pipe_mgr.c
+file. The pipe.c file contains some helper routines.
+
+After _both_ the input and the output targets are successfully <link to
+"How does gpfOpen() work section">opened</link> _inside_ of the <link to
+"gpfOpen() in the API section">gpfOpen()</link> function, the
+_gpfPipelineSetup() is called.
+
+_gpfPipelineSetup() tries to find the optimal pipeline using
+_gpfPipelineFindOptimal(), that fits best to the <link to
+"gpfSetProperties() in the API section">wishes of the user</link>. Then it
+initializes the pipeline by calling the setup function pointer of each
+pipeline element. This gives the target and pipe sublibs the chance to do
+things, they can't do at GGIopen time because of lack of information about
+the pipeline itself. After initizialization, all the pipeline
+administration information get destroyed, which is of no longer use to
+safe memory. _gpfPipelineSetup() fails, when _gpfPipelineFindOptimal()
+fail.
+
+
+
+The transfer
+------------
+
+
+
+<!-- Ignore this stuff
 
 Have a look at <link to
 "ftp://ftp.inria.fr/INRIA/Projects/algo/web/seminars/sem92-93/flajolet.ps">
@@ -1028,6 +1084,7 @@ Pipeline:
 Yes, cpu/speed is tricky. The right way would be a way to autodetect the
 CPU at initialization time of libgpf using libgg.
 
+-->
 
 
 
