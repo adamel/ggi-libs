@@ -684,28 +684,22 @@ int _gpfPipelineItemFindString(char *pipe_string,
 	LIB_ASSERT(pipe_string != NULL);
 	LIB_ASSERT(prev != NULL);
 	LIB_ASSERT(next != NULL);
+	LIB_ASSERT(prev->output_head != NULL);
+	LIB_ASSERT(next->input_head != NULL);
 
-
-	fprintf(stderr, "Check point A\n");
 
 	prev_idx = _gpfInfoListGetMarkPos(prev, PIPELINEITEM_FINDSTRING, 0);
 	next_idx = _gpfInfoListGetMarkPos(next, PIPELINEITEM_FINDSTRING, 1);
 
-	if (prev_idx == NULL) prev_idx = prev->input_head;
-	if (next_idx == NULL) next_idx = next->output_head;
-
-	fprintf(stderr, "Check point B\n");
+	if (prev_idx == NULL) prev_idx = prev->output_head;
+	if (next_idx == NULL) next_idx = next->input_head;
 
 	while (prev_idx != NULL) {
-
-		fprintf(stderr, "Check point C\n");
 
 		pf_output = &prev_idx->pf;
 		while (next_idx != NULL) {
 
 			pf_input = &next_idx->pf;
-
-			fprintf(stderr, "Check point D\n");
 
 			input_sublib = GPF_SUBLIB_UNDEFINED;
 			output_sublib = GPF_SUBLIB_UNDEFINED;
@@ -741,16 +735,12 @@ int _gpfPipelineItemFindString(char *pipe_string,
 				break;
 			}	/* switch */
 
-			fprintf(stderr, "Check point E\n");
-
 			if ((input_sublib == GPF_SUBLIB_UNDEFINED)
 			   || (output_sublib == GPF_SUBLIB_UNDEFINED))
 			{
 				continue;
 			}	/* if */
 
-
-			fprintf(stderr, "Check point F\n");
 
 			if (input_sublib == output_sublib) {
 				if (_gpfCompareEntries(next_idx, prev_idx)) {
@@ -772,8 +762,6 @@ int _gpfPipelineItemFindString(char *pipe_string,
 
 			_gpfInfoListSetMarkPos(prev, prev_idx, PIPELINEITEM_FINDSTRING, 0);
 			_gpfInfoListSetMarkPos(next, next_idx, PIPELINEITEM_FINDSTRING, 1);
-
-			fprintf(stderr, "Check point G\n");
 
 			return 1;
 		}	/* for */
