@@ -88,9 +88,9 @@ enum ppm_format_t {
 #define COMMENT_CHAR    '#'
 #define QUOTE_CHARS     "'\""
 
-#define SKIPWHITE(str)  {while (isspace((int)*(str)) && *(str) != '\0' \
+#define SKIPWHITE(str)  {while (isspace((uint8)*(str)) && *(str) != '\0' \
 				&& *(str) != COMMENT_CHAR) { (str)++; }}
-#define SKIPNONWHITE(str) {while (!isspace((int)*(str)) && *(str) != '\0' \
+#define SKIPNONWHITE(str) {while (!isspace((uint8)*(str)) && *(str) != '\0' \
 				&& *(str) != COMMENT_CHAR) { (str)++; }}
 #define SKIPTOEND(str)  {while (*(str) != '\0' && *(str) != '\n' \
 				&& *(str) != COMMENT_CHAR) { (str)++; }}

@@ -248,7 +248,7 @@ read:
 					DEBUG_INFO, strerror(rc));	\
 			goto err1;					\
 		}	/* if */					\
-	} while ( (buf[0] == COMMENT_CHAR) || (isspace((int)buf[0])));
+	} while ( (buf[0] == COMMENT_CHAR) || (isspace((uint8)buf[0])));
 
 
 	READSTR;
