@@ -1566,13 +1566,9 @@ struct gpf_pipeline_t *_gpfPipelineFindOptimal(gpf_handle_t handle)
 	GPFDPRINT_CORE("%s:%s:%i: optimal pipeline found: %p\n",
 			DEBUG_INFO, pipeline);
 
-	fprintf(stderr, "Check Point 1\n");
-
 	/* Destroy all pipelines, except 'pipeline' */
 	rc = _gpfPipelineDestroy(&head, pipeline);
 	LIB_ASSERT(rc == GGI_OK);
-
-	fprintf(stderr, "Check Point 2\n");
 
 	/* Hint: If a crash occurs here, then the pipeline was
 	 * accidently freed and not set to NULL.
@@ -1619,7 +1615,7 @@ int _gpfPipelineSetup(gpf_handle_t handle)
 	handle->pipe_index = handle->pipeline->item_head;
 
 	for_each_pipeline_item(pipeline, index) {
-		index->setup(pipeline, index);
+		index->setup(handle, index);
 	}	/* for */
 
 exit:

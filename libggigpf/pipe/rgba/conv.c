@@ -409,7 +409,7 @@ static int calc_nbits(ggi_pixel mask)
 
 
 
-int GPF_RGBA_setup(struct gpf_pipeline_t *pipeline,
+int GPF_RGBA_setup(gpf_handle_t handle,
 		struct gpf_pipeline_item_t *pipe)
 {
 	struct rgbagpf_priv *priv;

@@ -141,24 +141,36 @@ ssize_t GPF_LIBGGI_write(struct gpf_handle_opio_t *opio,
 
 
 
-int GPF_LIBGGI_setup_input(struct gpf_pipeline_t *pipeline,
+int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 			struct gpf_pipeline_item_t *pipe)
 {
 	char *buf;
 	size_t data_size;
+	struct libggigpf_priv *priv = NULL;
+	struct gpf_pipeline_t *pipeline = NULL;
 
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
-	LIB_ASSERT(pipeline != NULL);
+	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(pipe != NULL);
+
+	pipeline = handle->pipeline;
+	priv = LIBGGI_PRIV(handle->opio_input);
 
 	LIB_ASSERT(PIPELINE_READBUF(pipeline) == NULL);
 	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) == NULL);
 
+	/* Probably you wanna add an option,
+	 * which allows you to choose between the 
+	 * visible and the virtual visual size...
+	 */
+	pipeline->width = priv->mode.visible.x;
+	pipeline->height = priv->mode.visible.y;
+
+
 	LIB_ASSERT(pipeline->width > 0);
 	LIB_ASSERT(pipeline->height > 0);
-
 
 	data_size = pipeline->width * pipeline->height * sizeof(ggi_pixel);
 	LIB_ASSERT(data_size > 0);
@@ -192,12 +204,12 @@ err0:
 }	/* GPF_LIBGGI_setup_input */
 
 
-int GPF_LIBGGI_setup_output(struct gpf_pipeline_t *pipeline,
+int GPF_LIBGGI_setup_output(gpf_handle_t handle,
 			struct gpf_pipeline_item_t *pipe)
 {
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
-	LIB_ASSERT(pipeline != NULL);
+	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(pipe != NULL);
 
 

@@ -116,7 +116,7 @@ typedef ssize_t (GPFpipe_TransferNextStreamBlock)(gpf_handle_t handle,
 
 
 typedef int (GPFpipe_getinfolist)(struct gpf_pipeline_item_t *pipe);
-typedef int (GPFpipe_setup)(struct gpf_pipeline_t *pipeline,
+typedef int (GPFpipe_setup)(gpf_handle_t handle,
 				struct gpf_pipeline_item_t *pipe);
 
 

@@ -346,7 +346,7 @@ err0:
 
 
 
-int GPF_PPM_setup(struct gpf_pipeline_t *pipeline,
+int GPF_PPM_setup(gpf_handle_t handle,
 		struct gpf_pipeline_item_t *pipe)
 {
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
