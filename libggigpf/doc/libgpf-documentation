@@ -1495,7 +1495,7 @@ Developer guide
 ===============
 
 
-I assume here, that you already read the <link to "Developer Documentation
+I assume here, that you read the <link to "Developer Documentation
 section">Developer Documentation</link>. Thus, I assume here, that you
 have a detailed understanding how things _does_ work internally.
 
@@ -1505,22 +1505,61 @@ Writing a target sublib
 
 All targets are in the libgpf/io directory, so change to there.
 
-Step 1 is to build a compiling framework. So, at first copy the sample
-target (don't forget the hidden .cvsignore file :) and rename it to your
-targets name. If you don't use a library providing its own methods to
-access the physical data, then you should remove the proto.c file.
+Step 1 is to build a compiling framework. At first copy the sample target
+(don't forget the hidden .cvsignore file :) and rename it to your target's
+name. If you don't use a library providing its own methods to access the
+physical data, then you should remove the proto.c file.
 
-Then go through all the files and replace the <sample> tag by the targets
-name. Then go through all the files and read the #warnings and the comments in
-the source and follow them.
+Next go through all the files and replace the <sample> tag by the target's
+name. Then go through all files and read the #warnings and comments in the
+source and follow them.
 
-Now, add your targets name in the libgpf/io/Makefile.am file (line DIST_SUBDIRS).
-Then go add your target to the libgpf/configure.in file. There are already some
-sample blocks too. Copy and change them appropriatly to your target.
+Next, add your target's name in the libgpf/io/Makefile.am file (line
+DIST_SUBDIRS). Then add your target to the libgpf/configure.in file. There
+are already some sample blocks (search for "sample"). Copy and change them
+appropriatly to your target. Further add some missing headers to
+AC_CHECK_HEADERS and add missing AC_CHECK_LIB entries. Don't forget to
+disable your target, if something (header and/or lib) is missing in the
+following if-blocks of AC_CHECK_LIB. Add your own if-block(s), if you
+added a header to AC_CHECK_HEADERS. Now type autogen.sh and configure on
+the libgpf root directory to make your above changes visible.
+
+Step 2 is to finish your target. Rebuild libgpf with your target enabled.
+Fix the compiler warnings and errors and fill in your code in the gaps.
+
+Step 3: Test your target and go back to Step 2 until your target works.
+
 
 
 Writing a protocol sublib
 -------------------------
+
+All protocols are in the libgpf/proto directory, so change to there.
+
+Step 1 is to build a compiling framework. At first copy the sample
+protocol (don't forget the hidden .cvsignore file :) and rename it to your
+protocol's name.
+
+Next go through all the files and replace the <sample> tag by the
+protocol's name. Then go through all files and read the #warnings and
+comments in the source and follow them.
+
+Next, add your protocol's name in the libgpf/io/Makefile.am file (line
+DIST_SUBDIRS). Then add your target to the libgpf/configure.in file. There
+are already some sample blocks (search for "sample"). Copy and change them
+appropriatly to your protocol. Further add some missing headers to
+AC_CHECK_HEADERS and add missing AC_CHECK_LIB entries. Don't forget to
+disable your protocol, if something (header and/or lib) is missing in the
+following if-blocks of AC_CHECK_LIB. Add your own if-block(s), if you
+added a header to AC_CHECK_HEADERS. Now type autogen.sh and configure on
+the libgpf root directory to make your above changes visible.
+
+Step 2 is to finish your protocol. Rebuild libgpf with your protocol
+enabled.  Fix the compiler warnings and errors and fill in your code in
+the gaps.
+
+Step 3: Test your protocol and go back to Step 2 until your protocol
+works.
 
 
 
