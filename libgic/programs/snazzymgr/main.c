@@ -1,4 +1,4 @@
-/*
+/* $Id$
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -209,6 +209,7 @@ static void my_draw_text(confmgr_info *info,
 		break;
 
 	    default:
+	        break;
 	}
 	
 	my_draw_box(info, style, x, y, (font_w+font_step) * strlen(text), 
@@ -217,8 +218,8 @@ static void my_draw_text(confmgr_info *info,
 	x += M.left;
 	y += M.top;
 
-	draw_string(vis, x, y, text, font_tex, font_w, font_h,
-		font_step, colors);
+	draw_string(vis, x, y, (unsigned char *) text, 
+		    font_tex, font_w, font_h, font_step, colors);
 }
 
 static void my_draw_bar(confmgr_info *info,
@@ -446,8 +447,9 @@ static void setup_title(void)
 
 	draw_snazzy_string(vis, (T.left+T.right)/2 - x_scale*12,
 			   (T.top + T.bottom - strlen(title)*17*y_scale)/2, 
-			   x_scale, y_scale, title, big_font, 17, 26, 
-			   smooth_tex, 128, 128, lookup + TITLE_IMG + 0);
+			   x_scale, y_scale, (unsigned char *) title, 
+			   big_font, 17, 26, smooth_tex, 128, 128, 
+			   lookup + TITLE_IMG + 0);
 }
 
 static void setup_filename(char *filename)
@@ -473,8 +475,9 @@ static void setup_filename(char *filename)
 
 	ggiSetGCClipping(vis, F.left, F.top, F.right, F.bottom);
 
-	draw_string(vis, F.left+12, (F.top+F.bottom)/2-14, buf, small_font,
-	            14, 20, 1, filecols);
+	draw_string(vis, F.left+12, (F.top+F.bottom)/2-14, 
+		    (unsigned char *) buf, small_font, 14, 20, 1, 
+		    filecols);
 }
 
 static void setup_info(void)
@@ -519,7 +522,7 @@ int main(int argc, char **argv, char **envp)
 {
 	FILE *fp;
 
-	int err;
+	int result;
 
 	char *filename = "configmanager.gic";
 
@@ -576,9 +579,9 @@ int main(int argc, char **argv, char **envp)
 
 	/* invoke the config manager */
 
-	err = gicConfigManager(&my_info);
+	result = gicConfigManager(&my_info);
 
-	if (err) {
+	if (result < 0) {
 		fprintf(stderr, "ERROR (%d) from config manager.\n", err);
 	}
 
@@ -587,15 +590,18 @@ int main(int argc, char **argv, char **envp)
 
 	/* save the GIC file */
 
-	fp = fopen(filename, "w");
+	if (result == CONFMGR_SAVE) {
 
-	if (fp == NULL) {
-		ggiPanic("Couldn't write to config file.\n");
+		fp = fopen(filename, "w");
+
+		if (fp == NULL) {
+			ggiPanic("Couldn't write to config file.\n");
+		}
+
+		gicHeadWrite(my_info.head, fp);
+		fclose(fp);
 	}
 	
-	gicHeadWrite(my_info.head, fp);
-	fclose(fp);
-
 	gicExit();
 
 	return 0;
