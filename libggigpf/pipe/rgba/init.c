@@ -55,15 +55,8 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	fprintf(stderr, "%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
 
 
-	if (!args && !*args) {
+	if (!args) {
 		/* there are no arguments given */
-		return GGI_EARGINVAL;
-	}	/* if */
-
-	memcpy(options, optlist, sizeof(options));
-	args = ggParseOptions(args, options, NUM_OPTS);
-	if (args == NULL) {
-		fprintf(stderr, "pipe-rgba: error in arguments.\n");
 		return GGI_EARGINVAL;
 	}	/* if */
 
@@ -96,7 +89,7 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		GPFDPRINT_TARGET("pipe-rgba: output=\"%s\"\n",
 				options[OPT_OUTPUT].result);
 
-		_gpfParseArgs(options[OPT_OUTPUT].result, &ap, &colorformat_input);
+		_gpfParseArgs(options[OPT_OUTPUT].result, &ap, &colorformat_output);
 
 		RGBA_PRIV(hnd)->colorformat_output = colorformat_output;
 	}	/* if */
