@@ -240,9 +240,9 @@ static int vgpfOpenInput(gpf_handle_t *handle, const char *input,
 
 	if (hnd->opio_output != NULL) {
 		/* there is already an output target opened,
-		 * so open a pipe
+		 * so setup the pipeline
 		 */
-		rc = _gpfOpenPipe(hnd);
+		rc = _gpfPipelineSetup(hnd);
 		if (rc != GGI_OK) {
 			goto err2;
 		}	/* if */
@@ -349,7 +349,7 @@ static int vgpfOpenOutput(gpf_handle_t *handle, const char *output,
 		/* there is already an input target opened,
 		 * so open a pipe
 		 */
-		rc = _gpfOpenPipe(hnd);
+		rc = _gpfPipelineSetup(hnd);
 		if (rc != GGI_OK) {
 			goto err2;
 		}	/* if */

@@ -35,5 +35,5 @@ struct targetgpf_priv {
         void *dummy;
 };
 
-#define TARGET_PRIV(io)		\
+#define TARGET_PRIV(io)	\
 		((struct targetgpf_priv *)(LIBGPF_PROTO_PRIVATE(io)))

@@ -108,8 +108,8 @@ struct rgbagpf_priv {
 };
 
 
-#define RGBA_PRIV(hnd)		\
-		((struct rgbagpf_priv *)(LIBGPF_PIPE_PRIVATE(hnd)))
+#define RGBA_PRIV(pipe)		\
+		((struct rgbagpf_priv *)(LIBGPF_PIPE_PRIVATE(pipe)))
 
 #define COLOR_TRUEPRIV(rgba_priv)	((color_truepriv*)(&(rgba_priv)->colorpriv.truecol))
 #define COLOR_GREYPRIV(rgba_priv)	((color_greypriv*)(&(rgba_priv)->colorpriv.grey))

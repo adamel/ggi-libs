@@ -46,5 +46,5 @@ struct rawgpf_priv {
 	int dummy;
 };
 
-#define RAW_PRIV(hnd)		\
-		((struct rawgpf_priv *)(LIBGPF_PIPE_PRIVATE(hnd)))
+#define RAW_PRIV(pipe)		\
+		((struct rawgpf_priv *)(LIBGPF_PIPE_PRIVATE(pipe)))

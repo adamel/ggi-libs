@@ -210,7 +210,7 @@ int _gpfPipelineItemAppend(struct gpf_pipeline_t *pipeline,
 	LIB_ASSERT(pipeitem != NULL);
 
 
-	for_each_pipeline_item_c(pipeline, index->next != NULL, index);
+	_gpfPipelineItemGotoLastOne(pipeline, index);
 	LIB_ASSERT(index != NULL);
 	LIB_ASSERT(index->next == NULL);
 
@@ -312,6 +312,24 @@ int  _gpfPipelineItemFits(struct gpf_pipeline_item_t *source,
 
 
 
+enum gpf_pipe_sublib_t {
+
+	GPF_SUBLIB_RAW		= 0,
+	GPF_SUBLIB_RGBA		= 1,
+	GPF_SUBLIB_YUV		= 2,
+
+	GPF_SUBLIB_MAXNUM	= 3,
+	GPF_SUBLIB_UNDEFINED	= GPF_SUBLIB_MAXNUM+1,
+};
+
+static char *sublibname[GPF_SUBLIB_MAXNUM] = {
+
+	"raw",
+	"rgba",
+	"yuv",
+};
+
+
 int _gpfPipelineItemFindString(char *pipe_string,
 			struct gpf_pipeline_item_t *prev,
 			struct gpf_pipeline_item_t *next)
@@ -319,14 +337,73 @@ int _gpfPipelineItemFindString(char *pipe_string,
 	struct gpf_infolist_t *prev_idx = NULL;
 	struct gpf_infolist_t *next_idx = NULL;
 
+	struct gpf_pixelformat_t *pf_input = NULL;
+	struct gpf_pixelformat_t *pf_output = NULL;
+	enum gpf_pipe_sublib_t input_sublib, output_sublib;
+
 	LIB_ASSERT(pipe_string != NULL);
 	LIB_ASSERT(prev != NULL);
 	LIB_ASSERT(next != NULL);
 
 
 	for_each_infolist_outgoing(prev, prev_idx) {
+
+		pf_output = &prev_idx->pf;
 		for_each_infolist_incoming(next, next_idx) {
-#warning Finish
+
+			if (!_gpfCompareEntries(next_idx, prev_idx)) {
+				continue;
+			}	/* if */
+
+			pf_input = &next_idx->pf;
+
+			switch (pf_input[0].cf) {
+			case GPF_CF_RAW:
+				input_sublib = GPF_SUBLIB_RAW;
+				break;
+			case GPF_CF_RGBA:
+				input_sublib = GPF_SUBLIB_RGBA;
+				break;
+			case GPF_CF_YUV:
+				input_sublib = GPF_SUBLIB_YUV;
+				break;
+			default:
+				input_sublib = GPF_SUBLIB_UNDEFINED;
+				break;
+			}	/* switch */
+
+
+			switch (pf_output[0].cf) {
+			case GPF_CF_RAW:
+				output_sublib = GPF_SUBLIB_RAW;
+				break;
+			case GPF_CF_RGBA:
+				output_sublib = GPF_SUBLIB_RGBA;
+				break;
+			case GPF_CF_YUV:
+				output_sublib = GPF_SUBLIB_YUV;
+				break;
+			default:
+				output_sublib = GPF_SUBLIB_UNDEFINED;
+				break;
+			}	/* switch */
+
+			if ((input_sublib == GPF_SUBLIB_UNDEFINED)
+			   || (output_sublib == GPF_SUBLIB_UNDEFINED))
+			{
+				continue;
+			}	/* if */
+
+
+			/* add "pipe-" prefix to string */
+			snprintf(pipe_string, GGI_MAX_APILEN, "pipe-%s2%s",
+				sublibname[input_sublib], sublibname[output_sublib]);
+
+			fprintf(stderr, "%s:%s:%i: pipe_modul: %s\n", DEBUG_INFO, pipe_string);
+
+#warning Mark this place somehow, so that this function does not return the same pipe again and again
+
+			return 1;
 		}	/* for */
 	}	/* for */
 
@@ -379,13 +456,27 @@ int _gpfPipelineDestroy(struct gpf_pipeline_t **pipeline_head,
 
 		pipeline_tmp = pipeline_idx->next;
 
+		/* Don't destroy the first and last pipe item,
+		 * as they are the targets. Only remove these
+		 * items from the list. The memory of them is
+		 * freed at closing time.
+		 */
+
+		/* remove first item */
+		item_idx = pipeline_idx->item_head;
+		_gpfPipelineRemoveItem(pipeline_idx, item_idx);
+
+		/* remove last item */
+		_gpfPipelineItemGotoLastOne(pipeline_idx, item_idx);
+		_gpfPipelineRemoveItem(pipeline_idx, item_idx);
+
 		for_each_pipeline_item(pipeline_idx, item_idx) {
 			item_tmp = item_idx->next;
 			rc = _gpfPipelineItemDestroy(&item_idx);
 			LIB_ASSERT(rc == GGI_OK);
 			free(item_idx);
 			item_idx = item_tmp;
-		}	/* for */	
+		}	/* for */
 
 		free(pipeline_idx);
 		pipeline_idx = pipeline_tmp;
@@ -412,7 +503,7 @@ int _gpfPipelineAppend(struct gpf_pipeline_t *pipeline_head,
 	LIB_ASSERT(pipeline_append != NULL);
 
 	/* goto last item/element */
-	for_each_pipeline_c(pipeline_head, index->next != NULL, index);
+	_gpfPipelineGotoLastOne(pipeline_head, index);
 	LIB_ASSERT(index->next == NULL);
 
 	index->next = pipeline_append;
@@ -420,6 +511,34 @@ int _gpfPipelineAppend(struct gpf_pipeline_t *pipeline_head,
 
 	return GGI_OK;
 }	/* _gpfPipelineAppend */
+
+
+int  _gpfPipelineRemoveItem(struct gpf_pipeline_t *pipeline,
+				struct gpf_pipeline_item_t *pipe)
+{
+	int rc = GGI_OK;
+	struct gpf_pipeline_item_t *prev_pipe = NULL;
+
+	LIB_ASSERT(pipeline != NULL);
+	LIB_ASSERT(pipe != NULL);
+
+
+	if (pipeline->item_head == pipe) {
+		pipeline->item_head = pipe->next;
+		pipe->next = NULL;
+		return rc;
+	}	/* if */
+
+	for_each_pipeline_item_c(pipeline,
+				prev_pipe->next != pipe,
+				prev_pipe);
+	LIB_ASSERT(prev_pipe != NULL);
+
+	rc = _gpfPipelineItemRemove(prev_pipe, pipe);
+	LIB_ASSERT(rc == GGI_OK);
+
+	return rc;
+}	/* _gpfPipelineRemoveItem */
 
 
 int _gpfPipelineIsEqual(struct gpf_pipeline_t *pipeline1,
@@ -614,7 +733,7 @@ struct gpf_pipeline_t *_gpfPipelineSelect(struct gpf_pipeline_t *pipeline_head,
 
 
 
-struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(
+struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(gpf_handle_t handle,
 					struct gpf_pipeline_t *pipeline,
 					struct gpf_pipeline_item_t *prev,
 					struct gpf_pipeline_item_t *next)
@@ -633,7 +752,7 @@ struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(
 		goto err0;
 	}	/* if */
 
-	pipe = _gpfOpenPipe(pipe_string);
+	pipe = _gpfOpenPipe(handle, pipe_string);
 	if (!pipe) {
 		goto err0;
 	}	/* if */
@@ -669,28 +788,19 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 	}	/* if */
 
 
-	source = _gpfPipelineItemCreate();
-	if (!source) {
-		rc = GGI_ENOMEM;
-		goto err1;
-	}	/* if */
-
-	sink = _gpfPipelineItemCreate();
-	if (!sink) {
-		rc = GGI_ENOMEM;
-		goto err2;
-	}	/* if */
+	source = handle->opio_input->pipe;
+	sink = handle->opio_input->pipe;
 
 	rc = handle->opio_input->getinfolist(source, NULL, NULL);
 	LIB_ASSERT(rc == GGI_OK);
 	if (rc != GGI_OK) {
-		goto err3;
+		goto err1;
 	}	/* if */
 
 	rc = handle->opio_output->getinfolist(sink, NULL, NULL);
 	LIB_ASSERT(rc == GGI_OK);
 	if (rc != GGI_OK) {
-		goto err3;
+		goto err1;
 	}	/* if */
 
 	pipeline->item_head = source;
@@ -704,8 +814,8 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 		found = _gpfPipelineItemFits(item_idx, item_idx->next);
 		if (found) continue;
 
-		pipe = _gpfPipelineFindSuitableItem(pipeline, item_idx,
-							item_idx->next);
+		pipe = _gpfPipelineFindSuitableItem(handle, pipeline,
+						item_idx, item_idx->next);
 		if (!pipe) {
 			/* no suitable pipe item found */
 			break;
@@ -727,10 +837,6 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 	LIB_ASSERT(found != 0);
 	return pipeline;
 
-err3:
-	_gpfPipelineItemDestroy(&sink);
-err2:
-	_gpfPipelineItemDestroy(&source);
 err1:
 	_gpfPipelineDestroy(&pipeline, NULL);
 err0:
@@ -774,3 +880,38 @@ struct gpf_pipeline_t *_gpfPipelineFindOptimal(gpf_handle_t handle)
 	LIB_ASSERT(pipeline != NULL);
 	return pipeline;
 }	/* _gpfPipelineFindOptimal */
+
+
+
+int _gpfPipelineSetup(gpf_handle_t handle)
+{
+	int rc = GGI_OK;
+	struct gpf_pipeline_t *pipeline = NULL;
+
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle->pipeline != NULL);
+
+	pipeline = _gpfPipelineFindOptimal(handle);
+	if (!pipeline) {
+		rc = GGI_ENODEVICE;
+		goto exit;
+	}	/* if */
+
+	handle->pipeline = pipeline;
+
+exit:
+	return rc;
+}	/* _gpfPipelineSetup */
+
+
+int _gpfPipelineShutdown(gpf_handle_t handle)
+{
+	int rc;
+	LIB_ASSERT(handle != NULL);
+
+	rc = _gpfPipelineDestroy(&(handle->pipeline), NULL);
+	LIB_ASSERT(rc == GGI_OK);
+	LIB_ASSERT(handle->pipeline == NULL);
+
+	return rc;
+}	/* _gpfPipelineShutdown */

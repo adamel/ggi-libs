@@ -101,6 +101,7 @@ void *_gpf_realloc(void *ptr, size_t siz)
 
 static void *_gpf_init_opproto(struct gpf_handle_opproto_t *proto)
 {
+	proto->pipe = NULL;
 	proto->head.dlhandle = NULL;
 	proto->head.dummy = NULL;
 
@@ -123,6 +124,7 @@ static void *_gpf_init_opproto(struct gpf_handle_opproto_t *proto)
 
 static void *_gpf_init_opio(struct gpf_handle_opio_t *io)
 {
+	io->pipe = NULL;
 	io->head.dlhandle = NULL;
 	io->head.dummy = NULL;
 
@@ -142,19 +144,18 @@ static void *_gpf_init_opio(struct gpf_handle_opio_t *io)
 
 	io->pipe_colorquery = (void *)_default_error;
 
-
 	return &(io->head);
 }	/* _gpf_init_opio */
 
 
-static void *_gpf_init_pipe(struct gpf_handle_pipe_t *pipe)
+static void *_gpf_init_pipe(struct gpf_pipeline_t *pipeline)
 {
-	pipe->head.dlhandle = NULL;
-	pipe->head.dummy = NULL;
+	memset(pipeline, 0, sizeof(struct gpf_pipeline_t));
 
-	pipe->transfernextstreamblock = (void *)_default_error;
+	pipeline->head.dlhandle = NULL;
+	pipeline->head.dummy = NULL;
 
-	return &(pipe->head);
+	return &(pipeline->head);
 }	/* _gpf_init_pipe */
 
 
@@ -167,8 +168,10 @@ static void _gpf_init_allops(gpf_handle_t hnd, int initall)
 		_gpf_init_opio(hnd->opio_output);
 		hnd->opio_output->head.version = GPF_VERSION_HANDLE_OPIO;
 
-		_gpf_init_pipe(hnd->pipe);
-		hnd->pipe->head.version = GPF_VERSION_HANDLE_PIPE;
+		_gpf_init_pipe(hnd->pipeline);
+		hnd->pipeline->head.version = GPF_VERSION_HANDLE_PIPELINE;
+
+		hnd->transfernextstreamblock = (void *)_default_error;
 	}	/* if */
 }	/* _gpf_init_allops */
 
@@ -210,10 +213,17 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 	va_list proto_ap;
 	int rc;
 
+
 	io = calloc(1, sizeof(struct gpf_handle_opio_t));
 	if (!io) {
 		rc = GGI_ENOMEM;
 		goto err0;
+	}	/* if */
+
+	io->pipe = _gpfPipelineItemCreate();
+	if (!io->pipe) {
+		rc = GGI_ENOMEM;
+		goto err1;
 	}	/* if */
 
 
@@ -250,10 +260,10 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 			strncpy(tmp, target, strlen(target));
 		}	/* if */
 
-		rc = _gpfOpenDL(hnd, io, tmp, argf, ap, type);
+		rc = _gpfOpenDL(hnd, io->pipe, tmp, argf, ap, type);
 		free(tmp);
 		if (rc != GGI_OK) {
-			goto err1;
+			goto err2;
 		}	/* if */
 
 	} while (0);
@@ -264,7 +274,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 	rc = _gpfOpenProtocol(hnd, io, protocol, proto_argf, proto_ap);
 	if (rc != GGI_OK) {
 		rc = GGI_ENOMEM;
-		goto err2;
+		goto err3;
 	}	/* if */
 
 	io->type = type;
@@ -291,8 +301,10 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 	return GGI_OK;
 
 
+err3:
+	_gpfCloseDL(io->pipe);
 err2:
-	_gpfCloseDL(hnd, io, type);
+	_gpfPipelineItemDestroy(&(io->pipe));
 err1:
 	free(io);
 err0:
@@ -350,7 +362,7 @@ int _gpfCloseTarget(gpf_handle_t hnd, int type)
 		}	/* if */
 
 		GPFDPRINT_CORE("Close target %p\n", target);
-		rc = _gpfCloseDL(hnd, target[0], type);
+		rc = _gpfCloseDL(target[0]->pipe);
 		if (rc != GGI_OK) {
 			break;
 		}	/* if */
@@ -379,12 +391,17 @@ int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 	LIB_ASSERT(protocol != NULL);
 
-	proto = calloc(1, sizeof(struct gpf_handle_opio_t));
+	proto = calloc(1, sizeof(struct gpf_handle_opproto_t));
 	if (!proto) {
 		rc = GGI_ENOMEM;
 		goto err0;
 	}	/* if */
 
+	proto->pipe = _gpfPipelineItemCreate();
+	if (!proto->pipe) {
+		rc = GGI_ENOMEM;
+		goto err1;
+	}	/* if */
 	opio->opproto = proto;
 
 
@@ -412,11 +429,11 @@ int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 			strncpy(tmp, protocol, strlen(protocol));
 		}	/* if */
 
-		rc = _gpfOpenDL(hnd, opio, tmp,
-				argf, ap, GPF_DLTYPE_PROTO);
+		rc = _gpfOpenDL(hnd, opio->opproto->pipe, tmp,
+				argf, ap, GPF_DLTYPE_LOCAL);
 		free(tmp);
 		if (rc != GGI_OK) {
-			goto err1;
+			goto err2;
 		}	/* if */
 
 	} while (0);
@@ -427,6 +444,8 @@ int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	LIB_ASSERT(rc == GGI_OK);
 	return GGI_OK;
 
+err2:
+	_gpfPipelineItemDestroy(&(proto->pipe));
 err1:
 	free(proto);
 	opio->opproto = NULL;
@@ -447,7 +466,7 @@ int _gpfCloseProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio)
 	GPFDPRINT_CORE("Close protocol %p\n", opio->opproto);
 
 	do {
-		rc = _gpfCloseDL(hnd, opio, GPF_DLTYPE_PROTO);
+		rc = _gpfCloseDL(opio->opproto->pipe);
 		if (rc != GGI_OK) {
 			break;
 		}	/* if */
@@ -472,14 +491,6 @@ gpf_handle_t _gpfNewHandle(void)
 
 	handle->version = GPF_VERSION_HANDLE;
 
-#if 0
-	LIBGPF_PIXFMT(handle) = calloc(1, sizeof(struct gpf_pixelformat_t));
-	if (LIBGPF_PIXFMT(handle) == NULL) {
-		goto out_destroylock;
-	}	/* if */
-#endif
-
-
 	handle->opio_input = NULL;
 	handle->opio_output = NULL;
 	handle->started = 0;
@@ -493,13 +504,8 @@ gpf_handle_t _gpfNewHandle(void)
 
 	return handle;
 
+
 	/* Error occured. */
-
-#if 0
-  out_destroylock:
-#endif
-
-	ggLockDestroy(handle->mutex);
   out_freehandle:
 	free(handle);
 
@@ -518,9 +524,7 @@ int _gpfDestroyHandle(gpf_handle_t handle)
 
 	free(handle->opio_input);
 	free(handle->opio_output);
-#if 0
-	free(LIBGPF_PIXFMT(handle));
-#endif
+
 	ggLockDestroy(handle->mutex);
 	free(handle);
 

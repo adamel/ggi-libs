@@ -60,55 +60,30 @@ struct gpf_infolist_t {
 };
 
 
-
-typedef int (GPFpipe_getinfolist)(struct gpf_pipeline_item_t *pipe,
-				struct gpf_pipeline_item_t *pipe_prev,
-				struct gpf_pipeline_item_t *pipe_succ);
-
-struct gpf_pipeline_item_t {
-	struct gpf_pipeline_item_t *next;
-	struct gpf_infolist_t *incoming_head;
-	struct gpf_infolist_t *outgoing_head;
-
-	GPFpipe_getinfolist	*getinfolist;
-};
-
-
-struct gpf_pipeline_t {
-	struct gpf_pipeline_t *next;
-
-	/* head of the list */
-	struct gpf_pipeline_item_t *item_head;
-
-	int type;
-
-	/* resolution in pixels */
-	int width, height;
-};
-
-
-
 #define for_each_infolist_incoming_c(head, condition, index)	\
 		for (index = head->incoming_head; condition; index = index->next)
 
-#define for_each_infolist_incoming(head, index)	\
+#define for_each_infolist_incoming(head, index)		\
 		for_each_infolist_incoming_c(head, index != NULL, index)
 
 
 #define for_each_infolist_outgoing_c(head, condition, index)	\
 		for (index = head->outgoing_head; condition; index = index->next)
 
-#define for_each_infolist_outgoing(head, index)	\
+#define for_each_infolist_outgoing(head, index)		\
 		for_each_infolist_outgoing_c(head, index != NULL, index)
 
 
 
 
-#define for_each_pipeline_item_c(head, condition, index)		\
+#define for_each_pipeline_item_c(head, condition, index)	\
 		for (index = head->item_head; condition; index = index->next)
 
 #define for_each_pipeline_item(head, index)		\
 		for_each_pipeline_item_c(head, index != NULL, index)
+
+#define _gpfPipelineItemGotoLastOne(head, index)	\
+		for_each_pipeline_item_c(head, index->next != NULL, index);
 
 #define for_each_pipeline_c(head, condition, index)		\
 		for (index = head; condition; index = index->next)
@@ -116,9 +91,18 @@ struct gpf_pipeline_t {
 #define for_each_pipeline(head, index)		\
 		for_each_pipeline_c(head, index != NULL, index)
 
+#define _gpfPipelineGotoLastOne(head, index)	\
+		for_each_pipeline_c(head, index->next != NULL, index);
+
+
+
+
 
 
 /* pipelines */
+int _gpfPipelineSetup(gpf_handle_t handle);
+int _gpfPipelineShutdown(gpf_handle_t handle);
+
 struct gpf_pipeline_t *_gpfPipelineCreate(void);
 int _gpfPipelineDestroy(struct gpf_pipeline_t **pipeline_head,
 			struct gpf_pipeline_t *execpt_pipeline);
@@ -137,10 +121,14 @@ int _gpfPipelineIsUnique(struct gpf_pipeline_t *pipeline_head,
 struct gpf_pipeline_t *_gpfPipelineSelect(struct gpf_pipeline_t *pipeline_head,
 					struct gpf_properties_t *props);
 
-struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(
+struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(gpf_handle_t handle,
 					struct gpf_pipeline_t *pipeline,
 					struct gpf_pipeline_item_t *prev,
 					struct gpf_pipeline_item_t *next);
+
+int  _gpfPipelineRemoveItem(struct gpf_pipeline_t *pipeline,
+			struct gpf_pipeline_item_t *pipe);
+
 
 
 
@@ -156,6 +144,9 @@ int _gpfPipelineItemAppend(struct gpf_pipeline_t *pipeline,
 
 int _gpfPipelineItemInsert(struct gpf_pipeline_item_t *item,
                         struct gpf_pipeline_item_t *pipe);
+
+int _gpfPipelineItemRemove(struct gpf_pipeline_item_t *item,
+			struct gpf_pipeline_item_t *pipe);
 
 int _gpfPipelineItemIsEqual(struct gpf_pipeline_item_t *pipe1,
 			struct gpf_pipeline_item_t *pipe2);

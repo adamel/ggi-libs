@@ -56,7 +56,7 @@ int gpfGetNumFrames(gpf_handle_t handle, int *num_frames)
 
 int gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
 {
-	return handle->pipe->transfernextstreamblock(handle, cbI);
+	return handle->transfernextstreamblock(handle, cbI);
 }	/* gpfDoNextStreamDataBlock */
 
 
@@ -71,7 +71,7 @@ int gpfSetTransferRate(struct gpf_properties_t *props, int rate)
 int gpfGetTransferRate(gpf_handle_t handle)
 {
 #if 0
-	return handle->pipe->gettransferrate(handle);
+	return handle->gettransferrate(handle);
 #else
 #warning Implement
 	return -1;

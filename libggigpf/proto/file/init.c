@@ -30,7 +30,7 @@
 
 #include <string.h>
 
-static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+static int GPFinit(struct gpf_handle_opio_t *opio,
 		const char *args, va_list ap)
 {
 	char *location;
@@ -55,6 +55,7 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 
 static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+		   struct gpf_pipeline_item_t *pipe,
 		   struct gpf_dlhandle *dlh, const char *args,
 		   va_list ap, uint32 *dlret)
 {
@@ -72,7 +73,7 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 	memset(priv, 0, sizeof(struct filegpf_priv));
 
-	rc = GPFinit(hnd, opio, args, ap);
+	rc = GPFinit(opio, args, ap);
 
 	if (rc == GGI_OK) {
 		opio->opproto->open = GPF_FILE_open;
@@ -93,16 +94,14 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 }	/* GPFopen */
 
 
-static int GPFclose(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+static int GPFclose(struct gpf_pipeline_item_t *pipe,
 		    struct gpf_dlhandle *dlh)
 {
-	GPFDPRINT_LIBS("GPFclose(%p, %p, %p) called for file sublib\n",
-			hnd, opio, dlh);
+	GPFDPRINT_LIBS("GPFclose(%p, %p) called for file sublib\n",
+			pipe, dlh);
 
-
-	free(LIBGPF_PROTO_PRIVATE(opio));
-
-	LIBGPF_PROTO_PRIVATE(opio) = NULL;
+	free(LIBGPF_PIPE_PRIVATE(pipe));
+	LIBGPF_PIPE_PRIVATE(pipe) = NULL;
 
 	return 0;
 }	/* GPFclose */

@@ -97,9 +97,11 @@ typedef int (GPFproto_eos)(gpf_handle_t handle,
 struct gpf_handle_opproto_t {
 	struct gpf_op_head head;
 
+	/* only here to hold the dl stuff */
+	struct gpf_pipeline_item_t *pipe;
+
 	int is_eos;
 	enum gpf_protocol_type ptype;
-	gpf_dlhandle_l	*dlhandle;
 
 	GPFproto_open		*open;
 	GPFproto_close		*close;
@@ -114,6 +116,51 @@ struct gpf_handle_opproto_t {
 
 	void *protopriv;
 };
+
+
+
+
+
+typedef int (GPFpipe_getinfolist)(struct gpf_pipeline_item_t *pipe,
+				struct gpf_pipeline_item_t *pipe_prev,
+				struct gpf_pipeline_item_t *pipe_succ);
+
+
+#define GPF_VERSION_HANDLE_PIPE		GPF_VERSION_MK(1)
+struct gpf_pipeline_item_t {
+	struct gpf_op_head head;
+
+	struct gpf_pipeline_item_t	*pipe;
+
+	gpf_dlhandle_l  *dlhandle;
+
+	struct gpf_pipeline_item_t *next;
+	struct gpf_infolist_t *incoming_head;
+	struct gpf_infolist_t *outgoing_head;
+
+	GPFpipe_getinfolist     *getinfolist;
+
+	/* sublib specific data */
+	void *pipepriv;
+};
+
+
+#define GPF_VERSION_HANDLE_PIPELINE	GPF_VERSION_MK(1)
+struct gpf_pipeline_t {
+	struct gpf_op_head head;
+
+	struct gpf_pipeline_t *next;
+
+	/* head of the list */
+	struct gpf_pipeline_item_t *item_head;
+
+	int type;
+
+	/* resolution in pixels */
+	int width, height;
+};
+
+
 
 
 
@@ -176,7 +223,7 @@ struct gpf_handle_opio_t {
 	struct gpf_op_head head;
 
 	struct gpf_handle_opproto_t	*opproto;
-	gpf_dlhandle_l	*dlhandle;
+	struct gpf_pipeline_item_t	*pipe;
 
 	int type;
 
@@ -203,10 +250,6 @@ struct gpf_handle_opio_t {
 
 	GPFio_pipe_colorquery	*pipe_colorquery;
 	GPFio_pipe_getinfolist	*getinfolist;
-
-
-	/* sublib specific data */
-	void *iopriv;
 };
 
 
@@ -214,29 +257,6 @@ struct gpf_handle_opio_t {
 /* communication with the conversion module */
 typedef int (GPFpipe_TransferNextStreamBlock)(gpf_handle_t handle,
 				gpfIndicatorCallback cbI);
-
-
-#define GPF_VERSION_HANDLE_PIPE		GPF_VERSION_MK(1)
-struct gpf_handle_pipe_t {
-	struct gpf_op_head head;
-
-	gpf_dlhandle_l	*dlhandle;
-
-	void *buf_input;
-	size_t buf_input_size;
-	int input_flags;
-
-	void *buf_output;
-	size_t buf_output_size;
-	int output_flags;
-
-
-	GPFpipe_TransferNextStreamBlock   *transfernextstreamblock;
-
-	/* sublib specific data */
-	void *pipepriv;
-};
-
 
 
 #define GPF_VERSION_HANDLE		GPF_VERSION_MK(1)
@@ -259,7 +279,10 @@ struct gpf_handle {
 
 	struct gpf_handle_opio_t *opio_input;
 	struct gpf_handle_opio_t *opio_output;
-	struct gpf_handle_pipe_t *pipe;
+
+	GPFpipe_TransferNextStreamBlock   *transfernextstreamblock;
+
+	struct gpf_pipeline_t *pipeline;
 };
 
 

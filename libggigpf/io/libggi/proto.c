@@ -36,7 +36,7 @@ static int GPF_proto_open(gpf_handle_t handle,
 	struct libggigpf_priv *priv;
 
 	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = LIBGGI_PRIV(opio);
+	priv = LIBGGI_PRIV(opio->pipe);
 
 	LIB_ASSERT(priv->vis != NULL);
 
@@ -80,7 +80,7 @@ static int GPF_proto_close(gpf_handle_t handle,
 	struct libggigpf_priv *priv;
 
 	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = LIBGGI_PRIV(opio);
+	priv = LIBGGI_PRIV(opio->pipe);
 
 	LIB_ASSERT(priv->vis != NULL);
 
@@ -107,7 +107,7 @@ static ssize_t GPF_proto_read(gpf_handle_t handle,
 	size_t size_bypp;	/* size bytes per pixel */
 
 	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = LIBGGI_PRIV(opio);
+	priv = LIBGGI_PRIV(opio->pipe);
 
 	size_bypp = size / GT_ByPP(priv->mode.graphtype);
 
@@ -396,7 +396,7 @@ static ssize_t GPF_proto_write(gpf_handle_t handle,
 	size_t size_bypp;
 
 	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = LIBGGI_PRIV(opio);
+	priv = LIBGGI_PRIV(opio->pipe);
 
 	size_bypp = size / GT_ByPP(priv->mode.graphtype);
 
@@ -689,7 +689,7 @@ static off_t GPF_proto_lseek(gpf_handle_t handle,
 	struct libggigpf_priv *priv;
 
 	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = LIBGGI_PRIV(opio);
+	priv = LIBGGI_PRIV(opio->pipe);
 
 	rc = offset;
 	x = offset % priv->mode.virt.x;
@@ -815,7 +815,7 @@ static int GPF_proto_flush(gpf_handle_t handle,
 	struct libggigpf_priv *priv;
 
 	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = LIBGGI_PRIV(opio);
+	priv = LIBGGI_PRIV(opio->pipe);
 
 	rc = ggiFlush(priv->vis);
 

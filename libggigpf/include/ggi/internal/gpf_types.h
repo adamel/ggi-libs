@@ -147,17 +147,17 @@ enum gpf_pipe_dataformats_t {
 /* dltype flags */
 #define LIBGPF_FLAGS(hnd)		(LIBGPF_PROPS(hnd).flags)
 
-/* io macros */
-#define LIBGPF_IO_PRIVATE(opio)		((opio)->iopriv)
-#define LIBGPF_IO_DLHANDLE(opio)	((opio)->dlhandle)
+/* pipe macros */
+#define LIBGPF_PIPE_PRIVATE(pipe)	((pipe)->pipepriv)
+#define LIBGPF_PIPE_DLHANDLE(pipe)	((pipe)->dlhandle)
 
 /* proto macros */
-#define LIBGPF_PROTO_PRIVATE(opio)	((opio)->opproto->protopriv)
-#define LIBGPF_PROTO_DLHANDLE(opio)	((opio)->opproto->dlhandle)
+#define LIBGPF_PROTO_PRIVATE(io)	(LIBGPF_PIPE_PRIVATE((io)->opproto->pipe))
+#define LIBGPF_PROTO_DLHANDLE(io)	(LIBGPF_PIPE_DLHANDLE((io)->opproto->pipe))
 
-/* pipe macros */
-#define LIBGPF_PIPE_PRIVATE(hnd)	((hnd)->pipe->pipepriv)
-#define LIBGPF_PIPE_DLHANDLE(hnd)	((hnd)->pipe->dlhandle)
+/* io macros */
+#define LIBGPF_IO_PRIVATE(io)		(LIBGPF_PIPE_PRIVATE((io)->pipe))
+#define LIBGPF_IO_DLHANDLE(io)		(LIBGPF_PIPE_DLHANDLE((io)->pipe))
 
 
 #endif	/* _GPF_INTERNAL_TYPES_H */

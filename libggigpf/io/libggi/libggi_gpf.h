@@ -83,5 +83,5 @@ struct libggigpf_priv {
 	size_t bufsize;
 };
 
-#define LIBGGI_PRIV(io)		\
+#define LIBGGI_PRIV(io)	\
 		((struct libggigpf_priv *)(LIBGPF_IO_PRIVATE(io)))

@@ -42,7 +42,7 @@ static const gg_option optlist[] =
 
 
 
-static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+static int GPFinit(struct gpf_pipeline_item_t *pipe,
 		const char *args, va_list ap)
 {
 	gg_option options[NUM_OPTS];
@@ -81,7 +81,7 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 		_gpfParseArgs(options[OPT_PFINPUT].result, &ap, &pf_input);
 
-		memcpy(&(RGBA_PRIV(hnd)->pf_input), pf_input,
+		memcpy(&(RGBA_PRIV(pipe)->pf_input), pf_input,
 			sizeof(struct gpf_pixelformat_t));
 	}	/* if */
 
@@ -91,7 +91,7 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 		_gpfParseArgs(options[OPT_PFOUTPUT].result, &ap, &pf_output);
 
-		memcpy(&(RGBA_PRIV(hnd)->pf_output), pf_output,
+		memcpy(&(RGBA_PRIV(pipe)->pf_output), pf_output,
 			sizeof(struct gpf_pixelformat_t));
 	}	/* if */
 
@@ -114,6 +114,7 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 
 static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+		   struct gpf_pipeline_item_t *pipe,
 		   struct gpf_dlhandle *dlh, const char *args,
 		   va_list ap, uint32 *dlret)
 {
@@ -123,23 +124,23 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for rgba sublib\n",
 		hnd, dlh, args ? args : "(NULL)", ap, dlret);
 
-	LIBGPF_PIPE_PRIVATE(hnd) = malloc(sizeof(struct rgbagpf_priv));
-	if (LIBGPF_PIPE_PRIVATE(hnd) == NULL) return GGI_ENOMEM;
+	LIBGPF_PIPE_PRIVATE(pipe) = malloc(sizeof(struct rgbagpf_priv));
+	if (LIBGPF_PIPE_PRIVATE(pipe) == NULL) return GGI_ENOMEM;
 
 
-	priv = RGBA_PRIV(hnd);
+	priv = RGBA_PRIV(pipe);
 
 	memset(priv, 0, sizeof(struct rgbagpf_priv));
 
 
-	rc = GPFinit(hnd, opio, args, ap);
+	rc = GPFinit(pipe, args, ap);
 	if (rc != GGI_OK) goto exit;
 
-	rc = _gpfRGBA_do_setup_color_info(hnd);
+	rc = _gpfRGBA_do_setup_color_info(pipe);
 	if (rc != GGI_OK) goto exit;
 
 
-	hnd->pipe->transfernextstreamblock = GPF_RGBA_transfernextstreamblock;
+	hnd->transfernextstreamblock = GPF_RGBA_transfernextstreamblock;
 
 exit:
 	*dlret = (GPF_DL_OPPIPE);
@@ -147,17 +148,17 @@ exit:
 }	/* GPFopen */
 
 
-static int GPFclose(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+static int GPFclose(struct gpf_pipeline_item_t *pipe,
 		    struct gpf_dlhandle *dlh)
 {
-	GPFDPRINT_LIBS("GPFclose(%p, %p, %p) called for rgba sublib\n",
-			hnd, opio, dlh);
+	GPFDPRINT_LIBS("GPFclose(%p, %p) called for rgba sublib\n",
+			pipe, dlh);
 
 
-	if (RGBA_PRIV(hnd)->buf_conv) free(RGBA_PRIV(hnd)->buf_conv);
-	free(LIBGPF_PIPE_PRIVATE(hnd));
+	if (RGBA_PRIV(pipe)->buf_conv) free(RGBA_PRIV(pipe)->buf_conv);
+	free(LIBGPF_PIPE_PRIVATE(pipe));
 
-	LIBGPF_PIPE_PRIVATE(hnd) = NULL;
+	LIBGPF_PIPE_PRIVATE(pipe) = NULL;
 
 	return GGI_OK;
 }	/* GPFclose */

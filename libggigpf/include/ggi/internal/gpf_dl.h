@@ -63,15 +63,14 @@ struct gpf_dlhandle;
 
 typedef int (gpffunc_dlentry)(int func, void **funcptr);
 
-typedef int (gpffunc_open)(struct gpf_handle *hnd,
+typedef int (gpffunc_open)(gpf_handle_t hnd,
 			struct gpf_handle_opio_t *opio,
+			struct gpf_pipeline_item_t *pipe,
 			struct gpf_dlhandle *dlh,
 			const char *arg, va_list ap, uint32 *dlret);
-typedef int (gpffunc_exit)(struct gpf_handle *hnd,
-			struct gpf_handle_opio_t *opio,
+typedef int (gpffunc_exit)(struct gpf_pipeline_item_t *pipe,
 			struct gpf_dlhandle *dlh);
-typedef int (gpffunc_close)(struct gpf_handle *hnd,
-			struct gpf_handle_opio_t *opio,
+typedef int (gpffunc_close)(struct gpf_pipeline_item_t *pipe,
 			struct gpf_dlhandle *dlh);
 
 
@@ -83,9 +82,9 @@ typedef int (gpffunc_close)(struct gpf_handle *hnd,
 
 
 #define GPF_DL_ERROR		0x80000000
-#define GPF_DL_OPIO		0x00000001
-#define GPF_DL_OPPROTO		0x00000002
-#define GPF_DL_OPPIPE		0x00000004
+#define GPF_DL_OPPROTO		0x00000001
+#define GPF_DL_OPPIPE		0x00000002
+#define GPF_DL_OPIO		0x00000004
 
 #ifndef GPF_DLTYPE_INPUT
 #define GPF_DLTYPE_INPUT	0x01
@@ -95,16 +94,15 @@ typedef int (gpffunc_close)(struct gpf_handle *hnd,
 #endif
 
 #define GPF_DLTYPE_GLOBAL	0x04	/* Resolve library's exported symbols */
-#define GPF_DLTYPE_PROTO	0x08
-#define GPF_DLTYPE_PIPE		0x10
+#define GPF_DLTYPE_LOCAL	0x00
 
 
 typedef struct gpf_dlhandle {
 	gg_module *handle;
 	char	*name;
 	int	usecnt;
-	int	type;
-	struct gpf_handle *hnd;
+
+	struct gpf_pipeline_item_t *pipe;
 	gpffunc_dlentry	*entry;
 	gpffunc_open	*open;
 	gpffunc_exit	*exit;
@@ -126,11 +124,10 @@ struct gpf_op_head {
 };
 
 
-int _gpfOpenDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+int _gpfOpenDL(gpf_handle_t hnd, struct gpf_pipeline_item_t *pipe,
 		const char *name, const char *args,
 		va_list ap, int type);
-int _gpfCloseDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
-		int type);
+int _gpfCloseDL(struct gpf_pipeline_item_t *pipe);
 
 
 #endif	/* _GPF_INTERNAL_DL_H */

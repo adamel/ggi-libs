@@ -33,117 +33,10 @@
 #include <string.h>
 
 
-enum gpf_pipe_sublib_t {
-
-	GPF_SUBLIB_RAW		= 0,
-	GPF_SUBLIB_RGBA		= 1,
-	GPF_SUBLIB_YUV		= 2,
-
-	GPF_SUBLIB_MAXNUM	= 3,
-	GPF_SUBLIB_UNDEFINED	= GPF_SUBLIB_MAXNUM+1,
-};
-
-static char *sublibname[GPF_SUBLIB_MAXNUM] = {
-
-	"raw",
-	"rgba",
-	"yuv",
-};
-
-
-static int _gpfCheckPipe(gpf_handle_t handle, char *pipe_modul,
-			struct gpf_pixelformat_t *pf_input,
-			struct gpf_pixelformat_t *pf_output)
-{
-	int rc;
-
-	enum gpf_pipe_sublib_t input_sublib, output_sublib;
-
-
-	LIB_ASSERT(pipe_modul != NULL);
-
-	GPFDPRINT_CORE("%s:%s:%i: called\n", DEBUG_INFO);
-
-
-	/* figure out, which conversion sublib fits
-	 */
-
-	/* Query input target first
-	 */
-	rc = handle->opio_input->pipe_colorquery(handle,
-			handle->opio_input, pf_input,
-			pf_input, pf_output);
-	LIB_ASSERT(rc == GGI_OK);
-
-	/* then the output
-	 */
-	rc = handle->opio_output->pipe_colorquery(handle, 
-			handle->opio_output, pf_output,
-			pf_input, pf_output);
-	LIB_ASSERT(rc == GGI_OK);
-
-
-
-	switch (pf_input[0].cf) {
-	case GPF_CF_RAW:
-		input_sublib = GPF_SUBLIB_RAW;
-		break;
-
-	case GPF_CF_RGBA:
-		input_sublib = GPF_SUBLIB_RGBA;
-		break;
-
-	case GPF_CF_YUV:
-		input_sublib = GPF_SUBLIB_YUV;
-		break;
-
-	default:
-		input_sublib = GPF_SUBLIB_UNDEFINED;
-		break;
-	}	/* switch */
-
-
-
-	switch (pf_output[0].cf) {
-	case GPF_CF_RAW:
-		output_sublib = GPF_SUBLIB_RAW;
-		break;
-
-	case GPF_CF_RGBA:
-		output_sublib = GPF_SUBLIB_RGBA;
-		break;
-
-	case GPF_CF_YUV:
-		output_sublib = GPF_SUBLIB_YUV;
-		break;
-
-	default:
-		output_sublib = GPF_SUBLIB_UNDEFINED;
-		break;
-	}	/* switch */
-
-
-	if ((input_sublib == GPF_SUBLIB_UNDEFINED)
-	   || (output_sublib == GPF_SUBLIB_UNDEFINED))
-	{
-		return GGI_ENODEVICE;
-	}	/* if */
-
-
-	/* add "pipe-" prefix to string */
-	snprintf(pipe_modul, GGI_MAX_APILEN, "pipe-%s2%s",
-		sublibname[input_sublib], sublibname[output_sublib]);
-
-	fprintf(stderr, "%s:%s:%i: pipe_modul: %s\n", DEBUG_INFO, pipe_modul);
-
-	return GGI_OK;
-}	/* _gpfCheckPipe */
-
-
-
+#if 0
 static int _gpfGetBufAddr(gpf_handle_t handle)
 {
-	struct gpf_handle_pipe_t *pipe = NULL;
+	struct gpf_pipeline_item_t *pipe = NULL;
 	int rc = GGI_OK;
 	int i;
 
@@ -432,6 +325,7 @@ alloc_output_buffer:
 	/* fail here */
 	return GGI_ENODEVICE;
 }	/* _gpfGetBufAddr */
+#endif
 
 
 va_list _gpfArgs2valist(void *dummy, ...)
@@ -445,97 +339,56 @@ va_list _gpfArgs2valist(void *dummy, ...)
 
 
 
-int _gpfOpenPipe(gpf_handle_t hnd)
+struct gpf_pipeline_item_t *_gpfOpenPipe(gpf_handle_t handle,
+					const char *pipe_string)
 {
-	struct gpf_handle_pipe_t *pipe = NULL;
-	char pipe_modul[GGI_MAX_APILEN];
-	struct gpf_pixelformat_t pf_input, pf_output;
-	va_list dl_args;
+	struct gpf_pipeline_item_t *pipe = NULL;
 
 	int rc;
 
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(pipe_string != NULL);
 
-	LIB_ASSERT(hnd != NULL);
+	GPFDPRINT_CORE("%s:%s:%i: load pipe\n", DEBUG_INFO);
 
-	GPFDPRINT_CORE("open pipe");
-
-	pipe = calloc(1, sizeof(struct gpf_handle_pipe_t));
+	pipe = _gpfPipelineItemCreate();
 	if (!pipe) {
 		rc = GGI_ENOMEM;
 		goto err0;
 	}	/* if */
 
-
-	hnd->pipe = pipe;
-
-	rc = _gpfGetBufAddr(hnd);
-	if (rc != GGI_OK) {
+	rc = _gpfOpenDL(handle, pipe, pipe_string, "",
+			NULL, GPF_DLTYPE_LOCAL);
+	if (rc == GGI_OK) {
 		goto err1;
 	}	/* if */
 
-	pf_input.flags = pf_output.flags = GPF_PIPE_DF_GIVEMEINFORMATION;
 
-	for (;;) {
-		rc = _gpfCheckPipe(hnd, pipe_modul,
-				&pf_input, &pf_output);
-		if (rc != GGI_OK) {
-			goto err1;
-		}	/* if */
-
-		dl_args = _gpfArgs2valist(NULL, &pf_input, &pf_output);
-
-		rc = _gpfOpenDL(hnd, NULL, pipe_modul,
-				"-pf_input=%p -pf_output=%p",
-				dl_args, GPF_DLTYPE_PIPE);
-		va_end(dl_args);
-
-		if (rc == GGI_OK) {
-			break;
-		}	/* if */
-
-
-		if ((pf_input.flags & GPF_PIPE_DF_NOMOREALTERNATIVES)
-		  && (pf_output.flags & GPF_PIPE_DF_NOMOREALTERNATIVES))
-		{
-			goto err2;
-		}	/* if */
-
-		if (!(pf_input.flags & GPF_PIPE_DF_NOMOREALTERNATIVES)) {
-			pf_input.flags |= GPF_PIPE_DF_GIVEMEINFORMATION;
-		}	/* if */
-
-		if (!(pf_output.flags & GPF_PIPE_DF_NOMOREALTERNATIVES)) {
-			pf_output.flags |= GPF_PIPE_DF_GIVEMEINFORMATION;
-		}	/* if */
-	}	/* for */
-
-	LIB_ASSERT(hnd->pipe != NULL);
 	LIB_ASSERT(rc == GGI_OK);
-	return GGI_OK;
+	return pipe;
 
-err2:
 err1:
-	free(pipe);
-	hnd->pipe = NULL;
+	_gpfPipelineItemDestroy(&pipe);
 err0:
-	return rc;
+	return NULL;
 }	/* _gpfOpenPipe */
 
 
-int _gpfClosePipe(gpf_handle_t hnd)
+int _gpfClosePipe(struct gpf_pipeline_item_t **pipe)
 {
 	int rc;
 
-	LIB_ASSERT(hnd != NULL);
+	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipe[0] != NULL);
 
 	do {
-		rc = _gpfCloseDL(hnd, NULL, GPF_DLTYPE_PIPE);
+		rc = _gpfCloseDL(pipe[0]);
 		if (rc != GGI_OK) {
 			break;
 		}	/* if */
 
-		free(hnd->pipe);
-		hnd->pipe = NULL;
+		free(pipe[0]);
+		pipe[0] = NULL;
 	} while (0);
 
 	return rc;

@@ -31,6 +31,7 @@
 
 
 static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+		   struct gpf_pipeline_item_t *pipe,
 		   struct gpf_dlhandle *dlh, const char *args,
 		   va_list ap, uint32 *dlret)
 {
@@ -39,31 +40,31 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for raw sublib\n",
 		hnd, dlh, args ? args : "(NULL)", ap, dlret);
 
-	LIBGPF_PIPE_PRIVATE(hnd) = malloc(sizeof(struct rawgpf_priv));
-	if (LIBGPF_PIPE_PRIVATE(hnd) == NULL) return GGI_ENOMEM;
+	LIBGPF_PIPE_PRIVATE(pipe) = malloc(sizeof(struct rawgpf_priv));
+	if (LIBGPF_PIPE_PRIVATE(pipe) == NULL) return GGI_ENOMEM;
 
 
-	priv = RAW_PRIV(hnd);
+	priv = RAW_PRIV(pipe);
 
 	memset(priv, 0, sizeof(struct rawgpf_priv));
 
-	hnd->pipe->transfernextstreamblock = GPF_RAW_transfernextstreamblock;
+	hnd->transfernextstreamblock = GPF_RAW_transfernextstreamblock;
 
 	*dlret = (GPF_DL_OPPIPE);
 	return GGI_OK;
 }	/* GPFopen */
 
 
-static int GPFclose(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+static int GPFclose(struct gpf_pipeline_item_t *pipe,
 		    struct gpf_dlhandle *dlh)
 {
-	GPFDPRINT_LIBS("GPFclose(%p, %p, %p) called for raw sublib\n",
-			hnd, opio, dlh);
+	GPFDPRINT_LIBS("GPFclose(%p, %p) called for raw sublib\n",
+			pipe, dlh);
 
 
-	free(LIBGPF_PIPE_PRIVATE(hnd));
+	free(LIBGPF_PIPE_PRIVATE(pipe));
 
-	LIBGPF_PIPE_PRIVATE(hnd) = NULL;
+	LIBGPF_PIPE_PRIVATE(pipe) = NULL;
 
 	return GGI_OK;
 }	/* GPFclose */
