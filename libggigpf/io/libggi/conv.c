@@ -162,9 +162,6 @@ ssize_t GPF_LIBGGI_NoConv_output(struct gpf_handle_opio_t *opio,
 	LIB_ASSERT(pipeline != NULL);
 	LIB_ASSERT(pipe != NULL);
 
-	LIB_ASSERT(pipeline->buf_conv == NULL);
-	LIB_ASSERT(pipeline->buf_conv_size == 0);
-
 	pipeline->buf_conv = PIPELINE_WRITEBUF(pipeline);
 	pipeline->buf_conv_size = PIPELINE_WRITEBUFSIZE(pipeline);
 
