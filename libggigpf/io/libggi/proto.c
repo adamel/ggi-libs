@@ -398,7 +398,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 					((ggi_color *)buf));
 			conv_size -= size_bypp;
 
-			read_buf += size_bypp;
+			read_buf += GT_ByPP(priv->mode.graphtype);
 			((ggi_color *)buf)++;
 		}	/* while */
 
@@ -449,7 +449,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 							(ggi_color *)buf);
 			conv_size -= size_bypp;
 
-			write_buf += size_bypp;
+			write_buf += GT_ByPP(priv->mode.graphtype);
 			((ggi_color *)buf)++;
 		}	/* while */
 
