@@ -49,7 +49,7 @@ up/down/left/right make up a control (like sliding).
 
 \fBgicControlLookupFeature\fR and \fBgicControlGetFeature\fR can be used to get
 access to features attached to a control. The former accesses the features
-by name, the latter by number. You can use \fBgicControlNumFeatures()\fR to
+by name, the latter by number. You can use \fBgicControlNumFeatures\fR to
 query for the number of controls.
 
 \fBgicControlGetName\fR can be used to query for the name of a control.
@@ -65,17 +65,17 @@ conflicting controls.
 You can feed events to \fBgicControlHandleEvent\fR to activate the relevant
 callbacks. However, usually one uses \fBgicContextHandleEvent(3)\fR.
 .SH RETURN VALUE
-\fBgicControlRead()\fR and \fBgicControlAllocate()\fR return the read/allocated 
+\fBgicControlRead\fR and \fBgicControlAllocate\fR return the read/allocated 
 context on return or NULL on failure.
 
-\fBgicControlAttachFeature()\fR, \fBgicControlDetachFeature()\fR, \fBgicControlWrite()\fR
-and \fBgicControlMapActions()\fR return \fB0\fR on success and an \fBgii-error(3)\fR
+\fBgicControlAttachFeature\fR, \fBgicControlDetachFeature\fR, \fBgicControlWrite\fR
+and \fBgicControlMapActions\fR return \fB0\fR on success and an \fBgii-error(3)\fR
 code on failure.
 
-\fBgicControlLookupFeature()\fR and \fBgicControlGetFeature()\fR return the requested 
+\fBgicControlLookupFeature\fR and \fBgicControlGetFeature\fR return the requested 
 feature or NULL on failure.
 
-\fBgicControlNumFeatures()\fR return the number of features attached to the 
+\fBgicControlNumFeatures\fR return the number of features attached to the 
 control.
 .SH SEE ALSO
 \fBgicContextRead(3)\fR
