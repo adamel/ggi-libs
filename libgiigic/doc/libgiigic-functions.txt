@@ -132,7 +132,7 @@ Return value
 ------------
 
 `gicOpen` returns the opened recognizer or `NULL` for error.
-The `gic_input_t` type is opaque to the programmer and can
+The `gic_handle_t` type is opaque to the programmer and can
 only be used through GIC functions.
 
 
@@ -667,7 +667,7 @@ up/down/left/right make up a control (like sliding).
 
 `gicControlLookupFeature` and `gicControlGetFeature` can be used to get
 access to features attached to a control. The former accesses the features
-by name, the latter by number. You can use `gicControlNumFeatures()` to
+by name, the latter by number. You can use `gicControlNumFeatures` to
 query for the number of controls.
 
 `gicControlGetName` can be used to query for the name of a control.
@@ -687,17 +687,17 @@ callbacks. However, usually one uses `gicContextHandleEvent`.
 Return value
 ------------
 
-`gicControlRead()` and `gicControlAllocate()` return the read/allocated 
+`gicControlRead` and `gicControlAllocate` return the read/allocated 
 context on return or NULL on failure.
 
-`gicControlAttachFeature()`, `gicControlDetachFeature()`, `gicControlWrite()`
-and `gicControlMapActions()` return `0` on success and an :man:`gii-error(3)`
+`gicControlAttachFeature`, `gicControlDetachFeature`, `gicControlWrite`
+and `gicControlMapActions` return `0` on success and an :man:`gii-error(3)`
 code on failure.
 
-`gicControlLookupFeature()` and `gicControlGetFeature()` return the requested 
+`gicControlLookupFeature` and `gicControlGetFeature` return the requested 
 feature or NULL on failure.
 
-`gicControlNumFeatures()` return the number of features attached to the 
+`gicControlNumFeatures` return the number of features attached to the 
 control.
 
 
@@ -772,14 +772,14 @@ turning a player.
 
 `gicContextLookupControl` and `gicContextGetControl` can be used to get 
 access to controls attached to a context. The former accesses the controls 
-by name, the latter by number. You can use `gicContextNumControls()` to 
+by name, the latter by number. You can use `gicContextNumControls` to 
 query for the number of controls.
 
 `gicContextGetName` can be used to query for the name of a context.
 
 `gicContextWrite` writes a description of the context given to the given
 file. It can be read back with `gicContextRead` which will allocate and
-return context if successful. Afterwards `gicContextMapActions()` should be
+return context if successful. Afterwards `gicContextMapActions` should be
 called to reestablish the mapping between actions and callbacks.
 
 In learning-mode, `gicContextFindConflict` is useful to check, if there are
@@ -797,17 +797,17 @@ callbacks.
 Return value
 ------------
 
-`gicContextRead()` and `gicContextAllocate()` return the read/allocated 
+`gicContextRead` and `gicContextAllocate` return the read/allocated 
 context on return or NULL on failure.
 
-`gicContextAttachControl()`, `gicContextDetachControl()`, `gicContextWrite()`
-and `gicContextMapActions()` return 0 on success and an :man:`gii-error(3)`
+`gicContextAttachControl`, `gicContextDetachControl`, `gicContextWrite`
+and `gicContextMapActions` return 0 on success and an :man:`gii-error(3)`
 code on failure.
 
-`gicContextLookupControl()` and `gicContextGetControl()` return the requested 
+`gicContextLookupControl` and `gicContextGetControl` return the requested 
 control or NULL on failure.
 
-`gicContextNumControls()` return the number of controls attached to the 
+`gicContextNumControls` return the number of controls attached to the 
 context.
 
 
@@ -863,46 +863,46 @@ Thus a head usually describes all the contexts of a program that are
 managed by libgiigic.
 
 Usually a program will not have to bother with most functions as it will
-read its config via `gicHeadRead()`. However when building apps that 
+read its config via `gicHeadRead`. However when building apps that 
 can (re)build the configuration files, the other functions become useful.
 
-A gic_head is allocated using `gicHeadAllocate()`, which takes the gic handle 
+A gic_head is allocated using `gicHeadAllocate`, which takes the gic handle 
 it will be associated with and a name for the Head. It returns the allocated 
 head or NULL on failure.
 
-`gicHeadFree()` frees an allocated gic_head.
+`gicHeadFree` frees an allocated gic_head.
 
-`gicHeadAttachContext()` and `gicHeadDetachContext()` are used to attach and
+`gicHeadAttachContext` and `gicHeadDetachContext` are used to attach and
 detach contexts from a head. A context refers to a situation in a program
 that has an input mapping attached to it. Most programs will have multiple
 such contexts, like one for accessing the menus, one for the game mode,
 etc.
 
-`gicHeadLookupContext()` and `gicHeadGetContext()` can be used to get access to
+`gicHeadLookupContext` and `gicHeadGetContext` can be used to get access to
 contexts attached to a head. The former accesses the contexts by name, the
-latter by number. You can use `gicHeadNumContexts()` to query for the number
+latter by number. You can use `gicHeadNumContexts` to query for the number
 of contexts.
 
-`gicHeadWrite()` can be used to write out a textual description of the head.
+`gicHeadWrite` can be used to write out a textual description of the head.
 This is usually used to write out a config file after it changed.
 
-`gicHeadRead()` will read such a :p:`file`, allocate a gic_head and fill it with
-the read data. After that, you should call `gicHeadMapActions()` to
+`gicHeadRead` will read such a :p:`file`, allocate a gic_head and fill it with
+the read data. After that, you should call `gicHeadMapActions` to
 reestablish the connection between the actions and the action callbacks.
 
 Return value
 ------------
 
-`gicHeadRead()` and `gicHeadAllocate()` return the read/allocated head on return
+`gicHeadRead` and `gicHeadAllocate` return the read/allocated head on return
 or NULL on failure.
 
-`gicHeadAttachContext()`, `gicHeadDetachContext()`, `gicHeadWrite()` and
-`gicHeadMapActions()` return 0 on success and an :man:`gii-error(3)` code on failure.
+`gicHeadAttachContext`, `gicHeadDetachContext`, `gicHeadWrite` and
+`gicHeadMapActions` return 0 on success and an :man:`gii-error(3)` code on failure.
 
-`gicHeadLookupContext()` and `gicHeadGetContext()` return the requested context
+`gicHeadLookupContext` and `gicHeadGetContext` return the requested context
 or NULL on failure.
 
-`gicHeadNumContexts()` return the number of contexts attached to the head.
+`gicHeadNumContexts` return the number of contexts attached to the head.
 
 
 See Also
