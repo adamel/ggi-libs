@@ -194,9 +194,17 @@ typedef struct confmgr_info
 	confmgr_coord small_size;
 	confmgr_coord big_size;
 
+	/* Max Lengths.  These define how many characters that the
+	 * context, control, feature & binding items can contain.
+	 */
+	 
+	int context_max;
+	int control_max;
+	int feature_max;
+	int binding_max;
+
 	/* Gaps.  These defined how much space to leave between
-	 * sections, items (including menu items) and bindings.  These
-	 * can be set to { -1, -1 } to get a reasonable default.
+	 * sections, items (including menu items) and bindings.
 	 */
 	confmgr_coord section_gap;
 	confmgr_coord item_gap;
