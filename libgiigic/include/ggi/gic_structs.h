@@ -1,4 +1,4 @@
-/* $Id$
+/* $Id: gic_structs.h,v 1.2.2.1 2004/11/16 22:32:39 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -131,7 +131,7 @@ typedef struct gic_featurelist {
 
 /*
  * Stage 3: Controls.
- * Contexts contain all "Features" that make up a given set like all things
+ * Controls contain all "Features" that make up a given set like all things
  * you might need to do for navigating a menu.
  */
 
