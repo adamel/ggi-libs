@@ -1,7 +1,7 @@
 version: alpha1.1
 date: 2002-04-07
-http://ggi.sourceforge.net/ftpdata/libs/libgpf-0.1.1.tar.bz2
-ftp://ftp.ggi-project.org/pub/ggi/libs/libgpf/libgpf-0.1.1.tar.bz2
+http://ggi.sourceforge.net/ftpdata/libs/libgpf-0.1.9.tar.bz2
+ftp://ftp.ggi-project.org/pub/ggi/libs/libgpf/libgpf-0.1.9.tar.bz2
 
 
 The gpftest demo transfers for rectangles - red, green, blue and white in
@@ -38,8 +38,23 @@ The documentation includes:
 * Developer Writing Guides - How to make libgpf more popular ;-)
 
 
+New in alpha1.9:
 
-New in this release:
+* the transfer algorithm has been rewritten to fullfill realtime
+  capabilities
+* existing targets has been updated to the new transfer algorithm
+* gcc 3.11 compiler fixes
+* several bugfixes
+
+Known bugs in alpha1.9:
+
+* There are visible artefacts, when the transfer speed is pretty slow.
+* gpftest demo doesn't work correctly on slow transfers.
+* When transfer speed is pretty high, then it seems to freeze (although
+  it doesn't) instead of doing a constant transfer speed.
+
+
+New in alpha1.1:
 
 * removed the limitation of the alpha1 release, that the output must have
   the size of the input
