@@ -196,10 +196,6 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 		opio->donextstreamdatablock = GPF_LIBGGI_donextstreamdatablock;
 		opio->doio = GPF_LIBGGI_doio;
-
-#if 0
-		opio->conv->init(hnd, opio);
-#endif
 	}	/* if */
 
 	*dlret = (GPF_DL_OPIO);
