@@ -69,16 +69,21 @@ ssize_t GPF_RAW_transfernextstreamblock_input(
 		transfered_timestamps->tv_sec = 1.0;
 		transfered_timestamps->tv_usec = 0.0;
 	}	/* if */
-
+	
+	/*
 	LIB_ASSERT(pipe->buf_conv == NULL);
 	LIB_ASSERT(pipe->buf_conv_size == 0);
+	
 	pipe->buf_conv = PIPE_READBUF(pipe);
 	pipe->buf_conv_size = PIPE_READBUFSIZE(pipe);
 
-	/* convert timeval to bytes to transfer */
+	convert timeval to bytes to transfer
 	frame_size = PIPE_READBUFSIZE(pipe);
 	transfer_size = _gpf_gettransfersize(frame_size, transfered_timestamps);
 	LIMIT_TRANSFERSIZE;
+	*/
+
+	transfer_size = gpfProduceData(hnd_pipeline, pipe, &frame_size, transfered_timestamps, GPF_PIPE_INPUT);
 
 	rc = opio->read(opio, (PIPE_READBUF(pipe) + PIPE_READCACHESIZE(pipe)),
 			transfer_size - PIPE_READCACHESIZE(pipe));
@@ -105,17 +110,21 @@ ssize_t GPF_RAW_transfernextstreamblock_input(
 		goto exit;
 	}	/* if */
 
+	/*
 	pipe->writebytes = rc;
 	GPFDPRINT_TRANSFER("io-raw (input): %i bytes finally written, %i bytes to cache\n",
 			pipe->writebytes, pipe->readbytes - pipe->writebytes);
 
 	if (pipe->readbytes > pipe->writebytes) {
 		PIPE_READCACHEDATA(pipe, pipe->readbytes - pipe->writebytes);
-	}	/* if */
+	}	* if *
 	PIPE_READBUFPOS(pipe) = 0;
 
 	hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->next;
+	*/
 
+	gpfConsumeData(hnd_pipeline, pipe, rc, GPF_PIPE_INPUT);
+	
 exit:
 	pipe->buf_conv = NULL;
 	pipe->buf_conv_size = 0;
@@ -149,36 +158,39 @@ ssize_t GPF_RAW_transfernextstreamblock_output(
 	pipeline = hnd_pipeline->pipeline;
 	opio = hnd_pipeline->opio_output;
 	priv = RAW_PRIV(opio);
-
+	
 	LIB_ASSERT(PIPE_READBUF(pipe) != NULL);
 	LIB_ASSERT(PIPE_READBUFSIZE(pipe) > 0);
 	LIB_ASSERT(pipe->prev != NULL);
 
-
-        /* convert timeval to bytes to transfer */
-        frame_size = PIPE_READBUFSIZE(pipe);
-        transfer_size = _gpf_gettransfersize(frame_size, transfered_timestamps);
-
-	GET_TARGET_TRANSFERSIZE;
-	LIMIT_TRANSFERSIZE;
-
-
-	/* make sure, that transfer_size is actually what you want. Sometimes
+	/*
+	 * convert timeval to bytes to transfer *
+	 frame_size = PIPE_READBUFSIZE(pipe);
+	 transfer_size = _gpf_gettransfersize(frame_size, transfered_timestamps);
+	 
+	 GET_TARGET_TRANSFERSIZE;
+	 LIMIT_TRANSFERSIZE;
+	 
+	 
+	 * make sure, that transfer_size is actually what you want. Sometimes
 	 * you must change it and use another variable, i.e. write_size
-	 */
-	REALLOC_BUFCONVSIZE(transfer_size);
-
-	GPFDPRINT_TRANSFER("io-raw (output): try to transfer %i bytes, %i bytes are cached\n",
-			transfer_size, PIPE_READCACHESIZE(pipe));
-	GPFDPRINT_TRANSFER("io-raw (output): %i bytes in read buffer (minus cached bytes)\n",
-			PIPE_WRITEBUFPOS(pipe->prev));
-
-	FIXME("%s:%s:%i: When interframe delay not exceeded,"
-		" then give control back to application here\n",
-		DEBUG_INFO);
-
-	tmp_size = transfer_size;
-	PIPE_READBUFPOS(pipe) = 0;
+	 *
+	 REALLOC_BUFCONVSIZE(transfer_size);
+	 
+	 GPFDPRINT_TRANSFER("io-raw (output): try to transfer %i bytes, %i bytes are cached\n",
+	 transfer_size, PIPE_READCACHESIZE(pipe));
+	 GPFDPRINT_TRANSFER("io-raw (output): %i bytes in read buffer (minus cached bytes)\n",
+	 PIPE_WRITEBUFPOS(pipe->prev));
+	 
+	 FIXME("%s:%s:%i: When interframe delay not exceeded,"
+	 " then give control back to application here\n",
+	 DEBUG_INFO);
+	 
+	 tmp_size = transfer_size;
+	 PIPE_READBUFPOS(pipe) = 0;
+	*/
+	tmp_size = gpfProduceData(hnd_pipeline, pipe, &frame_size, transfered_timestamps, GPF_PIPE_OUTPUT);
+	
 	do {
 		rc = pipeline->read(pipe, tmp_size, transfer_size);
 		if (rc < 0) {
@@ -205,28 +217,31 @@ ssize_t GPF_RAW_transfernextstreamblock_output(
 		tmp_size -= rc;
 	} while (rc > 0);
 
-	rc = pipe->writebytes;
-
-	GPFDPRINT_TRANSFER("io-raw (output): %i bytes transfered, %i bytes must be cached\n",
-			pipe->writebytes, PIPE_WRITEBUFPOS(pipe->prev) - pipe->writebytes);
-
-	if (PIPE_WRITEBUFPOS(pipe->prev) < pipe->writebytes) {
-		PIPE_READCACHEDATA(pipe, pipe->writebytes -
-				PIPE_WRITEBUFPOS(pipe->prev) +
-				PIPE_READCACHESIZE(pipe));
-	} else {
-		PIPE_READCACHEDATA(pipe,
-				PIPE_WRITEBUFPOS(pipe->prev) -
-				pipe->writebytes);
-	}	/* if */
-
-	if (PIPE_WRITEBUFPOS(pipe->prev) <= pipe->writebytes) {
-		hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->prev;
-		pipe->readbytes = pipe->writebytes = 0;
-	}	/* if */
-
-	GPFDPRINT_TRANSFER("io-raw (output): %i bytes cached\n",
-		PIPE_READCACHESIZE(pipe));
+	/*
+	  rc = pipe->writebytes;
+	  
+	  GPFDPRINT_TRANSFER("io-raw (output): %i bytes transfered, %i bytes must be cached\n",
+	  pipe->writebytes, PIPE_WRITEBUFPOS(pipe->prev) - pipe->writebytes);
+	  
+	  if (PIPE_WRITEBUFPOS(pipe->prev) < pipe->writebytes) {
+	  PIPE_READCACHEDATA(pipe, pipe->writebytes -
+	  PIPE_WRITEBUFPOS(pipe->prev) +
+	  PIPE_READCACHESIZE(pipe));
+	  } else {
+	  PIPE_READCACHEDATA(pipe,
+	  PIPE_WRITEBUFPOS(pipe->prev) -
+	  pipe->writebytes);
+	  }	* if *
+	  
+	  if (PIPE_WRITEBUFPOS(pipe->prev) <= pipe->writebytes) {
+	  hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->prev;
+	  pipe->readbytes = pipe->writebytes = 0;
+	  }	* if *
+	  
+	  GPFDPRINT_TRANSFER("io-raw (output): %i bytes cached\n",
+	  PIPE_READCACHESIZE(pipe));
+	*/
+	rc = gpfConsumeData(hnd_pipeline, pipe, -1, GPF_PIPE_OUTPUT);
 
 	return rc;
 }	/* GPF_RAW_transfernextstreamblock_output */
