@@ -77,6 +77,7 @@ enum gpf_pipe_buf_t {
  */
 enum gpf_pipe_dataformats_t {
 
+	GPF_PIPE_DF_COLOR_MASK		= 0x00FFFFFF,
 
 	/* rgba types */
 	GPF_PIPE_DF_RGBA_MASK		= 0x00010FFF,

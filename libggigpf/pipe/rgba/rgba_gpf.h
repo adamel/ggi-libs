@@ -47,7 +47,7 @@ typedef int (DoConversion)(gpf_handle_t handle,
 			void *buf_input, void *buf_output,
 			size_t buf_size);
 
-int _gpfRGBA_conv_init(gpf_handle_t handle);
+int _gpfRGBA_do_setup_color_info(gpf_handle_t handle);
 
 
 

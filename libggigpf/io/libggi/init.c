@@ -55,7 +55,7 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	enum libggi_opmode_t opmode;
 
 	GPFDPRINT_TARGET("%s:%s:%i: entered\n", DEBUG_INFO);
-	fprintf(stderr, "%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
+	GPFDPRINT_TARGET("%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
 
 
 	if (!args) {
@@ -70,11 +70,8 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		return GGI_EARGINVAL;
 	}	/* if */
 
-	fprintf(stderr, "%s:%s:%i: options[OPT_VIS].result (%s)\n",
+	GPFDPRINT_TARGET("%s:%s:%i: io-libggi has args: options[OPT_VIS].result (%s)\n",
 		DEBUG_INFO, options[OPT_VIS].result);
-
-	GPFDPRINT_TARGET("%s:%s:%i: io-libggi has args.\n",
-			DEBUG_INFO);
 
 	if (options[OPT_VIS].result) {
 		GPFDPRINT_TARGET("io-libggi: vis=\"%s\"\n",
@@ -145,8 +142,7 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		}	/* if */
 	}	/* if */
 
-	fprintf(stderr, "%s:%s:%i: visual (%p)\n", DEBUG_INFO, vis);
-
+	GPFDPRINT_TARGET("%s:%s:%i: visual (%p)\n", DEBUG_INFO, vis);
 	GPFDPRINT_TARGET("%s:%s:%i: leaving\n", DEBUG_INFO);
 
 	return GGI_OK;

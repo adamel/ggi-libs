@@ -83,7 +83,7 @@ enum gpf_colorformat_t {
 };
 
 
-struct gpf_color_t {
+typedef struct {
 	enum gpf_colorformat_t cf;
 
 	union {
@@ -91,7 +91,7 @@ struct gpf_color_t {
 		ggi_color bgra;
 		/* TODO: Add types for YUV, YIQ and YCbCr */
 	} type;
-};
+} gpf_color;
 
 
 struct gpf_rgba_format_t {

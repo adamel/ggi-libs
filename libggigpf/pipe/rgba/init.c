@@ -51,8 +51,7 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	struct gpf_pixelformat_t *pf_output = NULL;
 
 
-	GPFDPRINT_TARGET("%s:%s:%i: entered\n", DEBUG_INFO);
-	fprintf(stderr, "%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
+	GPFDPRINT_PIPE("%s:%s:%i: entered - args (%s)\n", DEBUG_INFO, args);
 
 
 	if (!args && !*args) {
@@ -67,17 +66,17 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		return GGI_EARGINVAL;
 	}	/* if */
 
-	fprintf(stderr, "%s:%s:%i: options[OPT_PFINPUT].result (%s)\n",
+	GPFDPRINT_PIPE("%s:%s:%i: pipe-rgba has args.\n",
+			DEBUG_INFO);
+
+	GPFDPRINT_PIPE("%s:%s:%i: options[OPT_PFINPUT].result (%s)\n",
 		DEBUG_INFO, options[OPT_PFINPUT].result);
-	fprintf(stderr, "%s:%s:%i: options[OPT_PFOUTPUT].result (%s)\n",
+	GPFDPRINT_PIPE("%s:%s:%i: options[OPT_PFOUTPUT].result (%s)\n",
 		DEBUG_INFO, options[OPT_PFOUTPUT].result);
 
 
-	GPFDPRINT_TARGET("%s:%s:%i: pipe-rgba has args.\n",
-			DEBUG_INFO);
-
 	if (options[OPT_PFINPUT].result) {
-		GPFDPRINT_TARGET("pipe-rgba: pf_input=\"%s\"\n",
+		GPFDPRINT_PIPE("pipe-rgba: pf_input=\"%s\"\n",
 				options[OPT_PFINPUT].result);
 
 		_gpfParseArgs(options[OPT_PFINPUT].result, &ap, &pf_input);
@@ -87,7 +86,7 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	}	/* if */
 
 	if (options[OPT_PFOUTPUT].result) {
-		GPFDPRINT_TARGET("pipe-rgba: pf_output=\"%s\"\n",
+		GPFDPRINT_PIPE("pipe-rgba: pf_output=\"%s\"\n",
 				options[OPT_PFOUTPUT].result);
 
 		_gpfParseArgs(options[OPT_PFOUTPUT].result, &ap, &pf_output);
@@ -96,15 +95,18 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 			sizeof(struct gpf_pixelformat_t));
 	}	/* if */
 
-	fprintf(stderr, "%s:%s:%i:  pixelformat (pf_input: %p, pf_output: %p)\n",
+	GPFDPRINT_PIPE("%s:%s:%i:  pixelformat (pf_input: %p, pf_output: %p)\n",
 		DEBUG_INFO, pf_input, pf_output);
+
+	GPFDPRINT_PIPE("%s:%s:%i:  flags (pf_input: %X, pf_output: %X)\n",
+		DEBUG_INFO, pf_input->flags, pf_output->flags);
 
 	if ((pf_input == NULL) || (pf_output == NULL)) {
 		return GGI_EARGINVAL;
 	}	/* if */
 
 
-	GPFDPRINT_TARGET("%s:%s:%i: leaving\n", DEBUG_INFO);
+	GPFDPRINT_PIPE("%s:%s:%i: leaving\n", DEBUG_INFO);
 
 	return GGI_OK;
 }	/* GPFinit */
@@ -133,7 +135,7 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	rc = GPFinit(hnd, opio, args, ap);
 	if (rc != GGI_OK) goto exit;
 
-	rc = _gpfRGBA_conv_init(hnd);
+	rc = _gpfRGBA_do_setup_color_info(hnd);
 	if (rc != GGI_OK) goto exit;
 
 

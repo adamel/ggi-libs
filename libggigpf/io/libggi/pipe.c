@@ -90,11 +90,11 @@ int GPF_LIBGGI_pipe_bufcheck(gpf_handle_t handle,
 int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
 			struct gpf_pixelformat_t *pf,
-			struct gpf_pixelformat_t *pf_input,
-			struct gpf_pixelformat_t *pf_output)
+			const struct gpf_pixelformat_t *pf_input,
+			const struct gpf_pixelformat_t *pf_output)
 {
 	struct libggigpf_priv *priv;
-	ggi_pixelformat *ggi_pf = NULL;
+	const ggi_pixelformat *ggi_pf = NULL;
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
@@ -224,6 +224,9 @@ int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 			sizeof(struct gpf_pixelformat_t));
 		break;
 	}	/* switch */
+
+	GPFDPRINT_PIPE("%s:%s:%i: (%X) leave\n", DEBUG_INFO,
+			pf[0].flags);
 
 	return GGI_OK;
 }	/* GPF_LIBGGI_pipe_colorquery */
