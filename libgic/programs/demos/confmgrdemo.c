@@ -86,6 +86,10 @@ static void my_set_color(confmgr_style style, int is_box)
 	        bg = black; fg = br_yellow;
 		break;
 
+	    case CONFMGR_STYLE_ITEM_TEXT:
+	    	bg = grey; fg = white;
+		break;
+
 	    case CONFMGR_STYLE_ITEM_CURRENT:
 	    	bg = red; fg = br_white;
 		break;
@@ -182,15 +186,17 @@ static void my_make_sound(confmgr_info *info,
 
 static confmgr_info my_info =
 {
-	NULL,		/* head: filled in later */
+	NULL,		 /* head: filled in later */
 
-	NULL, NULL,	/* private stuff */
+	NULL, NULL,	 /* private stuff */
 
-	{ 0, 0 },	/* screen & char sizes: filled in later */
-	{ 0, 0 },
-	{ 0, 0 },
+	{ -1, -1 },	 /* screen & char sizes: filled in later */
+	{ -1, -1 },
+	{ -1, -1 },
 
-	{ -1, -1 },	/* gaps */
+	19, 19, 11, 11,  /* max lengths */
+	
+	{  1,  1 },	 /* gaps (last two filled in later) */
 	{ -1, -1 },
 	{ -1, -1 },
 
@@ -276,7 +282,9 @@ int main(int argc, char **argv, char **envp)
 	ggiGetCharSize(vis, &my_info.small_size.x,
 	                    &my_info.small_size.y);
 
-	my_info.big_size = my_info.small_size;
+	my_info.big_size    = my_info.small_size;
+	my_info.item_gap    = my_info.small_size;
+	my_info.binding_gap = my_info.small_size;
 
 
 	/* Invoke the config manager */
