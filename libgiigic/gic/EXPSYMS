@@ -6,83 +6,82 @@ gicClose
 
 gicInputRegister
 
-gicRecognizerDriverRegister  
+gicRecognizerDriverRegister
 gicRecognizerDriverUnregister
-gicRecognizerDriverLookup    
+gicRecognizerDriverLookup
 
-gicRecognizerWrite	 
-gicRecognizerTrain	 
+gicRecognizerWrite
+gicRecognizerTrain
 
-gicRecognizerTrainAdd	 
-gicRecognizerTrainMove	 
+gicRecognizerTrainAdd
+gicRecognizerTrainMove
 gicRecognizerFindConflict
-gicRecognizerGetName	 
-gicRecognizerGetOpposite 
+gicRecognizerGetName
+gicRecognizerGetOpposite
 
-gicActionWrite		
-gicActionMapActions	
+gicActionWrite
+gicActionMapActions
 
-gicFeatureAllocate	  
-gicFeatureFree		  
+gicFeatureAllocate
+gicFeatureFree
 
 gicFeatureAttachRecognizerDriver
-gicFeatureAttachRecognizer	
-gicFeatureDetachRecognizer	
-gicFeatureGetRecognizer		
-gicFeatureNumRecognizers	
-gicFeatureGetName		
+gicFeatureAttachRecognizer
+gicFeatureDetachRecognizer
+gicFeatureGetRecognizer
+gicFeatureNumRecognizers
+gicFeatureGetName
 
-gicFeatureAttachAction	  	
-gicFeatureDetachAction	  	
+gicFeatureAttachAction
+gicFeatureDetachAction
 
-gicFeatureWrite		  	
-gicFeatureRead		  	
+gicFeatureWrite
+gicFeatureRead
 
-gicFeatureMapActions	  	
-gicFeatureFindConflict	  	
+gicFeatureMapActions
+gicFeatureFindConflict
 
-gicFeatureActivate		
+gicFeatureActivate
 
-gicFeatureHandleEvent		
+gicFeatureHandleEvent
 
-gicControlAllocate	
-gicControlFree		
-gicControlAttachFeature	
-gicControlDetachFeature	
-gicControlLookupFeature	
-gicControlGetFeature	
-gicControlNumFeatures	
-gicControlGetName	
-gicControlWrite		
-gicControlRead		
-gicControlMapActions	
-gicControlFindConflict	
+gicControlAllocate
+gicControlFree
+gicControlAttachFeature
+gicControlDetachFeature
+gicControlLookupFeature
+gicControlGetFeature
+gicControlNumFeatures
+gicControlGetName
+gicControlWrite
+gicControlRead
+gicControlMapActions
+gicControlFindConflict
 
-gicControlHandleEvent	 
+gicControlHandleEvent
 
-gicContextAllocate	
-gicContextFree		
-gicContextAttachControl	
-gicContextDetachControl	
-gicContextLookupControl	
-gicContextGetControl	
-gicContextNumControls	
-gicContextGetName	
-gicContextWrite		
-gicContextRead		
-gicContextMapActions	
-gicContextFindConflict	
+gicContextAllocate
+gicContextFree
+gicContextAttachControl
+gicContextDetachControl
+gicContextLookupControl
+gicContextGetControl
+gicContextNumControls
+gicContextGetName
+gicContextWrite
+gicContextRead
+gicContextMapActions
+gicContextFindConflict
 
-gicContextHandleEvent	
+gicContextHandleEvent
 
-gicHeadAllocate		
-gicHeadFree		
-gicHeadAttachContext	
-gicHeadDetachContext	
-gicHeadLookupContext	
-gicHeadGetContext	
-gicHeadNumContexts	
-gicHeadWrite		
-gicHeadRead		
-gicHeadMapActions	
-
+gicHeadAllocate
+gicHeadFree
+gicHeadAttachContext
+gicHeadDetachContext
+gicHeadLookupContext
+gicHeadGetContext
+gicHeadNumContexts
+gicHeadWrite
+gicHeadRead
+gicHeadMapActions
