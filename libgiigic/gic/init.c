@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.9 1999/06/18 23:46:01 becka Exp $
+/* $Id: init.c,v 1.1.1.1 2001/04/22 19:02:53 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -53,6 +53,10 @@ const char *gicGetConfDir(void)
 {
 	return gicconfdir;
 }
+
+
+int _gicRecognizerDriverRegister(gic_handle_t hand,
+		gic_recognizerdriver *driver,void *handle);
 
 /*
  * Initialize the structures for the library
@@ -125,11 +129,11 @@ int gicExit(void)
 
 #define GIC_DLINIT_SYM         "GICdlinit"
 
-gic_handle	*gicOpen(const char *drivers,...)
+gic_handle *gicOpen(const char *drivers,...)
 {
 	gic_handle *rc;
 	char expbuf[1024],resbuf[1024],*current;
-	
+
 	GICDPRINT_LIBS("_gicOpen(\"%s\",...) called \n", drivers ? drivers : "(null)" );
 
 	if (!drivers) drivers="default";

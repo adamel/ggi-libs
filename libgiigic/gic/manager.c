@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.18 1999/05/02 17:44:07 marcus Exp $
+/* $Id: manager.c,v 1.1.1.1 2001/04/22 19:02:56 cegger Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -725,7 +725,7 @@ static void move_section(confmgr_info *info, int amount)
 	    	break;
 	}
 
-	if (priv->section == new_s) {
+	if (priv->section == (unsigned)new_s) {
 		return;
 	}
 
