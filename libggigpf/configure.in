@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.10 2001/10/07 14:26:39 cegger Exp $
+dnl $Id: configure.in,v 1.11 2001/10/14 09:45:04 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -23,7 +23,7 @@ ggi_subdir="ggi"
 use_debug="yes"
 
 dnl Targets
-build_ppm_target="no"
+build_ppm_target="auto"
 build_gstreamer_target="no"
 build_libggi_target="auto"
 
@@ -132,14 +132,17 @@ fi
 
 if test "$ac_cv_header_sys_types_h" != "yes"; then
   build_file_proto=no
+  build_ppm_target=no
 fi
 
 if test "$ac_cv_header_sys_stat_h" != "yes"; then
   build_file_proto=no
+  build_ppm_target=no
 fi
 
 if test "$ac_cv_header_fcntl_h" != "yes"; then
   build_file_proto=no
+  build_ppm_target=no
 fi
 
 if test "$ac_cv_header_errno_h" != "yes"; then
@@ -329,6 +332,7 @@ proto/target/Makefile
 proto/file/Makefile
 io/Makefile
 io/libggi/Makefile
+io/ppm/Makefile
 demos/Makefile
 doc/Makefile
 m4/Makefile

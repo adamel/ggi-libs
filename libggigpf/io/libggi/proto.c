@@ -29,7 +29,8 @@
 
 
 static int GPF_proto_open(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio)
+			struct gpf_handle_opio_t *opio,
+			int flags)
 {
 	int rc = GGI_OK;
 	struct libggigpf_priv *priv;
@@ -131,6 +132,7 @@ static ssize_t GPF_proto_read(gpf_handle_t handle,
 			if (priv->read_yoffset >= priv->mode.virt.y) {
 				priv->read_xoffset = 0;
 				priv->read_yoffset = 0;
+				opio->opproto->is_eof = 1;
 			}	/* if */
 
 			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
@@ -154,6 +156,7 @@ static ssize_t GPF_proto_read(gpf_handle_t handle,
 		if (priv->read_yoffset >= priv->mode.virt.y) {
 			priv->read_yoffset = 0;
 			priv->read_xoffset = 0;
+			opio->opproto->is_eof = 1;
 		}	/* if */
 
 		LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
@@ -179,6 +182,7 @@ static ssize_t GPF_proto_read(gpf_handle_t handle,
 			if (priv->read_yoffset >= priv->mode.virt.y) {
 				priv->read_yoffset = 0;
 				priv->read_xoffset = 0;
+				opio->opproto->is_eof = 1;
 			}	/* if */
 
 			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
@@ -212,6 +216,7 @@ static ssize_t GPF_proto_read(gpf_handle_t handle,
 			if (priv->read_yoffset >= priv->mode.virt.y) {
 				priv->read_xoffset = 0;
 				priv->read_yoffset = 0;
+				opio->opproto->is_eof = 1;
 			}	/* if */
 
 			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
@@ -235,7 +240,9 @@ static ssize_t GPF_proto_read(gpf_handle_t handle,
 			if (priv->read_yoffset >= priv->mode.virt.y) {
 				priv->read_xoffset = 0;
 				priv->read_yoffset = 0;
+				opio->opproto->is_eof = 1;
 			}	/* if */
+
 			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
 			LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
 		}	/* while */
@@ -260,6 +267,7 @@ static ssize_t GPF_proto_read(gpf_handle_t handle,
 			if (priv->read_yoffset >= priv->mode.virt.y) {
 				priv->read_xoffset = 0;
 				priv->read_yoffset = 0;
+				opio->opproto->is_eof = 1;
 			}	/* if */
 
 			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
@@ -293,6 +301,7 @@ static ssize_t GPF_proto_read(gpf_handle_t handle,
 			if (priv->read_xoffset >= priv->mode.virt.x) {
 				priv->read_xoffset = 0;
 				priv->read_yoffset = 0;
+				opio->opproto->is_eof = 1;
 			}	/* if */
 
 			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
@@ -310,6 +319,7 @@ static ssize_t GPF_proto_read(gpf_handle_t handle,
 			buf += height * GT_ByPP(priv->mode.graphtype);
 			size -= height * GT_ByPP(priv->mode.graphtype);
 			priv->read_yoffset += height;
+
 			if (priv->read_yoffset >= priv->mode.virt.y) {
 				priv->read_xoffset++;
 				priv->read_yoffset = 0;
@@ -317,6 +327,7 @@ static ssize_t GPF_proto_read(gpf_handle_t handle,
 			if (priv->read_xoffset >= priv->mode.virt.x) {
 				priv->read_xoffset = 0;
 				priv->read_yoffset = 0;
+				opio->opproto->is_eof = 1;
 			}	/* if */
 
 			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
@@ -344,6 +355,7 @@ static ssize_t GPF_proto_read(gpf_handle_t handle,
 			if (priv->read_xoffset >= priv->mode.virt.x) {
 				priv->read_xoffset = 0;
 				priv->read_yoffset = 0;
+				opio->opproto->is_eof = 1;
 			}	/* if */
 
 			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
@@ -395,6 +407,7 @@ static ssize_t GPF_proto_write(gpf_handle_t handle,
 			if (priv->write_yoffset >= priv->mode.virt.y) {
 				priv->write_xoffset = 0;
 				priv->write_yoffset = 0;
+				opio->opproto->is_eof = 1;
 			}	/* if */
 
 			LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
@@ -419,7 +432,9 @@ static ssize_t GPF_proto_write(gpf_handle_t handle,
 		if (priv->write_yoffset >= priv->mode.virt.y) {
 			priv->write_yoffset = 0;
 			priv->write_xoffset = 0;
+			opio->opproto->is_eof = 1;
 		}	/* if */
+
 		LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
 		LIB_ASSERT(priv->write_yoffset < priv->mode.virt.y);
 
@@ -443,6 +458,7 @@ static ssize_t GPF_proto_write(gpf_handle_t handle,
 			if (priv->write_yoffset >= priv->mode.virt.y) {
 				priv->write_yoffset = 0;
 				priv->write_xoffset = 0;
+				opio->opproto->is_eof = 1;
 			}	/* if */
 
 			LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
@@ -476,6 +492,7 @@ static ssize_t GPF_proto_write(gpf_handle_t handle,
 			if (priv->write_yoffset >= priv->mode.virt.y) {
 				priv->write_xoffset = 0;
 				priv->write_yoffset = 0;
+				opio->opproto->is_eof = 1;
 			}	/* if */
 
 			LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
@@ -490,17 +507,22 @@ static ssize_t GPF_proto_write(gpf_handle_t handle,
 			ggiPutHLine(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
 				width, buf);					
+
 			buf += width * GT_ByPP(priv->mode.graphtype);
 			size -= width * GT_ByPP(priv->mode.graphtype);
 			priv->write_xoffset += width;
+
 			if (priv->write_xoffset >= priv->mode.virt.x) {
 				priv->write_xoffset = 0;
 				priv->write_yoffset++;
 			}	/* if */
+
 			if (priv->write_yoffset >= priv->mode.virt.y) {
 				priv->write_xoffset = 0;
 				priv->write_yoffset = 0;
+				opio->opproto->is_eof = 1;
 			}	/* if */
+
 			LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
 			LIB_ASSERT(priv->write_yoffset < priv->mode.virt.y);
 		}	/* while */
@@ -526,6 +548,7 @@ static ssize_t GPF_proto_write(gpf_handle_t handle,
 			if (priv->write_yoffset >= priv->mode.virt.y) {
 				priv->write_xoffset = 0;
 				priv->write_yoffset = 0;
+				opio->opproto->is_eof = 1;
 			}	/* if */
 
 			LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
@@ -559,6 +582,7 @@ static ssize_t GPF_proto_write(gpf_handle_t handle,
 			if (priv->write_xoffset >= priv->mode.virt.x) {
 				priv->write_xoffset = 0;
 				priv->write_yoffset = 0;
+				opio->opproto->is_eof = 1;
 			}	/* if */
 
 			LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
@@ -583,6 +607,7 @@ static ssize_t GPF_proto_write(gpf_handle_t handle,
 			if (priv->write_xoffset >= priv->mode.virt.x) {
 				priv->write_xoffset = 0;
 				priv->write_yoffset = 0;
+				opio->opproto->is_eof = 1;
 			}	/* if */
 
 			LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
@@ -610,6 +635,7 @@ static ssize_t GPF_proto_write(gpf_handle_t handle,
 			if (priv->write_xoffset >= priv->mode.virt.x) {
 				priv->write_xoffset = 0;
 				priv->write_yoffset = 0;
+				opio->opproto->is_eof = 1;
 			}	/* if */
 
 			LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
@@ -625,6 +651,14 @@ static ssize_t GPF_proto_write(gpf_handle_t handle,
 }	/* GPF_proto_write */
 
 
+static int GPF_proto_feof(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio)
+{
+	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+	return opio->opproto->is_eof;
+}	/* GPF_proto_feof */
+
 
 
 
@@ -639,6 +673,8 @@ int GPF_LIBGGI_doio(gpf_handle_t handle,
 
 	opio->opproto->read = GPF_proto_read;
 	opio->opproto->write = GPF_proto_write;
+
+	opio->opproto->feof = GPF_proto_feof;
 
 	return GGI_OK;
 }	/* GPF_LIBGGI_doio */

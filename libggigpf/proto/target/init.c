@@ -40,6 +40,7 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	LIBGPF_PROTO_PRIVATE(opio) = malloc(sizeof(struct targetgpf_priv));
 	if (LIBGPF_PROTO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
 
+	opio->opproto->is_eof = 0;
 
 	rc = opio->doio(hnd, opio, args, ap);
 

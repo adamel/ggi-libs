@@ -63,7 +63,8 @@ enum gpf_protocol_type {
  */
 
 typedef int (GPFproto_open)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio);
+			struct gpf_handle_opio_t *opio,
+			int flags);
 typedef int (GPFproto_close)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio);
 
@@ -74,11 +75,15 @@ typedef ssize_t (GPFproto_write)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
 			void *buf, size_t size);
 
+typedef int (GPFproto_feof)(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio);
+
 
 #define GPF_VERSION_HANDLE_OPPROTO	GPF_VERSION_MK(1)
 struct gpf_handle_opproto_t {
 	struct gpf_op_head head;
 
+	int is_eof;
 	enum gpf_protocol_type ptype;
 	gpf_dlhandle_l	*dlhandle;
 
@@ -86,6 +91,7 @@ struct gpf_handle_opproto_t {
 	GPFproto_close	*close;
 	GPFproto_read	*read;
 	GPFproto_write	*write;
+	GPFproto_feof	*feof;
 
 	void *protopriv;
 };

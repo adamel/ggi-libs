@@ -34,11 +34,9 @@
 static const gg_option optlist[] =
 {
 	{ "location", "" },
-	{ "flags", "0" },
 };
 
 #define OPT_LOCATION	0
-#define OPT_FLAGS	1
 
 #define NUM_OPTS        (sizeof(optlist)/sizeof(gg_option))
 
@@ -80,17 +78,8 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		strncpy(FILE_PRIV(opio)->location, str, strlen(str) + 1);
 	}	/* if */
 
-	if (options[OPT_FLAGS].result) {
-		GPFDPRINT_PROTO("proto-file: flags=\"%X\"\n",
-				atoi(options[OPT_FLAGS].result));
-
-		_gpfParseArgs(options[OPT_FLAGS].result, &ap, &str);
-
-		FILE_PRIV(opio)->flags = atoi(str);
-	}	/* if */
-
-	fprintf(stderr, "%s:%s:%i: location (%s), flags (%X)\n",
-		DEBUG_INFO, FILE_PRIV(opio)->location, FILE_PRIV(opio)->flags);
+	fprintf(stderr, "%s:%s:%i: location (%s)\n",
+		DEBUG_INFO, FILE_PRIV(opio)->location);
 
 	GPFDPRINT_PROTO("%s:%s:%i: leaving\n", DEBUG_INFO);
 
@@ -115,9 +104,7 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 	priv = FILE_PRIV(opio);
 
-	memset(priv->location, 0, GPF_MAXPARAM_LEN);
-	priv->flags = 0;
-
+	memset(priv, 0, sizeof(struct filegpf_priv));
 
 	rc = GPFinit(hnd, opio, args, ap);
 
@@ -127,6 +114,8 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 		opio->opproto->read = GPF_FILE_read;
 		opio->opproto->write = GPF_FILE_write;
+
+		opio->opproto->feof = GPF_FILE_feof;
 	}	/* if */
 
 	*dlret = (GPF_DL_OPPROTO);

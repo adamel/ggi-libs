@@ -104,12 +104,14 @@ static void *_gpf_init_opproto(struct gpf_handle_opproto_t *proto)
 	proto->head.dlhandle = NULL;
 	proto->head.dummy = NULL;
 
+	proto->is_eof = 0;
 	proto->ptype = GPF_PROTO_NONE;
 
 	proto->open = (void *)_default_error;
 	proto->close = (void *)_default_error;
 	proto->read = (void *)_default_error;
 	proto->write = (void *)_default_error;
+	proto->feof = (void *)_default_error;
 
 	return &(proto->head);
 }	/* _gpf_init_opproto */

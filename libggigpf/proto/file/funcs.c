@@ -30,22 +30,23 @@
 
 
 int GPF_FILE_open(gpf_handle_t handle,
-		struct gpf_handle_opio_t *opio)
+		struct gpf_handle_opio_t *opio, int flags)
 {
 	int rc = GGI_OK;
 	struct filegpf_priv *priv;
 
 	priv = FILE_PRIV(opio);
 
-	if (priv->flags == 0) return GGI_EARGINVAL;
+	if (flags == 0) return GGI_EARGINVAL;
 
-	priv->fd = open(priv->location, priv->flags);
+	priv->fd = open(priv->location, flags);
 	if (priv->fd == -1) {
 		rc = errno;		
 	}	/* if */
 
 	GPFDPRINT_PROTO("%s:%s:%i: opened file (%s, %i) - rc (%i)\n",
 			DEBUG_INFO, priv->location, priv->fd, rc);
+	opio->opproto->is_eof = 0;
 
 	return rc;
 }	/* GPF_FILE_open */
@@ -82,6 +83,10 @@ ssize_t GPF_FILE_read(gpf_handle_t handle,
 	rc = read(priv->fd, buf, size);
 	if (rc == -1) rc = errno;
 
+	if (rc != size && rc >= 0) {
+		opio->opproto->is_eof = 1;
+	}	/* if */
+
 	GPFDPRINT_PROTO("%s:%s:%i: read data (%i, %p, %i) - rc (%i)\n",
 			DEBUG_INFO, priv->fd, buf, size, rc);
 
@@ -102,8 +107,19 @@ ssize_t GPF_FILE_write(gpf_handle_t handle,
 	rc = write(priv->fd, buf, size);
 	if (rc == -1) rc = errno;
 
+	if (rc != size && rc >= 0) {
+		opio->opproto->is_eof = 1;
+	}	/* if */
+
 	GPFDPRINT_PROTO("%s:%s:%i: wrote data (%i, %p, %i) - rc (%i)\n",
 			DEBUG_INFO, priv->fd, buf, size, rc);
 
 	return rc;
 }	/* GPF_FILE_write */
+
+
+int GPF_FILE_feof(gpf_handle_t handle,
+		struct gpf_handle_opio_t *opio)
+{
+	return opio->opproto->is_eof;
+}	/* GPF_FILE_feof */

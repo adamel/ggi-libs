@@ -170,15 +170,8 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 	priv = LIBGGI_PRIV(opio);
 
-	priv->vis = NULL;
+	memset(priv, 0, sizeof(struct libggigpf_priv));
 	priv->opmode = OPMODE_FRAME;
-	priv->openvis = 0;
-	priv->target[0] = '\0';
-	priv->read_xoffset = priv->read_yoffset = 0;
-	priv->write_xoffset = priv->write_yoffset = 0;
-	priv->buf = NULL;
-	priv->bufsize = 0;
-
 	memset(&(priv->mode), GGI_AUTO, sizeof(ggi_mode));
 
 	rc = GPFinit(hnd, opio, args, ap);
@@ -196,6 +189,9 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 		opio->donextstreamdatablock = GPF_LIBGGI_donextstreamdatablock;
 		opio->doio = GPF_LIBGGI_doio;
+
+		opio->pipe_query = GPF_LIBGGI_pipe_query;
+		opio->pipe_check = GPF_LIBGGI_pipe_check;
 	}	/* if */
 
 	*dlret = (GPF_DL_OPIO);

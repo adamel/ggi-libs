@@ -58,7 +58,7 @@ void *GPF_LIBGGI_pipe_query(gpf_handle_t handle,
 		  GT_ByPP(priv->mode.graphtype);
 
 	return NULL;
-}	/* GPFio_pipe_query */
+}	/* GPF_LIBGGI_pipe_query */
 
 
 int GPF_LIBGGI_pipe_check(gpf_handle_t handle,
@@ -83,4 +83,4 @@ int GPF_LIBGGI_pipe_check(gpf_handle_t handle,
 	}	/* if */
 
 	return rc;
-}	/* GPFio_pipe_check */
+}	/* GPF_LIBGGI_pipe_check */

@@ -32,7 +32,7 @@ int GPF_LIBGGI_open(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
 {
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
-	return opio->opproto->open(handle, opio);
+	return opio->opproto->open(handle, opio, 0);
 }	/* GPF_LIBGGI_open */
 
 
