@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: demo.c,v 1.3 2004/09/18 12:06:58 cegger Exp $
  * demo.c - Author 1999 Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGII's functions and can be used as a
@@ -165,7 +165,8 @@ int main(void)
 	 */
 	menu=gicHeadLookupContext(handle,head,"Menu context");
 	game=gicHeadLookupContext(handle,head,"Game context");
-	printf("Looked up contexts game=%p menu=%p.\n",game,menu);
+	printf("Looked up contexts game=%p menu=%p.\n",
+		(void *)game, (void *)menu);
 
 	/* We have the structure, but actions are not completely mapped yet,
 	 * as there is no way to portably store function addresses and contents

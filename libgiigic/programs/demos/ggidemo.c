@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: ggidemo.c,v 1.7 2004/09/18 12:06:58 cegger Exp $
  * ggidemo.c - written in 1999 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGIC's functions and can be used as a
@@ -811,7 +811,10 @@ struct globalstate {
 static void action_toggle(gic_handle_t hand, gic_actionlist *action,
 			gic_feature *feature, gic_state newstate,gic_flag flag,int recnum)
 {
-//	printf("toggle for %p %p %p : %x\n",hand,action,feature,newstate);
+#if 0
+	printf("toggle for %p %p %p : %x\n",
+		(void *)hand, (void *)action, (void *)feature, newstate);
+#endif
 	if (newstate>GIC_STATE_MIDDLE)
 		*((int *)action->privdata)=!*((int *)action->privdata);
 }
@@ -1089,7 +1092,8 @@ int main(int argc, char **argv)
 	 */
 	menu=gicHeadLookupContext(handle, head,"Menu context");
 	game=gicHeadLookupContext(handle, head,"Game context");
-/*gic*/	printf("Looked up contexts game=%p menu=%p.\n",game,menu);
+/*gic*/	printf("Looked up contexts game=%p menu=%p.\n",
+		(void *)game, (void *)menu);
 
 	/* We have the structure, but actions are not completely mapped yet,
 	 * as there is no way to portably store function addresses and contents
@@ -1248,7 +1252,9 @@ int main(int argc, char **argv)
 					clk=clock();frcnt=0;
 					break;
 				default:
-					// printf("Unknown command key 0x%x\n",event.key.sym);
+#if 0
+					printf("Unknown command key 0x%x\n",event.key.sym);
+#endif
 					break;
 				}
 			} 
