@@ -475,7 +475,10 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 		stride = GT_ByPP(priv->mode.graphtype) * opio->pipe->width;
 
-		if (priv->write_xoffset > 0) {
+		if ((priv->write_xoffset > 0)
+		   || ((priv->write_xoffset >= 0)
+		   && (size_bypp_total < opio->pipe->width)))
+		{
 			/* complete line */
 			width = opio->pipe->width - priv->write_xoffset;
 
@@ -497,6 +500,8 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 				maxheight, opio);
 			LIB_ASSERT(priv->write_xoffset < maxwidth);
 			LIB_ASSERT(priv->write_yoffset < maxheight);
+
+			if (size_bypp == 0) break;			
 		}	/* if */
 
 
@@ -572,7 +577,10 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 		stride = GT_ByPP(priv->mode.graphtype) * opio->pipe->width;
 
-		if (priv->write_xoffset > 0) {
+		if ((priv->write_xoffset > 0)
+		   || ((priv->write_xoffset >= 0)
+		   && (size_bypp_total < opio->pipe->width)))
+		{
 			/* complete line */
 			width = opio->pipe->width - priv->write_xoffset;
 
@@ -595,6 +603,8 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 				maxheight, opio);
 			LIB_ASSERT(priv->write_xoffset < maxwidth);
 			LIB_ASSERT(priv->write_yoffset < maxheight);
+
+			if (size_bypp == 0) break;			
 		}	/* if */
 
 
@@ -676,7 +686,10 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		 * It's wrong in this section
 		 */
 
-		if (priv->write_yoffset > 0) {
+		if ((priv->write_yoffset > 0)
+		   || ((priv->write_yoffset >= 0)
+		   && (size_bypp_total < opio->pipe->height)))
+		{
 			/* complete line */
 			height = opio->pipe->height - priv->write_yoffset;
 
@@ -704,6 +717,8 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 			}	/* if */
 			LIB_ASSERT(priv->write_xoffset < maxwidth);
 			LIB_ASSERT(priv->write_yoffset < maxheight);
+
+			if (size_bypp == 0) break;			
 		}	/* if */
 
 
@@ -779,6 +794,8 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 	if (priv->doconv) {
 		free(base_buf);
 	}	/* if */
+
+	ggiFlush(priv->vis);
 
 	return rc;
 }	/* GPF_proto_write */
