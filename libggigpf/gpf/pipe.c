@@ -467,7 +467,7 @@ int _gpfOpenPipe(gpf_handle_t hnd)
 
 	for (;;) {
 		rc = _gpfCheckPipe(hnd, pipe_modul,
-				 &input_flags, &output_flags);
+				&input_flags, &output_flags);
 		if (rc != GGI_OK) {
 			goto err1;
 		}	/* if */
@@ -475,7 +475,7 @@ int _gpfOpenPipe(gpf_handle_t hnd)
 		dl_args = _gpfArgs2valist(NULL, input_flags, output_flags);
 
 		rc = _gpfOpenDL(hnd, NULL, pipe_modul,
-				"-input: %X -output: %X",
+				"-input=%X -output=%X",
 				dl_args, GPF_DLTYPE_PIPE);
 		va_end(dl_args);
 

@@ -38,9 +38,9 @@ int _gpfParseArgs(const char *args, va_list *argptr, ...)
 {
 	va_list ap;
 	char *fmt;
-	void **ptr;
-	char **str, *argptr_s;
-	void *tmp;
+	void **ptr, *argptr_ptr;
+	char **str, *argptr_str;
+	int **integer, *argptr_int;
 
 	GPFDPRINT_CORE("%s:%s:%i: entered\n", DEBUG_INFO);
 
@@ -54,20 +54,35 @@ int _gpfParseArgs(const char *args, va_list *argptr, ...)
 		case '%': continue;
 		case 'p':	/* pointer */
 			ptr = va_arg(ap, void *);
-			tmp = va_arg(argptr[0], void *);
+			argptr_ptr = va_arg(argptr[0], void *);
 
-			memcpy(ptr, &tmp, sizeof(void *));
+			memcpy(ptr, &argptr_ptr, sizeof(void *));
 
 			GPFDPRINT_CORE("pointer: (%p)\n", ptr[0]);
 			continue;
 
 		case 's':	/* string */
 			str = va_arg(ap, char **);
-			argptr_s = va_arg(argptr[0], char *);
+			argptr_str = va_arg(argptr[0], char *);
 
-			strncpy(str[0], argptr_s, strlen(argptr_s)+1);
+			strncpy(str[0], argptr_str, strlen(argptr_str)+1);
 
 			GPFDPRINT_CORE("string: (%s)\n", str[0]);
+			continue;
+
+		case 'i':	/* integer */
+		case 'x':	/* hex (lowcase) */
+		case 'X':	/* hex (bigcase) */
+			/* we handle a hex-value as an integer,
+			 * because, we have to store it
+			 * as a string otherwise...
+			 */
+			integer = va_arg(ap, int **);
+			argptr_int = va_arg(argptr[0], int *);
+
+			memcpy(integer, &argptr_int, sizeof(int *));
+
+			GPFDPRINT_CORE("integer: (%i)\n", integer[0]);
 			continue;
 		}	/* switch */
 	}	/* for */
