@@ -38,6 +38,8 @@ static int _gpfCheckPipe(gpf_handle_t handle, char **pipe_modul)
 	LIB_ASSERT(pipe_modul != NULL);
 	LIB_ASSERT(pipe_modul[0] == NULL);
 
+	GPFDPRINT_CORE("%s:%s:%i: called\n", DEBUG_INFO);
+
 	/* figure out, which conversion sublib fits
 	 */
 	pipe_modul[0] = "pipe-raw";
@@ -69,6 +71,9 @@ static int _gpfGetBufAddr(gpf_handle_t handle)
 	pipe->buf_output_size = 0;
 	pipe->output_flags = 0;
 
+	GPFDPRINT_CORE("%s:%s:%i: ask output target for buf-addr\n",
+			DEBUG_INFO);
+
 	/* Ask output target for a buffer address to write to.
 	 */
 	pipe->buf_output = handle->opio_output->pipe_query(handle,
@@ -82,6 +87,10 @@ static int _gpfGetBufAddr(gpf_handle_t handle)
 		 *
 		 * So we check, if the input target accepts the address.
 		 */
+		GPFDPRINT_CORE("%s:%s:%i: we got a buf-addr (%p, %i)\n",
+				DEBUG_INFO,
+				pipe->buf_output, pipe->buf_output_size);
+
 		rc = handle->opio_input->pipe_check(handle,
 				handle->opio_input,
 				&pipe->buf_output,
@@ -92,19 +101,34 @@ static int _gpfGetBufAddr(gpf_handle_t handle)
 			/* Input accepts buffer address
 			 * This is the ideomatic way!
 			 */
-
 			pipe->buf_input = pipe->buf_output;
 			pipe->buf_input_size = pipe->buf_output_size;
 			pipe->input_flags = pipe->output_flags;
 
+			GPFDPRINT_CORE("%s:%s:%i: accepts output buf-addr - "
+					"output: (%p, %i) input: (%p, %i)\n",
+					DEBUG_INFO,
+					pipe->buf_output,
+					pipe->buf_output_size,
+					pipe->buf_input,
+					pipe->buf_input_size);
+
 			return GGI_OK;
 		} else {
+
+			GPFDPRINT_CORE("%s:%s:%i: input target don't
+					accepts output's buffer-address \n",
+					DEBUG_INFO);
+
 			goto query_input_target4buffer;
 		}	/* if */
 
 	} else {
 
 query_input_target4buffer:
+
+		GPFDPRINT_CORE("%s:%s:%i: ask input target for buf-addr\n",
+				DEBUG_INFO);
 
 		/* Ask input target for a buffer address to read from.
 		 */
@@ -120,28 +144,55 @@ query_input_target4buffer:
 			 * So we check, if the output target
 			 * accepts the address.
 			 */
+
+			GPFDPRINT_CORE("%s:%s:%i: we got a buf-addr (%p, %i)\n",
+				DEBUG_INFO,
+				pipe->buf_input, pipe->buf_input_size);
+
 			rc = handle->opio_output->pipe_check(handle,
 					handle->opio_output,
 					&pipe->buf_input,
 					pipe->buf_input_size,
 					&pipe->output_flags);
 			if (rc == GGI_OK) {
-				/* Input accepts buffer address
+				/* Output accepts buffer address
 				 */
 
 				pipe->buf_output = pipe->buf_input;
 				pipe->buf_output_size = pipe->buf_input_size;
 				pipe->output_flags = pipe->input_flags;
 
+
+				GPFDPRINT_CORE("%s:%s:%i: accepts input buf-addr - "
+					"output: (%p, %i) input: (%p, %i)\n",
+					DEBUG_INFO,
+					pipe->buf_output,
+					pipe->buf_output_size,
+					pipe->buf_input,
+					pipe->buf_input_size);
+
+
 				return GGI_OK;
 			} else {
+
+				GPFDPRINT_CORE("%s:%s:%i: output target don't
+					accepts input's buffer-address\n",
+					DEBUG_INFO);
+
 				goto alloc_output_buffer;
 			}	/* if */
 		} else {
 
+			GPFDPRINT_CORE("%s:%s:%i: allocate buffer for input\n",
+					DEBUG_INFO);
+
 			/* we make three attempts before failing
 			 */
 			for (i = 0; i < 3; i++) {
+
+				GPFDPRINT_CORE("%s:%s:%i: attempt #%i\n",
+					DEBUG_INFO, i);
+
 				LIB_ASSERT(pipe->buf_input_size > 0);
 				pipe->buf_input = calloc(1,
 							pipe->buf_input_size);
@@ -170,13 +221,28 @@ query_input_target4buffer:
 				}	/* if */
 
 				rc = GGI_ENOMEM;
+				/* TODO: handle input_flags appropriately here
+				 */
 			}	/* for */
 
 			if (rc != GGI_OK) {
+				GPFDPRINT_CORE("%s:%s:%i: failed - rc: %i\n",
+					DEBUG_INFO, rc);
 				return rc;
 			}	/* if */	
 
+			GPFDPRINT_CORE("%s:%s:%i: success! - input-addr: (%p, %i)\n",
+					DEBUG_INFO,
+					pipe->buf_input, pipe->buf_input_size);
+
+			/* Special case: output target returned a
+			 * buffer-address, which isn't accepted by the input.
+			 */
 			if (pipe->buf_output != NULL) {
+				GPFDPRINT_CORE("%s:%s:%i: Oh! - special case: "
+					"output target returned a buf-addr, "
+					"which isn't accepted by the input\n",
+					DEBUG_INFO);
 				return GGI_OK;
 			}	/* if */
 
@@ -189,13 +255,31 @@ query_input_target4buffer:
 			if (rc == GGI_OK) {
 				pipe->buf_output = pipe->buf_input;
 				pipe->buf_output_size = pipe->buf_input_size;
+
+				GPFDPRINT_CORE("%s:%s:%i: output accepts "
+					"input buf-addr - "
+					"output: (%p, %i) input: (%p, %i)\n",
+					DEBUG_INFO,
+					pipe->buf_output,
+					pipe->buf_output_size,
+					pipe->buf_input,
+					pipe->buf_input_size);
+
 				return GGI_OK;
 			}	/* if */
 
 alloc_output_buffer:
+
+			GPFDPRINT_CORE("%s:%s:%i: allocate buffer for output\n",
+					DEBUG_INFO);
+
 			/* we make three attempts before failing
 			 */
 			for (i = 0; i < 3; i++) {
+
+				GPFDPRINT_CORE("%s:%s:%i: attempt #%i\n",
+					DEBUG_INFO, i);
+
 				LIB_ASSERT(pipe->buf_output_size > 0);
 				pipe->buf_output = calloc(1,
 						pipe->buf_output_size);
@@ -224,12 +308,26 @@ alloc_output_buffer:
 				}	/* if */
 
 				rc = GGI_ENOMEM;
+				/* TODO: handle input_flags appropriately here
+				 */
 			}	/* for */
 
 			if (rc != GGI_OK) {
 				if (pipe->buf_input) free(pipe->buf_input);
+
+				GPFDPRINT_CORE("%s:%s:%i: failed - rc: %i\n",
+					DEBUG_INFO, rc);
 				return rc;
 			}	/* if */	
+
+			GPFDPRINT_CORE("%s:%s:%i: input accepts output buf-addr - "
+					"output: (%p, %i) input: (%p, %i)\n",
+					DEBUG_INFO,
+					pipe->buf_output,
+					pipe->buf_output_size,
+					pipe->buf_input,
+					pipe->buf_input_size);
+
 
 			LIB_ASSERT(rc == GGI_OK);
 			return GGI_OK;

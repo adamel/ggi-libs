@@ -36,9 +36,13 @@ int GPF_RAW_startstream(gpf_handle_t handle)
 	priv = RAW_PRIV(handle);
 
 	if (gpfIsEOF(handle)) {
+		GPFDPRINT_PIPE("%s:%s:%i: stream is at the end - don't start it\n",
+				DEBUG_INFO);
 		gpfStopStream(handle);
 	} else {
 		handle->started = 1;
+		GPFDPRINT_PIPE("%s:%s:%i: stream started\n",
+				DEBUG_INFO);
 	}	/* if */
 
 	return GGI_OK;
@@ -53,6 +57,8 @@ int GPF_RAW_stopstream(gpf_handle_t handle)
 	priv = RAW_PRIV(handle);
 
 	handle->started = 0;
+	GPFDPRINT_PIPE("%s:%s:%i: stream stopped\n",
+			DEBUG_INFO);
 
 	return GGI_OK;
 }	/* GPF_RAW_stopstream */
@@ -68,12 +74,18 @@ int GPF_RAW_feof(gpf_handle_t handle)
 
 	is_eof = handle->opio_input->opproto->feof(handle,
 					handle->opio_input);
+	GPFDPRINT_PIPE("%s:%s:%i: input stream is %s\n",
+			DEBUG_INFO, (is_eof) ? "eof" : "not eof");
 	if (is_eof) return is_eof;
 
 	is_eof = handle->opio_output->opproto->feof(handle,
 					handle->opio_output);
+	GPFDPRINT_PIPE("%s:%s:%i: output stream is %s\n",
+			DEBUG_INFO, (is_eof) ? "eof" : "not eof");
 	if (is_eof) return is_eof;
 
+	GPFDPRINT_PIPE("%s:%s:%i: no stream is eof\n",
+			DEBUG_INFO);
 	return 0;
 }	/* GPF_RAW_feof */
 
@@ -91,6 +103,9 @@ int GPF_RAW_donextstreamdatablock(gpf_handle_t handle,
 	if (gpfIsEOF(handle)) gpfStopStream(handle);
 	if (gpfIsStopped(handle)) return GGI_OK;
 
+	GPFDPRINT_PIPE("%s:%s:%i: ok, stream is not stopped, so proceed\n",
+			DEBUG_INFO);
+
 	buf_size = handle->pipe->buf_input_size;
 	if (handle->pipe->buf_input_size > handle->pipe->buf_output_size) {
 		buf_size = handle->pipe->buf_output_size;
@@ -99,11 +114,21 @@ int GPF_RAW_donextstreamdatablock(gpf_handle_t handle,
 		buf_size = handle->pipe->buf_input_size;
 	}	/* if */
 
+	GPFDPRINT_PIPE("%s:%s:%i: input/output buf-size (%i), "
+			"used buf_size (%i)\n",
+			DEBUG_INFO,
+			handle->pipe->buf_input_size,
+			handle->pipe->buf_output_size,
+			buf_size);
+
+
 	rc = handle->opio_input->read(handle, handle->opio_input,
 				handle->pipe->buf_input,
 				buf_size);
 
 	if (rc != GGI_OK) {
+		GPFDPRINT_PIPE("%s:%s:%i: leave after reading - rc: %i\n",
+				DEBUG_INFO, rc);
 		return rc;
 	}	/* if */
 
@@ -115,6 +140,9 @@ int GPF_RAW_donextstreamdatablock(gpf_handle_t handle,
 	rc = handle->opio_output->write(handle, handle->opio_output,
 				handle->pipe->buf_output,
 				buf_size);
+
+	GPFDPRINT_PIPE("%s:%s:%i: leave after writing - rc: %i\n",
+			DEBUG_INFO, rc);
 
 	return rc;
 }	/* GPF_RAW_donextstreamdatablock */
