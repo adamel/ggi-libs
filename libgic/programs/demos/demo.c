@@ -72,7 +72,7 @@ void training(gic_handle_t hand)
 	int error;
 	gic_recognizer	*trainresult,*trainremain;
 	gii_event	event;
-	gic_feature	*bla;
+	gic_feature	bla;
 
 	trainresult=NULL;
 	error=gicRecognizerTrainStart(hand, &trainresult);
@@ -91,7 +91,7 @@ void training(gic_handle_t hand)
 	printf("gicRecognizerTrain event returned: %d,%p.\n",error,trainresult);
 
 	trainremain=trainresult->next;
-	error=gicFeatureAttachRecognizer(hand, bla,trainresult);
+	error=gicFeatureAttachRecognizer(hand, &bla,trainresult);
 	printf("Attached found recognizer to prev: %d.\n",error);
 
 	error=gicRecognizerTrainStop(hand, &trainremain);
