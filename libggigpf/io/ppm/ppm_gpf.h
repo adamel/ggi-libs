@@ -61,13 +61,33 @@ enum ppm_opmode_t {
 	OPMODE_VLINE =	3,
 };
 
+enum ppm_format_t {
+	PPM_FORMAT_P6 =	1,
+	PPM_FORMAT_P3 = 2,
+};
+
+
+
+#define MAX_LINELEN     2048
+#define COMMENT_CHAR    '#'
+#define QUOTE_CHARS     "'\""
+
+#define SKIPWHITE(str)  {while (isspace((int)*(str)) && *(str) != '\0' \
+				&& *(str) != COMMENT_CHAR) { (str)++; }}
+#define SKIPNONWHITE(str) {while (!isspace((int)*(str)) && *(str) != '\0' \
+				&& *(str) != COMMENT_CHAR) { (str)++; }}
+#define SKIPTOEND(str)  {while (*(str) != '\0' && *(str) != '\n' \
+				&& *(str) != COMMENT_CHAR) { (str)++; }}
+
 
 /* Structure holding private data.
  */
 struct ppmgpf_priv {
-	enum ppm_opmode_t opmode;	
+	enum ppm_opmode_t opmode;
+	enum ppm_format_t format;
 
-	int width, height, bitdepth;
+	int width, height, bitdepth, depth;
+	int bypp; /* bytes per pixel */
 
 	int read_xoffset, read_yoffset;
 	int write_xoffset, write_yoffset;

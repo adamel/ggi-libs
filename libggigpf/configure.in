@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.11 2001/10/14 09:45:04 cegger Exp $
+dnl $Id: configure.in,v 1.12 2001/10/21 13:48:03 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -96,7 +96,7 @@ dnl Check for standard C headers
 AC_HEADER_STDC
 dnl Check for ggi/ggi.h 
 AC_CHECK_HEADERS(ggi/ggi.h sys/types.h sys/stat.h fcntl.h errno.h \
-	unistd.h)
+	unistd.h ctype.h)
 
 
 dnl ========================================================================
@@ -151,6 +151,10 @@ fi
 
 if test "$ac_cv_header_unistd_h" != "yes"; then
   build_file_proto=no
+fi
+
+if test "$ac_cv_header_ctype_h" != "yes"; then
+  build_ppm_target=no
 fi
 
 

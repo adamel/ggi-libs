@@ -32,9 +32,11 @@
 static const gg_option optlist[] =
 {
 	{ "opmode", "frame" },
+	{ "format", "P6" },
 };
 
 #define OPT_OPMODE	0
+#define OPT_FORMAT	1
 
 #define NUM_OPTS        (sizeof(optlist)/sizeof(gg_option))
 
@@ -46,7 +48,7 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	gg_option options[NUM_OPTS];
 	char str[GPF_MAXPARAM_LEN];
 	enum ppm_opmode_t opmode;
-
+	enum ppm_format_t format;
 
 	GPFDPRINT_TARGET("%s:%s:%i: entered\n", DEBUG_INFO);
 	fprintf(stderr, "%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
@@ -88,6 +90,25 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		}	/* if */
 
 		PPM_PRIV(opio)->opmode = opmode;
+	}	/* if */
+
+
+	if (options[OPT_FORMAT].result) {
+		GPFDPRINT_TARGET("io-ppm: format=\"%s\"\n",
+				options[OPT_FORMAT].result);
+
+		_gpfParseArgs(options[OPT_FORMAT].result, &ap, &str);
+
+		format = PPM_FORMAT_P6;
+		if (strncmp(str, "P6", 3) == 0) {
+			format = PPM_FORMAT_P6;
+		}	/* if */
+
+		if (strncmp(str, "P3", 3) == 0) {
+			format = PPM_FORMAT_P3;
+		}	/* if */
+
+		PPM_PRIV(opio)->format = format;
 	}	/* if */
 
 	GPFDPRINT_TARGET("%s:%s:%i: leaving\n", DEBUG_INFO);

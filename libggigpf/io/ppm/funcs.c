@@ -30,26 +30,128 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <fcntl.h>
+#include <ctype.h>
 
 
 int GPF_PPM_open(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
 {
+	int rc;
 	int flags = 0;
+	struct ppmgpf_priv *priv;
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+	priv = PPM_PRIV(opio);
+
 
 	if (opio->type & GPF_DLTYPE_INPUT) {
 		flags = O_SYNC | O_RDONLY;
+		goto read;
 	}	/* if */
 
 	if (opio->type & GPF_DLTYPE_OUTPUT) {
 		flags = O_SYNC | O_CREAT | O_TRUNC | O_WRONLY /* O_RDWR */;
+		goto write;
 	}	/* if */
 
+	rc = GGI_ENODEVICE;
+	goto exit;
+
+read:
 	LIB_ASSERT(flags != 0);
 
-	return opio->opproto->open(handle, opio, flags);
+	rc = opio->opproto->open(handle, opio, flags);
+	if (rc != GGI_OK) {
+		goto exit;
+	}	/* if */
 
-#warning read picture size and fill in the priv structure
+
+	{
+	char str[MAX_LINELEN];
+	char *buf;
+
+	/* We don't know how much bytes the header has, but we know
+	 * it has at least 8 bytes.
+	 */
+	rc = opio->opproto->read(handle, opio, priv->buf, 8);
+
+	buf = priv->buf;
+
+	sprintf(str, "%c%c", ((char *)buf)[0], ((char *)buf)[1]);
+
+	if (strncmp(str, "P6", 2) == 0) {
+		priv->format = PPM_FORMAT_P6;
+	} else if (strncmp(str, "P3", 2) == 0) {
+		priv->format = PPM_FORMAT_P3;
+	}	/* if */
+
+	buf += 2;
+
+	sscanf(buf, "%d %d", &priv->width, &priv->height);
+
+	SKIPWHITE(buf);
+	while (isalpha(buf)) buf++;
+	SKIPWHITE(buf);
+
+	while (isalpha(buf)) {
+		if (buf[0] == '#') {
+			SKIPTOEND(buf);
+		} else {
+			buf++;
+		}	/* if */
+	}	/* while */
+
+	sscanf(buf, "%d", &priv->depth);
+	SKIPWHITE(buf);
+
+	while (isalpha(buf)) {
+		if (buf[0] == '#') {
+			SKIPTOEND(buf);
+		} else {
+			buf++;
+		}	/* if */
+	}	/* while */
+
+	priv->bypp = (priv->depth > 255) ? 2 : 1;
+	if (priv->depth > 65535) {
+		rc = GGI_ENODEVICE;
+		goto exit;
+	}	/* if */
+	}
+	goto exit;
+
+
+write:
+	LIB_ASSERT(flags != 0);
+
+	rc = opio->opproto->open(handle, opio, flags);
+	if (rc != GGI_OK) {
+		goto exit;
+	}	/* if */
+
+	{
+	char str[MAX_LINELEN];
+
+	priv->width = ((int *)priv->buf)[0];
+	priv->height = ((int *)priv->buf)[1];
+	priv->depth = ((int *)priv->buf)[2]; 
+
+	if (priv->format == PPM_FORMAT_P6) {
+		sprintf(str, "P6\n%d %d %i\n",
+			priv->width, priv->height, priv->depth);
+	}	/* if */
+	if (priv->format == PPM_FORMAT_P3) {
+		sprintf(str, "P3\n%d %d %i\n", 
+			priv->width, priv->height, priv->depth);
+	}	/* if */
+
+	rc = opio->opproto->write(handle, opio, str, strlen(str));
+	}
+
+	goto exit;
+
+
+exit:
+	return rc;
 }	/* GPF_PPM_open */
 
 
