@@ -274,10 +274,10 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 
 	io->type = type;
 
-	if (type & GPF_DLTYPE_INPUT) {
+	if (LIBGPF_IO_ISINPUT(io)) {
 		hnd->opio_input = io;
 	}	/* if */
-	if (type & GPF_DLTYPE_OUTPUT) {
+	if (LIBGPF_IO_ISOUTPUT(io)) {
 		hnd->opio_output = io;
 	}	/* if */
 

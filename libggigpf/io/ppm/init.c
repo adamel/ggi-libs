@@ -62,7 +62,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 	memcpy(options, optlist, sizeof(options));
 	args = ggParseOptions(args, options, NUM_OPTS);
 	if (args == NULL) {
-		fprintf(stderr, "io-libggi: error in arguments.\n");
+		fprintf(stderr, "io-ppm: error in arguments.\n");
 		return GGI_EARGINVAL;
 	}	/* if */
 
@@ -153,13 +153,13 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 
 		opio->pipe_getinfolist = GPF_PPM_pipe_getinfolist;
 
-		if (opio->type & GPF_DLTYPE_INPUT) {
+		if (LIBGPF_IO_ISINPUT(opio)) {
 			opio->pipe->setup = GPF_PPM_setup_input;
 			opio->pipe->transfernextstreamblock
 				= GPF_PPM_transfernextstreamblock_input;
 		}	/* if */
 
-		if (opio->type & GPF_DLTYPE_OUTPUT) {
+		if (LIBGPF_IO_ISOUTPUT(opio)) {
 			opio->pipe->setup = GPF_PPM_setup_output;
 			opio->pipe->transfernextstreamblock
 				= GPF_PPM_transfernextstreamblock_output;

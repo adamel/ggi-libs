@@ -46,12 +46,12 @@ int GPF_PPM_open(struct gpf_handle_opio_t *opio)
 	priv = PPM_PRIV(opio);
 
 
-	if (opio->type & GPF_DLTYPE_INPUT) {
+	if (LIBGPF_IO_ISINPUT(opio)) {
 		flags = O_SYNC | O_RDONLY;
 		goto read;
 	}	/* if */
 
-	if (opio->type & GPF_DLTYPE_OUTPUT) {
+	if (LIBGPF_IO_ISOUTPUT(opio)) {
 		flags = O_SYNC | O_CREAT | O_TRUNC | O_WRONLY /* O_RDWR */;
 		goto write;
 	}	/* if */
@@ -175,13 +175,13 @@ int GPF_PPM_setcurrframe(struct gpf_handle_opio_t *opio, int num_frame)
 	priv = PPM_PRIV(opio);
 
 
-	if (opio->type & GPF_DLTYPE_INPUT) {
+	if (LIBGPF_IO_ISINPUT(opio)) {
 		if (num_frame != 1) return GGI_ENODEVICE;
 		opio->cur_frame = num_frame;
 		return GGI_OK;
 	}	/* if */
 
-	if (opio->type & GPF_DLTYPE_OUTPUT) {
+	if (LIBGPF_IO_ISOUTPUT(opio)) {
 		if (num_frame != 1) return GGI_ENODEVICE;
 		opio->cur_frame = num_frame;
 		return GGI_OK;
@@ -199,13 +199,13 @@ int GPF_PPM_getcurrframe(struct gpf_handle_opio_t *opio, int *num_frame)
 	priv = PPM_PRIV(opio);
 
 
-	if (opio->type & GPF_DLTYPE_INPUT) {
+	if (LIBGPF_IO_ISINPUT(opio)) {
 		*num_frame = 1;
 		LIB_ASSERT(*num_frame == opio->cur_frame);
 		return (*num_frame > 0) ? GGI_OK : GGI_ENODEVICE;
 	}	/* if */
 
-	if (opio->type & GPF_DLTYPE_OUTPUT) {
+	if (LIBGPF_IO_ISOUTPUT(opio)) {
 		*num_frame = 1;
 		LIB_ASSERT(*num_frame == opio->cur_frame);
 		return (*num_frame > 0) ? GGI_OK : GGI_ENODEVICE;

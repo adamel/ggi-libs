@@ -138,4 +138,7 @@ enum gpf_pipe_dataformats_t {
 #define LIBGPF_IO_UNMARK_EOS(io)	(io)->opproto->is_eos = 0
 #define LIBGPF_IO_IS_EOS(io)		(io)->opproto->is_eos
 
+#define LIBGPF_IO_ISINPUT(io)		((io)->type & GPF_DLTYPE_INPUT)
+#define LIBGPF_IO_ISOUTPUT(io)		((io)->type & GPF_DLTYPE_OUTPUT)
+
 #endif	/* _GPF_INTERNAL_TYPES_H */

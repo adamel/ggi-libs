@@ -71,7 +71,7 @@ static void _PPM_fillinfo_input(struct gpf_handle_opio_t *opio,
 
 	switch (nr) {
 	case 0:
-		/* RGB foramt: r8g8b8
+		/* RGB format: r8g8b8
 		 *
 		 * we can always provide RGB_888, because we can
 		 * scale the colors down, if necessary
@@ -339,13 +339,3 @@ int GPF_PPM_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 err0:
 	return rc;
 }	/* GPF_PPM_pipe_getinfolist */
-
-
-
-int GPF_PPM_setup(gpf_handle_t handle,
-		struct gpf_pipeline_item_t *pipe)
-{
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
-
-	return GGI_OK;
-}	/* GPF_PPM_setup */

@@ -55,7 +55,7 @@ int GPF_LIBGGI_setcurrframe(struct gpf_handle_opio_t *opio,
 	priv = LIBGGI_PRIV(opio);
 
 
-	if (opio->type & GPF_DLTYPE_INPUT) {
+	if (LIBGPF_IO_ISINPUT(opio)) {
 		int rc;
 
 		rc = ggiSetReadFrame(priv->vis, num_frame);
@@ -64,7 +64,7 @@ int GPF_LIBGGI_setcurrframe(struct gpf_handle_opio_t *opio,
 		return rc;
 	}	/* if */
 
-	if (opio->type & GPF_DLTYPE_OUTPUT) {
+	if (LIBGPF_IO_ISOUTPUT(opio)) {
 		int rc;
 
 		rc = ggiSetWriteFrame(priv->vis, num_frame);
@@ -86,13 +86,13 @@ int GPF_LIBGGI_getcurrframe(struct gpf_handle_opio_t *opio,
 	priv = LIBGGI_PRIV(opio);
 
 
-	if (opio->type & GPF_DLTYPE_INPUT) {
+	if (LIBGPF_IO_ISINPUT(opio)) {
 		*num_frame = ggiGetReadFrame(priv->vis);
 		LIB_ASSERT(*num_frame == opio->cur_frame);
 		return (*num_frame > 0) ? GGI_OK : GGI_ENODEVICE;
 	}	/* if */
 
-	if (opio->type & GPF_DLTYPE_OUTPUT) {
+	if (LIBGPF_IO_ISOUTPUT(opio)) {
 		*num_frame = ggiGetWriteFrame(priv->vis);
 		LIB_ASSERT(*num_frame == opio->cur_frame);
 		return (*num_frame > 0) ? GGI_OK : GGI_ENODEVICE;

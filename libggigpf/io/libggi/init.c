@@ -186,13 +186,13 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 
 		opio->pipe_getinfolist = GPF_LIBGGI_pipe_getinfolist;
 
-		if (opio->type & GPF_DLTYPE_INPUT) {
+		if (LIBGPF_IO_ISINPUT(opio)) {
 			opio->pipe->setup = GPF_LIBGGI_setup_input;
 			opio->pipe->transfernextstreamblock
 				= GPF_LIBGGI_transfernextstreamblock_input;
 		}	/* if */
 
-		if (opio->type & GPF_DLTYPE_OUTPUT) {
+		if (LIBGPF_IO_ISOUTPUT(opio)) {
 			opio->pipe->setup = GPF_LIBGGI_setup_output;
 			opio->pipe->transfernextstreamblock
 				= GPF_LIBGGI_transfernextstreamblock_output;
