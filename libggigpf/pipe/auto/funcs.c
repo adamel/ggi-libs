@@ -35,7 +35,7 @@ void *GPF_AUTO_io_query(gpf_handle_t handle,
 	struct autogpf_priv *priv;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = AUTO_PRIV(opio);
+	priv = AUTO_PRIV(handle);
 
 	return NULL;
 }	/* GPF_AUTO_io_query */
@@ -49,7 +49,7 @@ int GPF_AUTO_io_check(gpf_handle_t handle,
 	struct autogpf_priv *priv;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = AUTO_PRIV(opio);
+	priv = AUTO_PRIV(handle);
 
 	return GGI_OK;
 }	/* GPF_AUTO_io_check */
@@ -60,7 +60,7 @@ int GPF_AUTO_startstream(gpf_handle_t handle)
 	struct autogpf_priv *priv;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = AUTO_PRIV(opio);
+	priv = AUTO_PRIV(handle);
 
 	return GGI_OK;
 }	/* GPF_AUTO_startstream */
@@ -71,7 +71,7 @@ int GPF_AUTO_stopstream(gpf_handle_t handle)
 	struct autogpf_priv *priv;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = AUTO_PRIV(opio);
+	priv = AUTO_PRIV(handle);
 
 	return GGI_OK;
 }	/* GPF_AUTO_stopstream */
@@ -83,7 +83,7 @@ int GPF_AUTO_donextstreamddatablock(gpf_handle_t handle,
 	struct autogpf_priv *priv;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = AUTO_PRIV(opio);
+	priv = AUTO_PRIV(handle);
 
 	return GGI_OK;
 }	/* GPF_AUTO_donextstreamdatablock */

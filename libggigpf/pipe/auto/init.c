@@ -40,22 +40,22 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for auto sublib\n",
 		hnd, dlh, args ? args : "(NULL)", ap, dlret);
 
-	LIBGPF_PIPE_PRIVATE(opio) = malloc(sizeof(struct autogpf_priv));
-	if (LIBGPF_PIPE_PRIVATE(opio) == NULL) return GGI_ENOMEM;
+	LIBGPF_PIPE_PRIVATE(hnd) = malloc(sizeof(struct autogpf_priv));
+	if (LIBGPF_PIPE_PRIVATE(hnd) == NULL) return GGI_ENOMEM;
 
 
-	priv = AUTO_PRIV(opio);
+	priv = AUTO_PRIV(hnd);
 
 	memset(priv, 0, sizeof(struct autogpf_priv));
 
 	if (rc == GGI_OK) {
-		hnd->pipe_query = GPF_AUTO_pipe_query;
-		hnd->pipe_check = GPF_AUTO_pipe_check;
+		hnd->pipe->pipe_query = GPF_AUTO_io_query;
+		hnd->pipe->pipe_check = GPF_AUTO_io_check;
 
-		hnd->startstream = GPF_AUTO_startstream;
-		hnd->stopstream = GPF_AUTO_stopstream;
+		hnd->pipe->startstream = GPF_AUTO_startstream;
+		hnd->pipe->stopstream = GPF_AUTO_stopstream;
 
-		hnd->donextstreamdatablock = GPF_AUTO_donextstreamdatablock;
+		hnd->pipe->donextstreamdatablock = GPF_AUTO_donextstreamdatablock;
 	}	/* if */
 
 	*dlret = (GPF_DL_OPIO);
@@ -70,9 +70,9 @@ static int GPFclose(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 			hnd, opio, dlh);
 
 
-	free(LIBGPF_PIPE_PRIVATE(opio));
+	free(LIBGPF_PIPE_PRIVATE(hnd));
 
-	LIBGPF_PIPE_PRIVATE(opio) = NULL;
+	LIBGPF_PIPE_PRIVATE(hnd) = NULL;
 
 	return GGI_OK;
 }	/* GPFclose */

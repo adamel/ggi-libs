@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.16 2001/10/23 14:05:13 cegger Exp $
+dnl $Id: configure.in,v 1.17 2001/10/23 15:07:13 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -36,7 +36,7 @@ build_http_proto="no"
 build_ftp_proto="no"
 
 dnl pipes
-build_auto_pipe="no"
+build_auto_pipe="yes"
 build_vis2vis_pipe="no"
 
 

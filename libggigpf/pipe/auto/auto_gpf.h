@@ -46,13 +46,11 @@ GPFpipe_io_check		GPF_AUTO_io_check;
 
 
 
-
-
 /* Structure holding private data.
  */
 struct autogpf_priv {
 	int dummy;
 };
 
-#define AUTO_PRIV(io)		\
-		((struct autogpf_priv *)(LIBGPF_AUTO_PRIVATE(io)))
+#define AUTO_PRIV(hnd)		\
+		((struct autogpf_priv *)(LIBGPF_PIPE_PRIVATE(hnd)))
