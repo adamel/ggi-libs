@@ -139,7 +139,7 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	if (rc != GGI_OK) goto exit;
 
 
-	hnd->pipe->donextstreamdatablock = GPF_RGBA_donextstreamdatablock;
+	hnd->pipe->transfernextstreamblock = GPF_RGBA_transfernextstreamblock;
 
 exit:
 	*dlret = (GPF_DL_OPPIPE);

@@ -28,7 +28,7 @@
 #include "rgba_gpf.h"
 
 
-int GPF_RGBA_donextstreamdatablock(gpf_handle_t handle,
+int GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
                                 gpfIndicatorCallback cbI)
 {
 	struct rgbagpf_priv *priv;
@@ -38,7 +38,7 @@ int GPF_RGBA_donextstreamdatablock(gpf_handle_t handle,
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = RGBA_PRIV(handle);
 
-	if (gpfIsEOF(handle)) gpfStopStream(handle);
+	if (gpfIsEOS(handle)) gpfStopStream(handle);
 	if (gpfIsStopped(handle)) return GGI_OK;
 
 	GPFDPRINT_PIPE("%s:%s:%i: ok, stream is not stopped, so proceed\n",
@@ -95,4 +95,4 @@ int GPF_RGBA_donextstreamdatablock(gpf_handle_t handle,
 	}	/* if */
 
 	return rc;
-}	/* GPF_RGBA_donextstreamdatablock */
+}	/* GPF_RGBA_transfernextstreamnextblock */

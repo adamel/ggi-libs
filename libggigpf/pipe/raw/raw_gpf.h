@@ -35,7 +35,7 @@
  *      "exported" Function prototypes
  */
 
-GPFpipe_DoNextStreamDataBlock	GPF_RAW_donextstreamdatablock;
+GPFpipe_TransferNextStreamBlock	GPF_RAW_transfernextstreamblock;
 
 
 

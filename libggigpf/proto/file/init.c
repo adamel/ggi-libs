@@ -115,7 +115,7 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		opio->opproto->read = GPF_FILE_read;
 		opio->opproto->write = GPF_FILE_write;
 
-		opio->opproto->feof = GPF_FILE_feof;
+		opio->opproto->eos = GPF_FILE_eos;
 	}	/* if */
 
 	*dlret = (GPF_DL_OPPROTO);

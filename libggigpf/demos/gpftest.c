@@ -61,7 +61,7 @@ static int do_demo(ggi_visual_t vis)
 	gpfStartStream(handle);
 
 	while (!gpfIsStopped(handle)) {
-		gpfDoNextStreamDataBlock(handle, NULL);
+		gpfTransferNextStreamBlock(handle, NULL);
 	}	/* while */
 
 	printf("finished data-transfer\n");

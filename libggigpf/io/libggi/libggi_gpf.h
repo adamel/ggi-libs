@@ -38,8 +38,8 @@
 GPFio_open			GPF_LIBGGI_open;
 GPFio_close			GPF_LIBGGI_close;
 
-GPFio_selectimage		GPF_LIBGGI_selectimage;
-GPFio_getselectedimage		GPF_LIBGGI_getselectedimage;
+GPFio_setcurrimage		GPF_LIBGGI_setcurrimage;
+GPFio_getcurrimage		GPF_LIBGGI_getcurrimage;
 GPFio_getnumimages		GPF_LIBGGI_getnumimages;
 
 GPFio_read			GPF_LIBGGI_read;

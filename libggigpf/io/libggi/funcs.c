@@ -46,7 +46,7 @@ int GPF_LIBGGI_close(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
 
 
 
-int GPF_LIBGGI_selectimage(gpf_handle_t handle,
+int GPF_LIBGGI_setcurrimage(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio, int num_image)
 {
 	struct libggigpf_priv *priv;
@@ -74,10 +74,10 @@ int GPF_LIBGGI_selectimage(gpf_handle_t handle,
 	}	/* if */
 
 	return GGI_ENODEVICE;
-}	/* GPF_LIBGGI_selectimage */
+}	/* GPF_LIBGGI_setcurrimage */
 
 
-int GPF_LIBGGI_getselectedimage(gpf_handle_t handle,
+int GPF_LIBGGI_getcurrimage(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio, int *num_image)
 {
 	struct libggigpf_priv *priv;
@@ -99,7 +99,7 @@ int GPF_LIBGGI_getselectedimage(gpf_handle_t handle,
 	}	/* if */
 
 	return GGI_ENODEVICE;
-}	/* GPF_LIBGGI_getselectedimage */
+}	/* GPF_LIBGGI_getcurrimage */
 
 
 int GPF_LIBGGI_getnumimages(gpf_handle_t handle,

@@ -104,14 +104,14 @@ static void *_gpf_init_opproto(struct gpf_handle_opproto_t *proto)
 	proto->head.dlhandle = NULL;
 	proto->head.dummy = NULL;
 
-	proto->is_eof = 0;
+	proto->is_eos = 0;
 	proto->ptype = GPF_PROTO_NONE;
 
 	proto->open = (void *)_default_error;
 	proto->close = (void *)_default_error;
 	proto->read = (void *)_default_error;
 	proto->write = (void *)_default_error;
-	proto->feof = (void *)_default_error;
+	proto->eos = (void *)_default_error;
 
 	return &(proto->head);
 }	/* _gpf_init_opproto */
@@ -126,8 +126,8 @@ static void *_gpf_init_opio(struct gpf_handle_opio_t *io)
 
 	io->open = (void *)_default_error;
 	io->close = (void *)_default_error;
-	io->selectimage = (void *)_default_error;
-	io->getselectedimage = (void *)_default_error;
+	io->setcurrimage = (void *)_default_error;
+	io->getcurrimage = (void *)_default_error;
 	io->read = (void *)_default_error;
 	io->write = (void *)_default_error;
 
@@ -148,7 +148,7 @@ static void *_gpf_init_pipe(struct gpf_handle_pipe_t *pipe)
 	pipe->head.dlhandle = NULL;
 	pipe->head.dummy = NULL;
 
-	pipe->donextstreamdatablock = (void *)_default_error;
+	pipe->transfernextstreamblock = (void *)_default_error;
 
 	return &(pipe->head);
 }	/* _gpf_init_pipe */

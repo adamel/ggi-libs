@@ -45,7 +45,7 @@ GPFproto_close		GPF_FILE_close;
 GPFproto_read		GPF_FILE_read;
 GPFproto_write		GPF_FILE_write;
 
-GPFproto_feof		GPF_FILE_feof;
+GPFproto_eos		GPF_FILE_eos;
 
 
 /* Structure holding private data.

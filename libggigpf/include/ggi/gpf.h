@@ -254,8 +254,8 @@ int gpfIsOpened(gpf_handle_t handle, int type);
 
 /* for multiimage Formats (animated gif, interlaced jpeg, video, ...)
  */
-int gpfSelectImage(gpf_handle_t handle, int num_image);
-int gpfGetSelectedImage(gpf_handle_t handle, int *num_image);
+int gpfSetCurrImage(gpf_handle_t handle, int num_image);
+int gpfGetCurrImage(gpf_handle_t handle, int *num_image);
 int gpfGetNumImages(gpf_handle_t handle, int *num_images);
 
 
@@ -285,10 +285,10 @@ typedef void (*gpfIndicatorCallback)(int current, int total);
 int gpfStartStream(gpf_handle_t handle);
 int gpfStopStream(gpf_handle_t handle);
 
-int gpfDoNextStreamDataBlock(gpf_handle_t handle, gpfIndicatorCallback cbI);
+int gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI);
 
 int gpfIsStopped(gpf_handle_t handle);
-int gpfIsEOF(gpf_handle_t handle);
+int gpfIsEOS(gpf_handle_t handle);
 
 
 #endif	/* _GPF_H */

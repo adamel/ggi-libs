@@ -143,8 +143,8 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		opio->open = GPF_PPM_open;
 		opio->close = GPF_PPM_close;
 
-		opio->selectimage = GPF_PPM_selectimage;
-		opio->getselectedimage = GPF_PPM_getselectedimage;
+		opio->setcurrimage = GPF_PPM_setcurrimage;
+		opio->getcurrimage = GPF_PPM_getcurrimage;
 		opio->getnumimages = GPF_PPM_getnumimages;
 
 		opio->read = GPF_PPM_read;

@@ -101,7 +101,7 @@ int gpfIsStopped(gpf_handle_t handle)
 
 int gpfStartStream(gpf_handle_t handle)
 {
-	if (gpfIsEOF(handle)) {
+	if (gpfIsEOS(handle)) {
 		GPFDPRINT_CORE("%s:%s:%i: stream is at the end - don't start it\n",
 			DEBUG_INFO);
 		gpfStopStream(handle);
@@ -124,25 +124,25 @@ int gpfStopStream(gpf_handle_t handle)
 }	/* gpfStopStream */
 
 
-int gpfIsEOF(gpf_handle_t handle)
+int gpfIsEOS(gpf_handle_t handle)
 {
-	int is_eof;
+	int is_eos;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 
-	is_eof = handle->opio_input->opproto->feof(handle,
+	is_eos = handle->opio_input->opproto->eos(handle,
 					handle->opio_input);
 	GPFDPRINT_CORE("%s:%s:%i: input stream is %s\n",
-			DEBUG_INFO, (is_eof) ? "eof" : "not eof");
-	if (is_eof) return is_eof;
+			DEBUG_INFO, (is_eos) ? "eos" : "not eos");
+	if (is_eos) return is_eos;
 
-	is_eof = handle->opio_output->opproto->feof(handle,
+	is_eos = handle->opio_output->opproto->eos(handle,
 					handle->opio_output);
 	GPFDPRINT_CORE("%s:%s:%i: output stream is %s\n",
-			DEBUG_INFO, (is_eof) ? "eof" : "not eof");
-	if (is_eof) return is_eof;
+			DEBUG_INFO, (is_eos) ? "eos" : "not eos");
+	if (is_eos) return is_eos;
 
-	GPFDPRINT_CORE("%s:%s:%i: no stream is eof\n",
+	GPFDPRINT_CORE("%s:%s:%i: no stream is eos\n",
 			DEBUG_INFO);
 	return GGI_OK;
-}	/* gpfIsEOF */
+}	/* gpfIsEOS */

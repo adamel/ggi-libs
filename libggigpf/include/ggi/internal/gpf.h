@@ -75,7 +75,7 @@ typedef ssize_t (GPFproto_write)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
 			void *buf, size_t size);
 
-typedef int (GPFproto_feof)(gpf_handle_t handle,
+typedef int (GPFproto_eos)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio);
 
 
@@ -83,7 +83,7 @@ typedef int (GPFproto_feof)(gpf_handle_t handle,
 struct gpf_handle_opproto_t {
 	struct gpf_op_head head;
 
-	int is_eof;
+	int is_eos;
 	enum gpf_protocol_type ptype;
 	gpf_dlhandle_l	*dlhandle;
 
@@ -91,7 +91,7 @@ struct gpf_handle_opproto_t {
 	GPFproto_close	*close;
 	GPFproto_read	*read;
 	GPFproto_write	*write;
-	GPFproto_feof	*feof;
+	GPFproto_eos	*eos;
 
 	void *protopriv;
 };
@@ -103,10 +103,10 @@ typedef int (GPFio_open)(gpf_handle_t handle,
 typedef int (GPFio_close)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio);
 
-typedef int (GPFio_selectimage)(gpf_handle_t handle,
+typedef int (GPFio_setcurrimage)(gpf_handle_t handle,
 				struct gpf_handle_opio_t *opio,
 				int num_image);
-typedef int (GPFio_getselectedimage)(gpf_handle_t handle,
+typedef int (GPFio_getcurrimage)(gpf_handle_t handle,
 				struct gpf_handle_opio_t *opio,
 				int *num_image);
 typedef int (GPFio_getnumimages)(gpf_handle_t handle,
@@ -160,8 +160,8 @@ struct gpf_handle_opio_t {
 	GPFio_open			*open;
 	GPFio_close			*close;
 
-	GPFio_selectimage		*selectimage;
-	GPFio_getselectedimage		*getselectedimage;
+	GPFio_setcurrimage		*setcurrimage;
+	GPFio_getcurrimage		*getcurrimage;
 	GPFio_getnumimages		*getnumimages;
 
 	GPFio_read			*read;
@@ -185,7 +185,7 @@ struct gpf_handle_opio_t {
 
 
 /* communication with the conversion module */
-typedef int (GPFpipe_DoNextStreamDataBlock)(gpf_handle_t handle,
+typedef int (GPFpipe_TransferNextStreamBlock)(gpf_handle_t handle,
 				gpfIndicatorCallback cbI);
 
 
@@ -204,7 +204,7 @@ struct gpf_handle_pipe_t {
 	int output_flags;
 
 
-	GPFpipe_DoNextStreamDataBlock   *donextstreamdatablock;
+	GPFpipe_TransferNextStreamBlock   *transfernextstreamblock;
 
 	/* sublib specific data */
 	void *pipepriv;

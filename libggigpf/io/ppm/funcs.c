@@ -168,7 +168,7 @@ int GPF_PPM_close(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
 
 
 
-int GPF_PPM_selectimage(gpf_handle_t handle,
+int GPF_PPM_setcurrimage(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio, int num_image)
 {
 	struct ppmgpf_priv *priv;
@@ -190,10 +190,10 @@ int GPF_PPM_selectimage(gpf_handle_t handle,
 	}	/* if */
 
 	return GGI_ENODEVICE;
-}	/* GPF_PPM_selectimage */
+}	/* GPF_PPM_setcurrimage */
 
 
-int GPF_PPM_getselectedimage(gpf_handle_t handle,
+int GPF_PPM_getcurrimage(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio, int *num_image)
 {
 	struct ppmgpf_priv *priv;
@@ -215,7 +215,7 @@ int GPF_PPM_getselectedimage(gpf_handle_t handle,
 	}	/* if */
 
 	return GGI_ENODEVICE;
-}	/* GPF_PPM_getselectedimage */
+}	/* GPF_PPM_getcurrimage */
 
 
 int GPF_PPM_getnumimages(gpf_handle_t handle,

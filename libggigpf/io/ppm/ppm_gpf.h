@@ -38,8 +38,8 @@
 GPFio_open			GPF_PPM_open;
 GPFio_close			GPF_PPM_close;
 
-GPFio_selectimage		GPF_PPM_selectimage;
-GPFio_getselectedimage		GPF_PPM_getselectedimage;
+GPFio_setcurrimage		GPF_PPM_setcurrimage;
+GPFio_getcurrimage		GPF_PPM_getcurrimage;
 GPFio_getnumimages		GPF_PPM_getnumimages;
 
 GPFio_read			GPF_PPM_read;

@@ -30,20 +30,20 @@
 
 /* for multiimage Formats (animated gif, interlaced jpeg, video, ...)
  */
-int gpfSelectImage(gpf_handle_t handle, int num_image)
+int gpfSetCurrImage(gpf_handle_t handle, int num_image)
 {
-	return handle->opio_input->selectimage(handle,
+	return handle->opio_input->setcurrimage(handle,
 					handle->opio_input,
 					num_image);
-}	/* gpfSelectImage */
+}	/* gpfSetCurrImage */
 
 
-int gpfGetSelectedImage(gpf_handle_t handle, int *num_image)
+int gpfGetCurrImage(gpf_handle_t handle, int *num_image)
 {
-	return handle->opio_input->getselectedimage(handle,
+	return handle->opio_input->getcurrimage(handle,
 					handle->opio_input,
 					num_image);
-}	/* gpfGetSelectedImage */
+}	/* gpfGetCurrImage */
 
 
 int gpfGetNumImages(gpf_handle_t handle, int *num_images)
@@ -54,7 +54,7 @@ int gpfGetNumImages(gpf_handle_t handle, int *num_images)
 }	/* gpfGetNumImages */
 
 
-int gpfDoNextStreamDataBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
+int gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
 {
-	return handle->pipe->donextstreamdatablock(handle, cbI);
+	return handle->pipe->transfernextstreamblock(handle, cbI);
 }	/* gpfDoNextStreamDataBlock */
