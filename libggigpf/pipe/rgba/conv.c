@@ -80,7 +80,7 @@ int GPF_color_TRUE_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
 
 
 	LIB_ASSERT(input_size == sizeof(ggi_color));
-	LIB_ASSERT(sizeof(pix) <= output_size);
+	LIB_ASSERT(output_size <= sizeof(pix));
 
 	GPFDPRINT_PIPE("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
@@ -111,7 +111,7 @@ int GPF_color_GREY_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
 
 
 	LIB_ASSERT(input_size == sizeof(ggi_color));
-	LIB_ASSERT(sizeof(pix) <= output_size);
+	LIB_ASSERT(output_size <= sizeof(pix));
 
 	GPFDPRINT_PIPE("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
