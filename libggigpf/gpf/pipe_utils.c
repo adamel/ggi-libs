@@ -627,8 +627,21 @@ int  _gpfPipelineItemFits(struct gpf_pipeline_item_t *source,
 	index_sink = _gpfInfoListGetMarkPos(sink,
 				PIPELINEITEM_FITS, INFOLIST_OUTPUT);
 
-	if (index_src == NULL) index_src = source->output_head;
-	if (index_sink == NULL) index_sink = sink->input_head;
+	if (index_sink == NULL) {
+		index_sink = sink->input_head;
+	} else {
+		/* continue with next item */
+		index_sink = index_sink->next;
+	}	/* if */
+
+	if (index_src == NULL) {
+		index_src = source->output_head;
+	} else {
+		/* continue with next item */
+		index_src = index_src->next;
+		if (index_sink == NULL) index_sink = sink->input_head;
+	}	/* if */
+
 
 	while (index_src != NULL) {
 		while (index_sink != NULL) {
