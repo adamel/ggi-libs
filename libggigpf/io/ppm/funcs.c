@@ -40,7 +40,6 @@ int GPF_PPM_open(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
 	struct ppmgpf_priv *priv;
 	char str[MAX_LINELEN];
 	char *buf;
-	int left_bytes = 0;
 
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
@@ -75,11 +74,7 @@ read:
 		goto err1;
 	}	/* if */
 
-	/* We don't know how much bytes the header has, but we know
-	 * it has at least 8 bytes.
-	 */
-	left_bytes = 8;
-	rc = opio->opproto->read(handle, opio, priv->buf, left_bytes);
+	rc = opio->opproto->read_str(handle, opio, priv->buf, MAX_LINELEN);
 	if (rc < 0) {
 		/* read error occured */
 		GPFDPRINT_TARGET("%s:%s:%i: read error: %s\n",
@@ -91,14 +86,13 @@ read:
 
 	sprintf(str, "%c%c", buf[0], buf[1]);
 
-	fprintf(stderr, "%s:%s:%i: str: %s\n",
-		DEBUG_INFO, str);
+	fprintf(stderr, "%s:%s:%i: buf: %s\n", DEBUG_INFO, buf);
 
 	if (strncmp(str, "P6", 2) == 0) {
-		fprintf(stderr, "%s:%s:%i: P6\n", DEBUG_INFO);
+		fprintf(stderr, "%s:%s:%i: format: P6\n", DEBUG_INFO);
 		priv->format = PPM_FORMAT_P6;
 	} else if (strncmp(str, "P3", 2) == 0) {
-		fprintf(stderr, "%s:%s:%i: P6\n", DEBUG_INFO);
+		fprintf(stderr, "%s:%s:%i: format: P3\n", DEBUG_INFO);
 		priv->format = PPM_FORMAT_P3;
 	} else {
 		fprintf(stderr, "io-ppm: Unknown file format\n");
@@ -106,34 +100,49 @@ read:
 		goto err2;
 	}	/* if */
 
-	buf += 2;
-	left_bytes -= 2;
+	rc = opio->opproto->read_str(handle, opio, priv->buf, MAX_LINELEN);
+	if (rc < 0) {
+		/* read error occured */
+		GPFDPRINT_TARGET("%s:%s:%i: read error: %s\n",
+				DEBUG_INFO, strerror(rc));
+		goto err2;
+	}	/* if */
 
-	sscanf(buf, "%d %d", &priv->width, &priv->height);
+	fprintf(stderr, "%s:%s:%i: buf: %s\n", DEBUG_INFO, buf);
+	sscanf(buf, "%d", &priv->width);
 
-	fprintf(stderr, "%s:%s:%i: width: %i, height: %i\n",
-		DEBUG_INFO, priv->width, priv->height);
+	rc = opio->opproto->read_str(handle, opio, priv->buf, MAX_LINELEN);
+	if (rc < 0) {
+		/* read error occured */
+		GPFDPRINT_TARGET("%s:%s:%i: read error: %s\n",
+				DEBUG_INFO, strerror(rc));
+		goto err2;
+	}	/* if */
 
-	snprintf(str, MAX_LINELEN, "%d", priv->width);
-	buf += strlen(str);
-	left_bytes -= strlen(str);
-	snprintf(str, MAX_LINELEN, "%d", priv->height);
-	buf += strlen(str);
-	left_bytes -= strlen(str);
+	fprintf(stderr, "%s:%s:%i: buf: %s\n", DEBUG_INFO, buf);
+	sscanf(buf, "%d", &priv->height);
 
-	fprintf(stderr, "%s:%s:%i: buf: %p, %i\n",
-		DEBUG_INFO, buf, left_bytes);
+	rc = opio->opproto->read_str(handle, opio, priv->buf, MAX_LINELEN);
+	if (rc < 0) {
+		/* read error occured */
+		GPFDPRINT_TARGET("%s:%s:%i: read error: %s\n",
+				DEBUG_INFO, strerror(rc));
+		goto err2;
+	}	/* if */
 
+	fprintf(stderr, "%s:%s:%i: buf: %s\n", DEBUG_INFO, buf);
+	sscanf(buf, "%d", &priv->depth);
+
+	fprintf(stderr, "%s:%s:%i: width: %i, height: %i, depth: %i\n",
+		DEBUG_INFO, priv->width, priv->height, priv->depth);
+
+#if 0
 	SKIPWHITE(buf);
-
-	fprintf(stderr, "%s:%s:%i: buf: %p, %i\n",
-		DEBUG_INFO, buf, left_bytes);
 
 	fprintf(stderr, "%s:%s:%i: buf[0]: %c, buf[1]: %c\n",
 		DEBUG_INFO, buf[0], buf[1]);
 
-	left_bytes = 8;
-	rc = opio->opproto->read(handle, opio, priv->buf, left_bytes);
+	rc = opio->opproto->read_str(handle, opio, priv->buf, MAX_LINELEN);
 	if (rc < 0) {
 		/* read error occured */
 		GPFDPRINT_TARGET("%s:%s:%i: read error: %s\n",
@@ -160,6 +169,7 @@ read:
 			buf++;
 		}	/* if */
 	}	/* while */
+#endif
 
 	priv->bypp = (priv->depth > 255) ? 2 : 1;
 	if (priv->depth > 65535) {

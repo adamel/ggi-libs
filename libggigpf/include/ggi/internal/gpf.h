@@ -71,10 +71,23 @@ typedef int (GPFproto_close)(gpf_handle_t handle,
 typedef ssize_t (GPFproto_read)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
 			void *buf, size_t size);
-typedef ssize_t (GPFproto_write)(gpf_handle_t handle,
+typedef ssize_t (GPFproto_read_str)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
 			void *buf, size_t size);
 
+typedef ssize_t (GPFproto_write)(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio,
+			void *buf, size_t size);
+typedef ssize_t (GPFproto_write_str)(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio,
+			void *buf, size_t size);
+
+
+typedef off_t (GPFproto_lseek)(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio,
+			off_t offset, int whence);
+typedef int (GPFproto_flush)(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio);
 typedef int (GPFproto_eos)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio);
 
@@ -87,11 +100,16 @@ struct gpf_handle_opproto_t {
 	enum gpf_protocol_type ptype;
 	gpf_dlhandle_l	*dlhandle;
 
-	GPFproto_open	*open;
-	GPFproto_close	*close;
-	GPFproto_read	*read;
-	GPFproto_write	*write;
-	GPFproto_eos	*eos;
+	GPFproto_open		*open;
+	GPFproto_close		*close;
+	GPFproto_read		*read;
+	GPFproto_read_str	*read_str;
+	GPFproto_write		*write;
+	GPFproto_write_str	*write_str;
+
+	GPFproto_lseek		*lseek;
+	GPFproto_flush		*flush;
+	GPFproto_eos		*eos;
 
 	void *protopriv;
 };

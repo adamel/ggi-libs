@@ -110,7 +110,11 @@ static void *_gpf_init_opproto(struct gpf_handle_opproto_t *proto)
 	proto->open = (void *)_default_error;
 	proto->close = (void *)_default_error;
 	proto->read = (void *)_default_error;
+	proto->read_str = (void *)_default_error;
 	proto->write = (void *)_default_error;
+	proto->write_str = (void *)_default_error;
+	proto->lseek = (void *)_default_error;
+	proto->flush = (void *)_default_error;
 	proto->eos = (void *)_default_error;
 
 	return &(proto->head);
