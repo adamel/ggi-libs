@@ -53,4 +53,4 @@ struct libggigpf_priv {
 };
 
 #define LIBGGI_PRIV(io)		\
-		((struct libggigpf_priv *)(LIBGPF_IO_PRIVATE(io)->iopriv))
+		((struct libggigpf_priv *)(LIBGPF_IO_PRIVATE(io)))
