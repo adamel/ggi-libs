@@ -1,11 +1,11 @@
 		==================	Updated:
-	        LibGPF README FILE	20011119
+	        LibGGIGPF README FILE	20021217
 		==================
 
 Introduction
 ============
 
-LibGPF is a GGI library (not an extension). It allows you to
+LibGGIGPF is a GGI library (not an extension). It allows you to
 transfer data streams from anywhere, convert the data from
 any format to another (if needed/required/necessary) and
 transfer the data stream to anywhere else. The data stream
