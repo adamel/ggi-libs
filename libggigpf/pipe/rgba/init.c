@@ -85,7 +85,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	struct rgbagpf_priv *priv;
 
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for rgba sublib\n",
-		opio, pipe, dlh, args ? args : "(NULL)", ap, dlret);
+		opio, pipeitem, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIBGPF_PIPE_PRIVATE(pipeitem) = malloc(sizeof(struct rgbagpf_priv));
 	if (LIBGPF_PIPE_PRIVATE(pipeitem) == NULL) return GGI_ENOMEM;
