@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.14 2001/10/23 13:57:53 cegger Exp $
+dnl $Id: configure.in,v 1.15 2001/10/23 13:58:56 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -307,6 +307,7 @@ dnl Write output
 
 AC_SUBST(IOSUBDIRS)
 AC_SUBST(PROTOSUBDIRS)
+AC_SUBST(PIPESUBDIRS)
 
 dnl Bah! autoconf hasn't set prefix to it's default value yet!
 test "x$prefix" = xNONE && prefix=$ac_default_prefix
