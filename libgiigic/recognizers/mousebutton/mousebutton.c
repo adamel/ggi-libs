@@ -1,4 +1,4 @@
-/* $Id: mousebutton.c,v 1.1.1.1 2001/04/22 19:03:41 cegger Exp $
+/* $Id: mousebutton.c,v 1.2 2002/12/17 22:20:36 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrButtonPress Events.
@@ -39,7 +39,7 @@ typedef struct mousebutton_data
   
 } MouseButtonData;
 
-static gic_recognizerdriver mycontrols;
+extern gic_recognizerdriver mycontrols;
 
 
 static int getbutton(gic_handle_t hand, gic_recognizer *ctrl, gii_event *event,gic_feature *feature,int recnum)
@@ -197,7 +197,7 @@ static void mbutton_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
 	return;
 }
 
-static int mbutton_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string,int maxlen)
+static int mbutton_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string,size_t maxlen)
 {
 	MouseButtonData *but = ctrl->privdata;
 
@@ -208,11 +208,11 @@ static int mbutton_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string
 	if (maxlen<=1) {
 		/* The user must be Joking ... */
 	} else if (maxlen<=5) {
-		sprintf(namebuf, "M%.*s%d",maxlen-2,"But",but->button);
+		sprintf(namebuf, "M%.*s%d", (int)(maxlen-2), "But",but->button);
 	} else if (maxlen<=9) {
-		sprintf(namebuf, "%.*sBut%d",maxlen-4,"Mouse", but->button);
+		sprintf(namebuf, "%.*sBut%d", (int)(maxlen-4), "Mouse", but->button);
 	} else
-		sprintf(namebuf, "Mouse%.*s%d",maxlen-6,"Button", but->button);
+		sprintf(namebuf, "Mouse%.*s%d", (int)(maxlen-6), "Button", but->button);
 	
 	strncpy(string, namebuf, maxlen);
 
@@ -239,7 +239,7 @@ static int mbutton_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gic_re
 	return GIC_C_NOCONFLICT;
 }
 
-int	mbutton_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
+static int mbutton_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
 {
 	return -1;	/* FIXME */
 }
@@ -257,6 +257,9 @@ static gic_recognizerdriver mycontrols =
 	mbutton_check_conflict,
 	mbutton_get_opposite
 };
+
+
+gic_recognizerdriver *GICdlinit(void);
 
 gic_recognizerdriver *GICdlinit(void)
 {

@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.1.1.1 2001/04/22 19:03:41 cegger Exp $
+/* $Id: keys.c,v 1.2 2002/12/17 22:19:12 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -39,12 +39,12 @@ struct keypress {
 		SYMBOL,
 		NUM_MODES
 	} mode;
-	int value;
+	uint32 value;
 };
 
 static char modemap[NUM_MODES] = "LBS";
 
-static gic_recognizerdriver mycontrols;
+extern gic_recognizerdriver mycontrols;
 
 static int chkkey(struct keypress *kp,gii_event *event)
 {
@@ -386,7 +386,7 @@ static char *name_of_key(uint32 value, int is_label, int want_short)
 	return namebuf;
 }
 
-static int key_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string,int maxlen)
+static int key_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string,size_t maxlen)
 {
 	struct keypress *keyp=ctrl->privdata;
 	char hlpstr[30];
@@ -433,7 +433,7 @@ static int    key_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gic_rec
 	return GIC_C_NOCONFLICT;
 }
 
-int	key_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
+static int key_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
 {
 	return -1;	/* FIXME */
 }
@@ -449,6 +449,9 @@ static gic_recognizerdriver mycontrols= {
 	key_check_conflict,
 	key_get_opposite,
 };
+
+
+gic_recognizerdriver *GICdlinit(void);
 
 gic_recognizerdriver *GICdlinit(void)
 {

@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.5 2002/12/18 00:16:06 cegger Exp $
+/* $Id: init.c,v 1.6 2003/05/11 12:15:54 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -53,7 +53,7 @@ static char	*gicconfdir = gicconfstub + GICTAGLEN;
  * Returns the directory wher global config files are kept
  */
 
-const char *gicGetConfDir(void)
+static const char *gicGetConfDir(void)
 {
 #ifdef __WIN32__
 	/* On Win32 we allow overriding of the compiled in path. */
@@ -63,9 +63,6 @@ const char *gicGetConfDir(void)
 	return gicconfdir;
 }
 
-
-int _gicRecognizerDriverRegister(gic_handle_t hand,
-		gic_recognizerdriver *driver,void *handle);
 
 /*
  * Initialize the structures for the library

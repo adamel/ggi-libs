@@ -1,4 +1,4 @@
-/* $Id: feature.c,v 1.13 1999/04/25 13:24:06 becka Exp $
+/* $Id: feature.c,v 1.1.1.1 2001/04/22 19:02:56 cegger Exp $
 ******************************************************************************
 
    LibGIC - Features
@@ -72,6 +72,7 @@ int gicFeatureAttachRecognizer		(gic_handle_t hand,gic_feature *feature, gic_rec
 	return 0;
 }
 
+
 int gicFeatureAttachRecognizerDriver	(gic_handle_t hand,gic_feature *feature, gic_recognizerdriver *driver,void *privdata)
 {
 	gic_recognizer *listitem;
@@ -83,7 +84,9 @@ int gicFeatureAttachRecognizerDriver	(gic_handle_t hand,gic_feature *feature, gi
 	return gicFeatureAttachRecognizer(hand,feature,listitem);
 }
 
-int gicFeatureDetachRecognizerdriver	(gic_handle_t hand,gic_feature *feature, gic_recognizerdriver *driver,void *privdata)
+#if 0	/* Defined, but unused */
+static int gicFeatureDetachRecognizerdriver(gic_handle_t hand, gic_feature *feature,
+					gic_recognizerdriver *driver,void *privdata)
 {
 	gic_recognizer *listitem,**last;
 
@@ -99,8 +102,9 @@ int gicFeatureDetachRecognizerdriver	(gic_handle_t hand,gic_feature *feature, gi
 	}
 	return -1;
 }
+#endif
 
-int gicFeatureDetachRecognizer		(gic_handle_t hand,gic_feature *feature, gic_recognizer *rec)
+int gicFeatureDetachRecognizer(gic_handle_t hand,gic_feature *feature, gic_recognizer *rec)
 {
 	gic_recognizer *listitem, **last = &feature->recognizers;
 
@@ -130,7 +134,7 @@ gic_recognizer *gicFeatureGetRecognizer	(gic_handle_t hand,gic_feature *feature,
 	return NULL;
 }
 
-int gicFeatureNumRecognizers		(gic_handle_t hand,gic_feature *feature)
+int gicFeatureNumRecognizers(gic_handle_t hand,gic_feature *feature)
 {
 	int count=0;
 	gic_recognizer *listitem;
@@ -143,7 +147,7 @@ int gicFeatureNumRecognizers		(gic_handle_t hand,gic_feature *feature)
 	return count;
 }
 
-int gicFeatureFindConflict		(gic_handle_t hand,gic_feature *feature, gic_recognizer *rec,gic_recognizer **start_and_return)
+int gicFeatureFindConflict(gic_handle_t hand,gic_feature *feature, gic_recognizer *rec,gic_recognizer **start_and_return)
 {
 	gic_recognizer *listitem;
 	int rc;
@@ -163,7 +167,10 @@ int gicFeatureFindConflict		(gic_handle_t hand,gic_feature *feature, gic_recogni
 	return 0;
 }
 
-int gicFeatureAttachAction		(gic_handle_t hand, gic_feature *feature, void (*action)(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum), void *privdata, char *name)
+int gicFeatureAttachAction(gic_handle_t hand, gic_feature *feature,
+		void (*action)(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,
+				gic_state newstate,gic_flag flag,int recnum),
+		void *privdata, char *name)
 {
 	gic_actionlist *listitem;
 
@@ -178,7 +185,10 @@ int gicFeatureAttachAction		(gic_handle_t hand, gic_feature *feature, void (*act
 	return 0;
 }
 
-int	gicFeatureDetachAction	  	(gic_handle_t hand, gic_feature *feature, void (*action)(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum), void *privdata, char *name)
+int gicFeatureDetachAction(gic_handle_t hand, gic_feature *feature,
+		void (*action)(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,
+				gic_state newstate,gic_flag flag,int recnum),
+		void *privdata, char *name)
 {
 	gic_actionlist *listitem,**last;
 
@@ -196,7 +206,8 @@ int	gicFeatureDetachAction	  	(gic_handle_t hand, gic_feature *feature, void (*a
 	return -1;
 }
 
-int             gicFeatureActivate        (gic_handle_t hand,gic_feature *feature, int newstate,gic_flag flag,int recnum)
+int gicFeatureActivate(gic_handle_t hand,gic_feature *feature,
+		gic_state newstate,gic_flag flag,int recnum)
 {
 	gic_actionlist *listitem;
 
@@ -331,7 +342,7 @@ int	gicFeatureMapActions	(gic_handle_t hand,gic_feature *feature,gic_actionlist 
 	return 0;
 }
 
-int gicFeatureGetName (gic_handle_t hand,gic_feature *feature, char *string, int maxlen)
+int gicFeatureGetName(gic_handle_t hand,gic_feature *feature, char *string, size_t maxlen)
 {
 	strncpy(string, feature->name, maxlen);
 	string[maxlen-1] = 0;

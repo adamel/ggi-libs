@@ -113,7 +113,7 @@ Scene3D	the_scene={
 
 Vector3D eyepos={0,0,-1000};
 
-inline void Matrix_times_Vector(double *mat, double *vec, double *result)
+static inline void Matrix_times_Vector(double *mat, double *vec, double *result)
 {
 	int x,y;
 	for(x=0;x<3;x++) {
@@ -124,7 +124,7 @@ inline void Matrix_times_Vector(double *mat, double *vec, double *result)
 	}
 }
 
-inline void Matrix_times_Matrix(double *mat, double *mat2)
+static inline void Matrix_times_Matrix(double *mat, double *mat2)
 {
 	int x,y,z;
 	double result[9];
@@ -138,7 +138,7 @@ inline void Matrix_times_Matrix(double *mat, double *mat2)
 	memcpy(mat,result,sizeof(result));
 }
 
-inline double Matrix_Deter(double *mat)
+static inline double Matrix_Deter(double *mat)
 {
 	return  mat[0+3*0]*mat[1+3*1]*mat[2+3*2]
 	+	mat[1+3*0]*mat[2+3*1]*mat[0+3*2]
@@ -149,52 +149,52 @@ inline double Matrix_Deter(double *mat)
 	;
 }
 
-inline double Vector_Length(double *vec)
+static inline double Vector_Length(double *vec)
 {
 	return  sqrt(vec[0]*vec[0]+vec[1]*vec[1]+vec[2]*vec[2]);
 }
 
-inline void Vector_VecProd(double *in1,double *in2,double *out)
+static inline void Vector_VecProd(double *in1,double *in2,double *out)
 {
 	out[0]= in1[1]*in2[2]-in1[2]*in2[1];
 	out[1]= in1[2]*in2[0]-in1[0]*in2[2];
 	out[2]= in1[0]*in2[1]-in1[1]*in2[0];
 }
 
-inline double Vector_ScalarProd(double *in1,double *in2)
+static inline double Vector_ScalarProd(double *in1,double *in2)
 {
 	return in1[0]*in2[0]+in1[1]*in2[1]+in1[2]*in2[2];
 }
 
-inline void Vector_Subtract(double *in1,double *in2,double *out)
+static inline void Vector_Subtract(double *in1,double *in2,double *out)
 {
 	out[0]= in1[0]-in2[0];
 	out[1]= in1[1]-in2[1];
 	out[2]= in1[2]-in2[2];
 }
 
-inline void Vector_Add(double *in1,double *in2,double *out)
+static inline void Vector_Add(double *in1,double *in2,double *out)
 {
 	out[0]= in1[0]+in2[0];
 	out[1]= in1[1]+in2[1];
 	out[2]= in1[2]+in2[2];
 }
 
-inline void Vector_Scale(double scale,double *in1,double *out)
+static inline void Vector_Scale(double scale,double *in1,double *out)
 {
 	out[0]= in1[0]*scale;
 	out[1]= in1[1]*scale;
 	out[2]= in1[2]*scale;
 }
 
-inline void transform_point(double *mat,Point3D *in,Point3D *out)
+static inline void transform_point(double *mat,Point3D *in,Point3D *out)
 {
 	Matrix_times_Vector(mat,in->origin,out->origin);
 	out->projected[0]=out->origin[0]*(out->origin[2]+eyepos[2])/eyepos[2]+vissizex/2;	/* Fixme - perspective */
 	out->projected[1]=out->origin[1]*(out->origin[2]+eyepos[2])/eyepos[2]+vissizey/2;
 }
 
-inline void normvec_poly(Polygon3D *poly)
+static inline void normvec_poly(Polygon3D *poly)
 {
 	Vector3D v1,v2;
 	Vector_Subtract(poly->points[1].origin,poly->points[0].origin,v1);
@@ -202,14 +202,14 @@ inline void normvec_poly(Polygon3D *poly)
 	Vector_VecProd (v1,v2,poly->normal);
 }
 
-inline void visible_poly(Polygon3D *poly)
+static inline void visible_poly(Polygon3D *poly)
 {
 	Vector3D view;
 	Vector_Subtract(poly->middle,eyepos,view);
 	poly->visible=Vector_ScalarProd(view,poly->normal);
 }
 
-inline void midvec_poly(Polygon3D *poly)
+static inline void midvec_poly(Polygon3D *poly)
 {
 	int x;
 	poly->middle[0]=poly->middle[1]=poly->middle[2]=0.0;
@@ -234,7 +234,7 @@ Matrix3D	speed={
 
 /* Blit out a polygon.
  */
-void doblit(Polygon3D *poly,int transp)
+static void doblit(Polygon3D *poly,int transp)
 {
 	int miny,maxy,x,lastx,y;
 	ggi_pixel pixel;
@@ -309,7 +309,7 @@ void doblit(Polygon3D *poly,int transp)
 	}
 }
 
-inline void turn_add(int ax1,int ax2,double degree)
+static inline void turn_add(int ax1,int ax2,double degree)
 {
 	Matrix3D turnit;
 	memset(turnit,0,sizeof(turnit));
@@ -321,19 +321,19 @@ inline void turn_add(int ax1,int ax2,double degree)
 	Matrix_times_Matrix((double *)speed,(double *)turnit);
 }
 
-inline void scale(double fac)
+static inline void scale(double fac)
 {
 	int x;
 	for(x=0;x<9;x++) ((double *)speed)[x]*=fac;
 }
 
-inline void stop_speed(void)
+static inline void stop_speed(void)
 {
 	memset(speed,0,sizeof(speed));
 	speed[0][0]=speed[1][1]=speed[2][2]=1.0;
 }
 
-int align(Polygon3D *poly)
+static int align(Polygon3D *poly)
 {
 	double biggest;
 	int rc;
@@ -372,15 +372,15 @@ int align(Polygon3D *poly)
 	return rc;
 }
 
-void highlight_face(Polygon3D *poly)
+static void highlight_face(Polygon3D *poly)
 {
 	int x,lastx;
 	x=poly->numedges;lastx=0;
 	while(x--) {
-		ggiDrawLine(vis,poly->points[    x].projected[0],
-				poly->points[    x].projected[1],
-				poly->points[lastx].projected[0],
-				poly->points[lastx].projected[1]);
+		ggiDrawLine(vis, (int)(poly->points[    x].projected[0]),
+				 (int)(poly->points[    x].projected[1]),
+				 (int)(poly->points[lastx].projected[0]),
+				 (int)(poly->points[lastx].projected[1]));
 		lastx=x;
 	}
 }
@@ -575,7 +575,7 @@ gicActionLazyData menu_next,menu_prev,menu_activate,menu_break;
 /* 
  * The menu system for our simple application.
  */
-int main_menu(gic_handle_t hand, gic_context *menucon)
+static int main_menu(gic_handle_t hand, gic_context *menucon)
 {
 	int xstart,ystart;
 	int x,curpos,rc,err,reset;
@@ -707,7 +707,9 @@ int main_menu(gic_handle_t hand, gic_context *menucon)
 
 /* Emergency exits that shut down everything anyway :
  */
-void boss_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
+static void boss_action(gic_handle_t hand, gic_actionlist *action,
+			gic_feature *feature, gic_state newstate,
+			gic_flag flag, int recnum)
 {
 	gicClose(hand);
 	gicExit();
@@ -724,7 +726,8 @@ void boss_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,
 enum directions {XPLUS,XMINUS,YPLUS,YMINUS,ZPLUS,ZMINUS,ZOOMIN,ZOOMOUT,STOP,LAST};
 int directions[LAST]={XPLUS,XMINUS,YPLUS,YMINUS,ZPLUS,ZMINUS,ZOOMIN,ZOOMOUT,STOP};
 
-void turn_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
+static void turn_action(gic_handle_t hand, gic_actionlist *action,
+			gic_feature *feature, gic_state newstate,gic_flag flag,int recnum)
 {
 	switch(*((int *)action->privdata)) {
 	case XPLUS:
@@ -772,7 +775,8 @@ void turn_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,
  */
 #define CHEATCOOKIE 0x68b9d7f0
 
-void cheat_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
+static void cheat_action(gic_handle_t hand, gic_actionlist *action,
+			gic_feature *feature, gic_state newstate,gic_flag flag,int recnum)
 {
 #if 0
 	printf("Cheat: %08x\n",newstate);  /* Use that to find out the cookie ... */
@@ -797,7 +801,8 @@ struct globalstate {
 	0,0,1,1,0,0
 };
 
-void action_toggle(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
+static void action_toggle(gic_handle_t hand, gic_actionlist *action,
+			gic_feature *feature, gic_state newstate,gic_flag flag,int recnum)
 {
 //	printf("toggle for %p %p %p : %x\n",hand,action,feature,newstate);
 	if (newstate>GIC_STATE_MIDDLE)

@@ -1,4 +1,4 @@
-/* $Id: recognizer.c,v 1.1.1.1 2001/04/22 19:02:53 cegger Exp $
+/* $Id: recognizer.c,v 1.2 2002/12/17 21:24:11 cegger Exp $
 ******************************************************************************
 
    LibGIC - Recognizers
@@ -159,7 +159,7 @@ int gicRecognizerFindConflict(gic_handle_t hand, gic_recognizer *recognizer, gic
 	return recognizer->driver->check_conflict(hand, recognizer,compare_to);
 }
 
-int gicRecognizerGetName(gic_handle_t hand, gic_recognizer *recognizer, char *string, int maxlen)
+int gicRecognizerGetName(gic_handle_t hand, gic_recognizer *recognizer, char *string, size_t maxlen)
 {
 	return recognizer->driver->get_name(hand, recognizer,string,maxlen);
 }

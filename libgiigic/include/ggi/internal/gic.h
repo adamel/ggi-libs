@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.2 1999/05/13 19:20:42 becka Exp $
+/* $Id: gic.h,v 1.1.1.1 2001/04/22 19:02:58 cegger Exp $
 ******************************************************************************
 
    LibGII internals
@@ -45,5 +45,8 @@ typedef struct gic_handle {
 	gii_input_t		input;
 	gic_recognizerlist	*reclist;
 } gic_handle;
+
+int _gicRecognizerDriverRegister(gic_handle_t hand,
+                gic_recognizerdriver *driver,void *handle);
 
 #endif /* _GGI_INTERNAL_GIC_H */

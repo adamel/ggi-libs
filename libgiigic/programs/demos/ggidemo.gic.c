@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <ggi/gic.h>
 
 static char gic_default_config[]= {
 	"gic:Head \"My first test application\"\n"
@@ -202,6 +203,7 @@ static char gic_default_config[]= {
 	"gic:  Context END\n"
 	"gic:Head END\n"
 };
+
 
 size_t gicWriteDefaultConfig(FILE *outfile)
 {

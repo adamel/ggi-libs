@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.1.1.1 2001/04/22 19:03:41 cegger Exp $
+/* $Id: valuator.c,v 1.2 2002/12/17 22:23:45 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -39,7 +39,7 @@ struct valuator
   sint32 min,max;
 };
 
-static gic_recognizerdriver mycontrols;
+extern gic_recognizerdriver mycontrols;
 
 #define sign(x) ( x > 0 ? 1 : -1 )
 #define abs(x)  ( x > 0 ? x : -x )
@@ -68,7 +68,8 @@ static enum rangeret rangecomp(sint32 mi1,sint32 ma1,sint32 mi2,sint32 ma2)
 	return INTERSECT;
 }
 
-static int getvaluator(gic_handle_t hand, struct valuator *kp,gii_event *event,gic_feature *feature,int recnum)
+static int getvaluator(gic_handle_t hand, struct valuator *kp,gii_event *event,
+			gic_feature *feature,int recnum)
 {
 	sint32 myval;
 	gic_state state;
@@ -94,7 +95,7 @@ static int getvaluator(gic_handle_t hand, struct valuator *kp,gii_event *event,g
 		((double)GIC_STATE_MAX-GIC_STATE_MIN)+GIC_STATE_MIN;
 		
 	gicFeatureActivate( hand, feature, state,
-		event->any.type==evValRelative ? GIC_FLAG_PULSE : 0,
+		(gic_flag)((event->any.type == evValRelative) ? GIC_FLAG_PULSE : 0),
 		recnum);
 
 	return 1;
@@ -218,10 +219,10 @@ static int    valuator_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,cha
 	return 0;
 }
 
-static int    valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,const char *string)
+static int valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,const char *string)
 {
 	struct valuator *valuatorp;
-	char devname[20],axisname[20];
+	char _devname[20],axisname[20];
 	uint32 devfallback,axisfallback;
 	uint32 x,y,device;
 
@@ -229,7 +230,7 @@ static int    valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,cons
 	sscanf(string,"%x %x (%[^)]) (%[^)]) %x %x",
 		&valuatorp->min,
 		&valuatorp->max,
-		devname,
+		_devname,
 		axisname,
 		&devfallback,
 		&axisfallback);
@@ -247,8 +248,8 @@ static int    valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,cons
 			
 			GICDPRINT_LIBS("devinfo: %s (%s) %x look for %s\n",
 				devinfo.longname,devinfo.shortname,
-				device,devname);
-			if (strcmp(devinfo.shortname,devname)) continue;
+				device,_devname);
+			if (strcmp(devinfo.shortname,_devname)) continue;
 			GICDPRINT_LIBS("devinfo for %x found.\n",device);
 			for(y=0;y<0xffffffff;y++) {
 				if (giiQueryValInfo(hand->input, device, y, &valinfo))
@@ -278,7 +279,8 @@ static void   valuator_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
 	return;
 }
 
-static int    valuator_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string,int maxlen)
+static int valuator_get_name(gic_handle_t hand, gic_recognizer *ctrl,
+			char *string,size_t maxlen)
 {
 	struct valuator *valuatorp=ctrl->privdata;
 	char hlpstr[50];
@@ -325,7 +327,7 @@ static int    valuator_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gi
 	return GIC_C_NOCONFLICT;
 }
 
-int	valuator_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
+static int valuator_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
 {
 	return -1;	/* FIXME */
 }
@@ -341,6 +343,9 @@ static gic_recognizerdriver mycontrols= {
 	valuator_check_conflict,
 	valuator_get_opposite
 };
+
+
+gic_recognizerdriver *GICdlinit(void);
 
 gic_recognizerdriver *GICdlinit(void)
 {

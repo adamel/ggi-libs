@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.1.1.1 2001/04/22 19:03:40 cegger Exp $
+/* $Id: cheat.c,v 1.2 2002/12/17 21:48:33 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.
@@ -52,9 +52,9 @@ struct cheatpress
 	uint32 keybuf[MAXKEYS];
 };
 
-static gic_recognizerdriver mycontrols;
+extern gic_recognizerdriver mycontrols;
 
-uint32 crc_add(uint32 oldval,uint32 add,uint32 poly)
+static uint32 crc_add(uint32 oldval,uint32 add,uint32 poly)
 {
 	int x;
 
@@ -96,9 +96,10 @@ static int chkcheat(gic_handle_t hand, struct cheatpress *kp,
 	crc2 = crc_add(crc2,kp->seed,POLY2);
 
 	if (crc1 == kp->check1) {
-		if ((signed)crc2 < GIC_STATE_MIN) crc2 = -crc2;
+		if ((gic_state)crc2 < GIC_STATE_MIN) crc2 = -crc2;
 		while(crc2 > GIC_STATE_MAX) crc2 -= GIC_STATE_MAX;
-		gicFeatureActivate(hand, feature,crc2,GIC_FLAG_PULSE,recnum);
+		gicFeatureActivate(hand, feature,(gic_state)(crc2),
+				GIC_FLAG_PULSE,recnum);
 		return 1;
 	}
 
@@ -213,7 +214,8 @@ static void   cheat_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
 	return;
 }
 
-static int    cheat_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string,int maxlen)
+static int cheat_get_name(gic_handle_t hand, gic_recognizer *ctrl,
+		char *string,size_t maxlen)
 {
 /*	struct cheatpress *cheatp=ctrl->privdata;*/
 
@@ -221,12 +223,12 @@ static int    cheat_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *strin
 	return 0;
 }
 
-static int    cheat_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gic_recognizer *ctrl2)
+static int cheat_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gic_recognizer *ctrl2)
 {
 	return GIC_C_NOCONFLICT;	/* Cheats never conflict - well, we can't check it :-)  */
 }
 
-int	cheat_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
+static int cheat_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
 {
 	return -1;	/* Cheats have no natural opposite */
 }
@@ -242,6 +244,9 @@ static gic_recognizerdriver mycontrols= {
 	cheat_check_conflict,
 	cheat_get_opposite,
 };
+
+
+gic_recognizerdriver *GICdlinit(void);
 
 gic_recognizerdriver *GICdlinit(void)
 {

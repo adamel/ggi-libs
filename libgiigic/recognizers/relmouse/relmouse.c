@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.9 1999/05/13 19:20:42 becka Exp $
+/* $Id: relmouse.c,v 1.1.1.1 2001/04/22 19:03:41 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -39,7 +39,7 @@ struct relmouse
 
 static char modemap[NUM_MODES]="XYZW";
 
-static gic_recognizerdriver mycontrols;
+extern gic_recognizerdriver mycontrols;
 
 #define sign(x) ( x > 0 ? 1 : -1 )
 #define abs(x)  ( x > 0 ? x : -x )
@@ -230,7 +230,7 @@ static void   relmouse_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
 	return;
 }
 
-static int    relmouse_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string,int maxlen)
+static int relmouse_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string, size_t maxlen)
 {
 	struct relmouse *relmousep=ctrl->privdata;
 	char hlpstr[30];
@@ -267,7 +267,7 @@ static int    relmouse_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gi
 	return GIC_C_NOCONFLICT;
 }
 
-int	relmouse_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
+static int relmouse_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
 {
 	return -1;	/* FIXME */
 }
@@ -283,6 +283,9 @@ static gic_recognizerdriver mycontrols= {
 	relmouse_check_conflict,
 	relmouse_get_opposite
 };
+
+
+gic_recognizerdriver *GICdlinit(void);
 
 gic_recognizerdriver *GICdlinit(void)
 {

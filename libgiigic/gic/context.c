@@ -1,4 +1,4 @@
-/* $Id: context.c,v 1.11 1999/04/25 13:24:06 becka Exp $
+/* $Id: context.c,v 1.1.1.1 2001/04/22 19:02:56 cegger Exp $
 ******************************************************************************
 
    LibGIC - Contexts
@@ -205,7 +205,7 @@ int		gicContextFindConflict	  (gic_handle_t hand,gic_context *context, gic_recog
 	return 0;
 }
 
-int gicContextGetName (gic_handle_t hand,gic_context *context, char *string, int maxlen)
+int gicContextGetName (gic_handle_t hand,gic_context *context, char *string, size_t maxlen)
 {
 	strncpy(string, context->name, maxlen);
 	string[maxlen-1] = 0;

@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.7 1999/05/02 17:45:29 marcus Exp $
+/* $Id: main.c,v 1.1.1.1 2001/04/22 19:03:06 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -213,7 +213,8 @@ static void my_draw_text(confmgr_info *info,
 	        break;
 	}
 	
-	my_draw_box(info, style, x, y, (font_w+font_step) * strlen(text), 
+	my_draw_box(info, style, x, y,
+		    (int)((font_w+font_step) * strlen(text)), 
 		    font_h);
 
 	x += M.left;
@@ -449,7 +450,7 @@ static void setup_title(void)
 		   lookup + BROWN_IMG + 0);
 
 	draw_snazzy_string(vis, (T.left+T.right)/2 - x_scale*12,
-			   (T.top + T.bottom - strlen(title)*17*y_scale)/2, 
+			   (int)((T.top + T.bottom - strlen(title)*17*y_scale)/2), 
 			   x_scale, y_scale, (unsigned char *) title, 
 			   big_font, 17, 26, smooth_tex, 128, 128, 
 			   lookup + TITLE_IMG + 0);

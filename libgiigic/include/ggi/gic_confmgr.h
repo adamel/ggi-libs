@@ -1,4 +1,4 @@
-/* $Id: gic_confmgr.h,v 1.9 1999/05/04 20:00:18 marcus Exp $
+/* $Id: gic_confmgr.h,v 1.1.1.1 2001/04/22 19:02:57 cegger Exp $
 ******************************************************************************
 
    Config Manager for LibGIC.
@@ -231,10 +231,10 @@ typedef struct confmgr_info
 	 * context, control, feature & binding items can contain.
 	 */
 	 
-	int context_max;
-	int control_max;
-	int feature_max;
-	int binding_max;
+	size_t context_max;
+	size_t control_max;
+	size_t feature_max;
+	size_t binding_max;
 
 	/* Gaps.  These defined how much space to leave between
 	 * sections, items (including menu items) and bindings.

@@ -38,7 +38,7 @@ unsigned char *decode_image(unsigned char *img, int width, int height)
 	int x, y;
 	int pix=0, count=0;
 	
-	buf = malloc(width * height);
+	buf = malloc((size_t)(width * height));
 
 	if (buf == NULL) {
 		return NULL;
@@ -227,7 +227,7 @@ void draw_snazzy_char (ggi_visual_t vis, int x, int y,
 			int sx = x + (fh-1-hh)*x_scale + dx;
 			int sy = y + (     ww)*y_scale + dy;
 
-			int q = colors[(pix == 1) ? 0 : 1 +
+			ggi_pixel q = colors[(pix == 1) ? 0 : 1 +
 					img[(sy%ih)*iw + (sx%iw)]];
 
 			ggiPutPixel(vis, sx, sy, q);

@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-void str2c(FILE *ostream,char *buffer) 
+static void str2c(FILE *ostream,char *buffer) 
 {
 	while(*buffer) {
 		switch(*buffer) {

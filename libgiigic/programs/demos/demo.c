@@ -16,7 +16,7 @@
 
 /* We use that to show the names of all recognizers bound to a feature.
  */
-void showRecognizers(gic_handle_t hand, gic_feature *feature)
+static void showRecognizers(gic_handle_t hand, gic_feature *feature)
 {
 	int x;
 	gic_recognizer *rec;
@@ -38,7 +38,8 @@ void showRecognizers(gic_handle_t hand, gic_feature *feature)
  * posts program-events.
  *
  */
-void my_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
+static void my_action(gic_handle_t hand, gic_actionlist *action,
+		gic_feature *feature, gic_state newstate,gic_flag flag,int recnum)
 {
 	printf("my_action(%s) called with newstate=0x%x, privdata=%p, flag=%x.\n",
 		action->name,newstate,action->privdata,flag);
@@ -46,7 +47,8 @@ void my_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,in
 	return;
 }
 
-void my_action2(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
+static void my_action2(gic_handle_t hand, gic_actionlist *action,
+		gic_feature *feature, gic_state newstate,gic_flag flag,int recnum)
 {
 	printf("my_action2(%s) called with newstate=0x%x, pridata=%p, flag=%x.\n",
 		action->name,newstate,action->privdata,flag);
@@ -67,7 +69,8 @@ gic_actionlist actionmapping[]= {
 	{NULL,NULL,NULL,NULL}
 };
 
-void training(gic_handle_t hand)
+#if 0	/* Defined, but unused */
+static void training(gic_handle_t hand)
 {
 	int error;
 	gic_recognizer	*trainresult,*trainremain;
@@ -98,6 +101,8 @@ void training(gic_handle_t hand)
 	printf("gicRecognizerTrain init (freeing unused entries ...) returned: %d,%p.\n",error,trainremain);
 
 }
+#endif
+
 
 /* Now for the main routine, which just demonstrates how a LibGIC using
  * program looks like.

@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.1.1.1 2001/04/22 19:02:56 cegger Exp $
+/* $Id: manager.c,v 1.2 2002/12/17 21:34:35 cegger Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -209,7 +209,7 @@ static void clear_box(confmgr_info *info, LittleWin *lw, int cur)
 		       lw->x, lw->y, lw->w, lw->h);
 }
 
-static int how_many(int space, int item, int gap)
+static int how_many(size_t space, size_t item, int gap)
 {
 	int result = 0;
 
@@ -223,9 +223,9 @@ static int how_many(int space, int item, int gap)
 	return result;
 }
 
-static void space_out_str(char *str, int max, int space)
+static void space_out_str(char *str, size_t max, size_t space)
 {
-	int i;
+	size_t i;
 
 	if (space >= max) {
 		space = max-1;
@@ -301,8 +301,8 @@ static void initial_context(confmgr_info *info)
 	priv->context_w.start = 0;
 
 	priv->context_w.room = how_many(
-		priv->context_w.w - info->section_border.left -
-		info->section_border.right,
+		(size_t)(priv->context_w.w - info->section_border.left -
+		info->section_border.right),
 		info->small_size.x * info->context_max,
 		info->item_gap.x);
 
@@ -331,8 +331,8 @@ static void initial_control(confmgr_info *info)
 	priv->control_w.current = 0;
 	priv->control_w.start = 0;
 
-	priv->control_w.room = how_many(priv->control_w.w - 
-		info->section_border.left - info->section_border.right,
+	priv->control_w.room = how_many((size_t)(priv->control_w.w - 
+		info->section_border.left - info->section_border.right),
 		info->small_size.x * info->control_max,
 		info->item_gap.x);
 
@@ -361,10 +361,10 @@ static void initial_feature(confmgr_info *info)
 	priv->feature_w.current = 0;
 	priv->feature_w.start = 0;
 
-	priv->feature_w.room = how_many(priv->feature_w.h - 
+	priv->feature_w.room = how_many((size_t)(priv->feature_w.h - 
 		info->big_size.y * 3 / 2 -
-		info->section_border.top - info->section_border.bottom,
-		info->small_size.y, info->binding_gap.y);
+		info->section_border.top - info->section_border.bottom),
+		(size_t)(info->small_size.y), info->binding_gap.y);
 
 	if (priv->feature_w.room > priv->feature_w.total) {
 		int diff = priv->feature_w.room - priv->feature_w.total;
@@ -398,8 +398,8 @@ static void initial_binding(confmgr_info *info)
 	priv->binding_w.current = 0;
 	priv->binding_w.start   = 0;
 
-	priv->binding_w.room = how_many(priv->feature_w.w - 
-		priv->binding_w.x - info->section_border.right,
+	priv->binding_w.room = how_many((size_t)(priv->feature_w.w - 
+		priv->binding_w.x - info->section_border.right),
 		info->small_size.x * info->binding_max,
 		info->binding_gap.x);
 }

@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.11 1999/04/25 13:24:06 becka Exp $
+/* $Id: gic_structs.h,v 1.1.1.1 2001/04/22 19:02:58 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -84,7 +84,7 @@ typedef struct gic_recognizerdriver {
 
 	const  char *drivername;	/* DLL responsible for this control */
 	int	  (*check)         (gic_handle_t hand, struct gic_recognizer *ctrl,gii_event *event, struct gic_feature *feature,int recnum);
-	int	  (*get_name)      (gic_handle_t hand, struct gic_recognizer *ctrl,char *string,int maxlen);
+	int	  (*get_name)      (gic_handle_t hand, struct gic_recognizer *ctrl,char *string, size_t maxlen);
 
 	int	  (*write_pvtdata) (gic_handle_t hand, struct gic_recognizer *ctrl,char *string,int maxlen);
 	int	  (*read_pvtdata)  (gic_handle_t hand, struct gic_recognizer *ctrl,const char *string);
@@ -106,7 +106,8 @@ typedef struct gic_recognizer {
 typedef struct gic_actionlist {
 	struct gic_actionlist	*next;
 	char *name;
-	void (*action)(gic_handle_t hand, struct gic_actionlist *action,struct gic_feature *feature,gic_state newstate,gic_flag flag,int recnum);
+	void (*action)(gic_handle_t hand, struct gic_actionlist *action,
+			struct gic_feature *feature, gic_state newstate,gic_flag flag,int recnum);
 	void *privdata;
 } gic_actionlist;
 
