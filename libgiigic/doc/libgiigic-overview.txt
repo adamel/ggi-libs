@@ -106,7 +106,7 @@ the hierarchy of objects in there.
 Now what you got back is an object "head" which is of type :man:`gic_head(3)`.
 
 However, you will usually work with contexts, as the application will
-normally enter different states associated with :man:`gic_context`'s.
+normally enter different states associated with :man:`gic_context(3)`'s.
 
 You can extract the contexts from the head like this::
 
