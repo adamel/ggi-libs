@@ -103,6 +103,7 @@ ssize_t GPF_<sample>_transfernextstreamblock_output(gpf_handle_t handle,
 		 * by a pipe sublib
 		 */
 		free(pipeline->buf_conv);
+		pipeline->buf_conv_size = 0;
 	}	/* if */
 
 	pipeline->buf_conv = PIPELINE_WRITEBUF(pipeline);

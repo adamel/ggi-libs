@@ -153,35 +153,15 @@ int GPF_color_GREY_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
 int GPF_color_TRUE_unmappixel_gte16(struct rgbagpf_priv *rgba, char *buf_unmap,
 			size_t input_size, size_t output_size)
 {
-	ggi_color col;
-	ggi_pixel pixel[3] = { 0,0,0 };
-	color_truepriv *priv = COLOR_TRUEPRIV(rgba);
-
-	LIB_ASSERT(input_size == sizeof(ggi_pixel));
+	LIB_ASSERT(input_size == sizeof(ggi_color));
 	LIB_ASSERT(output_size == sizeof(ggi_color));
 
 	GPFDPRINT_PIPE("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
 
-	memcpy(pixel, buf_unmap, input_size);
-
-	col.r = DOSHIFT(pixel[0] & priv->red_mask_input,
-			priv->red_unmap_input);
-	col.r |= col.r >> priv->red_nbits_input;
-	col.g = DOSHIFT(pixel[1] & priv->green_mask_input,
-			priv->green_unmap_input);
-	col.g |= col.g >> priv->green_nbits_input;
-	col.b = DOSHIFT(pixel[2] & priv->blue_mask_input,
-			priv->blue_unmap_input);
-	col.b |= col.b >> priv->blue_nbits_input;
-
-
-	memcpy(buf_unmap, &col, output_size);
-
-	GPFDPRINT_PIPE("TRUE_unmappixel_gte16 (%p, {pixel = 0x%X,0x%X,0x%X}) returning {r=0x%X, g=0x%X, b=0x%X}\n",
-			rgba, pixel[0],pixel[1],pixel[2],
-			col.r, col.g, col.b );
-
+	/* nothing to do here as the values are already in the right
+	 * format
+	 */
 	return GGI_OK;
 }	/* GPF_color_TRUE_unmappixel_gte16 */
 
