@@ -149,8 +149,8 @@ int _gpfAddDL(gpf_handle_t hnd, const char *name, const char *args,
 		if (dlret & GPF_DL_OPPROTO) {
 			tmp = _gpf_malloc(sizeof(gpf_dlhandle_l));
 			tmp->handle = dlh;
-			tmp->next = hnd->opio_input->opproto->head.dlhandle;
-			hnd->opio_input->opproto->head.dlhandle = tmp;
+			tmp->next = hnd->opio_input->opproto.head.dlhandle;
+			hnd->opio_input->opproto.head.dlhandle = tmp;
 			dlh->usecnt++;
 		}	/* if */
 
@@ -159,15 +159,15 @@ int _gpfAddDL(gpf_handle_t hnd, const char *name, const char *args,
 			tmp = (gpf_dlhandle_l *)_gpf_malloc(sizeof(gpf_dlhandle_l));
 			tmp->handle = dlh;
 			tmp->next = hnd->opio_output->head.dlhandle;
-			hnd->opio_output->opproto->head.dlhandle = tmp;
+			hnd->opio_output->opproto.head.dlhandle = tmp;
 			dlh->usecnt++;
 		}	/* if */
 
 		if (dlret & GPF_DL_OPPROTO) {
 			tmp = _gpf_malloc(sizeof(gpf_dlhandle_l));
 			tmp->handle = dlh;
-			tmp->next = hnd->opio_output->opproto->head.dlhandle;
-			hnd->opio_output->opproto->head.dlhandle = tmp;
+			tmp->next = hnd->opio_output->opproto.head.dlhandle;
+			hnd->opio_output->opproto.head.dlhandle = tmp;
 			dlh->usecnt++;
 		}	/* if */
 

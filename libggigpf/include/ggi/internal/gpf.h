@@ -38,16 +38,19 @@
 
 enum gpf_protocol_type {
 
+	/* invalid or unknown protocol */
+	GPF_PROTO_NONE		= 0x00000000,
+
 	/* protocol to reference a target directly */
-	GPF_PROTO_TARGET	= 0x00000000,
+	GPF_PROTO_TARGET	= 0x00000001,
 
 	/* use one or more of these protocols for data-transfer
 	 */
-	GPF_PROTO_FILE		= 0x00000001,
-	GPF_PROTO_HTTP		= 0x00000002,
-	GPF_PROTO_FTP		= 0x00000003,
-	GPF_PROTO_TCP		= 0x00000004,
-	GPF_PROTO_UDP		= 0x00000005,
+	GPF_PROTO_FILE		= 0x00000002,
+	GPF_PROTO_HTTP		= 0x00000003,
+	GPF_PROTO_FTP		= 0x00000004,
+	GPF_PROTO_TCP		= 0x00000005,
+	GPF_PROTO_UDP		= 0x00000006,
 };
 
 
@@ -98,7 +101,7 @@ typedef int (GPFDoNextStreamDataBlock)(gpf_handle_t handle);
 struct gpf_handle_opio_t {
 	struct gpf_op_head head;
 
-	struct gpf_handle_opproto_t	*opproto;
+	struct gpf_handle_opproto_t	opproto;
 
 
 	/* open/close are called _after_ parsing is done

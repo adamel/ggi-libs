@@ -65,7 +65,7 @@ void *_gpf_realloc(void *ptr, size_t siz);
 
 
 
-
+#define LIBGPF_FLAGS(hnd)	((hnd)->flags)
 #define LIBGPF_DLHANDLE(hnd)	((hnd)->dlhandle)
 
 

@@ -33,6 +33,19 @@
 
 /*
 ******************************************************************************
+ Default functions for op-structs
+******************************************************************************
+*/
+
+static int _default_error(void)
+{
+	GPFDPRINT_MISC("_default_error() called\n");
+	return GGI_ENOFUNC;
+}	/* _default_error */
+
+
+/*
+******************************************************************************
  Memory allocation
 ******************************************************************************
 */
@@ -76,6 +89,57 @@ void *_gpf_realloc(void *ptr, size_t siz)
 
 	return mem;
 }	/* _gpf_realloc */
+
+
+/*
+******************************************************************************
+ Creation and destruction of visuals
+******************************************************************************
+*/
+
+static void *_gpf_init_opproto(struct gpf_handle_opproto_t *proto)
+{
+	proto->head.dlhandle = NULL;
+	proto->head.dummy = NULL;
+
+	proto->ptype = GPF_PROTO_NONE;
+
+	proto->open = (void *)_default_error;
+	proto->close = (void *)_default_error;
+	proto->read = (void *)_default_error;
+	proto->write = (void *)_default_error;
+
+	return &(proto->head);
+}	/* _gpf_init_opproto */
+
+
+static void *_gpf_init_opio(struct gpf_handle_opio_t *io)
+{
+	io->head.dlhandle = NULL;
+	io->head.dummy = NULL;
+
+	_gpf_init_opproto(&(io->opproto));
+
+	io->open = (void *)_default_error;
+	io->close = (void *)_default_error;
+	io->selectimage = (void *)_default_error;
+	io->getselectedimage = (void *)_default_error;
+	io->startstream = (void *)_default_error;
+	io->stopstream = (void *)_default_error;
+	io->donextstreamdatablock = (void *)_default_error;
+
+	return &(io->head);
+}	/* _gpf_init_opio */
+
+
+static void _gpf_init_allops(gpf_handle_t hnd)
+{
+	_gpf_init_opio(hnd->opio_input);
+	hnd->opio_input->head.version = GPF_VERSION_HANDLE_OPIO;
+
+	_gpf_init_opio(hnd->opio_output);
+	hnd->opio_output->head.version = GPF_VERSION_HANDLE_OPIO;
+}	/* _gpf_init_allops */
 
 
 
@@ -246,33 +310,31 @@ gpf_handle_t _gpfNewHandle(void)
 
 #if 0
 	LIBGPF_PIXFMT(handle) = calloc(1, sizeof(struct gpf_pixelformat_t));
-	if (LIBGGI_PIXFMT(handle) == NULL) {
+	if (LIBGPF_PIXFMT(handle) == NULL) {
 		goto out_destroylock;
 	}	/* if */
 #endif
 
-#if 0
-	handle->opproto = _gpf_alloc_op(GPF_OPPROTO_NUMFUNCS);
-	if (!handle->opproto) goto out_freepixfmt;
-	handle->opio = _ggi_alloc_op(GGI_OPIO_NUMFUNCS);
-	if (!handle->opio) goto out_freeopio;
+	handle->opio_input = malloc(sizeof(struct gpf_handle_opio_t));
+	if (!handle->opio_input) goto out_freepixfmt;
+	handle->opio_output = malloc(sizeof(struct gpf_handle_opio_t));
+	if (!handle->opio_output) goto out_freeopio_input;
+
 
 	LIBGPF_FLAGS(handle) = 0;
 
 	LIBGPF_DLHANDLE(handle) = NULL;
 
-	_gpf_init_allops(handle, 1);
-#endif
+	_gpf_init_allops(handle);
+
 
 	return handle;
 
 	/* Error occured. */
-#if 0
-  out_freeopio:
-	free(handle->opio);
-  out_freeopproto:
-	free(handle->opproto);
+  out_freeopio_input:
+	free(handle->opio_input);
   out_freepixfmt:
+#if 0
 	free(LIBGPF_PIXFMT(handle));
 #endif
   out_destroylock:
@@ -286,11 +348,12 @@ gpf_handle_t _gpfNewHandle(void)
 
 int _gpfDestroyHandle(gpf_handle_t handle)
 {
+	_gpfCloseTarget(handle->opio_input);
+	_gpfCloseTarget(handle->opio_output);
+        free(handle->opio_input);
+        free(handle->opio_output);
 #if 0
-	_ggiCloseDL(handle, 1);
-        free(handle->opio);
-        free(handle->opproto);
-        free(LIBGPF_PIXFMT(handle));
+	free(LIBGPF_PIXFMT(handle));
 #endif
         ggLockDestroy(handle->mutex);
 	free(handle);
