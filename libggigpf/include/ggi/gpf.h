@@ -248,6 +248,11 @@ int gpfCloseInput(gpf_handle_t handle);
 int gpfCloseOutput(gpf_handle_t handle);
 
 
+#ifndef HAVE_STRUCT_GPF
+#define GPF_DLTYPE_INPUT	0x01
+#define GPF_DLTYPE_OUTPUT	0x02
+#endif
+
 int gpfIsOpened(gpf_handle_t handle, int type);
 
 
