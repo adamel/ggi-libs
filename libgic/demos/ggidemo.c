@@ -82,36 +82,32 @@ gic_actionlist actionmapping[]= {
 	{NULL,NULL,NULL,NULL}
 };
 
-void training(void)
+void training(gic_context *context,char *Control,char *Feature)
 {
 	int error;
 	gic_recognizerlist	*trainresult,*trainremain;
 	gii_event	event;
-	gic_feature	*bla;
+	gic_feature	*feature;
+	gic_control	*control;
+
+	control=gicContextLookupControl(context,Control);
+	feature=gicControlLookupFeature(control,Feature);
+	printf("Training: %s(%p),%s(%p).\n",Control,control,Feature,feature);
 
 	trainresult=NULL;
 	error=gicRecognizerTrain(&trainresult,NULL);
-	printf("gicRecognizerTrain init returned: %d,%p.\n",error,trainresult);
 
-	event.any.type=evKeyPress;
-	event.key.sym=0x41;
-	event.key.label=0x40;
-	error=gicRecognizerTrain(&trainresult,&event);
-	printf("gicRecognizerTrain event returned: %d,%p.\n",error,trainresult);
+	do {
+		ggiEventRead(vis,&event,emAll);
+		error=gicRecognizerTrain(&trainresult,&event);
+	} while(event.any.type!=evKeyPress || event.key.sym!=GIIUC_Escape );
 
-	event.any.type=evKeyRelease;
-	event.key.sym=0x41;
-	event.key.label=0x40;
-	error=gicRecognizerTrain(&trainresult,&event);
-	printf("gicRecognizerTrain event returned: %d,%p.\n",error,trainresult);
-
-	trainremain=trainresult->next;
-	error=gicFeatureAttachRecognizerlist(bla,trainresult);
-	printf("Attached found recognizer to prev: %d.\n",error);
+	if (trainresult) {
+		trainremain=trainresult->next;
+		error=gicFeatureAttachRecognizerlist(feature,trainresult);
+	}
 
 	error=gicRecognizerTrain(&trainremain,NULL);
-	printf("gicRecognizerTrain init (freeing unused entries ...) returned: %d,%p.\n",error,trainremain);
-
 }
 
 /* Now for the main routine, which just demonstrates how a LibGIC using
@@ -192,6 +188,13 @@ int main(void)
 		white=ggiMapColor(vis,&color);
 	}
 
+	printf("Training: Press the keys followed by ESC.\n");
+	training(game,"Turning","up");
+	training(game,"Turning","down");
+	training(game,"Turning","left");
+	training(game,"Turning","right");
+	/* gicHeadWrite(head,stdout); */
+
 	while(1) {
 		ggiEventRead(vis,&event,emAll);
 		gicContextHandleEvent(game, &event);
@@ -200,4 +203,3 @@ int main(void)
 	gicExit();
 	return 0;
 }
-

@@ -45,6 +45,20 @@ int		gicContextDetachControl	(gic_context *context,gic_control *control)
 	return -1;
 }
 
+gic_control  *gicContextLookupControl	(gic_context *context,const char *name)
+{
+	gic_controllist *listitem;
+
+	for(listitem=context->controls;
+		listitem!=NULL;listitem=listitem->next)
+	{
+		if (0==strcmp(listitem->control->name,name)) {
+			return listitem->control;
+		}
+	}
+	return NULL;
+}
+
 int             gicContextHandleEvent(gic_context *context, gii_event *event)
 {
 	gic_controllist *listitem;

@@ -47,6 +47,20 @@ int		gicControlDetachFeature	(gic_control *control,gic_feature *feature)
 	return -1;
 }
 
+gic_feature  *gicControlLookupFeature	(gic_control *control,const char *name)
+{
+	gic_featurelist *listitem;
+
+	for(listitem=control->features;
+		listitem!=NULL;listitem=listitem->next)
+	{
+		if (0==strcmp(listitem->feature->name,name)) {
+			return listitem->feature;
+		}
+	}
+	return NULL;
+}
+
 int             gicControlHandleEvent(gic_control *control, gii_event *event)
 {
 	gic_featurelist *listitem;
