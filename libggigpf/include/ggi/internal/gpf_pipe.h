@@ -127,14 +127,14 @@ struct gpf_pipeline_t {
 
 
 /* pipelines */
-struct gpf_pipeline_t *_gpfCreatePipeline(void);
-int _gpfDestroyPipeline(struct gpf_pipeline_t **pipeline_head,
+struct gpf_pipeline_t *_gpfPipelineCreate(void);
+int _gpfPipelineDestroy(struct gpf_pipeline_t **pipeline_head,
 			struct gpf_pipeline_t *execpt_pipeline);
 
 
-struct gpf_pipeline_t *_gpfFindPipeline(gpf_handle_t handle,
+struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
                                         struct gpf_pipeline_t *head);
-struct gpf_pipeline_t *_gpfFindOptimalPipeline(gpf_handle_t handle);
+struct gpf_pipeline_t *_gpfPipelineFindOptimal(gpf_handle_t handle);
 
 int _gpfPipelineIsEqual(struct gpf_pipeline_t *pipeline1,
 			struct gpf_pipeline_t *pipeline2);
@@ -142,25 +142,27 @@ int _gpfPipelineIsEqual(struct gpf_pipeline_t *pipeline1,
 int _gpfPipelineIsUnique(struct gpf_pipeline_t *pipeline_head,
 			struct gpf_pipeline_t *pipeline);
 
-struct gpf_pipeline_t *_gpfSelectPipeline(struct gpf_pipeline_t *pipeline_head,
+struct gpf_pipeline_t *_gpfPipelineSelect(struct gpf_pipeline_t *pipeline_head,
 					struct gpf_properties_t *props);
 
-struct gpf_pipeline_item_t *_gpfFindSuitablePipelineItem(
-					struct gpf_pipeline_t *pipeline);
+struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(
+					struct gpf_pipeline_t *pipeline,
+					struct gpf_pipeline_item_t *prev,
+					struct gpf_pipeline_item_t *next);
 
 
 
 
 
 /* pipe items/elements */
-struct gpf_pipeline_item_t *_gpfCreatePipelineItem(void);
+struct gpf_pipeline_item_t *_gpfPipelineItemCreate(void);
 
-int _gpfDestroyPipelineItem(struct gpf_pipeline_item_t **pipeitem);
+int _gpfPipelineItemDestroy(struct gpf_pipeline_item_t **pipeitem);
 
-int _gpfAppendPipelineItem(struct gpf_pipeline_t *pipeline,
+int _gpfPipelineItemAppend(struct gpf_pipeline_t *pipeline,
                         struct gpf_pipeline_item_t *pipeitem);
 
-int _gpfInsertPipelineItem(struct gpf_pipeline_item_t *item,
+int _gpfPipelineItemInsert(struct gpf_pipeline_item_t *item,
                         struct gpf_pipeline_item_t *pipe);
 
 int _gpfPipelineItemIsEqual(struct gpf_pipeline_item_t *pipe1,
