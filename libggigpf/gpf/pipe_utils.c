@@ -543,6 +543,10 @@ int _gpfPipelineItemRemove(struct gpf_pipeline_item_t *item,
 int _gpfPipelineItemIsEqual(struct gpf_pipeline_item_t *pipe1,
 			struct gpf_pipeline_item_t *pipe2)
 {
+	int equal;
+	struct gpf_infolist_t *pipe1_idx = NULL;
+	struct gpf_infolist_t *pipe2_idx = NULL;
+
 	GPFDPRINT_CORE("%s:%s:%i: called\n", DEBUG_INFO);
 
 	LIB_ASSERT(pipe1 != NULL);
@@ -550,9 +554,29 @@ int _gpfPipelineItemIsEqual(struct gpf_pipeline_item_t *pipe1,
 
 	if (pipe1 == pipe2) return 1;
 
-#warning Compare the content of pipe1 and pipe2
+#warning Verify, if this implementation is true
 
-	return 0;
+	/* Compare input */
+	for_each_infolist_input(pipe1, pipe1_idx) {
+		for_each_infolist_input(pipe2, pipe2_idx) {
+
+			equal = _gpfCompareEntries(pipe1_idx, pipe2_idx);
+			if (!equal) return 0;
+
+		}	/* for */
+	}	/* for */
+
+	/* Compare output */
+	for_each_infolist_output(pipe1, pipe1_idx) {
+		for_each_infolist_output(pipe2, pipe2_idx) {
+
+			equal = _gpfCompareEntries(pipe1_idx, pipe2_idx);
+			if (!equal) return 0;
+
+		}	/* for */
+	}	/* for */
+
+	return 1;
 }	/* _gpfPipelineItemIsEqual */
 
 
@@ -662,22 +686,29 @@ int _gpfPipelineItemFindString(char *pipe_string,
 	LIB_ASSERT(next != NULL);
 
 
+	fprintf(stderr, "Check point A\n");
+
 	prev_idx = _gpfInfoListGetMarkPos(prev, PIPELINEITEM_FINDSTRING, 0);
 	next_idx = _gpfInfoListGetMarkPos(next, PIPELINEITEM_FINDSTRING, 1);
 
 	if (prev_idx == NULL) prev_idx = prev->input_head;
 	if (next_idx == NULL) next_idx = next->output_head;
 
+	fprintf(stderr, "Check point B\n");
+
 	while (prev_idx != NULL) {
+
+		fprintf(stderr, "Check point C\n");
 
 		pf_output = &prev_idx->pf;
 		while (next_idx != NULL) {
 
-			if (!_gpfCompareEntries(next_idx, prev_idx)) {
-				continue;
-			}	/* if */
-
 			pf_input = &next_idx->pf;
+
+			fprintf(stderr, "Check point D\n");
+
+			input_sublib = GPF_SUBLIB_UNDEFINED;
+			output_sublib = GPF_SUBLIB_UNDEFINED;
 
 			switch (pf_input[0].cf) {
 			case GPF_CF_RAW:
@@ -710,6 +741,8 @@ int _gpfPipelineItemFindString(char *pipe_string,
 				break;
 			}	/* switch */
 
+			fprintf(stderr, "Check point E\n");
+
 			if ((input_sublib == GPF_SUBLIB_UNDEFINED)
 			   || (output_sublib == GPF_SUBLIB_UNDEFINED))
 			{
@@ -717,18 +750,36 @@ int _gpfPipelineItemFindString(char *pipe_string,
 			}	/* if */
 
 
+			fprintf(stderr, "Check point F\n");
+
+			if (input_sublib == output_sublib) {
+				if (_gpfCompareEntries(next_idx, prev_idx)) {
+					input_sublib = output_sublib = GPF_CF_RAW;
+				}	/* if */
+			}	/* if */
+
+
 			/* add "pipe-" prefix to string */
+#ifdef HAVE_SNPRINTF
 			snprintf(pipe_string, GGI_MAX_APILEN, "pipe-%s2%s",
 				sublibname[input_sublib], sublibname[output_sublib]);
+#else
+			sprintf(pipe_string, "pipe-%s2%s",
+				sublibname[input_sublib], sublibname[output_sublib]);
+#endif
 
-			fprintf(stderr, "%s:%s:%i: pipe_modul: %s\n", DEBUG_INFO, pipe_string);
+			fprintf(stderr, "%s:%s:%i: found string for pipe_modul: %s\n", DEBUG_INFO, pipe_string);
 
 			_gpfInfoListSetMarkPos(prev, prev_idx, PIPELINEITEM_FINDSTRING, 0);
 			_gpfInfoListSetMarkPos(next, next_idx, PIPELINEITEM_FINDSTRING, 1);
 
+			fprintf(stderr, "Check point G\n");
+
 			return 1;
 		}	/* for */
 	}	/* for */
+
+	GPFDPRINT_CORE("%s:%s:%i: no suitable string found\n", DEBUG_INFO);
 
 	_gpfInfoListClearMarkPos(prev, PIPELINEITEM_FINDSTRING, 0);
 	_gpfInfoListClearMarkPos(next, PIPELINEITEM_FINDSTRING, 1);
@@ -1087,17 +1138,21 @@ struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(
 	int found;
 
 
-	GPFDPRINT_CORE("%s:%s:%i: called\n", DEBUG_INFO);
-
 	LIB_ASSERT(pipeline != NULL);
 	LIB_ASSERT(prev != NULL);
 	LIB_ASSERT(next != NULL);
+
+	GPFDPRINT_CORE("%s:%s:%i: search for suitable string\n",
+			DEBUG_INFO);
 
 	found = _gpfPipelineItemFindString(pipe_string, prev, next);
 	if (!found) {
 		/* no matching pipe available */
 		goto err0;
 	}	/* if */
+
+	GPFDPRINT_CORE("%s:%s:%i: open pipe: %s\n",
+			DEBUG_INFO, pipe_string);
 
 	pipe = _gpfOpenPipe(pipe_string);
 	if (!pipe) {
