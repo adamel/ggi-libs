@@ -120,11 +120,13 @@ struct gpf_handle_opproto_t {
 
 
 /* communication with the conversion module */
-typedef ssize_t (GPFpipe_TransferNextStreamBlock)(struct gpf_pipeline_item_t *pipe);
+typedef ssize_t (GPFpipe_TransferNextStreamBlock)(gpf_handle_t handle,
+				struct gpf_pipeline_item_t *prev_pipe,
+				struct gpf_pipeline_item_t *curr_pipe,
+				struct gpf_pipeline_item_t *next_pipe);
 
-typedef int (GPFpipe_getinfolist)(struct gpf_pipeline_item_t *pipe,
-				struct gpf_pipeline_item_t *pipe_prev,
-				struct gpf_pipeline_item_t *pipe_succ);
+
+typedef int (GPFpipe_getinfolist)(struct gpf_pipeline_item_t *pipe);
 
 
 #define GPF_VERSION_HANDLE_PIPE		GPF_VERSION_MK(1)
@@ -157,6 +159,18 @@ struct gpf_pipeline_item_t {
 };
 
 
+
+typedef ssize_t (GPFpipe_read)(struct gpf_pipeline_t *pipeline,
+				struct gpf_pipeline_item_t *prev_pipe,
+				struct gpf_pipeline_item_t *curr_pipe,
+				size_t size);
+
+typedef ssize_t (GPFpipe_write)(struct gpf_pipeline_t *pipeline,
+				struct gpf_pipeline_item_t *curr_pipe,
+				struct gpf_pipeline_item_t *next_pipe,
+				size_t size);
+
+
 #define GPF_VERSION_HANDLE_PIPELINE	GPF_VERSION_MK(1)
 struct gpf_pipeline_t {
 	struct gpf_op_head head;
@@ -166,9 +180,9 @@ struct gpf_pipeline_t {
 	/* head of the list */
 	struct gpf_pipeline_item_t *item_head;
 
-#if 0
-	int type;
-#endif
+
+	GPFpipe_read		*read;
+	GPFpipe_write		*write;
 
 	/* two buffers;
 	 */
@@ -238,9 +252,7 @@ typedef int (GPFio_pipe_colorquery)(gpf_handle_t handle,
 			const struct gpf_pixelformat_t *pf_input,
 			const struct gpf_pixelformat_t *pf_output);
 
-typedef int (GPFio_pipe_getinfolist)(struct gpf_pipeline_item_t *pipe,
-				struct gpf_pipeline_item_t *pipe_prev,
-				struct gpf_pipeline_item_t *pipe_succ);
+typedef int (GPFio_pipe_getinfolist)(struct gpf_pipeline_item_t *pipe);
 
 
 #define GPF_VERSION_HANDLE_OPIO		GPF_VERSION_MK(1)

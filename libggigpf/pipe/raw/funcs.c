@@ -29,52 +29,48 @@
 
 
 ssize_t GPF_RAW_transfernextstreamblock(gpf_handle_t handle,
-					struct gpf_pipeline_item_t *prev,
-					struct gpf_pipeline_item_t *curr,
-					struct gpf_pipeline_item_t *next)
+					struct gpf_pipeline_item_t *prev_pipe,
+					struct gpf_pipeline_item_t *curr_pipe,
+					struct gpf_pipeline_item_t *next_pipe)
 {
 	struct gpf_pipeline_t *pipeline = NULL;
-	struct gpf_pipeline_item_t *pipe = NULL;
 	struct rawgpf_priv *priv;
 	size_t buf_size;
 	int rc;
 
 
-	pipe = curr;
 	pipeline = handle->pipeline;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = RAW_PRIV(pipe);
+	priv = RAW_PRIV(curr_pipe);
 
 	GPFDPRINT_PIPE("%s:%s:%i: ok, stream is not stopped, so proceed\n",
 			DEBUG_INFO);
 
 #warning Reallocate Buffer-Sizes, when GPF_PIPE_OPT4MEMORY flag is set
 
-	buf_size = pipe->input->buf_size;
+	buf_size = curr_pipe->input->buf_size;
 
-	LIB_ASSERT(pipe->input->buf_size == pipe->output->buf_size);
+	LIB_ASSERT(curr_pipe->input->buf_size == curr_pipe->output->buf_size);
 	LIB_ASSERT(pipeline->buf0_size >= buf_size);
 	LIB_ASSERT(pipeline->buf1_size >= buf_size);
 
-	if (pipe->input->buf_size > pipe->output->buf_size) {
-		buf_size = pipe->output->buf_size;
+	if (curr_pipe->input->buf_size > curr_pipe->output->buf_size) {
+		buf_size = curr_pipe->output->buf_size;
 	}	/* if */
-	if (pipe->output->buf_size < pipe->output->buf_size) {
-		buf_size = pipe->input->buf_size;
+	if (curr_pipe->output->buf_size < curr_pipe->output->buf_size) {
+		buf_size = curr_pipe->input->buf_size;
 	}	/* if */
 
 	GPFDPRINT_PIPE("%s:%s:%i: input/output buf-size (%i), "
 			"used buf_size (%i)\n",
 			DEBUG_INFO,
-			pipe->input->buf_size,
-			pipe->output->buf_size,
+			curr_pipe->input->buf_size,
+			curr_pipe->output->buf_size,
 			buf_size);
 
 
-	rc = pipeline->read(handle, handle->opio_input,
-				pipeline->buf[pipeline->read_buf],
-				pipeline->width, pipeline->height,
+	rc = pipeline->read(pipeline, prev_pipe, curr_pipe,
 				buf_size);
 
 	if (rc != GGI_OK) {
@@ -83,14 +79,7 @@ ssize_t GPF_RAW_transfernextstreamblock(gpf_handle_t handle,
 		return rc;
 	}	/* if */
 
-	if (handle->pipe->buf_input != handle->pipe->buf_output) {
-		memcpy(handle->pipe->buf_output,
-			handle->pipe->buf_input, buf_size);
-	}	/* if */
-
-	rc = pipeline->write(handle, handle->opio_output,
-				pipeline->buf[pipeline->write_buf],
-				pipeline->width, pipeline->height,
+	rc = pipeline->write(pipeline, curr_pipe, next_pipe,
 				buf_size);
 
 	if (rc != GGI_OK) {

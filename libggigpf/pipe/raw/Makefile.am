@@ -5,7 +5,7 @@ raw_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
 
 sublib_LTLIBRARIES = raw.la
 
-raw_la_SOURCES = init.c funcs.c
+raw_la_SOURCES = init.c funcs.c pipe.c
 
 sublibdir = $(libdir)/$(ggi_subdir)/gpf/pipe
 

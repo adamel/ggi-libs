@@ -1,0 +1,203 @@
+/*
+ ******************************************************************************
+
+ LIBGPF: pipe functions
+
+ Copyright (C) 2001 Christoph Egger     [Christoph_Egger@t-online.de]
+
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom the
+ Software is furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+ THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+ ******************************************************************************
+ */
+
+#include "raw_gpf.h"
+
+#define INPUT	0
+#define OUTPUT	1
+
+
+static int _RAW_getinfonr(int chain)
+{
+	switch (chain) {
+	case INPUT:
+		return 1;
+
+	case OUTPUT:
+		return 1;
+
+	}	/* switch */
+
+	return 0;
+}	/* _RAW_getinfonr */
+
+
+/* fills in the information of pixelformats it can handle
+ * from the input
+ */
+static void _RAW_fillinfo_input(struct gpf_infolist_t *item,
+			int nr)
+{
+	switch (nr) {
+	case 0:
+		memset(&item->pf, 0,
+			sizeof(struct gpf_pixelformat_t));
+		item->pf.cf = GPF_CF_RAW;
+		break;
+	default:
+		fprintf(stderr, "Unknown nr: %i\n", nr);
+		break;
+	}	/* switch */
+
+	return;
+}	/* _RAW_fillinfo_input */
+
+
+/* fills in the information of pixelformats it can convert to
+ */
+static void _RAW_fillinfo_output(struct gpf_infolist_t *item,
+			int nr)
+{
+	switch (nr) {
+	case 0:
+		memset(&item->pf, 0,
+			sizeof(struct gpf_pixelformat_t));
+		item->pf.cf = GPF_CF_RAW;
+		break;
+	default:
+		fprintf(stderr, "Unknown nr: %i\n", nr);
+		break;
+	}	/* switch */
+
+	return;
+}	/* _RAW_fillinfo_output */
+
+
+
+
+static void _RAW_fillinfo(struct gpf_infolist_t *item,
+			int nr, int chain)
+{
+	switch (chain) {
+	case INPUT:
+		_RAW_fillinfo_input(item, nr);
+		break;
+
+	case OUTPUT:
+		_RAW_fillinfo_output(item, nr);
+		break;
+
+	}	/* switch */
+
+	return;
+}	/* _RAW_fillinfo */
+
+
+
+static struct gpf_infolist_t *_RAW_getInfolist(int chain)
+{
+	int nr, i;
+	struct gpf_infolist_t *head = NULL;
+	struct gpf_infolist_t *item = NULL;
+
+
+	nr = _RAW_getinfonr(chain);
+	item = _gpfInfoListCreate();
+	if (!item) {
+		goto err0;
+	}	/* if */
+	_RAW_fillinfo(item, 0, chain);
+	head = item;
+
+	for (i = 1; i < nr; i++) {
+		item = _gpfInfoListCreate();
+		if (!item) {
+			goto err1;
+		}	/* if */
+
+		_RAW_fillinfo(item, i, chain);
+
+		_gpfInfoListAppend(head, item);
+	}	/* for */
+
+
+	return head;
+
+
+err1:
+	_gpfInfoListDestroy(&item);
+	_gpfInfoListDestroy(&head);
+err0:
+	return NULL;
+}	/* _RAW_getInfolist */
+
+
+
+/* connect the items from the input and output information list
+ * together, that can be converted from/to.
+ */
+static int _RAW_connectinfolist(struct gpf_infolist_t *input_head,
+				struct gpf_infolist_t *output_head)
+{
+	struct gpf_infolist_t *input_idx = NULL;
+	struct gpf_infolist_t *output_idx = NULL;
+
+	for_each_infolist(input_head, input_idx) {
+		for_each_infolist(output_head, output_idx) {
+
+			/* Connect all items together */
+			_gpfInfoListConnect(input_idx, output_idx);
+
+		}	/* for */
+	}	/* for */
+
+	return GGI_OK;
+}	/* _RAW_connectinfolist */
+
+
+
+int GPF_RAW_getinfolist(struct gpf_pipeline_item_t *pipe)
+{
+	int rc = GGI_OK;
+
+	LIB_ASSERT(pipe != NULL);
+
+	LIB_ASSERT(pipe->input_head == NULL);
+	LIB_ASSERT(pipe->output_head == NULL);
+
+
+	pipe->input_head = _RAW_getInfolist(INPUT);
+	if (!pipe->input_head) {
+		goto err0;
+	}	/* if */
+
+	pipe->output_head = _RAW_getInfolist(OUTPUT);
+	if (!pipe->output_head) {
+		goto err1;
+	}	/* if */
+
+	rc = _RAW_connectinfolist(pipe->input_head, pipe->output_head);
+	LIB_ASSERT(rc == GGI_OK);
+
+	return rc;
+
+err1:
+	_gpfInfoListDestroy(&pipe->input_head);
+err0:
+	return rc;
+}	/* GPF_RAW_getinfolist */
+

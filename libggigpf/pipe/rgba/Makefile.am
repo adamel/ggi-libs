@@ -5,7 +5,7 @@ rgba_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
 
 sublib_LTLIBRARIES = rgba.la
 
-rgba_la_SOURCES = init.c funcs.c conv.c
+rgba_la_SOURCES = init.c funcs.c conv.c pipe.c
 
 sublibdir = $(libdir)/$(ggi_subdir)/gpf/pipe
 
