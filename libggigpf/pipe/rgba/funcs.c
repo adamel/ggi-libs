@@ -65,14 +65,15 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 	LIB_ASSERT(PIPELINE_READBUFSIZE(pipeline) >= priv->input_data_size);
 
 #warning Downsize the write buffer to data_size, if GPF_PIPE_OPT4MEMORY flag is set
-	if (PIPELINE_WRITEBUFSIZE(pipeline) < data_size) {
-		buf_tmp = realloc(PIPELINE_WRITEBUF(pipeline), data_size);
+	if (PIPELINE_WRITEBUFSIZE(pipeline) < priv->output_data_size) {
+		buf_tmp = realloc(PIPELINE_WRITEBUF(pipeline),
+					priv->output_data_size);
 		if (buf_tmp == NULL) {
 			rc = GGI_ENOMEM;
 			return rc;
 		}	/* if */
 		PIPELINE_WRITEBUF(pipeline) = buf_tmp;
-		PIPELINE_WRITEBUFSIZE(pipeline) = data_size;
+		PIPELINE_WRITEBUFSIZE(pipeline) = priv->output_data_size;
 	}	/* if */
 
 
