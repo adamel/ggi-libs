@@ -39,7 +39,7 @@
 int _gpfParseArgs(const char *args, va_list *argptr, ...);
 
 int _gpfParseProtocol(const char *argf, va_list ap,
-		char *protocol, char *proto_argf, va_list *proto_ap);
+		char *protocol, char *proto_argf, void **proto_ap);
 
 /* Returns the pointer pointing to the next argument of the last
  * one in fmt.
