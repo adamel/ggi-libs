@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.1 1999/02/02 05:27:23 ajapted Exp $
+/* $Id: manager.c,v 1.2 1999/02/02 12:40:18 ajapted Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -635,7 +635,7 @@ static void draw_bindings(configmanager_info *info, gic_feature *f,
 	int max_i = (priv->feature_w.w - x) /
 		    (info->char_width * 12);
 
-	for (i=0; i < MIN(max_i, 3); i++) {
+	for (i=0; i < max_i; i++) {
 
 		char buf[20];
 		int len;
@@ -644,6 +644,9 @@ static void draw_bindings(configmanager_info *info, gic_feature *f,
 			gicFeatureLookupRecognizer(f, i);
 
 		if (cur == NULL) {
+			if (i >= 3) {
+				break;
+			}
 			buf[0] = 0;
 		} else {
 			gicRecognizerGetName(cur, buf, 11);
@@ -959,7 +962,9 @@ int gicConfigManager(configmanager_info *info)
 
 		(* info->read_event)(info, &ev);
 
-		gicContextHandleEvent(priv->browsing, &ev);
+		if (gicContextHandleEvent(priv->browsing, &ev) == 0) {
+			continue;
+		}
 
 		if ((priv->next_section) || (priv->prev_section)) {
 
