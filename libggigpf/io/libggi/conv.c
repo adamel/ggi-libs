@@ -95,6 +95,13 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(gpf_handle_t handle,
 	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) != NULL);
 	LIB_ASSERT(PIPELINE_WRITEBUFSIZE(pipeline) > 0);
 
+	if (pipeline->buf_conv != NULL) {
+		/* happens, when it was used
+		 * by a pipe sublib 
+		 */
+		free(pipeline->buf_conv);
+	}	/* if */
+
 	pipeline->buf_conv = PIPELINE_WRITEBUF(pipeline);
 	pipeline->buf_conv_size = PIPELINE_WRITEBUFSIZE(pipeline);
 
