@@ -1,7 +1,7 @@
 /*
  ******************************************************************************
 
- LIBGPF: target protocol functions
+ LIBGPF: file protocol header
 
  Copyright (C) 2001 Christoph Egger     [Christoph_Egger@t-online.de]
 
@@ -25,44 +25,33 @@
  ******************************************************************************
  */
 
-#include "target_gpf.h"
+#include <ggi/internal/gpf.h>
+#include <ggi/internal/gpf_debug.h>
+
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <unistd.h>
+
+
+/*
+ *      "exported" Function prototypes
+ */
+
+GPFproto_open		GPF_FILE_open;
+GPFproto_close		GPF_FILE_close;
+
+GPFproto_read		GPF_FILE_read;
+GPFproto_write		GPF_FILE_write;
 
 
 
-int GPF_TARGET_open(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
-			const char *location, const char *mode)
-{
-	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+/* Structure holding private data.
+ */
+struct filegpf_priv {
+	int fd;
+};
 
-	return GGI_OK;
-}	/* GPF_TARGET_open */
-
-
-int GPF_TARGET_close(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio)
-{
-	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
-
-	return GGI_OK;
-}	/* GPF_TARGET_close */
-
-
-int GPF_TARGET_read(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
-			size_t size, size_t nmemb)
-{
-	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
-
-	return GGI_OK;
-}	/* GPF_TARGET_read */
-
-
-int GPF_TARGET_write(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
-			size_t size, size_t nmemb)
-{
-	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
-
-	return GGI_OK;
-}	/* GPF_TARGET_write */
+#define FILE_PRIV(io)		\
+		((struct filegpf_priv *)(LIBGPF_PROTO_PRIVATE(io)))

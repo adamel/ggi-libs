@@ -5,7 +5,7 @@ target_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
 
 sublib_LTLIBRARIES = target.la
 
-target_la_SOURCES = init.c funcs.c
+target_la_SOURCES = init.c
 
 sublibdir = $(libdir)/$(ggi_subdir)/gpf/proto
 

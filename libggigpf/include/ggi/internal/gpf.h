@@ -64,16 +64,16 @@ enum gpf_protocol_type {
 
 typedef int (GPFproto_open)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
-			const char *location, const char *mode);
+			const char *pathname, int flags);
 typedef int (GPFproto_close)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio);
 
-typedef int (GPFproto_read)(gpf_handle_t handle,
+typedef ssize_t (GPFproto_read)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
-			size_t size, size_t nmemb);
-typedef int (GPFproto_write)(gpf_handle_t handle,
+			void *buf, size_t size);
+typedef ssize_t (GPFproto_write)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
-			size_t size, size_t nmemb);
+			const void *buf, size_t size);
 
 
 #define GPF_VERSION_HANDLE_OPPROTO	GPF_VERSION_MK(1)

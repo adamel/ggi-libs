@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.9 2001/10/06 10:16:45 cegger Exp $
+dnl $Id: configure.in,v 1.10 2001/10/07 14:26:39 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -29,7 +29,7 @@ build_libggi_target="auto"
 
 dnl Protocolls
 build_target_proto="auto"
-build_file_proto="no"
+build_file_proto="auto"
 build_tcp_proto="no"
 build_udp_proto="no"
 build_http_proto="no"
@@ -95,7 +95,8 @@ dnl Checks for header files.
 dnl Check for standard C headers
 AC_HEADER_STDC
 dnl Check for ggi/ggi.h 
-AC_CHECK_HEADERS(ggi/ggi.h)
+AC_CHECK_HEADERS(ggi/ggi.h sys/types.h sys/stat.h fcntl.h errno.h \
+	unistd.h)
 
 
 dnl ========================================================================
@@ -128,6 +129,27 @@ if test "$ac_cv_header_ggi_ggi_h" != "yes"; then
   ggi_missing_part=yes
   build_libggi_target=no
 fi
+
+if test "$ac_cv_header_sys_types_h" != "yes"; then
+  build_file_proto=no
+fi
+
+if test "$ac_cv_header_sys_stat_h" != "yes"; then
+  build_file_proto=no
+fi
+
+if test "$ac_cv_header_fcntl_h" != "yes"; then
+  build_file_proto=no
+fi
+
+if test "$ac_cv_header_errno_h" != "yes"; then
+  build_file_proto=no
+fi
+
+if test "$ac_cv_header_unistd_h" != "yes"; then
+  build_file_proto=no
+fi
+
 
 
 dnl ========================================================================
@@ -304,6 +326,7 @@ include/ggi/internal/Makefile
 gpf/Makefile
 proto/Makefile
 proto/target/Makefile
+proto/file/Makefile
 io/Makefile
 io/libggi/Makefile
 demos/Makefile

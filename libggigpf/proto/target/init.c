@@ -42,16 +42,6 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 	rc = opio->init(hnd, opio, args, ap);
 
-#if 0
-	/* move this out to the file protocol */
-
-	opio->opproto->open = GPF_FILE_open;
-	opio->opproto->close = GPF_FILE_close;
-
-	opio->opproto->read = GPF_FILE_read;
-	opio->opproto->write = GPF_FILE_write;
-#endif
-
 	*dlret = (GPF_DL_OPPROTO);
 	return rc;
 }	/* GPFopen */

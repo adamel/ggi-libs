@@ -29,18 +29,6 @@
 #include <ggi/internal/gpf_debug.h>
 
 
-/*
- *      "exported" Function prototypes
- */
-
-GPFproto_open		GPF_TARGET_open;
-GPFproto_close		GPF_TARGET_close;
-
-GPFproto_read		GPF_TARGET_read;
-GPFproto_write		GPF_TARGET_write;
-
-
-
 /* Structure holding private data.
  */
 struct targetgpf_priv {
