@@ -46,10 +46,12 @@ GPFpipe_DoNextStreamDataBlock	GPF_RGBA_donextstreamdatablock;
  *	internal function prototypes
  */
 
-int _gpfRGBA_doconversion(gpf_handle_t handle,
+
+typedef int (DoConversion)(gpf_handle_t handle,
 			void *buf_input, void *buf_output,
 			size_t buf_size);
 
+int _gpfRGBA_conv_init(gpf_handle_t handle);
 
 
 
@@ -89,6 +91,8 @@ typedef struct {
 struct rgbagpf_priv {
 	int colorformat_input;
 	int colorformat_output;
+
+	DoConversion	*doconversion;
 
 	union color_priv {
 		color_truepriv truecol;

@@ -28,16 +28,31 @@
 #include "rgba_gpf.h"
 
 
-int _gpfRGBA_doconversion(gpf_handle_t handle,
-		void *buf_input, void *buf_output,
-		size_t buf_size)
+
+
+static int dummy(gpf_handle_t handle,
+	void *buf_input, void *buf_output,
+	size_t buf_size)
+{
+	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
+
+	return GGI_OK;
+}	/* dummy */
+
+
+
+
+
+
+
+int _gpfRGBA_conv_init(gpf_handle_t handle)
 {
 	struct rgbagpf_priv *priv;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = RGBA_PRIV(handle);
 
-#warning perform conversion here
+	priv->doconversion = dummy;
 
 	return GGI_OK;
-}	/* _gpfRGBA_doconversion */
+}	/* _gpfRGBA_conv_init */

@@ -127,16 +127,21 @@ int GPF_RGBA_donextstreamdatablock(gpf_handle_t handle,
 				buf_size);
 
 	if (rc != GGI_OK) {
-		GPFDPRINT_PIPE("%s:%s:%i: leave after reading - rc: %i\n",
+		GPFDPRINT_PIPE("%s:%s:%i: error after reading - rc: %i\n",
 				DEBUG_INFO, rc);
 		return rc;
 	}	/* if */
 
 
-	_gpfRGBA_doconversion(handle,
-				handle->pipe->buf_input,
-				handle->pipe->buf_output,
-				buf_size);
+	rc = priv->doconversion(handle,
+			handle->pipe->buf_input,
+			handle->pipe->buf_output,
+			buf_size);
+
+	if (rc != GGI_OK) {
+		GPFDPRINT_PIPE("%s:%s:%i: error after conversion - rc: %i\n",
+				DEBUG_INFO, rc);
+	}	/* if */
 
 
 	if (handle->pipe->buf_input != handle->pipe->buf_output) {
@@ -148,8 +153,10 @@ int GPF_RGBA_donextstreamdatablock(gpf_handle_t handle,
 				handle->pipe->buf_output,
 				buf_size);
 
-	GPFDPRINT_PIPE("%s:%s:%i: leave after writing - rc: %i\n",
-			DEBUG_INFO, rc);
+	if (rc != GGI_OK) {
+		GPFDPRINT_PIPE("%s:%s:%i: error after writing - rc: %i\n",
+				DEBUG_INFO, rc);
+	}	/* if */
 
 	return rc;
 }	/* GPF_RGBA_donextstreamdatablock */

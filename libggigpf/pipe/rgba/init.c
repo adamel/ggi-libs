@@ -129,15 +129,19 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 
 	rc = GPFinit(hnd, opio, args, ap);
+	if (rc != GGI_OK) goto exit;
 
-	if (rc == GGI_OK) {
-		hnd->pipe->startstream = GPF_RGBA_startstream;
-		hnd->pipe->stopstream = GPF_RGBA_stopstream;
-		hnd->pipe->feof = GPF_RGBA_feof;
+	rc = _gpfRGBA_conv_init(hnd);
+	if (rc != GGI_OK) goto exit;
 
-		hnd->pipe->donextstreamdatablock = GPF_RGBA_donextstreamdatablock;
-	}	/* if */
 
+	hnd->pipe->startstream = GPF_RGBA_startstream;
+	hnd->pipe->stopstream = GPF_RGBA_stopstream;
+	hnd->pipe->feof = GPF_RGBA_feof;
+
+	hnd->pipe->donextstreamdatablock = GPF_RGBA_donextstreamdatablock;
+
+exit:
 	*dlret = (GPF_DL_OPPIPE);
 	return rc;
 }	/* GPFopen */

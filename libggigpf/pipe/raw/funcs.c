@@ -141,8 +141,10 @@ int GPF_RAW_donextstreamdatablock(gpf_handle_t handle,
 				handle->pipe->buf_output,
 				buf_size);
 
-	GPFDPRINT_PIPE("%s:%s:%i: leave after writing - rc: %i\n",
-			DEBUG_INFO, rc);
+	if (rc != GGI_OK) {
+		GPFDPRINT_PIPE("%s:%s:%i: leave after writing - rc: %i\n",
+				DEBUG_INFO, rc);
+	}	/* if */
 
 	return rc;
 }	/* GPF_RAW_donextstreamdatablock */
