@@ -17,6 +17,7 @@ if test -n "$use_extra_includes" && \
     extra_includes="$extra_includes -I$dir"
   done
   IFS=$ac_save_ifs
+  CPPFLAGS="$CPPFLAGS $extra_includes"
 fi
 
 AC_ARG_WITH(extra-libs,

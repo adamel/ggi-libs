@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.3 1999/05/13 19:20:42 becka Exp $
+dnl $Id: configure.in,v 1.4 1999/05/16 11:34:13 becka Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -144,6 +144,7 @@ programs/Makefile
 programs/demos/Makefile
 programs/snazzymgr/Makefile
 programs/utils/Makefile
+m4/Makefile
 libgic.conf
 )
 
