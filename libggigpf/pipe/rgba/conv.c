@@ -36,7 +36,7 @@ static int _gpfRGBA_conv_raw(gpf_handle_t handle,
 			void *buf_input, void *buf_output,
 			size_t buf_size)
 {
-	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
+	GPFDPRINT_PIPE("%s:%s:%i: called - do nothing\n", DEBUG_INFO);
 
 	/* used to do raw data transfer, which is possible,
 	 * when input and output uses the same colorformat.
@@ -265,7 +265,7 @@ int _gpfRGBA_do_setup_color_info(gpf_handle_t handle)
 	if (priv->pf_input.flags & GPF_PIPE_DF_RGB_332) {
 
 	} else if (priv->pf_input.flags & GPF_PIPE_DF_RGB_555) {
-		
+
 	} else if (priv->pf_input.flags & GPF_PIPE_DF_RGB_565) {
 
 	} else if (priv->pf_input.flags & GPF_PIPE_DF_RGB_888) {
