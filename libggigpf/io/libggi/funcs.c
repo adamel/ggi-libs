@@ -151,6 +151,13 @@ static int GPF_LIBGGI_perform_conversion(struct libggigpf_priv *priv)
 
 	switch (priv->nr) {
 	case 0:
+		if ((GT_SCHEME(priv->mode.graphtype) & GT_PALETTE)
+		   || (GT_SCHEME(priv->mode.graphtype) & GT_STATIC_PALETTE))
+		{
+			/* perform conversion */
+			return 1;
+		}	/* if */
+
 		/* no conversion */
 		return 0;
 	case 1:

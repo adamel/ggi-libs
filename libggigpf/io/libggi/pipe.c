@@ -28,13 +28,24 @@
 #include "libggi_gpf.h"
 
 
-static int _LIBGGI_getinfonr(int chain)
+static int _LIBGGI_getinfonr(struct libggigpf_priv *priv,
+				int chain)
 {
 	switch (chain) {
 	case INFOLIST_INPUT:
+		if ((GT_SCHEME(priv->mode.graphtype) & GT_PALETTE)
+		   || (GT_SCHEME(priv->mode.graphtype) & GT_STATIC_PALETTE))
+		{
+			return 1;
+		}	/* if */
 		return 2;
 
 	case INFOLIST_OUTPUT:
+		if ((GT_SCHEME(priv->mode.graphtype) & GT_PALETTE)
+		   || (GT_SCHEME(priv->mode.graphtype) & GT_STATIC_PALETTE))
+		{
+			return 1;
+		}	/* if */
 		return 2;
 
 	}	/* switch */
@@ -66,6 +77,13 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 	item->pf.flags = GPF_PIPE_DF_RGBA;
 
 	item->nr = nr;
+
+	if ((GT_SCHEME(priv->mode.graphtype) & GT_PALETTE)
+	   || (GT_SCHEME(priv->mode.graphtype) & GT_STATIC_PALETTE))
+	{
+		LIB_ASSERT(nr == 0);
+		goto palette_only;
+	}	/* if */
 
 
 	switch (nr) {
@@ -102,7 +120,7 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 	case 1:
 		/* RGB: r16g16b16a16
 		 */
-
+palette_only:
 		GPFDPRINT_TARGET("%s:%s:%i: unmapped format\n", DEBUG_INFO);
 
 		item->pf.depth = sizeof(ggi_color) * 8;
@@ -177,7 +195,7 @@ static struct gpf_infolist_t *_LIBGGI_getInfolist(
 
 	LIB_ASSERT(opio != NULL);
 
-	nr = _LIBGGI_getinfonr(chain);
+	nr = _LIBGGI_getinfonr(LIBGGI_PRIV(opio), chain);
 	item = _gpfInfoListCreate();
 	if (!item) {
 		goto err0;
