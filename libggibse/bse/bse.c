@@ -1,4 +1,4 @@
-/* $Id: bse.c,v 1.3 2001/05/03 17:52:10 cegger Exp $
+/* $Id: bse.c,v 1.4 2001/05/04 22:26:43 cegger Exp $
 ******************************************************************************
 
    Bse extension stubs.
@@ -40,7 +40,7 @@ ggiBse_t ggiBseCreateSprite(ggi_visual_t vis, int width, int height,
 	ggiBse_t bse_index;
 
 	struct resourcelist_t *cur_res = NULL;
-	struct GA_ResourceProperties props;
+	struct ggiGA_ResourceProperties props;
 	enum bsetype type;
 
 	if (vis == NULL) return NULL;	/* invalid argument */
@@ -120,7 +120,7 @@ ggiBse_t ggiBseCreateBob(ggi_visual_t vis, int width, int height,
 	ggiBse_t bse_index;
 
 	struct resourcelist_t *cur_res = NULL;
-	struct GA_ResourceProperties props;
+	struct ggiGA_ResourceProperties props;
 
 	if (vis == NULL) return NULL;	/* invalid argument */
 
