@@ -1,4 +1,4 @@
-/* $Id: wmhtest.c,v 1.5 1999/06/07 23:34:58 marcus Exp $
+/* $Id: blockout.c,v 1.1.1.1 2001/05/01 18:45:17 cegger Exp $
 ******************************************************************************
 
    Test program for the "BSE" i.e. BobSpriteEmusprite extension.
@@ -525,6 +525,9 @@ int load_level(struct blocks *blocks,char *filename)
 					gamestate.physics.maxx - gamestate.physics.minx;
 				mode.visible.y = mode.virt.y =
 					gamestate.physics.maxy - gamestate.physics.miny;
+
+				ggiCheckMode(gamestate.blocks.bgvis, &mode);
+
 				if (ggiSetMode(gamestate.blocks.bgvis, &mode)) {
 					ggiClose(gamestate.blocks.bgvis);
 					gamestate.blocks.bgvis = NULL;
