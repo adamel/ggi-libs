@@ -120,6 +120,15 @@ typedef ssize_t (GPFpipe_TransferNextStreamBlock)(gpf_handle_t handle,
 typedef int (GPFpipe_getinfolist)(struct gpf_pipeline_item_t *pipe);
 
 
+#define PIPELINEITEM_FITS		0
+#define PIPELINEITEM_FINDSTRING		1
+#define PIPELINEITEM_MAXELEMENTS	2
+
+#define INFOLIST_INPUT			0
+#define INFOLIST_OUTPUT			1
+#define INFOLIST_MAXCHAINS		2
+
+
 #define GPF_VERSION_HANDLE_PIPE		GPF_VERSION_MK(1)
 struct gpf_pipeline_item_t {
 	struct gpf_op_head head;
@@ -132,7 +141,7 @@ struct gpf_pipeline_item_t {
 	struct gpf_infolist_t *input_head;
 	struct gpf_infolist_t *output_head;
 
-	struct gpf_infolist_t *mark[2][2];
+	struct gpf_infolist_t *mark[PIPELINEITEM_MAXELEMENTS][INFOLIST_MAXCHAINS];
 
 	GPFpipe_getinfolist     *getinfolist;
 	GPFpipe_TransferNextStreamBlock   *transfernextstreamblock;

@@ -29,82 +29,36 @@
 #include <ggi/internal/gpf_internal.h>
 
 
-static const gg_option optlist[] =
+static int GPFinit(struct gpf_pipeline_item_t *pipe)
 {
-	{ "pf_input", "" },
-	{ "pf_output", "" },
-};
+	struct rgbagpf_priv *priv;
 
-#define OPT_PFINPUT	0
-#define OPT_PFOUTPUT	1
-
-#define NUM_OPTS        (sizeof(optlist)/sizeof(gg_option))
+	GPFDPRINT_PIPE("%s:%s:%i: entered\n", DEBUG_INFO);
 
 
+	LIB_ASSERT(pipe->mark[PIPELINEITEM_FINDSTRING][INFOLIST_INPUT] != NULL);
+	LIB_ASSERT(pipe->mark[PIPELINEITEM_FINDSTRING][INFOLIST_OUTPUT] != NULL);
 
-static int GPFinit(struct gpf_pipeline_item_t *pipe,
-		const char *args, va_list ap)
-{
-	gg_option options[NUM_OPTS];
-
-	struct gpf_pixelformat_t *pf_input = NULL;
-	struct gpf_pixelformat_t *pf_output = NULL;
+	priv = RGBA_PRIV(pipe);
 
 
-	GPFDPRINT_PIPE("%s:%s:%i: entered - args (%s)\n", DEBUG_INFO, args);
+	memcpy(&priv->pf_input,
+		&(pipe->mark[PIPELINEITEM_FINDSTRING][INFOLIST_INPUT]->pf),
+		sizeof(struct gpf_pixelformat_t));
+#if 0
+	memcpy(&priv->input_data_size,
+		&pipe->mark[PIPELINEITEM_FINDSTRING][INFOLIST_INPUT]->pf,
+		sizeof(struct gpf_pixelformat_t));
+#endif
 
-
-	if (!args && !*args) {
-		/* there are no arguments given */
-		return GGI_EARGINVAL;
-	}	/* if */
-
-	memcpy(options, optlist, sizeof(options));
-	args = ggParseOptions(args, options, NUM_OPTS);
-	if (args == NULL) {
-		fprintf(stderr, "pipe-rgba: error in arguments.\n");
-		return GGI_EARGINVAL;
-	}	/* if */
-
-	GPFDPRINT_PIPE("%s:%s:%i: pipe-rgba has args.\n",
-			DEBUG_INFO);
-
-	GPFDPRINT_PIPE("%s:%s:%i: options[OPT_PFINPUT].result (%s)\n",
-		DEBUG_INFO, options[OPT_PFINPUT].result);
-	GPFDPRINT_PIPE("%s:%s:%i: options[OPT_PFOUTPUT].result (%s)\n",
-		DEBUG_INFO, options[OPT_PFOUTPUT].result);
-
-
-	if (options[OPT_PFINPUT].result) {
-		GPFDPRINT_PIPE("pipe-rgba: pf_input=\"%s\"\n",
-				options[OPT_PFINPUT].result);
-
-		_gpfParseArgs(options[OPT_PFINPUT].result, &ap, &pf_input);
-
-		memcpy(&(RGBA_PRIV(pipe)->pf_input), pf_input,
-			sizeof(struct gpf_pixelformat_t));
-	}	/* if */
-
-	if (options[OPT_PFOUTPUT].result) {
-		GPFDPRINT_PIPE("pipe-rgba: pf_output=\"%s\"\n",
-				options[OPT_PFOUTPUT].result);
-
-		_gpfParseArgs(options[OPT_PFOUTPUT].result, &ap, &pf_output);
-
-		memcpy(&(RGBA_PRIV(pipe)->pf_output), pf_output,
-			sizeof(struct gpf_pixelformat_t));
-	}	/* if */
-
-	GPFDPRINT_PIPE("%s:%s:%i:  pixelformat (pf_input: %p, pf_output: %p)\n",
-		DEBUG_INFO, pf_input, pf_output);
-
-	GPFDPRINT_PIPE("%s:%s:%i:  flags (pf_input: %X, pf_output: %X)\n",
-		DEBUG_INFO, pf_input->flags, pf_output->flags);
-
-	if ((pf_input == NULL) || (pf_output == NULL)) {
-		return GGI_EARGINVAL;
-	}	/* if */
-
+	memcpy(&priv->pf_output,
+		&(pipe->mark[PIPELINEITEM_FINDSTRING][INFOLIST_OUTPUT]->pf),
+		sizeof(struct gpf_pixelformat_t));
+#if 0
+	memcpy(&priv->output_data_size,
+		&pipe->mark[PIPELINEITEM_FINDSTRING][INFOLIST_OUTPUT]->pf,
+		sizeof(struct gpf_pixelformat_t));
+#endif
 
 	GPFDPRINT_PIPE("%s:%s:%i: leaving\n", DEBUG_INFO);
 
@@ -133,7 +87,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	memset(priv, 0, sizeof(struct rgbagpf_priv));
 
 
-	rc = GPFinit(pipe, args, ap);
+	rc = GPFinit(pipe);
 	if (rc != GGI_OK) goto exit;
 
 	rc = _gpfRGBA_do_setup_color_info(pipe);

@@ -27,17 +27,13 @@
 
 #include "raw_gpf.h"
 
-#define INPUT	0
-#define OUTPUT	1
-
-
 static int _RAW_getinfonr(int chain)
 {
 	switch (chain) {
-	case INPUT:
+	case INFOLIST_INPUT:
 		return 1;
 
-	case OUTPUT:
+	case INFOLIST_OUTPUT:
 		return 1;
 
 	}	/* switch */
@@ -95,11 +91,11 @@ static void _RAW_fillinfo(struct gpf_infolist_t *item,
 			int nr, int chain)
 {
 	switch (chain) {
-	case INPUT:
+	case INFOLIST_INPUT:
 		_RAW_fillinfo_input(item, nr);
 		break;
 
-	case OUTPUT:
+	case INFOLIST_OUTPUT:
 		_RAW_fillinfo_output(item, nr);
 		break;
 
@@ -182,12 +178,12 @@ int GPF_RAW_getinfolist(struct gpf_pipeline_item_t *pipe)
 	LIB_ASSERT(pipe->output_head == NULL);
 
 
-	pipe->input_head = _RAW_getInfolist(INPUT);
+	pipe->input_head = _RAW_getInfolist(INFOLIST_INPUT);
 	if (!pipe->input_head) {
 		goto err0;
 	}	/* if */
 
-	pipe->output_head = _RAW_getInfolist(OUTPUT);
+	pipe->output_head = _RAW_getInfolist(INFOLIST_OUTPUT);
 	if (!pipe->output_head) {
 		goto err1;
 	}	/* if */

@@ -277,10 +277,6 @@ int _gpfInfoListUnconnect(struct gpf_infolist_t *item)
 }	/* _gpfInfoListUnconnect */
 
 
-#define PIPELINEITEM_FITS	0
-#define PIPELINEITEM_FINDSTRING	1
-
-
 static int _gpfInfoListSetMarkPos(struct gpf_pipeline_item_t *pipe,
 			struct gpf_infolist_t *infolist,
 			int sortof, int nr)
