@@ -123,7 +123,8 @@ int _gpfAddDL(gpf_handle_t hnd, const char *name, const char *args,
 	GPFDPRINT_LIBS("_gpfLoadDL returned %d (%p)\n", err, dlh);
 	if (err) return err;
 
-	dlh->handle = hnd;
+	dlh->type = type;
+	dlh->hnd = hnd;
 
 	err = dlh->open(hnd, dlh, args, argptr, &dlret);
 	GPFDPRINT_LIBS("%d = dlh->open(%p, %p, \"%s\", %p, %d) - %s\n",
@@ -135,21 +136,43 @@ int _gpfAddDL(gpf_handle_t hnd, const char *name, const char *args,
 		return err;
 	}	/* if */
 
-	if (dlret & GPF_DL_OPIO) {
-		tmp = (gpf_dlhandle_l *)_gpf_malloc(sizeof(gpf_dlhandle_l));
-		tmp->handle = dlh;
-		tmp->next = hnd->opio->head.dlhandle;
-		hnd->opio->head.dlhandle = tmp;
-		dlh->usecnt++;
+
+	if (type & GPF_DLTYPE_INPUT) {
+		if (dlret & GPF_DL_OPIO) {
+			tmp = (gpf_dlhandle_l *)_gpf_malloc(sizeof(gpf_dlhandle_l));
+			tmp->handle = dlh;
+			tmp->next = hnd->opio_input->head.dlhandle;
+			hnd->opio_input->head.dlhandle = tmp;
+			dlh->usecnt++;
+		}	/* if */
+
+		if (dlret & GPF_DL_OPPROTO) {
+			tmp = _gpf_malloc(sizeof(gpf_dlhandle_l));
+			tmp->handle = dlh;
+			tmp->next = hnd->opio_input->opproto->head.dlhandle;
+			hnd->opio_input->opproto->head.dlhandle = tmp;
+			dlh->usecnt++;
+		}	/* if */
+
+	} else if (type & GPF_DLTYPE_OUTPUT) {
+		if (dlret & GPF_DL_OPIO) {
+			tmp = (gpf_dlhandle_l *)_gpf_malloc(sizeof(gpf_dlhandle_l));
+			tmp->handle = dlh;
+			tmp->next = hnd->opio_output->head.dlhandle;
+			hnd->opio_output->opproto->head.dlhandle = tmp;
+			dlh->usecnt++;
+		}	/* if */
+
+		if (dlret & GPF_DL_OPPROTO) {
+			tmp = _gpf_malloc(sizeof(gpf_dlhandle_l));
+			tmp->handle = dlh;
+			tmp->next = hnd->opio_output->opproto->head.dlhandle;
+			hnd->opio_output->opproto->head.dlhandle = tmp;
+			dlh->usecnt++;
+		}	/* if */
+
 	}	/* if */
 
-	if (dlret & GPF_DL_OPPROTO) {
-		tmp = _gpf_malloc(sizeof(gpf_dlhandle_l));
-		tmp->handle = dlh;
-		tmp->next = hnd->opproto->head.dlhandle;
-		hnd->opproto->head.dlhandle = tmp;
-		dlh->usecnt++;
-	}	/* if */
 
 	if (dlh->usecnt == 0) {
 		fprintf(stderr,
@@ -180,7 +203,7 @@ int _gpfOpenDL(gpf_handle_t hnd, const char *name,
 
 
 
-int _gpfCloseDL(gpf_dlhandle *dlh)
+int _gpfCloseDL(struct gpf_dlhandle *dlh)
 {
 	LIB_ASSERT(dlh != NULL);
 	LIB_ASSERT(dlh->handle != NULL);

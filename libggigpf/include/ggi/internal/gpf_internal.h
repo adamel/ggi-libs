@@ -35,15 +35,17 @@
 int _gpfArgsParse(const char *input, const char *inputargf, void *argptr,
 		char *target, void *inp_argptr);
 
-void *_gpfOpenTarget(const char *target, const char *inputargf,
-		const char *inp_argptr);
+struct gpf_handle_opio_t *_gpfOpenTarget(const char *target,
+				const char *inputargf,
+				const char *inp_argptr, int type);
 
 int *_gpfCloseTarget(void *target);
 
 
-struct gpf_protocol_t *_gpfOpenProtocol(const char *protocol,
+struct gpf_handle_opproto_t *_gpfOpenProtocol(const char *protocol,
 					const char *params);
 
+int *_gpfCloseProtocol(struct gpf_handle_opproto_t *proto);
 
 
 gpf_handle_t _gpfNewHandle(void);
@@ -55,6 +57,9 @@ void _gpf_mem_error(void);
 void *_gpf_malloc(size_t siz);
 void *_gpf_calloc(size_t siz);
 void *_gpf_realloc(void *ptr, size_t siz);
+
+
+
 
 
 

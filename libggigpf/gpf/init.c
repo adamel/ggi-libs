@@ -220,7 +220,8 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 			target, inp_argptr) == GGI_OK)
 	{
 		/* Try the target.. */
-		ret_input = _gpfOpenTarget(target, inputargf, inp_argptr);
+		ret_input = _gpfOpenTarget(target, inputargf, inp_argptr,
+						GPF_DLTYPE_INPUT);
 		if (ret_input != NULL) break;
 	}	/* while */
 
@@ -229,63 +230,6 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 	}	/* if */
 
 	GPFDPRINT_CORE("input-target is %s (%p)\n", target, ret_input);
-
-
-#if 0
-	/* move into _gpfOpenTarget() */
-
-	GPFDPRINT_CORE("Loading protocols for %s\n", target);
-	inp_protolist = NULL;
-
-	sprintf(str,"GPF_PROTO_%s_%d", target, ++globalopencount);
-	mangle_variable(str);
-	if (!inp_protolist) {
-		inp_protolist = getenv(str);
-		GPFDPRINT_CORE("Checking %s : %s\n",
-				str,inp_protolist ? inp_protolist : "(nil)");
-	}	/* if */
-
-	sprintf(str,"GPF_PROTO_%s", target);
-	mangle_variable(str);
-	if (!inp_protolist) {
-		inp_protolist = getenv(str);
-		GPFDPRINT_CORE("Checking %s : %s\n",
-				str,inp_protolist ? inp_protolist : "(nil)");
-	}	/* if */
-
-	strcpy(str,"GPF_PROTO");
-	if (!inp_protolist) {
-		inp_protolist = getenv(str);
-		GPFDPRINT_CORE("Checking %s : %s\n",
-				str,inp_protolist ? inp_protolist : "(nil)");
-	}	/* if */
-
-	if (inp_protolist) {
-		struct gpf_protocol_t *in_proto;
-
-		in_proto = _gpfOpenProtocol(inp_protolist, NULL);
-
-		if (inp == NULL) {
-			fprintf(stderr, "LibGPF: failed to load input: %s\n",
-				inp_protolist);
-		} else {
-			hnd->proto = gpfJoinProto(hnd->proto, in_proto);
-		}	/* if */
-	}	/* if */
-
-	if (hnd->proto == NULL) {
-		/* Add dummy input source so we can use sendevent */
-		hnd->proto = _gpfOpenProtocol("null", NULL);
-		if (hnd->proto == NULL) {
-			/* Something is wrong here - bail out */
-			GPFDPRINT_CORE("Cannot open proto-null\n");
-			gpfClose(hnd);
-			return NULL;
-		}	/* if */
-	}	/* if */
-#endif
-
-
 
 
 
@@ -300,7 +244,8 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 			target, outp_argptr) == GGI_OK)
 	{
 		/* Try the target.. */
-		ret_output = _gpfOpenTarget(target, outputargf, outp_argptr);
+		ret_output = _gpfOpenTarget(target, outputargf, outp_argptr,
+						GPF_DLTYPE_OUTPUT);
 		if (ret_output != NULL) break;
 	}	/* while */
 
@@ -309,36 +254,14 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 	}	/* if */
 
 
+
 	if ((hnd = _gpfNewHandle()) == NULL) {
 		goto err2;
 	}	/* if */
 
-#if 0
-	/* move into _gpfOpenTarget() */
 
-	GPFDPRINT_CORE("Loading target %s\n", input);
-
-	do {
-		if (ggParseTarget((char *)driver,target,1024) == NULL) {
-			break;
-		}	/* if */
-
-		if (strlen(target) == 0) {
-			fprintf(stderr, "LibGGI: Missing target descriptor !\n");
-			break;
-		}	/* if */
-
-		cp = strchr(target, ':');
-
-		if (cp != NULL) {
-			*cp++ = 0;
-		}	/* if */
-		if (_gpfOpenDL(hnd,target,cp,argptr) != 0) {
-			goto err3;
-		}	/* if */
-
-	} while (0);
-#endif
+	hnd->opio_input = ret_input;
+	hnd->opio_output = ret_output;
 
 
 	ggLock(_gpfHandles.mutex);
@@ -362,8 +285,8 @@ err0:
 
 
 /* gpfClose
- *      Closes the requested handle
- *      Returns 0 on success, < 0 on error
+ *	Closes the requested handle
+ *	Returns 0 on success, < 0 on error
  */
 int gpfClose(gpf_handle_t handle)
 {

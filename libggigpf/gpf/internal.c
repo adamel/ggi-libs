@@ -93,3 +93,125 @@ static void mangle_variable(char *str)
         }       /* for */
 }       /* mangle_variable */
 
+
+
+int _gpfArgsParse(const char *input, const char *inputargf, void *argptr,
+                char *target, void *inp_argptr)
+{
+
+}	/* _gpfArgsParse */
+
+
+struct gpf_handle_opio_t *_gpfOpenTarget(const char *target,
+		const char *inputargf,
+                const char *inp_argptr, int type)
+{
+#if 0
+
+        GPFDPRINT_CORE("Loading target %s\n", input);
+
+        do {
+                if (ggParseTarget((char *)driver,target,1024) == NULL) {
+                        break;
+                }       /* if */
+
+                if (strlen(target) == 0) {
+                        fprintf(stderr, "LibGGI: Missing target descriptor !\n"$                        break;
+                }       /* if */
+
+                cp = strchr(target, ':');
+
+                if (cp != NULL) {
+                        *cp++ = 0;
+                }       /* if */
+                if (_gpfOpenDL(hnd,target,cp,argptr) != 0) {
+                        goto err3;
+                }       /* if */
+
+        } while (0);
+
+
+        GPFDPRINT_CORE("Loading protocols for %s\n", target);
+        inp_protolist = NULL;
+
+        sprintf(str,"GPF_PROTO_%s_%d", target, ++globalopencount);
+        mangle_variable(str);
+        if (!inp_protolist) {
+                inp_protolist = getenv(str);
+                GPFDPRINT_CORE("Checking %s : %s\n",
+                                str,inp_protolist ? inp_protolist : "(nil)");
+        }       /* if */
+
+        sprintf(str,"GPF_PROTO_%s", target);
+        mangle_variable(str);
+        if (!inp_protolist) {
+                inp_protolist = getenv(str);
+                GPFDPRINT_CORE("Checking %s : %s\n",
+                                str,inp_protolist ? inp_protolist : "(nil)");
+        }       /* if */
+
+        strcpy(str,"GPF_PROTO");
+        if (!inp_protolist) {
+                inp_protolist = getenv(str);
+                GPFDPRINT_CORE("Checking %s : %s\n",
+                                str,inp_protolist ? inp_protolist : "(nil)");
+        }       /* if */
+
+        if (inp_protolist) {
+                struct gpf_protocol_t *in_proto;
+
+                in_proto = _gpfOpenProtocol(inp_protolist, NULL);
+
+                if (inp == NULL) {
+                        fprintf(stderr, "LibGPF: failed to load input: %s\n",
+                                inp_protolist);
+                } else {
+                        hnd->proto = gpfJoinProto(hnd->proto, in_proto);
+                }       /* if */
+        }       /* if */
+
+        if (hnd->proto == NULL) {
+                /* Add dummy input source so we can use sendevent */
+                hnd->proto = _gpfOpenProtocol("null", NULL);
+                if (hnd->proto == NULL) {
+                        /* Something is wrong here - bail out */
+                        GPFDPRINT_CORE("Cannot open proto-null\n");
+                        gpfClose(hnd);
+                        return NULL;
+                }       /* if */
+        }       /* if */
+#endif
+
+}	/* _gpfOpenTarget */
+
+
+int *_gpfCloseTarget(void *target)
+{
+
+}	/* _gpfCloseTarget */
+
+
+struct gpf_handle_opproto_t *_gpfOpenProtocol(const char *protocol,
+                                        const char *params)
+{
+
+}	/* _gpfOpenProtocol */
+
+
+int *_gpfCloseProtocol(struct gpf_handle_opproto_t *proto)
+{
+
+}	/* _gpfCloseProtocol */
+
+
+gpf_handle_t _gpfNewHandle(void)
+{
+
+}	/* _gpfNewHandle */
+
+
+int _gpfDestroyHandle(gpf_handle_t hnd)
+{
+
+
+}	/* _gpfDestroyHandle */

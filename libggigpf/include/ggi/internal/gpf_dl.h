@@ -30,7 +30,6 @@
 #define _GPF_INTERNAL_DL_H
 
 
-#include <ggi/internal/gpf.h>
 #include <ggi/gg.h>
 
 
@@ -69,7 +68,7 @@ typedef int (gpffunc_close)(struct gpf_handle *hnd,
 #define GPF_DL_OPPROTO		0x00000002
 #define GPF_DLTYPE_INPUT	0x01
 #define GPF_DLTYPE_OUTPUT	0x02
-#define GPF_DLTYPE_GLOBAL	0x04
+#define GPF_DLTYPE_GLOBAL	0x04	/* Resolve library's exported symbols */
 
 
 typedef struct gpf_dlhandle {

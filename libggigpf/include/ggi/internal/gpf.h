@@ -28,12 +28,13 @@
 #ifndef _GPF_INT_H
 #define _GPF_INT_H
 
-
 #define HAVE_STRUCT_GPF
 
 #include <ggi/internal/internal.h>
 #include <ggi/gpf.h>
 #include <ggi/internal/gpf_internal.h>
+#include <ggi/internal/gpf_dl.h>
+
 
 enum gpf_protocol_type {
 
@@ -56,6 +57,29 @@ enum gpf_protocol_type {
 /* Data types for the API functions
  */
 
+typedef int (GPFproto_open)(gpf_handle_t handle,
+			const char *location, const char *mode);
+typedef int (GPFproto_close)(gpf_handle_t handle);
+
+typedef int (GPFproto_read)(gpf_handle_t handle,
+				size_t size, size_t nmemb);
+typedef int (GPFproto_write)(gpf_handle_t handle,
+				size_t size, size_t nmemb);
+
+
+struct gpf_handle_opproto_t {
+	struct gpf_op_head head;
+
+	enum gpf_protocol_type ptype;
+
+	GPFproto_open	*open;
+	GPFproto_close	*close;
+	GPFproto_read	*read;
+	GPFproto_write	*write;
+};
+
+
+
 typedef int (GPFopen)(gpf_handle_t handle, const char *args);
 typedef int (GPFclose)(gpf_handle_t handle);
 
@@ -68,7 +92,13 @@ typedef int (GPFstopstream)(gpf_handle_t handle);
 typedef int (GPFDoNextStreamDataBlock)(gpf_handle_t handle);
 
 
-struct gpf_hooks_t {
+
+
+struct gpf_handle_opio_t {
+	struct gpf_op_head head;
+
+	struct gpf_handle_opproto_t	*opproto;
+
 
 	/* open/close are called _after_ parsing is done
 	 */
@@ -89,30 +119,15 @@ struct gpf_hooks_t {
 };
 
 
-
-struct gpf_protocol_t {
-
-	enum gpf_protocol_type ptype;
-
-	/* This allows tunneling of protocols over another one.
-	 * Example: TARGET over HTTP
-	 * This also allows to use another lower level protocol.
-	 * Example: HTTP over TCP/UDP
-	 */
-	struct gpf_protocol_t *next;
-
-	struct gpf_hooks_t *proto;
-	struct gpf_hooks_t *target;
-};
-
-
-
 struct gpf_handle {
 	unsigned int	version;
 	void		*mutex;		/* Lock when changing.. */
 	gpf_handle_t	next;		/* Next one in the list... */
 
 	enum gpf_flags	flags;		/* Flags */
+
+
+	gpf_dlhandle_l	*dlhandle;
 
 
 	struct gpf_fileinfo_t fileinfo;
@@ -123,8 +138,8 @@ struct gpf_handle {
 	/* true, when started, false, when stopped */
 	int started;
 
-	struct gpf_protocol_t *input;
-	struct gpf_protocol_t *output;
+	struct gpf_handle_opio_t *opio_input;
+	struct gpf_handle_opio_t *opio_output;
 };
 
 
