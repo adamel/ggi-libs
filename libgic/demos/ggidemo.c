@@ -220,6 +220,7 @@ int main(void)
 	vis=ggiOpen(NULL);
 	ggiSetFlags(vis,GGIFLAG_ASYNC);
 	ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_AUTO);
+	ggiSetColorfulPalette(vis);
 	{
 		ggi_mode	mode;
 		ggi_color	color;
