@@ -1,6 +1,4 @@
 dnl libggi (un)installed path
-dnl Before using GGI_CHECKLIB, GGI_THREADLIBS macro must run before
-dnl in order to get $THREADLIBS defined.
 
 
 AC_DEFUN([GGI_INST_PATH],

@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.23 2004/05/14 10:00:00 pekberg Exp $
+dnl $Id: configure.in,v 1.24 2004/05/28 09:34:39 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -62,10 +62,21 @@ CPPFLAGS="$CPPFLAGS $extra_includes"
 
 
 dnl ========================================================================
+dnl Checks for typedefs, structures, and compiler characteristics.
+
+AC_C_CONST
+AC_C_INLINE
+AC_HEADER_TIME
+
+dnl Check for the extension of shared libraries (excluding the dot) and
+dnl put it in the @DLLEXT@ Makefile variable.
+GGI_DLLEXT
+
+dnl ========================================================================
 dnl Checks for header files.
 
 AC_HEADER_STDC
-AC_CHECK_HEADERS(ggi/gg.h ggi/gii.h ggi/ggi.h)
+AC_CHECK_HEADERS(ggi/gg.h ggi/gii.h)
 
 
 dnl ========================================================================
