@@ -97,17 +97,18 @@ static int _gpfLoadDL(const char *filename, const char *symprefix,
 	}	/* if */
 	memcpy(*dlh, &hand, sizeof(gpf_dlhandle));
 
-	return 0;
+	return GGI_OK;
 }	/* _gpfLoadDL */
 
 
-int _gpfAddDL(gpf_handle_t hnd, const char *name, const char *args,
+int _gpfAddDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+		const char *name, const char *args,
 		void *argptr, int type)
 {
 	gpf_dlhandle_l *tmp;
 	gpf_dlhandle *dlh;
 	const char *filename;
-	uint32 dlret = 0;
+	uint32 dlret = GGI_OK;
 	int err;
 
 	GPFDPRINT_LIBS("_gpfAddDL(%p, \"%s\", \"%s\", 0x%x) called\n",
@@ -126,10 +127,10 @@ int _gpfAddDL(gpf_handle_t hnd, const char *name, const char *args,
 	dlh->type = type;
 	dlh->hnd = hnd;
 
-	err = dlh->open(hnd, dlh, args, argptr, &dlret);
-	GPFDPRINT_LIBS("%d = dlh->open(%p, %p, \"%s\", %p, %d) - %s\n",
-			err, hnd, dlh, args ? args : "(null)", argptr, dlret,
-			filename);
+	err = dlh->open(hnd, opio, dlh, args, argptr, &dlret);
+	GPFDPRINT_LIBS("%d = dlh->open(%p, %p, %p, \"%s\", %p, %d) - %s\n",
+			err, hnd, opio, dlh, args ? args : "(null)",
+			argptr, dlret, filename);
 	if (err) {
 		ggFreeModule(dlh->handle);
 		free(dlh);
@@ -137,40 +138,24 @@ int _gpfAddDL(gpf_handle_t hnd, const char *name, const char *args,
 	}	/* if */
 
 
-	if (type & GPF_DLTYPE_INPUT) {
-		if (dlret & GPF_DL_OPIO) {
-			tmp = (gpf_dlhandle_l *)_gpf_malloc(sizeof(gpf_dlhandle_l));
-			tmp->handle = dlh;
-			tmp->next = hnd->opio_input->head.dlhandle;
-			hnd->opio_input->head.dlhandle = tmp;
-			dlh->usecnt++;
-		}	/* if */
+	if (dlret & GPF_DL_OPIO) {
+		tmp = (gpf_dlhandle_l *)_gpf_malloc(sizeof(gpf_dlhandle_l));
+		tmp->handle = dlh;
+		tmp->next = opio->head.dlhandle;
+		opio->head.dlhandle = tmp;
+		dlh->usecnt++;
+	}	/* if */
 
-		if (dlret & GPF_DL_OPPROTO) {
-			tmp = _gpf_malloc(sizeof(gpf_dlhandle_l));
-			tmp->handle = dlh;
-			tmp->next = hnd->opio_input->opproto->head.dlhandle;
-			hnd->opio_input->opproto->head.dlhandle = tmp;
-			dlh->usecnt++;
-		}	/* if */
+	if (dlret & GPF_DL_OPPROTO) {
+		tmp = _gpf_malloc(sizeof(gpf_dlhandle_l));
+		tmp->handle = dlh;
+		tmp->next = opio->opproto->head.dlhandle;
+		opio->opproto->head.dlhandle = tmp;
+		dlh->usecnt++;
+	}	/* if */
 
-	} else if (type & GPF_DLTYPE_OUTPUT) {
-		if (dlret & GPF_DL_OPIO) {
-			tmp = (gpf_dlhandle_l *)_gpf_malloc(sizeof(gpf_dlhandle_l));
-			tmp->handle = dlh;
-			tmp->next = hnd->opio_output->head.dlhandle;
-			hnd->opio_output->opproto->head.dlhandle = tmp;
-			dlh->usecnt++;
-		}	/* if */
-
-		if (dlret & GPF_DL_OPPROTO) {
-			tmp = _gpf_malloc(sizeof(gpf_dlhandle_l));
-			tmp->handle = dlh;
-			tmp->next = hnd->opio_output->opproto->head.dlhandle;
-			hnd->opio_output->opproto->head.dlhandle = tmp;
-			dlh->usecnt++;
-		}	/* if */
-
+	if (dlret & GPF_DL_OPCONV) {
+		/* TODO */
 	}	/* if */
 
 
@@ -184,43 +169,37 @@ int _gpfAddDL(gpf_handle_t hnd, const char *name, const char *args,
 	} else {
 		tmp = (gpf_dlhandle_l *)_gpf_malloc(sizeof(gpf_dlhandle_l));
 		tmp->handle = dlh;
-
-		if (type & GPF_DLTYPE_INPUT) {
-			tmp->next = LIBGPF_DLH_INPUT(hnd);
-			LIBGPF_DLH_INPUT(hnd) = tmp;
-		}	/* if */
-		if (type & GPF_DLTYPE_OUTPUT) {
-			tmp->next = LIBGPF_DLH_OUTPUT(hnd);
-			LIBGPF_DLH_OUTPUT(hnd) = tmp;
-		}	/* if */
-		
+		tmp->next = LIBGPF_IO_DLHANDLE(opio);
+		LIBGPF_IO_DLHANDLE(opio) = tmp;
 	}	/* if */
 
 	dlh->name = strdup(name);
 
-	return 0;
+	return GGI_OK;
 }	/* _gpfAddDL */
 
 
 
-int _gpfOpenDL(gpf_handle_t hnd, const char *name,
-		const char *args, void *argptr, int type)
+int _gpfOpenDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+		const char *name, const char *args, void *argptr, int type)
 {
-	return _gpfAddDL(hnd, name, args, argptr, type);
+	return _gpfAddDL(hnd, opio, name, args, argptr, type);
 }	/* _gpfOpenDL */
 
 
-void _gpfExitDL(gpf_handle_t hnd, gpf_dlhandle_l *lib)
+void _gpfExitDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+		gpf_dlhandle_l *lib)
 {
 	for (; lib != NULL; lib = lib->next) {
 		if (lib->handle->exit) {
-			lib->handle->exit(hnd, lib->handle);
+			lib->handle->exit(hnd, opio, lib->handle);
 		}	/* if */
 	}	/* for */
 }	/* _gpfExitDL */
 
 
-static void _gpfRemoveDL(gpf_handle_t hnd, gpf_dlhandle_l **lib, int type)
+static void _gpfRemoveDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+			gpf_dlhandle_l **lib, int type)
 {
 	gpf_dlhandle_l *tmp = NULL, **prev = NULL;
 	gpf_dlhandle_l *libtmp, **libprev, *libnext;
@@ -229,11 +208,14 @@ static void _gpfRemoveDL(gpf_handle_t hnd, gpf_dlhandle_l **lib, int type)
 		libnext = libtmp->next;
 		if (libtmp->handle->usecnt <= 0) {
 
+#warning Make sure, that the protocol sublib is closed before a target sublib will be closed
+
 			GPFDPRINT_LIBS("Disposing \"%s\"\n",
 					libtmp->handle->name);
 			*libprev = libtmp->next;
 			if (libtmp->handle->close) {
-				libtmp->handle->close(hnd, libtmp->handle);
+				libtmp->handle->close(hnd, opio,
+							libtmp->handle);
 			}	/* if */
 
 			GPFDPRINT_LIBS("Closing handle: 0x%x\n",
@@ -241,14 +223,8 @@ static void _gpfRemoveDL(gpf_handle_t hnd, gpf_dlhandle_l **lib, int type)
 			ggFreeModule(libtmp->handle->handle);
 
 			/* Now, clean up the master handle */
-			if (type & GPF_DLTYPE_INPUT) {
-				prev = &LIBGPF_DLH_INPUT(hnd);
-				tmp = LIBGPF_DLH_INPUT(hnd);
-			}	/* if */
-			if (type & GPF_DLTYPE_OUTPUT) {
-				prev = &LIBGPF_DLH_OUTPUT(hnd);
-				tmp = LIBGPF_DLH_OUTPUT(hnd);
-			}	/* if */
+			prev = &LIBGPF_IO_DLHANDLE(opio);
+			tmp = LIBGPF_IO_DLHANDLE(opio);
 
 			for (; tmp; tmp=tmp->next) {
 				if (tmp->handle == libtmp->handle) break;
@@ -270,7 +246,8 @@ static void _gpfRemoveDL(gpf_handle_t hnd, gpf_dlhandle_l **lib, int type)
 }	/* _gpfRemoveDL */
 
 
-void _gpfZapDL(gpf_handle_t hnd, gpf_dlhandle_l **lib, int type)
+void _gpfZapDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+		gpf_dlhandle_l **lib, int type)
 {
 	gpf_dlhandle_l *tmp, *next;
 
@@ -280,7 +257,7 @@ void _gpfZapDL(gpf_handle_t hnd, gpf_dlhandle_l **lib, int type)
 		tmp->handle->usecnt--;
 	}	/* for */
 
-	_gpfRemoveDL(hnd, lib, type);
+	_gpfRemoveDL(hnd, opio, lib, type);
 
 	for (tmp = *lib; tmp; tmp = next) {
 		next = tmp->next;
@@ -293,24 +270,14 @@ void _gpfZapDL(gpf_handle_t hnd, gpf_dlhandle_l **lib, int type)
 
 
 
-int _gpfCloseDL(gpf_handle_t hnd, int type)
+int _gpfCloseDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+		int type)
 {
-	if (type & GPF_DLTYPE_INPUT) {
-		_gpfExitDL(hnd, hnd->opio_input->opproto->head.dlhandle);
-		_gpfExitDL(hnd, hnd->opio_input->head.dlhandle);
+	_gpfExitDL(hnd, opio, opio->opproto->head.dlhandle);
+	_gpfExitDL(hnd, opio, opio->head.dlhandle);
 
-		_gpfZapDL(hnd, &hnd->opio_input->opproto->head.dlhandle, type);
-		_gpfZapDL(hnd, &hnd->opio_input->head.dlhandle, type);
-	}	/* if */
-
-	if (type & GPF_DLTYPE_OUTPUT) {
-		_gpfExitDL(hnd, hnd->opio_output->opproto->head.dlhandle);
-		_gpfExitDL(hnd, hnd->opio_output->head.dlhandle);
-
-		_gpfZapDL(hnd, &hnd->opio_output->opproto->head.dlhandle, type);
-		_gpfZapDL(hnd, &hnd->opio_output->head.dlhandle, type);
-	}	/* if */
-
+	_gpfZapDL(hnd, opio, &opio->opproto->head.dlhandle, type);
+	_gpfZapDL(hnd, opio, &opio->head.dlhandle, type);
 
 	return GGI_OK;
 }	/* _gpfCloseDL */

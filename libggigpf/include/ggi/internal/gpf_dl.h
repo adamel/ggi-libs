@@ -63,11 +63,15 @@ struct gpf_dlhandle;
 
 typedef int (gpffunc_dlentry)(int func, void **funcptr);
 
-typedef int (gpffunc_open)(struct gpf_handle *hnd, struct gpf_dlhandle *dlh,
+typedef int (gpffunc_open)(struct gpf_handle *hnd,
+			struct gpf_handle_opio_t *opio,
+			struct gpf_dlhandle *dlh,
 			const char *arg, void *argptr, uint32 *dlret);
 typedef int (gpffunc_exit)(struct gpf_handle *hnd,
+			struct gpf_handle_opio_t *opio,
 			struct gpf_dlhandle *dlh);
 typedef int (gpffunc_close)(struct gpf_handle *hnd,
+			struct gpf_handle_opio_t *opio,
 			struct gpf_dlhandle *dlh);
 
 
@@ -81,9 +85,12 @@ typedef int (gpffunc_close)(struct gpf_handle *hnd,
 #define GPF_DL_ERROR		0x80000000
 #define GPF_DL_OPIO		0x00000001
 #define GPF_DL_OPPROTO		0x00000002
+#define GPF_DL_OPCONV		0x00000004
 #define GPF_DLTYPE_INPUT	0x01
 #define GPF_DLTYPE_OUTPUT	0x02
 #define GPF_DLTYPE_GLOBAL	0x04	/* Resolve library's exported symbols */
+#define GPF_DLTYPE_PROTO	0x08
+#define GPF_DLTYPE_CONV		0x10
 
 
 typedef struct gpf_dlhandle {
@@ -113,9 +120,11 @@ struct gpf_op_head {
 };
 
 
-int _gpfOpenDL(gpf_handle_t hnd, const char *name,
-		const char *args, void *argptr, int type);
-int _gpfCloseDL(gpf_handle_t hnd, int type);
+int _gpfOpenDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+		const char *name, const char *args,
+		void *argptr, int type);
+int _gpfCloseDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+		int type);
 
 
 #endif	/* _GPF_INTERNAL_DL_H */

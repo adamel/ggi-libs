@@ -223,7 +223,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 			break;
 		}	/* if */
 
-		rc = _gpfOpenDL(hnd,target, argf, argptr, type);
+		rc = _gpfOpenDL(hnd, io, target, argf, argptr, type);
 		if (rc != GGI_OK) {
 			goto err1;
 		}	/* if */
@@ -251,7 +251,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 
 
 err2:
-	_gpfCloseDL(hnd, type);
+	_gpfCloseDL(hnd, io, type);
 err1:
 	free(io);
 err0:
@@ -267,14 +267,14 @@ int _gpfCloseTarget(gpf_handle_t hnd, int type)
 	gpf_dlhandle_l *dlh = NULL;
 
 	if (type & GPF_DLTYPE_INPUT) {
-		dlh = hnd->dlh_input;
+		dlh = LIBGPF_IO_DLHANDLE(hnd->opio_input);
 		target = &(hnd->opio_input);
 	}	/* if */
 	if (type & GPF_DLTYPE_OUTPUT) {
-		dlh = hnd->dlh_output;
+		dlh = LIBGPF_IO_DLHANDLE(hnd->opio_output);
 		target = &(hnd->opio_output);
 	}	/* if */
-	if (dlh == NULL) return GGI_EARGINVAL;		
+	if (dlh == NULL) return GGI_EARGINVAL;
 
 	LIB_ASSERT(target[0] != NULL);
 
@@ -287,7 +287,7 @@ int _gpfCloseTarget(gpf_handle_t hnd, int type)
 			break;
 		}	/* if */
 
-		rc = _gpfCloseDL(hnd, type);
+		rc = _gpfCloseDL(hnd, target[0], type);
 		if (rc != GGI_OK) {
 			break;
 		}	/* if */
@@ -396,8 +396,8 @@ gpf_handle_t _gpfNewHandle(void)
 
 	LIBGPF_FLAGS(handle) = 0;
 
-	LIBGPF_DLH_INPUT(handle) = NULL;
-	LIBGPF_DLH_OUTPUT(handle) = NULL;
+	LIBGPF_IO_DLHANDLE(handle->opio_input) = NULL;
+	LIBGPF_IO_DLHANDLE(handle->opio_output) = NULL;
 
 	_gpf_init_allops(handle, 0);
 

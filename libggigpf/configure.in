@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.7 2001/09/28 22:28:39 cegger Exp $
+dnl $Id: configure.in,v 1.8 2001/09/30 12:27:58 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -25,6 +25,7 @@ use_debug="yes"
 dnl Targets
 build_ppm_target="no"
 build_gstreamer_target="no"
+build_libggi_target="auto"
 
 dnl Protocolls
 build_target_proto="no"
@@ -79,9 +80,9 @@ use_debug=$enableval)
 
 dnl TARGETS:
 
-AC_ARG_ENABLE(native,
-[  --disable-native             don't build the native target],
-build_native_target=$enableval)
+AC_ARG_ENABLE(libggi,
+[  --disable-libggi             don't build the libggi target],
+build_libggi_target=$enableval)
 
 dnl Support the --with-extra-libs and --with-extra-includes command line
 dnl options to 'configure'.
@@ -125,6 +126,7 @@ AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
 
 if test "$ac_cv_header_ggi_ggi_h" != "yes"; then
   ggi_missing_part=yes
+  build_libggi_target=no
 fi
 
 
@@ -135,9 +137,9 @@ IOSUBDIRS=""
 PROTOSUBDIRS=""
 
 dnl Use AC_PATH_XTRA if you want to build something that uses X
-if test "x$build_native_target" != "xno"; then
-  AC_PATH_XTRA
-fi
+dnl if test "x$build_native_target" != "xno"; then
+dnl  AC_PATH_XTRA
+dnl fi
 
 dnl If myheader.h was not found above we disable the "my" target.
 #if test "x$ac_cv_header_myheader_h" != "xyes"; then
@@ -167,6 +169,15 @@ if test "x$build_gstreamer_target" = "xno"; then
 else
   IOSUBDIRS="$IOSUBDIRS gstreamer"
   build_gstreamer_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+AC_MSG_CHECKING(if we should build libggi      target)
+if test "x$build_libggi_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  IOSUBDIRS="$IOSUBDIRS libggi"
+  build_libggi_target="yes"
   AC_MSG_RESULT(yes)
 fi
 
@@ -293,6 +304,7 @@ include/ggi/internal/Makefile
 gpf/Makefile
 proto/Makefile
 io/Makefile
+io/libggi/Makefile
 demos/Makefile
 doc/Makefile
 m4/Makefile

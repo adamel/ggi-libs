@@ -27,18 +27,21 @@
 
 #include "libggi_gpf.h"
 
-static int GPFopen(gpf_handle_t hnd, struct gpf_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+
+static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+		   struct gpf_dlhandle *dlh, const char *args,
+		   void *argptr, uint32 *dlret)
 {
-	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for libggi sublib
+	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for libggi sublib\n",
 		hnd, dlh, args ? args : "(NULL)", argptr, dlret);
 
-	LIBGPF_PRIVATE(hnd) = malloc(sizeof(struct libggi_priv));
-	if (LIBGPF_PRIVATE(hnd) == NULL) return GGI_ENOMEM;
-
 #if 0
-	LIBGPF_PRIVATE(hnd)->function1 = GPF_LIBGGI_function1;
-	LIBGPF_PRIVATE(hnd)->function2 = GPF_LIBGGI_function2;
+	LIBGPF_IO_PRIVATE(opio) = malloc(sizeof(struct libggi_priv));
+	if (LIBGPF_IO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
+
+
+	LIBGPF_IO_PRIVATE(opio)->function1 = GPF_LIBGGI_function1;
+	LIBGPF_IO_PRIVATE(opio)->function2 = GPF_LIBGGI_function2;
 #endif
 
         *dlret = (GPF_DL_OPIO);
@@ -46,14 +49,17 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_dlhandle *dlh,
 }	/* GPFopen */
 
 
-static int GPFclose(gpf_handle_t hnd, struct gpf_dlhandle *dlh)
+static int GPFclose(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+		    struct gpf_dlhandle *dlh)
 {
 	GPFDPRINT_LIBS("GPFclose(%p, %p) called for libggi sublib\n",
 			hnd, dlh);
 
-	free(LIBGPF_PRIVATE(hnd));
+#if 0
+	free(LIBGPF_IO_PRIVATE(opio));
 
-	LIBGPF_PRIVATE(hnd) = NULL;
+	LIBGPF_IO_PRIVATE(opio) = NULL;
+#endif
 
 	return 0;
 }	/* GPFclose */

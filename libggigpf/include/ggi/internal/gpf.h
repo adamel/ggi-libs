@@ -28,6 +28,11 @@
 #ifndef _GPF_INT_H
 #define _GPF_INT_H
 
+
+/* Forward declaration */
+struct gpf_handle_opio_t;
+
+
 #define HAVE_STRUCT_GPF
 
 #include <ggi/internal/internal.h>
@@ -54,20 +59,21 @@ enum gpf_protocol_type {
 };
 
 
-
-
-
 /* Data types for the API functions
  */
 
 typedef int (GPFproto_open)(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio,
 			const char *location, const char *mode);
-typedef int (GPFproto_close)(gpf_handle_t handle);
+typedef int (GPFproto_close)(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio);
 
 typedef int (GPFproto_read)(gpf_handle_t handle,
-				size_t size, size_t nmemb);
+			struct gpf_handle_opio_t *opio,
+			size_t size, size_t nmemb);
 typedef int (GPFproto_write)(gpf_handle_t handle,
-				size_t size, size_t nmemb);
+			struct gpf_handle_opio_t *opio,
+			size_t size, size_t nmemb);
 
 
 #define GPF_VERSION_HANDLE_OPPROTO	GPF_VERSION_MK(1)
@@ -75,25 +81,38 @@ struct gpf_handle_opproto_t {
 	struct gpf_op_head head;
 
 	enum gpf_protocol_type ptype;
+	gpf_dlhandle_l	*dlhandle;
 
 	GPFproto_open	*open;
 	GPFproto_close	*close;
 	GPFproto_read	*read;
 	GPFproto_write	*write;
+
+	void *protopriv;
 };
 
 
 
-typedef int (GPFopen)(gpf_handle_t handle, const char *args);
-typedef int (GPFclose)(gpf_handle_t handle);
+typedef int (GPFio_open)(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio,
+			const char *args);
+typedef int (GPFio_close)(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio);
 
-typedef int (GPFselectimage)(gpf_handle_t handle, int num_image);
-typedef int (GPFgetselectedimage)(gpf_handle_t handle, int *num_image);
+typedef int (GPFio_selectimage)(gpf_handle_t handle, 
+				struct gpf_handle_opio_t *opio,
+				int num_image);
+typedef int (GPFio_getselectedimage)(gpf_handle_t handle,
+				struct gpf_handle_opio_t *opio,
+				int *num_image);
 
-typedef int (GPFstartstream)(gpf_handle_t handle);
-typedef int (GPFstopstream)(gpf_handle_t handle);
+typedef int (GPFio_startstream)(gpf_handle_t handle,
+				struct gpf_handle_opio_t *opio);
+typedef int (GPFio_stopstream)(gpf_handle_t handle,
+				struct gpf_handle_opio_t *opio);
 
-typedef int (GPFDoNextStreamDataBlock)(gpf_handle_t handle);
+typedef int (GPFio_DoNextStreamDataBlock)(gpf_handle_t handle,
+				struct gpf_handle_opio_t *opio);
 
 
 
@@ -102,24 +121,25 @@ struct gpf_handle_opio_t {
 	struct gpf_op_head head;
 
 	struct gpf_handle_opproto_t	*opproto;
+	gpf_dlhandle_l	*dlhandle;
 
 
 	/* open/close are called _after_ parsing is done
 	 */
-	GPFopen				*open;
-	GPFclose			*close;
+	GPFio_open			*open;
+	GPFio_close			*close;
 
-	GPFselectimage			*selectimage;
-	GPFgetselectedimage		*getselectedimage;
+	GPFio_selectimage		*selectimage;
+	GPFio_getselectedimage		*getselectedimage;
 
-	GPFstartstream			*startstream;
-	GPFstopstream			*stopstream;
+	GPFio_startstream		*startstream;
+	GPFio_stopstream		*stopstream;
 
-	GPFDoNextStreamDataBlock	*donextstreamdatablock;
+	GPFio_DoNextStreamDataBlock	*donextstreamdatablock;
 
 
 	/* sublib specific data */
-	void *priv;
+	void *iopriv;
 };
 
 
@@ -130,10 +150,6 @@ struct gpf_handle {
 	gpf_handle_t	next;		/* Next one in the list... */
 
 	enum gpf_flags	flags;		/* Flags */
-
-
-	gpf_dlhandle_l	*dlh_input;
-	gpf_dlhandle_l	*dlh_output;
 
 
 	struct gpf_fileinfo_t fileinfo;

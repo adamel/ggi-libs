@@ -61,10 +61,18 @@ void *_gpf_calloc(size_t siz);
 void *_gpf_realloc(void *ptr, size_t siz);
 
 
+/* handle macros */
+#define LIBGPF_FLAGS(hnd)		((hnd)->flags)
 
-#define LIBGPF_FLAGS(hnd)	((hnd)->flags)
-#define LIBGPF_DLH_INPUT(hnd)	((hnd)->dlh_input)
-#define LIBGPF_DLH_OUTPUT(hnd)	((hnd)->dlh_output)
+/* io macros */
+#define LIBGPF_IO_PRIVATE(opio)		((opio)->opio_iopriv)
+#define LIBGPF_IO_DLHANDLE(opio)	((opio)->dlhandle)
+
+/* proto macros */
+#define LIBGPF_PROTO_PRIVATE(opio)	((opio)->protopriv)
+#define LIBGPF_PROTO_DLHANDLE(opio)	((opio)->opproto->dlhandle)
+
+
 
 
 #endif	/* _GPF_INTERNAL_INTERNAL_H */
