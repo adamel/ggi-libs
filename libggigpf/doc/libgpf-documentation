@@ -1,24 +1,25 @@
-At first a hint: LibGPF is still in pre-alpha state, while this document
-is shortly before LibGPF's beta state. So, please don't wonder, when the
-code doesn't do what is mentioned here in many cases. Please keep that in
-mind. If you feel you want to change that state, you'll welcome to help
-out in the development of LibGPF. Thanks.
+At first a hint: LibGPF is still in alpha state, while this document is
+shortly before LibGPF's beta state. So, please don't wonder, when the code
+doesn't do what is mentioned here in many cases. Please keep that in mind.
+If you feel you want to change that state, you're welcome to help out in
+the development of LibGPF. Thanks.
 
 
 Introduction
 ============
 
-The initial motivation for LibGPF was to load still-image files and convert
-between formats, without incurring the huge overhead that trivial systems
-such as the pnmtools package do, because of their converting the entire
-image to a common intermediate format.  LibGPF includes provisions for
-shallow-buffered conversion in a tile or row based method.  LibGPF's
-conversion sublibs (pipe) would find the shallowest buffer length needed to
-perform the conversion between an input sublib and an output sublib, while
-still maintaining modularity of image readers and loaders.  To our knowlege,
-though more advanced graphics programs such as the GIMP use tile-based
-algorithms, LibGPF is the only API that has been conceived to process format
-conversion in this way and retain all the benefits of a plugin system.
+The initial motivation for LibGPF was to load still-image files and
+convert between formats, without incurring the huge overhead that trivial
+systems such as the pnmtools package do, because of their converting the
+entire image to a common intermediate format.  LibGPF includes provisions
+for shallow-buffered conversion in a tile or row based method.  LibGPF's
+conversion sublibs (pipe) would find the shallowest buffer length needed
+to perform the conversion between an input sublib and an output sublib,
+while still maintaining modularity of image readers and loaders.  To our
+knowlege, though more advanced graphics programs such as the GIMP use
+tile-based algorithms, LibGPF is the only API that has been conceived to
+process format conversion in this way and retain all the benefits of a
+plugin system.
 
 It was decided early in the design stage that LibGPF should also encompass
 motion image files, since many of the same concepts and API apply, rather
@@ -87,6 +88,9 @@ understanding, we should import some of this nomenclature.
 The big picture
 ===============
 
+The pipeline
+------------
+
 LibGPF is very modular. It consists of the base lib, target- , protocol-
 and the pipe sublibs.
 
@@ -127,15 +131,15 @@ screen, from screen to disk, from LAN to LAN, etc... The only _real_ limit
 is your hardware (i.e. if you have a diskless machine :). Other limits
 come from the sublibs.
 
-The user opens two targets, tells them which protocols they have to use, and
-specifies which target interacts as the input and the output. A target can
-be everything that has detailed information about a certain form of data as
-like as a picture or a video. All this can be with <link to "gpfOpen() in
-the API section">gpfOpen()</link>.
+The user opens two targets, tells them which protocols they have to use,
+and specifies which target interacts as the input and the output. A target
+can be everything that has detailed information about a certain form of
+data as like as a picture or a video. All this can be done by <link to
+"gpfOpen() in the API section">gpfOpen()</link>.
 
 After setting up some <link to "Stream control section">parameters</link>
-you can start the the data-transfer with <link to "gpfStartStream() in the
-API section">gpfStartStream()</link>.
+you can start the data-transfer with <link to "gpfStartStream() in the API
+section">gpfStartStream()</link>.
 
 Here is an example:
 
@@ -145,6 +149,9 @@ Here is an example:
 
     /* open handle */
     handle = gpfOpen(...);
+
+    /* setup pipeline */
+    gpfPipelineSetup(handle);
 
     /* start transfer */
     gpfStartStream(handle);
@@ -166,7 +173,7 @@ management. It asks the targets for the exact format of the data and
 searches for one or more suitable pipe sublibs. But why more than one pipe
 sublibs? Isn't one enough? Well, that makes even conversions over several
 pipe sublibs possible in case one suitable pipe sublib isn't available.
-But how is it determined/figured out, _if_ a target should or shouldn't
+But how is it determined/figured out, _if_ a target should or should not
 perform pre/post-conversion? How reliable is the most optimal pipeline
 found? A target may offer more than one possible formats (i.e. different
 colordepth of a picture)!
@@ -185,6 +192,35 @@ For more information about this algorithm go to the <link to
 "Developers guide section">Developers section</link>.
 
 
+The transfer
+------------
+
+LibGPF abstracts everything as a kind of movie with timestamps to the
+user. So the user only and only has to take care about timestamps and
+nothing else. Not even about different kind of frames in a movie. But hey,
+how can pcx-, gif- and jpeg-images be a movie? How are those sort of data
+handled, that don't have timestamp information?
+
+To answer these questions, it is mandatory to have the right picture about
+what a movie _exactly_ is. A movie is a collection of frames with or
+without timestamp information and with or without sound.
+
+Images like pcx, png, etc. are movies with _exactly_ ONE frame without
+sound and without timestamp information.
+(Animated) images like gif, jpeg, mng, etc. are movies with at least one
+frame without sound. And they _may_ have timestamp information.
+Movies like AVI, MPEG, Quicktime, etc. are movies with multiple frames,
+usually with sound and with timestamp information. 
+
+Ok, so far the first question from above should be answered up to here.
+Frames without timestamp information simply get timestamps with an frame
+interdelay of 1 second counted from 0. So the first frame has a timestamp
+of 0 second, the 2nd frame has timestamp of 1 second, the 3rd one 2
+seconds, and so on and so forth.
+
+How to do seeking forward, backward etc. is explained below in the <link
+to "Timestamps & Stream control section">Timestamps & Stream control
+section</link>.
 
 
 
@@ -223,11 +259,10 @@ LibGPF.
 All other packages are optional, but some might be needed by a particular
 program. Keep in mind that the highlevel family extensions internally rely
 on lowlevel ones, which provide common functionality found in modern
-hardware. You'll need them, when you wanna use the some targets like <link
-to "http://www.ggi-project.org/docs/lowlevel-book.html">LibOVL</link>,
-<link to
-"http://www.ggi-project.org/docs/lowlevel-book.html">LibBUF</link> and/or
-<link to
+hardware. You'll need them, when you wanna use some targets like <link to
+"http://www.ggi-project.org/docs/lowlevel-book.html">LibOVL</link>, <link
+to "http://www.ggi-project.org/docs/lowlevel-book.html">LibBUF</link>
+and/or <link to
 "http://www.ggi-project.org/docs/lowlevel-book.html">LibBLT</link>. If you
 want to use <link to
 "http://www.ggi-project.org/docs/highlevel-book.html">LibVIDEO </link>,
@@ -362,22 +397,21 @@ ways than exiting the hard way :)
 
     if (!handle) gpfPanic("Couldn't create handle\n");
 
-Then we tell LibGPF to start the transfer from the first image. This isn't
-required to do as this is the default behaviour, but doing so is always
-safe. This function has something to do with the <link to "Stream control
-section">stream control</link> of the data transfer.
+Now you have the chance to set some properties to the pipeline, _before_
+it will be finally set up. See the <link to "Stream control
+section">stream control</link> for more information about this.
 
     gpfClearProperties(&props);			/* initialize properties */
-    gpfSetFlags(&props, GPF_FRAME_FIRST);
+    gpfSetFlags(&props, GPF_TIMESTAMP_CONTINUE);
     gpfSetProperties(handle, &props);
 
-Now here we come! You surely guess right what this line does... ;-)
+Now here we come! You surely guess right what these lines do... ;-)
 
+    gpfPipelineSetup(handle);
     gpfStartStream(handle);
 
-And here we perform the actual transfer until it's finished. We choosed to
-do blockwise data-transfer in order to have a better <link to "Stream
-control section">stream control</link>.
+And here we perform the actual transfer until it's finished. This way
+LibGPF can do asynchronous transfers.
 
     while (!gpfIsStopped(handle)) {
         gpfTransferNextStreamBlock(handle, NULL);
@@ -450,9 +484,10 @@ Then same as above:
     if (!handle) gpfPanic("Couldn't create handle\n");
 
     gpfClearProperties(&props);			/* initialize properties */
-    gpfSetFlags(&props, GPF_FRAME_FIRST);
+    gpfSetFlags(&props, GPF_TIMESTAMP_CONTINUE);
     gpfSetProperties(handle, &props);
 
+    gpfPipelineSetup(handle);
     gpfStartStream(handle);
 
     while (!gpfIsStopped(handle)) {
@@ -474,16 +509,16 @@ minutes again! ;-)
 Create a video
 --------------
 
-Ok, let's get more serious now! We create a mpeg1 video from a
-couple of ppm files. You'll be astonished how easy that is: Use the
-code lines from the previous example and replace
+Ok, let's get more serious now! We create a mpeg1 video from a couple of
+ppm files. You'll be astonished how easy that is: Use the code lines from
+the previous example and replace
 
     handle = gpfOpen("ppm",
         "file:/home/myself/picture-collection/foo.ppm",
         "jpeg",
         "file:/home/myself/picture-collection/foo.jpg");
 
-with
+by
 
     handle = gpfOpen("ppm",
         "file:/home/myself/picture-collection/foo-%i.ppm
@@ -501,11 +536,11 @@ Combine a picture and a audio stream to a video stream
 The previous example was very amazing and amusing at once, wasn't it? But
 nontheless, we believe, you missed something: Sound! So we want to
 compound a picture and a audio stream to a video stream. Assume we have a
-FLI video - a video format, that AFAIK supports no sound, and the sound is
-stored in a wav audio-file. We fit them together into an mpeg2 file. We
-make use of a multi pseudo-target as the input ("pseudo" meaning, that it
-uses another targets in order to get tricky things working). Here is the
-code:
+FLI video - a video format, that supports no sound by specification, and
+the sound is stored in a wav audio-file. We fit them together into an
+mpeg2 file. We make use of a multi pseudo-target as the input ("pseudo"
+meaning, that it uses another targets in order to get tricky things
+working). Here is the code:
 
 #include <ggi/gpf.h>
 
@@ -530,9 +565,10 @@ int main(void)
     if (!handle) gpfPanic("Couldn't create handle\n");
 
     gpfClearProperties(&props);			/* initialize properties */
-    gpfSetFlags(&props, GPF_FRAME_FIRST);
+    gpfSetFlags(&props, GPF_TIMESTAMP_CONTINUE);
     gpfSetProperties(handle, &props);
 
+    gpfPipelineSetup(handle);
     gpfStartStream(handle);
 
     while (!gpfIsStopped(handle)) {
@@ -561,18 +597,18 @@ internally. So I refer to <link to "libvideo's developers
 section">Developers documentation </link> of LibVIDEO here.
 
 
-Stream control
---------------
+Timestamps & Stream control
+---------------------------
 
-When playing videos, you surely want to halt, rewind, forward the video
+When playing videos, you surely want to halt, rewind, forward in the video
 stream. The family word for that is "stream manipulation" or "stream
 control". Obviously, you need control over the data stream. LibGPF
 provides everything you need, if stream manipulation is possible. What
 does that mean? Well, when you play an AVI, Quicktime or a DVD video, then
 that's possible, because those videos are stored contents. But a video
 conference, for example, is an endless data-stream, so you can't do that
-(except you store the video on disk and replay it because it's a stored
-content then).
+(except you store the video on disk and replay it from there, as it's a
+stored content then).
 
 Note: Have a look into <link to "The API section">The API</link> section,
 if you have questions about the functions and/or their syntax mentioned
@@ -583,43 +619,62 @@ API much more powerful than it looks like to be.
 
 The data transfer can be stopped and restarted again and again.
 gpfStartStream() starts always from the beginning, when the
-GPF_FRAME_FIRST flag is set, or continues from the last frame being
-transfered, when GPF_FRAME_CONTINUE is set (= default).
+GPF_TIMESTAMP_FIRST flag is set, or continues from the last frame being
+transfered/played, when GPF_TIMESTAMP_CONTINUE is set (= default).
 
 gpfStopStream() is the way to stop an transfer. If you don't do a tranfer
 from a stored content, then calling gpfStopStream() is the only way to do
 that.
 
-gpfTransferNextStreamBlock() has no effect, when transfer isn't started.
-After creating a handle, you have to call gpfStartStream() explicitely, as
-the transfer is stopped by default. The reason is, that you might set some
-properties before. It may also skip some data, when the GPF_FRAME_MAYSKIP
-flag is set and the transfer rate is set too high set by
-gpfSetTransferrate.
+gpfTransferNextStreamBlock() has no effect, when the transfer isn't
+started. After creating a handle, you have to call gpfStartStream()
+explicitely, as the transfer is stopped by default. The reason is, that
+you might set some properties before. It may also skip some data, when the
+GPF_TIMESTAMP_MAYSKIP flag is set and the transfer rate is set too high
+set by gpfSetTransferrate.
 
-BTW: When you want to set GPF_FRAME_MAYSKIP | GPF_PIPE_REALTIME, you should
-know what you're doing, because gpfSetTransferRate() won't fail anymore.
+BTW: When you want to set GPF_TIMESTAMP_MAYSKIP | GPF_PIPE_REALTIME, you
+should know what you're doing, because gpfSetProperties() won't fail
+anymore.
+
+gpfTimeStamp() is THE function to do seeking in any way you want.  But
+hey, LibGPF uses only and only timestamps! So how can be timestamps
+controlled by timestamps? Well, that is as easy as clever: LibGPF strictly
+separates the internal timestamp clock from the one in the real world.
+What does that mean? That means, that 1 second that has been
+transfered/played is NOT necessarily 1 second on your watch. To be more
+verbose, you can play 1 second IN a movie in 5 seconds or in 1/5th second
+as well. In other words: You can "spool" the movie for- and backward as
+like on a cassette. In dependent on the flags you pass onto the whence
+argument of gpfTimeStamp(), you can do that or even jump for- and backward.
+
+Negative timestamps mean, that you are going to play backward. Note, that
+gpfSetProperties() fails, if this is NOT possible.
+
+So be always aware, that seeking forth and back is NOT always possible.
+That is the case, when the movie comes as a streaming-content over the
+network or when the movie is a bloody codec, that makes it hard or
+impossible to implement by specification or something like that.
+
+
 
 
 Realtime aspects
 ----------------
 
 LibGPF chooses the fastest pipeline per default automatically. When the
-data transfer is stopped, gpfGetTransferRate() gives you the transfer
-rate, LibGPF can guarantee you absolutely. During the data transfer, it
-gives you either the _current_ transfer rate at calling time or the
-average transfer rate, depending on how the flags are set by gpf*Flags().
-With gpfSetTransferRate(), you can determine a certain transfer rate. It
-fails, when LibGPF can't guarantee you the given one. If LibGPF can
-guarantee an even higher rate, then it is slowed down automatically, when
-the GPF_RATE_FIXED flag is set. When this flag is set without setting a
-certain transfer rate, then the default behaviour is to take the transfer
-rate LibGPF can guarantee.
-
-If gpfSetTransferRate() fails, and you're sure, that both your hardware
-and your OS can guarantee the transfer rate you want/need, then please
-contact <link to "http://www.ggi-project.org/contact.php">the GGI
-developer team</link> and we will find a solution together. TNX.
+data transfer is stopped, gpfTimeStamp() gives you the transfer rate in
+timestamps, LibGPF can guarantee you absolutely. By gpfSetProperties(),
+you can determine a certain transfer rate. It fails, when LibGPF can't
+guarantee you the given one. If LibGPF can guarantee an even higher rate,
+then it is slowed down automatically to the value specified in the
+timestamp_inc member in the gpf_properties_t structure. The default
+behaviour is to transfer as many timestamps as internally specified in the
+movie source (= header information from a file for example). If
+gpfSetProperties() fails, and you're sure, that both your hardware and
+your OS can guarantee the transfer rate given in timestamps you want/need,
+then please contact <link to "http://www.ggi-project.org/contact.php">the
+GGI developer team</link> and we will find a solution together. TNX.
 
 
 Thread safety
@@ -814,9 +869,11 @@ SYNOPSIS
 DESCRIPTION
     gpfSetProperties is used to give the user control over the
     pipeline, beginning from the pipeline selection through the
-    pipeline management to setting the transfer rate and other
-    things. Note, that changing properties only affects, when
-    the data stream is stopped at calling time.
+    pipeline management to set the transfer rate given in time-
+    stamps and other things. Note, that changing properties
+    only affects, when the data stream is stopped at calling time.
+    An exception is changing the timestamp_inc member in the
+    gpf_properties_t structure.
 
     gpfGetProperties returns you the current properties being
     active on a handle.
@@ -831,6 +888,7 @@ RETURN VALUE
     an error code.
 
 EXAMPLE
+    STOP THE STREAM AND RESTART FROM THE BEGINNING
     struct gpf_properties_t props;
 
     ...
@@ -839,57 +897,66 @@ EXAMPLE
     gpfClearProperties(&props);
 
     /* set a flag */
-    gpfSetFlag(&props, GPF_FRAME_FIRST);
+    gpfSetFlag(&props, GPF_TIMESTAMP_FIRST);
 
     /* set properties */
     gpfSetProperties(&props);
 
 SEE ALSO
-    gpfSetFlags(3), gpfSetTransferRate(3)
+    gpfSetFlags(3), gpfTimeStamp(3)
 
 ---------------------------------------------------------------------------
 
 NAME
-    gpfSetCurrFrame, gpfGetCurrFrame, gpfGetNumFrames - functions for
-    stream control
+    gpfTimeStamp - function for stream control
 
 SYNOPSIS
     #include <ggi/gpf.h>
 
-    int gpfSetCurrFrame(gpf_handle_t handle, int num_frame);
-    int gpfGetCurrFrame(gpf_handle_t handle, int *num_frame);
-    int gpfGetNumFrames(gpf_handle_t handle, int *num_frames);
+    int gpfTimeStamp(gpf_handle_t handle, struct timeval *tv, int whence);
 
 DESCRIPTION
-    gpfSetCurrFrame sets a certain frame number of the stream
-    being transfered next time, when gpfTransferNextStreamBlock()
-    is called.
+    gpfTimeStamp behaves completely different in dependence
+    of the whence parameter. The whence parameter consists
+    of two values: The operation to perform (GPF_SEEK_SET or
+    GPF_SEEK_GET) and the position (GPF_SEEK_REL/CUR, GPF_SEEK_ABS,
+    GPF_SEEK_LAST or GPF_SEEK_END). Combine the two values simply
+    with a binary or operation.
 
-    gpfGetCurrFrame returns you the current frame number being
-    transfered next time.
+    GPF_SEEK_SET allows you to set a timestamp relatively
+    to the current position (GPF_SEEK_REL/CUR), absolutely
+    (GPF_SEEK_ABS), relatively to the last available time-
+    stamp (GPF_SEEK_LAST) or relatively to the end of the
+    movie (GPF_SEEK_END).
+    When you wanna set a timestamp, then gpfTimeStamp()
+    expects the timestamp value in the tv param.
 
-    gpfGetNumFrames returns, how much frames the video, animated
-    gif or what-ever-else consists of, counted from one.
+    GPF_SEEK_GET allows you the same in getting the current
+    timestamp analogous to GPF_SEEK_SET. The tv param will
+    contain the result, in case of success.
+    Just note, that GPF_SEEK_REL/CUR and GPF_SEEK_ABS have
+    the same meaning here.
 
 RETURN VALUE
-    gpfSetCurrFrame return 0 for OK, otherwise an error code
-    (i.e. when the given frame number is out of range).
-
-    gpfGetCurrFrame, gpfGetNumFrames returns 0 for OK, otherwise
-    an error code.
+    gpfTimeStamp return 0 for OK, otherwise an error code
+    (i.e. when the given timestamp is out of range).
 
 EXAMPLE
-    int curr_frame;
+    struct timeval tv;
 
     ...
 
-    gpfGetCurrFrame(handle, &curr_frame);
+    /* Get current position */
+    gpfTimeStamp(handle, &tv, GPF_SEEK_GET | GPF_SEEK_ABS);
 
-    /* skip five frames */
-    gpfSetCurrFrame(handle, curr_frame + 5);
+    /* skip five seconds */
+    tv.tv_sec += 5;
+
+    /* set new absolute timestamp position */
+    gpfTimeStamp(handle, &tv, GPF_SEEK_SET | GPF_SEEK_ABS);
 
 SEE ALSO
-    gpfStartStream(3), gpfSetFlags(3)
+    gpfSetProperties(3), gpfSetFlags(3)
 
 ---------------------------------------------------------------------------
 
@@ -907,7 +974,6 @@ SYNOPSIS
     enum gpf_flags gpfRemoveFlags(struct gpf_properties_t *props, enum gpf_flags flags);
 
 DESCRIPTION
-
     gpfSetFlags  sets the specified flags (bitwise OR'd together)
     in the properties of a handle. This function is used to control
     the behaviour of stream operation functions like gpfStartStream.
@@ -928,7 +994,7 @@ EXAMPLE
     gpfStopStream(handle);
 
     gpfGetProperties(handle, &props);
-    gpfAddFlags(&props, GPF_FIRST_FRAME);
+    gpfAddFlags(&props, GPF_TIMESTAMP_FIRST);
     gpfSetProperties(handle, &props);
 
     gpfStartStream(handle);
@@ -995,46 +1061,8 @@ EXAMPLE
     gpfClose(handle);
 
 SEE ALSO
-    gpfSetFlags(3), gpfSetCurrFrame(3)
+    gpfSetFlags(3), gpfTimeStamp(3)
 
----------------------------------------------------------------------------
-
-NAME
-    gpfSetTransferRate, gpfSetTransferRate - realtime aspects
-
-SYNOPSIS
-    #include <ggi/gpf.h>
-
-    int gpfSetTransferRate(struct gpf_properties_t *props, int rate);
-    int gpfGetTransferRate(gpf_handle_t handle);
-
-DESCRIPTION
-    gpfSetTransferRate sets the transfer rate you wish you to have.
-    Default unit is KBytes/s, but KBit/s is used, when GPF_RATE_KBIT
-    flag is set. It gives you some control to realtime streaming.
-
-    gpfGetTransferRate obtains the transfer rate LibGPF uses.
-
-RETURN VALUE
-    gpfSetTransferRate returns 0 for OK, otherwise an error code.
-
-    gpfGetTransferRate returns the transfer rate in the
-    specified unit.
-
-EXAMPLE
-   SET A CONSTANT TRANSFER RATE, YOU CAN GET ABSOLUTELY SURELY
-    rate = gpfGetTransferRate(handle);
-
-    gpfGetProperties(&props);
-    gpfAddFlags(handle, GPF_RATE_FIXED | GPF_PIPE_REALTIME);
-
-    gpfSetTransferRate(&props, rate);
-    gpfSetProperties(&props);
-
-    gpfStartStream(handle);
-
-SEE ALSO
-    gpfSetCurrFrame(3), gpfStartStream(3), gpfSetFlags(3)
 
 
 
@@ -1047,13 +1075,15 @@ Developer documentation
 I assume here, that you already read the <link to "Introduction
 section">Introduction</link> and <link to "The big picture section">the
 big picture</link> section. Thus, I assume here, that you have a rough
-overview how things _might_ work internally.
+overview how things _might_ work internally. If you didn't yet, then
+please do it now. Otherwise you won't get a glue what will be talked here.
+
 
 In this section, you should get a detailed picture about what's going on
 when a handle is opened, how the pipeline management works and what's
 actually going on, when a transfer happens. This should give you a deep
-understanding how things work and why you should do what, when you write a
-target, protocol or pipe sublib.
+understanding how things work and why you should do what, when you (go to)
+write a target, protocol or pipe sublib.
 
 
 How gpfOpen() works
@@ -1184,17 +1214,21 @@ where it reads its data from. Where the data goes to is the output buffer.
 That is simply the input buffer of the next pipeline item.
 
 gpfTransferNextStreamBlock() is the function, that performs the transfer
-asyncronously to the application. At first, it calculates how much bytes
-to try to transfer at, to do realtime transfer. The calculation is done
-in dependence to the time the last transfer took. Then it calls the 
-handle->pipe_index->transfernextstreamblock function pointer, which reads
-the data from the input buffer, converts and writes it to the output buffer,
-until a good amount of the calculates bytes are transfered.
+asyncronously to the application. It knows from the user and from the
+input target how much timestamps has to be transfered. But due to the
+asynchronous transfer LibGPF provides, the application can eat up some
+time, that could be used to perform some transfers. This obviously can
+cause some speed fluctuations, which are tried to be compensated
+automatically by increasing/decreasing the timestamps as far as necessary.
+The calculation is done in dependence to the time the application eated.
+Then it calls the handle->pipe_index->transfernextstreamblock function
+pointer, which reads the data from the input buffer, converts and writes
+it to the output buffer, until the given timestamps are transfered.
 
 During that operation, an internal transfer counter is updated and a
 "callback Indicator" will be called, if non-NULL. The callback Indicator
-is a function pointer set by the user.
-Then it gives control back to the application.
+is a function pointer set by the user. Then it gives control back to the
+application.
 
 The transfernextstreamblock callback function returns the bytes being
 transfered. Negative values indicates an occured error. The
@@ -1233,9 +1267,11 @@ data, if present, and writes the data to the output buffer using the
 handle->pipeline->write function pointer. Between these two io operations,
 the conversion is performed, if needed/necessary. Where and how the
 conversion actually happens differs from target to target. The way of
-implementation is fully up to the target developer(s). Then the
-handle->pipe_index is set to the next pipeline element, that has to
-transfer the next data. It is _not_ necessarily the next level pipeline
+implementation is fully up to the target developer(s). Also the
+recalculation how much bytes corresponds the number of timestamps to
+transfer is performed by the helper function _gpf_ts_gettransfersize().
+Then the handle->pipe_index is set to the next pipeline element, that has
+to transfer the next data. It is _not_ necessarily the next level pipeline
 item. If the current one has still data to transfer, but the transfer
 limit is archieved, then the handle->pipe_index is _not_ changed.
 
@@ -1266,7 +1302,8 @@ transfernextstreamblock reads the data from the input buffer through the
 handle->pipeline->read function pointer, performs the data conversion and
 writes the data to the output buffer using the handle->pipeline->write
 function pointer. Where and how the conversion happens is fully up to the
-pipe sublib developer(s).
+pipe sublib developer(s). It also uses the _gpf_gettransfersize() function
+to get the bytes from the given timestamp to transfer.
 
 When the transfer limit is archieved, but there's still data to transfer,
 then handle->pipe_index is _not_ changed. Otherwise it is set to the next
@@ -1332,23 +1369,11 @@ initialized in the target' GPFopen() function, too. It is called in the
 _gpfCloseTarget() function before closing the target and its protocol.
 This allows the target to shutdown cleanly.
 
-Field: setcurrframe
+Field: timestamp
 Description: This function pointer has to be initizialized in the targets'
-GPFopen() function. It allows to handle multi-image formats (i.e. animated
-gif/jpeg or videos). If the target handles no multi-image format, then it
-should fail on any given value, but 1. This function pointer is used to
-give the information from the gpfSetCurrFrame() API function through to
-the target.
-
-Field: getcurrframe
-Description: This function pointer has to be initialized in the target's
-GPFopen() function. It always returns the current frame being worked on.
-On non-multi image formats, this is always 1.
-
-Field: getnumframes
-Description: This function pointer has to be initialized in the target's
-GPFopen() function. It returns the number of available frames. On
-non-multi image formats, this is always 1.
+GPFopen() function. It implements the gpfTimeStamp() API function inside
+the targets. It returns GGI_OK on success, otherwise an appropriate error
+code.
 
 Field: read
 Description: This function pointer has to be initialized in the target's
@@ -1523,6 +1548,15 @@ Description: Width of the image in pixels.
 
 Field: height
 Description: Height of the image in pixels.
+
+Field: transfer_timestamps
+Description: how much to timestamps to transfer
+
+Field: current_timestamp
+Description: tranfer state
+
+Field: total_timestamps
+Description: only to be filled out by the input target
 
 
 
