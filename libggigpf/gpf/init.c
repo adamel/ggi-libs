@@ -51,9 +51,9 @@ static char *_gpfconffile = _gpfconfstub+GPFTAGLEN;
 /* Static variables */
 static struct {
 	void		*mutex;		/* Lock when changing.. */
-	int		handles;	/* # of visuals active */
-	ggi_handle_t	*handle;	/* Linked list of all visuals */
-} _gpfHandles;	/* This is for remembering visuals. */
+	int		handles;	/* # of handles active */
+	ggi_handle_t	*handle;	/* Linked list of all handles */
+} _gpfHandles;	/* This is for remembering handles. */
 
 
 
