@@ -229,7 +229,7 @@ int GPF_PPM_getnumframes(struct gpf_handle_opio_t *opio, int *num_frames)
 	/* The P6 format may have more than one
 	 * images in one file...
 	 */
-#warning Implement
+#warning Finish
 
 	return 1;
 }	/* GPF_PPM_getnumframes */
@@ -248,14 +248,17 @@ ssize_t GPF_PPM_read(struct gpf_handle_opio_t *opio,
 
 	if (priv->doconv) {
 		LIB_ASSERT(priv->buf != NULL);
+		LIB_ASSERT(priv->bufsize > 0);
 
-		rc = opio->opproto->read(opio, priv->buf, size);
+		rc = opio->opproto->read(opio, priv->buf,
+					priv->bufsize);
 		if (rc < 0) {
 			/* error occured */
 			goto exit;
 		}	/* if */
 
-#warning perform conversion here
+		rc = priv->func_conv(priv, priv->buf, buf,
+					priv->bufsize, size);
 	} else {
 		rc = opio->opproto->read(opio, buf, size);
 		if (rc < 0) {
@@ -281,9 +284,16 @@ ssize_t GPF_PPM_write(struct gpf_handle_opio_t *opio,
 
 	if (priv->doconv) {
 		LIB_ASSERT(priv->buf != NULL);
+		LIB_ASSERT(priv->bufsize > 0);
 
-#warning perform conversion here
-		rc = opio->opproto->write(opio, priv->buf, size);
+		rc = priv->func_conv(priv, buf, priv->buf,
+					size, priv->bufsize);
+		if (rc < 0) {
+			/* an error occured */
+			return rc;
+		}	/* if */
+
+		rc = opio->opproto->write(opio, priv->buf, priv->bufsize);
 	} else {
 		rc = opio->opproto->write(opio, buf, size);
 	}	/* if */
@@ -394,10 +404,21 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 
 	if (!GPF_PPM_perform_conversion(priv)) {
 		priv->doconv = 0;
+		priv->func_conv = NULL;
 		return GGI_OK;
 	}	/* if */
 
 	priv->doconv = 1;
+
+	switch (priv->bypp) {
+	case 1:
+		priv->func_conv = GPF_PPM_conv_8to16;
+		break;
+	case 2:
+		priv->func_conv = GPF_PPM_conv_16to8;
+		break;
+	}	/* switch */
+
 	return GGI_OK;
 
 err1:

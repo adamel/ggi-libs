@@ -111,3 +111,60 @@ ssize_t GPF_PPM_transfernextstreamblock_output(gpf_handle_t handle,
 
 	return rc;
 }	/* GPF_PPM_transfernextstreamblock_output */
+
+
+
+
+
+
+ssize_t GPF_PPM_conv_8to16(struct ppmgpf_priv *priv,
+			void *buf_in, void *buf_out,
+			size_t size_in, size_t size_out)
+{
+	ssize_t rc = 0;
+	size_t conv_bytes;
+	char *bufc_in;
+	short *bufc_out;
+
+	bufc_in = (char *)buf_in;
+	bufc_out = (short *)buf_out;
+
+	LIB_ASSERT(size_in == size_out * 2);
+
+	conv_bytes = size_out;
+	while (conv_bytes--) {
+		bufc_out[0] = bufc_in[0] << 8 | bufc_in[0];
+		bufc_in++;
+		bufc_out++;
+	}	/* while */
+
+	rc = size_out - conv_bytes;
+	return rc;
+}	/* GPF_PPM_conv_8to16 */
+
+
+
+ssize_t GPF_PPM_conv_16to8(struct ppmgpf_priv *priv,
+			void *buf_in, void *buf_out,
+			size_t size_in, size_t size_out)
+{
+	ssize_t rc = 0;
+	size_t conv_bytes;
+	short *bufc_in;
+	char *bufc_out;
+
+	bufc_in = (short *)buf_in;
+	bufc_out = (char *)buf_out;
+
+	LIB_ASSERT(size_in == size_out * 2);
+
+	conv_bytes = size_out;
+	while (conv_bytes--) {
+		bufc_out[0] = bufc_in[0] >> 8;
+		bufc_in++;
+		bufc_out++;
+	}	/* while */
+
+	rc = size_out - conv_bytes;
+	return rc;
+}	/* GPF_PPM_conv_16to8 */

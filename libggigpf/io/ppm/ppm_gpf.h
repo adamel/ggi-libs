@@ -56,7 +56,12 @@ GPFio_pipe_getinfolist		GPF_PPM_pipe_getinfolist;
 struct ppmgpf_priv;
 
 typedef ssize_t (PPM_conv)(struct ppmgpf_priv *priv,
-			void *buf, size_t size);
+			void *buf_in, void *buf_out,
+			size_t size_in, size_t size_out);
+
+
+PPM_conv			GPF_PPM_conv_8to16;
+PPM_conv			GPF_PPM_conv_16to8;
 
 
 
@@ -92,11 +97,13 @@ struct ppmgpf_priv {
 	enum ppm_format_t format;
 
 	int width, height, bitdepth, depth;
-	int bypp; /* bytes per pixel */
+	int bypp;	/* bytes per pixel */
 	struct gpf_pixelformat_t pf;
 
 	int read_xoffset, read_yoffset;
 	int write_xoffset, write_yoffset;
+
+	PPM_conv	*func_conv;
 
 	uint32 nr;
 	uint32 doconv;

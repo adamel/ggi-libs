@@ -71,11 +71,15 @@ int main(int argc, char **argv)
 	ggi_visual_t vis;
 	char *filename;
 
+#if 0
 	if (argc < 2) {
 		printf("Usage: %s file:/<path>/<filename>.ppm\n", argv[0]);
 		return -1;
 	}	/* if */
 	filename = argv[1];
+#else
+	filename = "file:./ggi_logo.ppm";
+#endif
 
 	printf("Load filename: %s\n", filename);
 
@@ -97,7 +101,11 @@ int main(int argc, char **argv)
 	}	/* if */
 
 	/* Set the default mode */
+#if 0
 	if (ggiSetSimpleMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO) < 0) {
+#else
+	if (ggiSetSimpleMode(vis, 209, 100, GGI_AUTO, GT_AUTO) < 0) {
+#endif
 		ggiPanic("Unable to set default mode\n");
 	}	/* if */
 	
