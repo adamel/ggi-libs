@@ -31,7 +31,7 @@
 
 
 #include <ggi/gg.h>
-
+#include <stdarg.h>	/* needed for va_list type definition */
 
 /* Versioning
  */
