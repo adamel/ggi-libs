@@ -1,4 +1,4 @@
-/* $Id: mousebutton.c,v 1.8 1999/05/13 19:20:42 becka Exp $
+/* $Id: mousebutton.c,v 1.1.1.1 2001/04/22 19:03:41 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrButtonPress Events.
@@ -50,7 +50,7 @@ static int getbutton(gic_handle_t hand, gic_recognizer *ctrl, gii_event *event,g
 		(event->any.type == evPtrButtonPress) ?
 		"Press" : "Release", event->pbutton.button, but->button);
 
-	if (event->pbutton.button != but->button) {
+	if (event->pbutton.button != (unsigned)but->button) {
 		return 0;
 	}
 

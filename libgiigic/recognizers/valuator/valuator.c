@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.1 1999/05/13 19:20:42 becka Exp $
+/* $Id: valuator.c,v 1.1.1.1 2001/04/22 19:03:41 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -100,13 +100,15 @@ static int getvaluator(gic_handle_t hand, struct valuator *kp,gii_event *event,g
 	return 1;
 }
 
-static int valuator_check(gic_handle_t hand, gic_recognizer *ctrl,gii_event *event,gic_feature *feature,int recnum)
+static int valuator_check(gic_handle_t hand, gic_recognizer *ctrl,
+		gii_event *event,gic_feature *feature,int recnum)
 {
 	GICDPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 
 	/* FIXME ! Check ->origin ! */
 	if (event->any.type==evValRelative ||
-	    event->any.type==evValAbsolute) {
+	    event->any.type==evValAbsolute)
+	{
 		return getvaluator(hand, ctrl->privdata,event, feature, recnum);
 	}
 
@@ -117,13 +119,15 @@ static int valuator_register(gic_handle_t hand, gic_recognizer **ctrl,gii_event 
 {
 	gic_recognizer *rl;
 	struct valuator *mkp;
-	int axisnum,rc;
+	unsigned int axisnum;
+	int rc;
 
-	rc=0;mkp=NULL;
-	for(axisnum=event->val.first;
-		axisnum<event->val.first+event->val.count;
-		axisnum++) {
-	
+	rc = 0;
+	mkp = NULL;
+	for(axisnum = event->val.first;
+		axisnum < event->val.first+event->val.count;
+		axisnum++)
+	{
 		for(rl=*ctrl;rl!=NULL;rl=rl->next) {
 			if (rl->driver==&mycontrols) {
 				mkp=rl->privdata;
