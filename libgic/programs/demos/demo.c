@@ -23,7 +23,7 @@ void showRecognizers(gic_feature *feature)
 	char buffer[256];
 
 	for(x=0;;x++) {
-		if (NULL==(rec=gicFeatureLookupRecognizer(feature,x)))
+		if (NULL==(rec=gicFeatureGetRecognizer(feature,x)))
 			break;
 		gicRecognizerGetName(rec,buffer,sizeof(buffer));
 		printf("Rec#%d: '%s'\n",x+1,buffer);

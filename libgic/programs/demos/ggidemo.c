@@ -139,7 +139,7 @@ void training(gic_context *context,char *Control,char *Feature)
 	ggiPuts(vis,10,30,buffer);
 	
 	for(numold=0;;numold++) {
-		conflict=gicFeatureLookupRecognizer(feature,numold);
+		conflict=gicFeatureGetRecognizer(feature,numold);
 		if (NULL==conflict) break;
 		gicRecognizerGetName(conflict,buffer2,sizeof(buffer2));
 		sprintf(buffer,"Binding %d: %-40s",numold,buffer2);
@@ -192,7 +192,7 @@ void training(gic_context *context,char *Control,char *Feature)
 
 	ggiPuts(vis,10,50,"Training o.k. ...         ");
 	for(numold=0;;numold++) {
-		conflict=gicFeatureLookupRecognizer(feature,numold);
+		conflict=gicFeatureGetRecognizer(feature,numold);
 		if (NULL==conflict) break;
 		gicRecognizerGetName(conflict,buffer2,sizeof(buffer2));
 		sprintf(buffer,"NewBinding %d: %-37s",numold,buffer2);
