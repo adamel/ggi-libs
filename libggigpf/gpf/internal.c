@@ -275,6 +275,17 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 	LIB_ASSERT(io != NULL);
 	LIB_ASSERT(io->opproto != NULL);
 
+	if (LIBGPF_IO_ISOUTPUT(io)) {
+		if (hnd->opio_input != NULL) {
+			/* Ah - input target is already open
+			 */
+			LIB_ASSERT(hnd->opio_input->pipe != NULL);
+			io->pipe->width = hnd->opio_input->pipe->width;
+			io->pipe->height = hnd->opio_input->pipe->height;
+		}	/* if */
+	}	/* if */
+
+
 	rc = io->open(io);
 	if (rc != GGI_OK) {
 		goto err3;
@@ -283,6 +294,13 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 
 	if (LIBGPF_IO_ISINPUT(io)) {
 		hnd->opio_input = io;
+		if (hnd->opio_output != NULL) {
+			/* Ah - output target is already open
+			 */
+			LIB_ASSERT(hnd->opio_output->pipe != NULL);
+			hnd->opio_output->pipe->width = hnd->opio_input->pipe->width;
+			hnd->opio_output->pipe->height = hnd->opio_input->pipe->height;
+		}	/* if */
 	}	/* if */
 	if (LIBGPF_IO_ISOUTPUT(io)) {
 		hnd->opio_output = io;
