@@ -38,9 +38,9 @@
 
 
 /* Exported variables */
-EXPORTVAR uint32	_gpfDebugState = 0;
-EXPORTVAR int		_gpfDebugSync = 0;
-EXPORTVAR void		*_gpf_global_lock = NULL;
+uint32			_gpfDebugState = 0;
+int			_gpfDebugSync = 0;
+void			*_gpf_global_lock = NULL;
 
 /* Global variables */
 void *_gpfConfigHandle = NULL;
