@@ -249,11 +249,11 @@ struct gpf_fileinfo_t {
  *	vis);
  */
 
-gpf_handle_t gpfOpen(char *input, char *inputargf,
-		     char *output, char *outputargf, ...);
+gpf_handle_t gpfOpen(const char *input, const char *inputargf,
+		     const char *output, const char *outputargf, ...);
 
-int gpfOpenInput(gpf_handle_t *handle, char *input, char *argf, ...);
-int gpfOpenOutput(gpf_handle_t *handle, char *output, char *argf, ...);
+int gpfOpenInput(gpf_handle_t *handle, const char *input, const char *argf, ...);
+int gpfOpenOutput(gpf_handle_t *handle, const char *output, const char *argf, ...);
 
 
 /* Close a given stream, flush buffers and free ressources.

@@ -108,7 +108,7 @@ int _gpfParseArgs(const char *args, va_list *argptr, ...)
 
 
 
-int _gpfGetLastArg(char *fmt, va_list *ap)
+int _gpfGetLastArg(const char *fmt, va_list *ap)
 {
 	void *arg = NULL;
 

@@ -25,12 +25,12 @@
 #include <ggi/gpf.h>
 
 
-static int do_demo(ggi_visual_t vis)
+static int do_demo(ggi_visual_t vis, const char *filename)
 {
 	gpf_handle_t handle;
 
 
-	handle = gpfOpen("ppm", "file:/home/ggi/libgpf/demos/author_19.ppm", 
+	handle = gpfOpen("ppm", filename, 
 			"libggi", "-vis=%p", vis);
 
 	if (!handle) gpfPanic("Couldn't create handle\n");
@@ -62,9 +62,19 @@ static int do_demo(ggi_visual_t vis)
 
 
 
-int main(void)
+int main(int argc, char **argv)
 {
 	ggi_visual_t vis;
+	char *filename;
+
+	if (argc < 2) {
+		printf("Usage: %s file:/<path>/<filename>.ppm\n", argv[0]);
+		return -1;
+	}	/* if */
+	filename = argv[1];
+
+	printf("Load filename: %s\n", filename);
+
 
 	/* Initialize LibGGI */
 	if (ggiInit() != 0) {
@@ -92,7 +102,7 @@ int main(void)
 	
 
 	/* Try the API functions */
-	do_demo(vis);
+	do_demo(vis, filename);
 
 
 	/* Close visual */

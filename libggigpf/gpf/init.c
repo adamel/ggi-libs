@@ -187,8 +187,8 @@ void gpfPanic(const char *format,...)
 
 /* Opens a handle.
  */
-static int vgpfOpenInput(gpf_handle_t *handle, char *input,
-			char *argf, va_list ap)
+static int vgpfOpenInput(gpf_handle_t *handle, const char *input,
+			const char *argf, va_list ap)
 {
 	gpf_handle_t hnd;
 	int rc = GGI_OK;
@@ -281,7 +281,8 @@ err0:
 	return rc;
 }	/* vgpfOpenInput */
 
-int gpfOpenInput(gpf_handle_t *handle, char *input, char *argf, ...)
+int gpfOpenInput(gpf_handle_t *handle, const char *input,
+		const char *argf, ...)
 {
 	int rc;
 	va_list ap;
@@ -294,8 +295,8 @@ int gpfOpenInput(gpf_handle_t *handle, char *input, char *argf, ...)
 }	/* gpfOpenInput */
 
 
-static int vgpfOpenOutput(gpf_handle_t *handle, char *output,
-			 char *argf, va_list ap)
+static int vgpfOpenOutput(gpf_handle_t *handle, const char *output,
+			 const char *argf, va_list ap)
 {
 	gpf_handle_t hnd;
 	int rc = GGI_OK;
@@ -386,7 +387,8 @@ err0:
 }	/* vgpfOpenOutput */
 
 
-int gpfOpenOutput(gpf_handle_t *handle, char *output, char *argf, ...)
+int gpfOpenOutput(gpf_handle_t *handle, const char *output,
+		const char *argf, ...)
 {
 	int rc;
 	va_list ap;
@@ -402,8 +404,8 @@ int gpfOpenOutput(gpf_handle_t *handle, char *output, char *argf, ...)
 
 
 
-gpf_handle_t gpfOpen(char *input, char *inputargf,
-			char *output, char *outputargf, ...)
+gpf_handle_t gpfOpen(const char *input, const char *inputargf,
+		const char *output, const char *outputargf, ...)
 {
 	va_list ap;
 	gpf_handle_t hnd = NULL;
