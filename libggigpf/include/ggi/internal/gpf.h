@@ -73,7 +73,7 @@ typedef ssize_t (GPFproto_read)(gpf_handle_t handle,
 			void *buf, size_t size);
 typedef ssize_t (GPFproto_write)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
-			const void *buf, size_t size);
+			void *buf, size_t size);
 
 
 #define GPF_VERSION_HANDLE_OPPROTO	GPF_VERSION_MK(1)

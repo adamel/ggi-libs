@@ -90,7 +90,7 @@ ssize_t GPF_FILE_read(gpf_handle_t handle,
 
 ssize_t GPF_FILE_write(gpf_handle_t handle,
 		struct gpf_handle_opio_t *opio,
-		const void *buf, size_t size)
+		void *buf, size_t size)
 {
 	ssize_t rc;
 	struct filegpf_priv *priv;
