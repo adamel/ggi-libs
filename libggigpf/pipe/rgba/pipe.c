@@ -88,13 +88,19 @@ static void _RGBA_fillinfo_output(struct gpf_pipeline_item_t *pipe,
 		item->pf.cf = GPF_CF_RGBA;
 		item->pf.flags = GPF_PIPE_DF_RGBA | GPF_PIPE_DF_ALLVARIANTS;
 
-		FIXME("%s:%s:%i: Calculate memory_usage and runtime "
-			"correctly here\n", DEBUG_INFO);
 
 		LIB_ASSERT(RGBA_PRIV(pipe)->output_data_size > 0);
-		item->memory_usage = RGBA_PRIV(pipe)->output_data_size;
-		item->runtime = item->memory_usage * 2.0;
+		LIB_ASSERT(RGBA_PRIV(pipe)->input_data_size > 0);
 
+		if (RGBA_PRIV(pipe)->output_data_size
+		  >= RGBA_PRIV(pipe)->input_data_size)
+		{
+			item->memory_usage = RGBA_PRIV(pipe)->output_data_size;
+		} else {
+			item->memory_usage = RGBA_PRIV(pipe)->input_data_size;
+		}	/* if */
+
+		item->runtime = item->memory_usage * 2.0;
 		break;
 	default:
 		fprintf(stderr, "Unknown nr: %i\n", nr);
