@@ -428,12 +428,26 @@ alloc_output_buffer:
 }	/* _gpfGetBufAddr */
 
 
+va_list _gpfArgs2valist(void *dummy, ...)
+{
+	va_list ap;
+
+	va_start(ap, dummy);
+
+	return ap;
+}	/* _gpfArgs2valist */
+
+
+
 int _gpfOpenPipe(gpf_handle_t hnd)
 {
 	struct gpf_handle_pipe_t *pipe = NULL;
 	char *pipe_modul = NULL;
 	int input_flags, output_flags;
+	va_list dl_args;
+
 	int rc;
+
 
 	LIB_ASSERT(hnd != NULL);
 
@@ -453,15 +467,40 @@ int _gpfOpenPipe(gpf_handle_t hnd)
 		goto err0;
 	}	/* if */
 
-	rc = _gpfCheckPipe(hnd, &pipe_modul, &input_flags, &output_flags);
-	if (rc != GGI_OK) {
-		goto err1;
-	}	/* if */
+	input_flags = output_flags = GPF_PIPE_CF_GIVEMEINFORMATION;
 
-	rc = _gpfOpenDL(hnd, NULL, pipe_modul, NULL, NULL, GPF_DLTYPE_PIPE);
-	if (rc != GGI_OK) {
-		goto err2;
-	}	/* if */
+	do {
+		rc = _gpfCheckPipe(hnd, &pipe_modul,
+				 &input_flags, &output_flags);
+		if (rc != GGI_OK) {
+			goto err1;
+		}	/* if */
+
+		dl_args = _gpfArgs2valist(NULL, input_flags, output_flags);
+
+		rc = _gpfOpenDL(hnd, NULL, pipe_modul,
+				"-input: %X -output: %X",
+				 dl_args, GPF_DLTYPE_PIPE);
+		va_end(dl_args);
+
+		if (rc == GGI_OK) {
+			break;
+		}	/* if */
+
+		if ((input_flags & GPF_PIPE_CF_NOMOREALTERNATIVES)
+		 && (output_flags & GPF_PIPE_CF_NOMOREALTERNATIVES))
+		{
+			goto err2;
+		}	/* if */
+	
+		if (!(input_flags & GPF_PIPE_CF_NOMOREALTERNATIVES)) {
+			input_flags |= GPF_PIPE_CF_FINDALTERNATIVE;
+		}	/* if */
+
+		if (!(output_flags & GPF_PIPE_CF_NOMOREALTERNATIVES)) {
+			output_flags |= GPF_PIPE_CF_FINDALTERNATIVE;
+		}	/* if */
+	} while (0);
 
 	LIB_ASSERT(hnd->pipe != NULL);
 	return GGI_OK;

@@ -96,7 +96,14 @@ int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
-	colorflags[0] = GPF_PIPE_CF_RGBA_FFFF | GPF_PIPE_CF_GGIVIS;
+	colorflags[0] = GPF_PIPE_CF_RGBA_FFFF | GPF_PIPE_CF_GGIVIS
+			| GPF_PIPE_CF_NOMOREALTERNATIVES;
+
+	if ((GT_SCHEME(priv->mode) == GT_PALETTE)
+	   || (GT_SCHEME(priv->mode) == GT_STATIC_PALETTE))
+	{
+		colorflags[0] |= GPF_PIPE_CF_PALETTIZED;
+	}	/* if */
 
 	return GGI_OK;
 }	/* GPF_LIBGGI_pipe_colorquery */

@@ -95,7 +95,8 @@ int GPF_PPM_pipe_colorquery(gpf_handle_t handle,
 	priv = PPM_PRIV(opio);
 
 
-	colorflags[0] = GPF_PIPE_CF_RGBA_FFFF;
+	colorflags[0] = GPF_PIPE_CF_RGBA_FFFF
+			| GPF_PIPE_CF_NOMOREALTERNATIVES;
 
 	return GGI_OK;
 }	/* GPF_PPM_pipe_colorquery */
