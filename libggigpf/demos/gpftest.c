@@ -27,6 +27,7 @@
 
 static int do_demo(ggi_visual_t vis)
 {
+	int rc;
 	gpf_handle_t handle;
 	struct gpf_properties_t props;
 	ggi_visual_t vismem = NULL;
@@ -54,6 +55,9 @@ static int do_demo(ggi_visual_t vis)
 			"libggi", "-vis=%p", vismem, vis);
 
 	if (!handle) gpfPanic("Couldn't create handle\n");
+
+	rc = gpfPipelineSetup(handle);
+	if (rc < 0) gpfPanic("Couldn't setup pipeline\n");
 
 
 	/* draw a white rectangle to the memory visual */

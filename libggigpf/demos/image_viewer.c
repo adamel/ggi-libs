@@ -27,6 +27,7 @@
 
 static int do_demo(ggi_visual_t vis, const char *filename)
 {
+	int rc;
 	gpf_handle_t handle;
 	struct gpf_properties_t props;
 
@@ -35,6 +36,9 @@ static int do_demo(ggi_visual_t vis, const char *filename)
 			"libggi", "-vis=%p", vis);
 
 	if (!handle) gpfPanic("Couldn't create handle\n");
+
+	rc = gpfPipelineSetup(handle);
+	if (rc < 0) gpfPanic("Couldn't setup pipeline\n");
 
 	gpfClearProperties(&props);
 	gpfSetFlags(&props, GPF_FRAME_FIRST);

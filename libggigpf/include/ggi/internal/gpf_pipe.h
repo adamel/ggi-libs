@@ -171,7 +171,6 @@ struct gpf_pipeline_item_t *_gpfPipelineItemClone(
 				index->next != NULL, index);	\
 		}
 
-int _gpfPipelineSetup(gpf_handle_t handle);
 int _gpfPipelineShutdown(gpf_handle_t handle);
 
 struct gpf_pipeline_t *_gpfPipelineCreate(void);

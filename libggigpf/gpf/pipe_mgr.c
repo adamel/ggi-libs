@@ -1759,7 +1759,7 @@ struct gpf_pipeline_t *_gpfPipelineFindOptimal(gpf_handle_t handle)
 
 
 
-int _gpfPipelineSetup(gpf_handle_t handle)
+int gpfPipelineSetup(gpf_handle_t handle)
 {
 	int rc = GGI_OK;
 	struct gpf_pipeline_t *pipeline = NULL;
@@ -1768,9 +1768,17 @@ int _gpfPipelineSetup(gpf_handle_t handle)
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(handle->pipeline == NULL);
 
+	if ((handle->opio_output == NULL)
+	   || (handle->opio_input == NULL))
+	{
+		rc = GGI_ENOMATCH;
+		goto exit;
+	}	/* if */
+
+
 	pipeline = _gpfPipelineFindOptimal(handle);
 	if (!pipeline) {
-		rc = GGI_ENODEVICE;
+		rc = GGI_ENOMATCH;
 		goto exit;
 	}	/* if */
 	GPFDPRINT_CORE("%s:%s:%i: optimal pipeline found: %p\n",
@@ -1809,7 +1817,7 @@ int _gpfPipelineSetup(gpf_handle_t handle)
 
 exit:
 	return rc;
-}	/* _gpfPipelineSetup */
+}	/* gpfPipelineSetup */
 
 
 int _gpfPipelineShutdown(gpf_handle_t handle)

@@ -243,16 +243,6 @@ static int vgpfOpenInput(gpf_handle_t *handle, const char *input,
 	GPFDPRINT_CORE("input-target is %s (%p)\n",
 			input, hnd->opio_input);
 
-	if (hnd->opio_output != NULL) {
-		/* there is already an output target opened,
-		 * so setup the pipeline
-		 */
-		rc = _gpfPipelineSetup(hnd);
-		if (rc != GGI_OK) {
-			goto err2;
-		}	/* if */
-	}	/* if */
-
 	if (inited && (!hnd->mutex_valid)) {
 		ggLock(_gpfHandles.mutex);
 		hnd->next = _gpfHandles.handle;
@@ -269,8 +259,6 @@ static int vgpfOpenInput(gpf_handle_t *handle, const char *input,
 	LIB_ASSERT(rc == GGI_OK);
 	return GGI_OK;
 
-err2:
-	_gpfCloseTarget(hnd, GPF_DLTYPE_INPUT);
 err1:
 	if (hnd->mutex_valid) {
 		ggLock(_gpfHandles.mutex);
@@ -350,16 +338,6 @@ static int vgpfOpenOutput(gpf_handle_t *handle, const char *output,
 	GPFDPRINT_CORE("output-target is %s (%p)\n",
 			output, hnd->opio_output);
 
-	if (hnd->opio_input != NULL) {
-		/* there is already an input target opened,
-		 * so open a pipe
-		 */
-		rc = _gpfPipelineSetup(hnd);
-		if (rc != GGI_OK) {
-			goto err2;
-		}	/* if */
-	}	/* if */
-
 	if (inited && (!hnd->mutex_valid)) {
 		ggLock(_gpfHandles.mutex);
 		hnd->next = _gpfHandles.handle;
@@ -375,8 +353,6 @@ static int vgpfOpenOutput(gpf_handle_t *handle, const char *output,
 	LIB_ASSERT(rc == GGI_OK);
 	return GGI_OK;
 
-err2:
-	_gpfCloseTarget(hnd, GPF_DLTYPE_OUTPUT);
 err1:
 	if (hnd->mutex_valid) {
 		ggLock(_gpfHandles.mutex);

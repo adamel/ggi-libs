@@ -521,6 +521,8 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		if (size_bypp > 0) {
 			LIB_ASSERT(size_bypp < priv->mode.virt.x);
 			width = priv->mode.virt.x - priv->write_xoffset;
+			GPFDPRINT_PROTO("%s:%s:%i: size_bypp: %i, priv->mode.virt.x: %i, width: %i\n",
+					DEBUG_INFO, size_bypp, priv->mode.virt.x, width);
 
 			if (size_bypp < width) width = size_bypp;
 
@@ -529,6 +531,8 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 				width, write_buf);
 			size_bypp -= width;
 			LIB_ASSERT(size_bypp == 0);
+			GPFDPRINT_PROTO("%s:%s:%i: size_bypp: %i, width: %i\n",
+					DEBUG_INFO, size_bypp, width);
 
 			priv->write_xoffset += width;
 

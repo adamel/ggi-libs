@@ -100,7 +100,13 @@ int gpfOpenInput(gpf_handle_t *handle, const char *input, const char *argf, ...)
 int gpfOpenOutput(gpf_handle_t *handle, const char *output, const char *argf, ...);
 
 
-/* Close a given stream, flush buffers and free ressources.
+/* Sets up the pipeline. It fails, when no pipeline couldn't be set up.
+ */
+int gpfPipelineSetup(gpf_handle_t handle);
+
+
+/* Shuts down the pipeline, closes the handle,
+ * flush buffers and free ressources.
  */
 int gpfClose (gpf_handle_t handle);
 
