@@ -1,4 +1,4 @@
-/* $Id: recognizer.c,v 1.10 1999/05/30 19:48:56 becka Exp $
+/* $Id: recognizer.c,v 1.1.1.1 2001/04/22 19:02:53 cegger Exp $
 ******************************************************************************
 
    LibGIC - Recognizers
@@ -25,9 +25,11 @@
 ******************************************************************************
 */
 
+#include <string.h>
 #include <ggi/internal/gic.h>
 
-int _gicRecognizerDriverRegister			(gic_handle_t hand, gic_recognizerdriver *driver,void *handle)
+int _gicRecognizerDriverRegister(gic_handle_t hand,
+			gic_recognizerdriver *driver,void *handle)
 {
 	gic_recognizerlist *listitem;
 
@@ -40,12 +42,12 @@ int _gicRecognizerDriverRegister			(gic_handle_t hand, gic_recognizerdriver *dri
 	return 0;
 }
 
-int gicRecognizerDriverRegister			(gic_handle_t hand, gic_recognizerdriver *driver)
+int gicRecognizerDriverRegister(gic_handle_t hand, gic_recognizerdriver *driver)
 {
 	return _gicRecognizerDriverRegister(hand, driver, NULL);
 }
 
-int		gicRecognizerDriverUnregister	(gic_handle_t hand, gic_recognizerdriver *driver)
+int gicRecognizerDriverUnregister(gic_handle_t hand, gic_recognizerdriver *driver)
 {
 	gic_recognizerlist *listitem,**last;
 
@@ -65,7 +67,7 @@ int		gicRecognizerDriverUnregister	(gic_handle_t hand, gic_recognizerdriver *dri
 	return -1;
 }
 
-gic_recognizerdriver	*gicRecognizerDriverLookup(gic_handle_t hand, const char *name)
+gic_recognizerdriver *gicRecognizerDriverLookup(gic_handle_t hand, const char *name)
 {
 	gic_recognizerlist *listitem;
 
@@ -79,7 +81,7 @@ gic_recognizerdriver	*gicRecognizerDriverLookup(gic_handle_t hand, const char *n
 	return NULL;
 }
 
-int	gicRecognizerWrite 			(gic_handle_t hand, gic_recognizer *recognizer,FILE *where)
+int gicRecognizerWrite(gic_handle_t hand, gic_recognizer *recognizer,FILE *where)
 {
 	char buffer[1024];
 	fprintf(where,"gic:        Recognizer \"%s\"\n",recognizer->driver->drivername);
@@ -91,7 +93,7 @@ int	gicRecognizerWrite 			(gic_handle_t hand, gic_recognizer *recognizer,FILE *w
 	return 0;
 }
 
-int	gicRecognizerTrain			(gic_handle_t hand, gic_recognizer **recognizerlist,gii_event *event)
+int gicRecognizerTrain(gic_handle_t hand, gic_recognizer **recognizerlist,gii_event *event)
 {
 	gic_recognizer *listitem,*lastitem;
 	gic_recognizerlist *listitem2;
@@ -119,7 +121,7 @@ int	gicRecognizerTrain			(gic_handle_t hand, gic_recognizer **recognizerlist,gii
 	return rc;
 }
 
-int	gicRecognizerTrainAdd			(gic_handle_t hand, gic_recognizer **recognizerlist,gic_recognizer *newone)
+int gicRecognizerTrainAdd(gic_handle_t hand, gic_recognizer **recognizerlist,gic_recognizer *newone)
 {
 	gic_recognizer *listitem,**last;
 
@@ -137,7 +139,7 @@ int	gicRecognizerTrainAdd			(gic_handle_t hand, gic_recognizer **recognizerlist,
 	return 0;
 }
 
-int	gicRecognizerTrainMove			(gic_handle_t hand, gic_recognizer **recognizerlist,gic_recognizer *theone)
+int gicRecognizerTrainMove(gic_handle_t hand, gic_recognizer **recognizerlist,gic_recognizer *theone)
 {
 	gic_recognizer *listitem,**last;
 
@@ -152,17 +154,17 @@ int	gicRecognizerTrainMove			(gic_handle_t hand, gic_recognizer **recognizerlist
 	return -1;
 }
 
-int	gicRecognizerFindConflict		(gic_handle_t hand, gic_recognizer *recognizer, gic_recognizer *compare_to)
+int gicRecognizerFindConflict(gic_handle_t hand, gic_recognizer *recognizer, gic_recognizer *compare_to)
 {
 	return recognizer->driver->check_conflict(hand, recognizer,compare_to);
 }
 
-int	gicRecognizerGetName	 		(gic_handle_t hand, gic_recognizer *recognizer, char *string, int maxlen)
+int gicRecognizerGetName(gic_handle_t hand, gic_recognizer *recognizer, char *string, int maxlen)
 {
 	return recognizer->driver->get_name(hand, recognizer,string,maxlen);
 }
 
-int	gicRecognizerGetOpposite 		(gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
+int gicRecognizerGetOpposite(gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
 {
 	return recognizer->driver->get_opposite(hand, recognizer,opposite);
 }
