@@ -428,9 +428,9 @@ ssize_t _gpfPipelineItemRead(struct gpf_pipeline_t *pipeline,
 
 	read_buf_size = PIPELINE_READBUFSIZE(pipeline);
 
-	fprintf(stderr, "%s:%s:%i: read_buf_size: %i\n",
+	GPFDPRINT_CORE("%s:%s:%i: read_buf_size: %i\n",
 		DEBUG_INFO, read_buf_size);
-	fprintf(stderr, "%s:%s:%i: read_buf_pos: %i, buf_conv_size: %i\n",
+	GPFDPRINT_CORE("%s:%s:%i: read_buf_pos: %i, buf_conv_size: %i\n",
 		DEBUG_INFO, pipeline->read_buf_pos,
 		pipeline->buf_conv_size);
 
@@ -480,9 +480,9 @@ ssize_t _gpfPipelineItemWrite(struct gpf_pipeline_t *pipeline,
 
 	write_buf_size = PIPELINE_WRITEBUFSIZE(pipeline);
 
-	fprintf(stderr, "%s:%s:%i: write_buf_size: %i\n",
+	GPFDPRINT_CORE("%s:%s:%i: write_buf_size: %i\n",
 		DEBUG_INFO, write_buf_size);
-	fprintf(stderr, "%s:%s:%i: write_buf_pos: %i, buf_conv_size: %i\n",
+	GPFDPRINT_CORE("%s:%s:%i: write_buf_pos: %i, buf_conv_size: %i\n",
 		DEBUG_INFO, pipeline->write_buf_pos,
 		pipeline->buf_conv_size);
 
