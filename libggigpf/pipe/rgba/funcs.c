@@ -30,10 +30,10 @@
 
 ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 				struct gpf_handle_pipeline_t *hnd_pipeline,
-				struct gpf_pipeline_item_t *pipe,
+				struct gpf_pipeline_item_t *pipeitem,
 				struct timeval *transfered_timestamps)
 {
-	size_t transfer_size;
+	ssize_t transfer_size;
 	size_t frame_size;
 	struct gpf_pipeline_t *pipeline;
 	struct rgbagpf_priv *priv;
@@ -43,33 +43,33 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
 	pipeline = hnd_pipeline->pipeline;
 
 	GPFDPRINT_TRANSFER("pipe-rgba: transfer next chunk\n");
-	priv = RGBA_PRIV(pipe);
+	priv = RGBA_PRIV(pipeitem);
 
 
-	LIB_ASSERT(pipe->prev != NULL);
+	LIB_ASSERT(pipeitem->prev != NULL);
 
-	pipe->width = pipe->prev->width;
-	pipe->height = pipe->prev->height;
+	pipeitem->width = pipeitem->prev->width;
+	pipeitem->height = pipeitem->prev->height;
 
 	/* the amount of memory, that we have to transfer */
-	LIB_ASSERT(pipe->prev != NULL);
+	LIB_ASSERT(pipeitem->prev != NULL);
 
 	/* convert timeval to bytes to transfer */
-	frame_size = pipe->width * pipe->height * PF_ByPP(priv->pf_input.size);
+	frame_size = pipeitem->width * pipeitem->height * PF_ByPP(priv->pf_input.size);
 	transfer_size = _gpf_gettransfersize(frame_size, transfered_timestamps);
 
-	GET_PIPE_TRANSFERSIZE;
-	LIMIT_TRANSFERSIZE;
+	GET_PIPE_TRANSFERSIZE(hnd_pipeline, pipeitem, transfer_size);
+	LIMIT_TRANSFERSIZE(pipeitem, (size_t)transfer_size);
 
 	/* The size to make the conversion possible */
-	REALLOC_BUFCONVSIZE(sizeof(ggi_color));
+	REALLOC_BUFCONVSIZE(pipeitem, sizeof(ggi_color));
 
-	LIB_ASSERT(PIPE_READBUFSIZE(pipe) >= priv->input_data_size);
+	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) >= priv->input_data_size);
 
 	if ((PF_ByPP(priv->pf_input.size) == PF_ByPP(priv->pf_output.size))
 	  || (PF_ByPP(priv->pf_input.size) == sizeof(ggi_color)))
@@ -81,27 +81,27 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 	}	/* if */
 
 
-	rc = _gpf_realloc_writebuf(pipe, write_size);
+	rc = _gpf_realloc_writebuf(pipeitem, write_size);
 	if (rc != GGI_OK) {
 		goto err0;
 	}	/* if */
 
-	GPFDPRINT_TRANSFER("pipe-rgba: input/output buf-size (%i, %i), "
-			"priv->io_data_size (%i, %i), transfer_size (%i)\n",
-			PIPE_READBUFSIZE(pipe),PIPE_WRITEBUFSIZE(pipe),
+	GPFDPRINT_TRANSFER("pipe-rgba: input/output buf-size (%lu, %lu), "
+			"priv->io_data_size (%lu, %lu), transfer_size (%i)\n",
+			PIPE_READBUFSIZE(pipeitem),PIPE_WRITEBUFSIZE(pipeitem),
 			priv->input_data_size, priv->output_data_size,
 			transfer_size);
 
-	PIPE_WRITEBUFPOS(pipe) = PIPE_WRITECACHESIZE(pipe);
-	PIPE_READBUFPOS(pipe) = 0;
+	PIPE_WRITEBUFPOS(pipeitem) = PIPE_WRITECACHESIZE(pipeitem);
+	PIPE_READBUFPOS(pipeitem) = 0;
 
 	GPFDPRINT_TRANSFER("pipe-rgba: %i bytes cached in the next pipe, "
 			" %i bytes cached in pipe-rgba, "
 			"set write position to %i\n",
-			PIPE_WRITECACHESIZE(pipe), PIPE_READCACHESIZE(pipe),
-			PIPE_WRITEBUFPOS(pipe));
+			PIPE_WRITECACHESIZE(pipeitem), PIPE_READCACHESIZE(pipeitem),
+			PIPE_WRITEBUFPOS(pipeitem));
 
-	rc = priv->doconversion(pipeline, pipe,	transfer_size);
+	rc = priv->doconversion(pipeline, pipeitem, transfer_size);
 
 	if (rc < 0) {
 		GPFDPRINT("%s:%s:%i: error after conversion - rc: %i\n",
@@ -109,7 +109,7 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 		goto err1;
 	}	/* if */
 
-	LIB_ASSERT(pipe->writebytes == (unsigned)rc);
+	LIB_ASSERT(pipeitem->writebytes == (unsigned)rc);
 	if (rc > 0) {
 		/* Proceed to next pipe */
 		hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->next;
@@ -122,23 +122,23 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 	return rc;
 
 err1:
-	_gpf_free_writebuf(pipe);
+	_gpf_free_writebuf(pipeitem);
 err0:
-	free(pipe->buf_conv);
-	pipe->buf_conv = NULL;
-	pipe->buf_conv_size = 0;
+	free(pipeitem->buf_conv);
+	pipeitem->buf_conv = NULL;
+	pipeitem->buf_conv_size = 0;
 	return rc;
 }	/* GPF_RGBA_transfernextstreamnextblock */
 
 
 
-int GPF_RGBA_getformat(struct gpf_pipeline_item_t *pipe,
+int GPF_RGBA_getformat(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_pipeline_item_t *from_pipe,
 			int chain)
 {
 	struct rgbagpf_priv *priv;
 
-	priv = RGBA_PRIV(pipe);
+	priv = RGBA_PRIV(pipeitem);
 
 	switch (chain) {
 	case INFOLIST_INPUT:

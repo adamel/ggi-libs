@@ -132,22 +132,22 @@ struct gpf_pipeline_item_t *_gpfPipelineItemCreate(void);
 
 int _gpfPipelineItemDestroy(struct gpf_pipeline_item_t **pipeitem);
 
-int _gpfPipelineItemIsTarget(struct gpf_pipeline_item_t *pipe);
+int _gpfPipelineItemIsTarget(struct gpf_pipeline_item_t *pipeitem);
 
 int _gpfPipelineItemAppend(struct gpf_pipeline_t *pipeline,
                         struct gpf_pipeline_item_t *pipeitem);
 
-int _gpfPipelineItemInsert(struct gpf_pipeline_item_t *item,
-                        struct gpf_pipeline_item_t *pipe);
+int _gpfPipelineItemInsert(struct gpf_pipeline_item_t *pipe1,
+                        struct gpf_pipeline_item_t *pipe2);
 
-int _gpfPipelineItemRemove(struct gpf_pipeline_item_t *item,
-			struct gpf_pipeline_item_t *pipe);
+int _gpfPipelineItemRemove(struct gpf_pipeline_item_t *pipe1,
+			struct gpf_pipeline_item_t *pipe2);
 
 int _gpfPipelineItemIsEqual(struct gpf_pipeline_item_t *pipe1,
 			struct gpf_pipeline_item_t *pipe2);
 
 struct gpf_pipeline_item_t *_gpfPipelineItemClone(
-			struct gpf_pipeline_item_t *pipe);
+			struct gpf_pipeline_item_t *pipeitem);
 
 
 
@@ -199,7 +199,7 @@ struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(
 					struct gpf_pipeline_item_t *next);
 
 int  _gpfPipelineRemoveItem(struct gpf_pipeline_t *pipeline,
-			struct gpf_pipeline_item_t *pipe);
+			struct gpf_pipeline_item_t *pipeitem);
 
 struct gpf_pipeline_t *_gpfPipelineClone(struct gpf_pipeline_t *pipeline);
 

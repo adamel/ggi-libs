@@ -46,7 +46,7 @@ static const gg_option optlist[] =
 
 
 
-static int GPFinit(struct gpf_pipeline_item_t *pipe,
+static int GPFinit(struct gpf_pipeline_item_t *pipeitem,
 		const char *args, va_list ap)
 {
 	gg_option options[NUM_OPTS];
@@ -69,7 +69,7 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 		return GGI_EARGINVAL;
 	}	/* if */
 
-	priv = RGBA_PRIV(pipe);
+	priv = RGBA_PRIV(pipeitem);
 
 	return GGI_OK;
 }	/* GPFinit */
@@ -77,7 +77,7 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 
 
 static int GPFopen(struct gpf_handle_opio_t *opio,
-		   struct gpf_pipeline_item_t *pipe,
+		   struct gpf_pipeline_item_t *pipeitem,
 		   struct gpf_dlhandle *dlh, const char *args,
 		   va_list ap, uint32 *dlret)
 {
@@ -87,20 +87,20 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for rgba sublib\n",
 		opio, pipe, dlh, args ? args : "(NULL)", ap, dlret);
 
-	LIBGPF_PIPE_PRIVATE(pipe) = malloc(sizeof(struct rgbagpf_priv));
-	if (LIBGPF_PIPE_PRIVATE(pipe) == NULL) return GGI_ENOMEM;
+	LIBGPF_PIPE_PRIVATE(pipeitem) = malloc(sizeof(struct rgbagpf_priv));
+	if (LIBGPF_PIPE_PRIVATE(pipeitem) == NULL) return GGI_ENOMEM;
 
 
-	priv = RGBA_PRIV(pipe);
+	priv = RGBA_PRIV(pipeitem);
 
 	memset(priv, 0, sizeof(struct rgbagpf_priv));
 
-	pipe->setup = GPF_RGBA_setup;
-	pipe->getformat = GPF_RGBA_getformat;
-	pipe->getinfolist = GPF_RGBA_getinfolist;
-	pipe->transfernextstreamblock = GPF_RGBA_transfernextstreamblock;
+	pipeitem->setup = GPF_RGBA_setup;
+	pipeitem->getformat = GPF_RGBA_getformat;
+	pipeitem->getinfolist = GPF_RGBA_getinfolist;
+	pipeitem->transfernextstreamblock = GPF_RGBA_transfernextstreamblock;
 
-	rc = GPFinit(pipe, args, ap);
+	rc = GPFinit(pipeitem, args, ap);
 	if (rc != GGI_OK) goto exit;
 
 exit:
@@ -109,19 +109,21 @@ exit:
 }	/* GPFopen */
 
 
-static int GPFclose(struct gpf_pipeline_item_t *pipe,
+static int GPFclose(struct gpf_pipeline_item_t *pipeitem,
 		    struct gpf_dlhandle *dlh)
 {
 	GPFDPRINT_LIBS("GPFclose(%p, %p) called for rgba sublib\n",
-			pipe, dlh);
+			pipeitem, dlh);
 
-	free(LIBGPF_PIPE_PRIVATE(pipe));
+	free(LIBGPF_PIPE_PRIVATE(pipeitem));
 
-	LIBGPF_PIPE_PRIVATE(pipe) = NULL;
+	LIBGPF_PIPE_PRIVATE(pipeitem) = NULL;
 
 	return GGI_OK;
 }	/* GPFclose */
 
+
+int GPFdl_rgba(int func, void **funcptr);
 
 int GPFdl_rgba(int func, void **funcptr)
 {

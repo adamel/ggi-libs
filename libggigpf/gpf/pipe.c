@@ -38,7 +38,7 @@
  * order to readd it quickly, if it turns out, that it is needed later again.
  */
 
-va_list _gpfArgs2valist(void *dummy, ...)
+static va_list _gpfArgs2valist(void *dummy, ...)
 {
 	va_list ap;
 
@@ -50,7 +50,7 @@ va_list _gpfArgs2valist(void *dummy, ...)
 
 struct gpf_pipeline_item_t *_gpfOpenPipe(const char *pipe_string)
 {
-	struct gpf_pipeline_item_t *pipe = NULL;
+	struct gpf_pipeline_item_t *pipeitem = NULL;
 	va_list ap;
 
 	int rc;
@@ -59,50 +59,50 @@ struct gpf_pipeline_item_t *_gpfOpenPipe(const char *pipe_string)
 
 	GPFDPRINT_CORE("%s:%s:%i: load pipe\n", DEBUG_INFO);
 
-	pipe = _gpfPipelineItemCreate();
-	if (!pipe) {
+	pipeitem = _gpfPipelineItemCreate();
+	if (!pipeitem) {
 		rc = GGI_ENOMEM;
 		goto err0;
 	}	/* if */
 
 	ap = _gpfArgs2valist(NULL);
 
-	rc = _gpfOpenDL(NULL, pipe, pipe_string, "",
+	rc = _gpfOpenDL(NULL, pipeitem, pipe_string, "",
 			ap, GPF_DLTYPE_LOCAL);
 	va_end(ap);
 	if (rc != GGI_OK) {
 		goto err1;
 	}	/* if */
 
-	strncpy(pipe->pipe_string, pipe_string, GGI_MAX_APILEN);
+	strncpy(pipeitem->pipe_string, pipe_string, GGI_MAX_APILEN);
 
 	LIB_ASSERT(rc == GGI_OK);
-	return pipe;
+	return pipeitem;
 
 err1:
-	_gpfPipelineItemDestroy(&pipe);
+	_gpfPipelineItemDestroy(&pipeitem);
 err0:
 	return NULL;
 }	/* _gpfOpenPipe */
 
 
-int _gpfClosePipe(struct gpf_pipeline_item_t **pipe)
+int _gpfClosePipe(struct gpf_pipeline_item_t **pipeitem)
 {
 	int rc;
 
-	LIB_ASSERT(pipe != NULL);
-	LIB_ASSERT(pipe[0] != NULL);
+	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(pipeitem[0] != NULL);
 
 	GPFDPRINT_CORE("%s:%s:%i: close pipe\n", DEBUG_INFO);
 
 	do {
-		rc = _gpfCloseDL(pipe[0]);
+		rc = _gpfCloseDL(pipeitem[0]);
 		if (rc != GGI_OK) {
 			break;
 		}	/* if */
 
-		free(pipe[0]);
-		pipe[0] = NULL;
+		free(pipeitem[0]);
+		pipeitem[0] = NULL;
 	} while (0);
 
 	return rc;
@@ -138,7 +138,7 @@ int _gpfHandlePipelineBind(gpf_handle_t hnd, int src_idx, int dst_idx,
 }	/* _gpfHandlePipelineBind */
 
 
-static int _gpfHandlePipelineUnbind(gpf_handle_t hnd, int pipeline_idx)
+int _gpfHandlePipelineUnbind(gpf_handle_t hnd, int pipeline_idx)
 {
 	struct gpf_handle_pipeline_t *hnd_pipeline = NULL;
 

@@ -86,7 +86,7 @@ struct gpf_handle_opproto_t {
 	struct gpf_op_head head;
 
 	/* only here to hold the dl stuff */
-	struct gpf_pipeline_item_t *pipe;
+	struct gpf_pipeline_item_t *pipeitem;
 
 	int is_eos;
 	enum gpf_protocol_type ptype;
@@ -109,17 +109,17 @@ struct gpf_handle_opproto_t {
 /* communication with the conversion module */
 typedef int (GPFpipe_TransferNextStreamBlock)(gpf_handle_t handle,
 				struct gpf_handle_pipeline_t *hnd_pipeline,
-				struct gpf_pipeline_item_t *pipe,
+				struct gpf_pipeline_item_t *pipeitem,
 				struct timeval *transfered_timestamps);
 
 
-typedef int (GPFpipe_getinfolist)(struct gpf_pipeline_item_t *pipe);
-typedef int (GPFpipe_getformat)(struct gpf_pipeline_item_t *pipe,
+typedef int (GPFpipe_getinfolist)(struct gpf_pipeline_item_t *pipeitem);
+typedef int (GPFpipe_getformat)(struct gpf_pipeline_item_t *pipeitem,
 				struct gpf_pipeline_item_t *from_pipe,
 				int chain);
 typedef int (GPFpipe_setup)(gpf_handle_t handle,
 				struct gpf_handle_pipeline_t *hnd_pipeline,
-				struct gpf_pipeline_item_t *pipe,
+				struct gpf_pipeline_item_t *pipeitem,
 				int pipeline_channel);
 
 
@@ -194,10 +194,10 @@ struct gpf_pipeline_item_t {
 
 
 
-typedef ssize_t (GPFpipe_read)(struct gpf_pipeline_item_t *pipe,
+typedef ssize_t (GPFpipe_read)(struct gpf_pipeline_item_t *pipeitem,
 				size_t size, size_t maxsize);
 
-typedef ssize_t (GPFpipe_write)(struct gpf_pipeline_item_t *pipe,
+typedef ssize_t (GPFpipe_write)(struct gpf_pipeline_item_t *pipeitem,
 				size_t size, size_t maxsize);
 
 
@@ -247,7 +247,7 @@ struct gpf_handle_opio_t {
 	struct gpf_op_head head;
 
 	struct gpf_handle_opproto_t	*opproto;
-	struct gpf_pipeline_item_t	*pipe;
+	struct gpf_pipeline_item_t	*pipeitem;
 
 	/* This type field allows the sublib to identify themself,
 	 * if they interact as input or output target

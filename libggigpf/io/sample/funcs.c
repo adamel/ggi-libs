@@ -35,7 +35,7 @@
 
 
 static int open4output(struct gpf_handle_opio_t *opio,
-			struct gpf_pipeline_item_t *pipe,
+			struct gpf_pipeline_item_t *pipeitem,
 			struct <sample>gpf_priv *priv)
 {
 	int rc = GGI_OK;
@@ -45,10 +45,10 @@ static int open4output(struct gpf_handle_opio_t *opio,
 	 * then you don't need this function.
 	 */
 
-	priv-><width> = opio->pipe->width = pipe->prev->width;
-	priv-><height> = opio->pipe->height = pipe->prev->height;
-	priv-><depth> = opio->pipe->depth;	/* significant bits per pixel */
-	priv-><size> = opio->pipe->size;	/* bits per pixel */
+	priv-><width> = opio->pipeitem->width = pipe->prev->width;
+	priv-><height> = opio->pipeitem->height = pipe->prev->height;
+	priv-><depth> = opio->pipeitem->depth;	/* significant bits per pixel */
+	priv-><size> = opio->pipeitem->size;	/* bits per pixel */
 
 
 #warning Write the header information here
@@ -104,10 +104,10 @@ read:
 	/* A must: Tell the pipeline management some information
 	 * to solve a chicken/egg problem.
 	 */
-	opio->pipe->width = priv-><width>;
-	opio->pipe->height = priv-><height>;
-	opio->pipe->depth = priv-><depth>;	/* Significant bits per pixel */
-	opio->pipe->size = priv-><size>;	/* Bits per pixel */
+	opio->pipeitem->width = priv-><width>;
+	opio->pipeitem->height = priv-><height>;
+	opio->pipeitem->depth = priv-><depth>;	/* Significant bits per pixel */
+	opio->pipeitem->size = priv-><size>;	/* Bits per pixel */
 
 	return rc;
 
@@ -117,7 +117,7 @@ write:
 	/* If the target doesn't depend on these values you can
 	 * remove this if-block
 	 */
-	if ((opio->pipe->width == 0) || (opio->pipe->height == 0)) {
+	if ((opio->pipeitem->width == 0) || (opio->pipeitem->height == 0)) {
 		/* Ooops! This target is probably opened _before_
 		 * the input one. Fail!
 		 */
@@ -136,10 +136,10 @@ write:
 	 * but has no other/native way to get them.
 	 * What isn't needed here can be removed.
 	 */
-	priv-><width> = opio->pipe->width;
-	priv-><height> = opio->pipe->height;
-	priv-><depth> opio->pipe->depth;	/* Significant bits per pixel */
-	priv-><size> opio->pipe->size;	/* Bits per pixel */
+	priv-><width> = opio->pipeitem->width;
+	priv-><height> = opio->pipeitem->height;
+	priv-><depth> opio->pipeitem->depth;	/* Significant bits per pixel */
+	priv-><size> opio->pipeitem->size;	/* Bits per pixel */
 
 	return rc;
 
@@ -383,7 +383,7 @@ static int GPF_<sample>_perform_conversion(struct <sample>gpf_priv *priv)
 
 int GPF_<sample>_setup_input(gpf_handle_t handle,
 			struct gpf_handle_pipeline_t *hnd_pipeline,
-			struct gpf_pipeline_item_t *pipe,
+			struct gpf_pipeline_item_t *pipeitem,
 			int pipeline_channel)
 {
 	int rc;
@@ -407,20 +407,20 @@ int GPF_<sample>_setup_input(gpf_handle_t handle,
 	 * the data-stream in GPF_<sample>_open
 	 */
 
-	LIB_ASSERT(pipe->width > 0);
-	LIB_ASSERT(pipe->height > 0);
+	LIB_ASSERT(pipeitem->width > 0);
+	LIB_ASSERT(pipeitem->height > 0);
 
-	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_INPUT) != NULL);
-	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT) == NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) != NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) == NULL);
 
-	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->pf,
+	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT)->pf,
 		sizeof(struct gpf_pixelformat_t));
-	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->nr;
+	priv->nr = PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT)->nr;
 
 	/* Set up some internal function pointers, if necessary
 	 */
 
-	data_size = pipe->width * pipe->height * <bytes_per_pixel>;
+	data_size = pipeitem->width * pipeitem->height * <bytes_per_pixel>;
 	LIB_ASSERT(data_size > 0);
 
 	/* set total amount of transfering timestamps */
@@ -435,22 +435,22 @@ int GPF_<sample>_setup_input(gpf_handle_t handle,
 	LIBGPF_TS_TRANSFER(handle).tv_sec = ;
 
 	/* the amount of memory, that we have to transfer */
-	rc = _gpf_alloc_readbuf(pipe, data_size);
+	rc = _gpf_alloc_readbuf(pipeitem, data_size);
 	if (rc != GGI_OK) {
 		GPFDPRINT("%s:%s:%i: io-<sample> (input): memory allocation failed\n",
 			DEBUG_INFO);
 		goto err0;
 	}	/* if */
 
-	rc = _gpf_alloc_writebuf(pipe, data_size);
+	rc = _gpf_alloc_writebuf(pipeitem, data_size);
 	if (rc != GGI_OK) {
 		GPFDPRINT("%s:%s:%i: io-<sample> (input): memory allocation failed\n",
 			DEBUG_INFO);
 		goto err1;
 	}	/* if */
 
-	LIB_ASSERT(pipe->buf_conv == NULL);
-	LIB_ASSERT(pipe->buf_conv_size == 0);
+	LIB_ASSERT(pipeitem->buf_conv == NULL);
+	LIB_ASSERT(pipeitem->buf_conv_size == 0);
 
 	if (!GPF_<sample>_perform_conversion(priv)) {
 		priv->doconv = 0;
@@ -467,7 +467,7 @@ int GPF_<sample>_setup_input(gpf_handle_t handle,
 	return GGI_OK;
 
 err1:
-	_gpf_free_readbuf(pipe);
+	_gpf_free_readbuf(pipeitem);
 err0:
 	return GGI_ENOMEM;
 }	/* GPF_<sample>_setup_input */
@@ -476,7 +476,7 @@ err0:
 
 int GPF_<sample>_setup_output(gpf_handle_t handle,
 			struct gpf_handle_pipeline_t *hnd_pipeline,
-			struct gpf_pipeline_item_t *pipe,
+			struct gpf_pipeline_item_t *pipeitem,
 			int pipeline_channel)
 {
 	struct <sample>gpf_priv *priv = NULL;
@@ -484,19 +484,19 @@ int GPF_<sample>_setup_output(gpf_handle_t handle,
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
 	pipeline = hnd_pipeline->pipeline;
 	priv = <sample>_PRIV(hnd_pipeline->opio_output);
 
 	GPFDPRINT("io-<sample> (output): setting it up to act as output target\n");
 
-	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_INPUT) == NULL);
-	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT) != NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) == NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) != NULL);
 
-	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT)->pf,
+	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT)->pf,
 		sizeof(struct gpf_pixelformat_t));
-	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT)->nr;
+	priv->nr = PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT)->nr;
 
 	/* Set up some internal function pointers, if necessary
 	 */
@@ -513,7 +513,7 @@ int GPF_<sample>_setup_output(gpf_handle_t handle,
 }	/* GPF_<sample>_setup_output */
 
 
-int GPF_<sample>_getformat(struct gpf_pipeline_item_t *pipe,
+int GPF_<sample>_getformat(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_pipeline_item_t *from_pipe,
 			int chain)
 {

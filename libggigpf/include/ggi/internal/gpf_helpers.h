@@ -38,13 +38,13 @@ void *_gpf_calloc(size_t siz);
 void *_gpf_realloc(void *ptr, size_t siz);
 
 
-int _gpf_alloc_readbuf(struct gpf_pipeline_item_t *pipe, size_t siz);
-int _gpf_realloc_readbuf(struct gpf_pipeline_item_t *pipe, size_t siz);
-int _gpf_free_readbuf(struct gpf_pipeline_item_t *pipe);
+int _gpf_alloc_readbuf(struct gpf_pipeline_item_t *pipeitem, size_t siz);
+int _gpf_realloc_readbuf(struct gpf_pipeline_item_t *pipeitem, size_t siz);
+int _gpf_free_readbuf(struct gpf_pipeline_item_t *pipeitem);
 
-int _gpf_alloc_writebuf(struct gpf_pipeline_item_t *pipe, size_t siz);
-int _gpf_realloc_writebuf(struct gpf_pipeline_item_t *pipe, size_t siz);
-int _gpf_free_writebuf(struct gpf_pipeline_item_t *pipe);
+int _gpf_alloc_writebuf(struct gpf_pipeline_item_t *pipeitem, size_t siz);
+int _gpf_realloc_writebuf(struct gpf_pipeline_item_t *pipeitem, size_t siz);
+int _gpf_free_writebuf(struct gpf_pipeline_item_t *pipeitem);
 
 
 

@@ -40,28 +40,31 @@ enum gpf_pipeline_item_type_t {
 	GPF_PIPE_OUTPUT = 1,
 };
 
-
-size_t gpfDataMgrPipeSetup(struct gpf_handle_pipeline_t *hnd_pipeline,
-			struct gpf_pipeline_item_t *pipe,
+/* Sets up the DataManager for the i/o handling in this pipe
+ * It returns the size of bytes, that can be transfered
+ * (needed for gpfDataMgrProducer and gpfDataMgrConsumer).
+ */
+ssize_t gpfDataMgrPipeSetup(struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipeitem,
 			size_t frame_size,
 			struct timeval *transfered_timestamps,
 			enum gpf_pipeline_item_type_t type);
 
-size_t gpfDataMgrPipeFinish(struct gpf_handle_pipeline_t *hnd_pipeline,
-			struct gpf_pipeline_item_t *pipe,
-			size_t wrote_bytes,
+ssize_t gpfDataMgrPipeFinish(struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipeitem,
+			ssize_t wrote_bytes,
 			enum gpf_pipeline_item_type_t type);
 
 
 ssize_t gpfDataMgrProducer(struct gpf_handle_pipeline_t *hnd_pipeline,
-			struct gpf_pipeline_item_t *pipe,
-			size_t transfer_size, size_t transfer_maxsize,
+			struct gpf_pipeline_item_t *pipeitem,
+			ssize_t transfer_size, ssize_t transfer_maxsize,
 			enum gpf_pipeline_item_type_t type);
 
 
 ssize_t gpfDataMgrConsumer(struct gpf_handle_pipeline_t *hnd_pipeline,
-			struct gpf_pipeline_item_t *pipe,
-			size_t transfer_size, size_t transfer_maxsize,
+			struct gpf_pipeline_item_t *pipeitem,
+			ssize_t transfer_size, ssize_t transfer_maxsize,
 			enum gpf_pipeline_item_type_t type);
 
 #endif

@@ -59,12 +59,12 @@ struct filegpf_priv {
 	char location[GPF_MAXPARAM_LEN];
 
 	/* input buffering */
-	int read_buf_idx;
-	int read_buf_len;
+	size_t read_buf_idx;
+	size_t read_buf_len;
 	uint8 read_buffer[FILE_BUFFER_SIZE];
 
 	/* output buffering */
-	int write_buf_len;
+	size_t write_buf_len;
 	uint8 write_buffer[FILE_BUFFER_SIZE];
 };
 

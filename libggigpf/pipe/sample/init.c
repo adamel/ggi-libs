@@ -46,7 +46,7 @@ static const gg_option optlist[] =
 
 
 
-static int GPFinit(struct gpf_pipeline_item_t *pipe,
+static int GPFinit(struct gpf_pipeline_item_t *pipeitem,
 		const char *args, va_list ap)
 {
 	gg_option options[NUM_OPTS];
@@ -70,7 +70,7 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 		return GGI_EARGINVAL;
 	}	/* if */
 
-	priv = <sample>_PRIV(pipe);
+	priv = <sample>_PRIV(pipeitem);
 
 	GPFDPRINT_PIPE("%s:%s:%i: leaving\n", DEBUG_INFO);
 
@@ -80,7 +80,7 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 
 
 static int GPFopen(struct gpf_handle_opio_t *opio,
-		   struct gpf_pipeline_item_t *pipe,
+		   struct gpf_pipeline_item_t *pipeitem,
 		   struct gpf_dlhandle *dlh, const char *args,
 		   va_list ap, uint32 *dlret)
 {
@@ -88,22 +88,22 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	struct <sample>gpf_priv *priv;
 
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for <sample> sublib\n",
-		opio, pipe, dlh, args ? args : "(NULL)", ap, dlret);
+		opio, pipeitem, dlh, args ? args : "(NULL)", ap, dlret);
 
-	LIBGPF_PIPE_PRIVATE(pipe) = malloc(sizeof(struct <sample>gpf_priv));
-	if (LIBGPF_PIPE_PRIVATE(pipe) == NULL) return GGI_ENOMEM;
+	LIBGPF_PIPE_PRIVATE(pipeitem) = malloc(sizeof(struct <sample>gpf_priv));
+	if (LIBGPF_PIPE_PRIVATE(pipeitem) == NULL) return GGI_ENOMEM;
 
 
-	priv = <sample>_PRIV(pipe);
+	priv = <sample>_PRIV(pipeitem);
 
 	memset(priv, 0, sizeof(struct <sample>gpf_priv));
 
-	pipe->setup = GPF_<sample>_setup;
-	pipe->getformat = GPF_<sample>_getformat;
-	pipe->getinfolist = GPF_<sample>_getinfolist;
-	pipe->transfernextstreamblock = GPF_<sample>_transfernextstreamblock;
+	pipeitem->setup = GPF_<sample>_setup;
+	pipeitem->getformat = GPF_<sample>_getformat;
+	pipeitem->getinfolist = GPF_<sample>_getinfolist;
+	pipeitem->transfernextstreamblock = GPF_<sample>_transfernextstreamblock;
 
-	rc = GPFinit(pipe, args, ap);
+	rc = GPFinit(pipeitem, args, ap);
 	if (rc != GGI_OK) goto exit;
 
 exit:
@@ -112,19 +112,21 @@ exit:
 }	/* GPFopen */
 
 
-static int GPFclose(struct gpf_pipeline_item_t *pipe,
+static int GPFclose(struct gpf_pipeline_item_t *pipeitem,
 		    struct gpf_dlhandle *dlh)
 {
 	GPFDPRINT_LIBS("GPFclose(%p, %p) called for <sample> sublib\n",
-			pipe, dlh);
+			pipeitem, dlh);
 
-	free(LIBGPF_PIPE_PRIVATE(pipe));
+	free(LIBGPF_PIPE_PRIVATE(pipeitem));
 
-	LIBGPF_PIPE_PRIVATE(pipe) = NULL;
+	LIBGPF_PIPE_PRIVATE(pipeitem) = NULL;
 
 	return GGI_OK;
 }	/* GPFclose */
 
+
+int GPFdl_<sample>(int func, void **funcptr);
 
 int GPFdl_<sample>(int func, void **funcptr)
 {

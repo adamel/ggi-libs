@@ -30,52 +30,52 @@
 
 ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 				struct gpf_handle_pipeline_t *hnd_pipeline,
-				struct gpf_pipeline_item_t *pipe,
+				struct gpf_pipeline_item_t *pipeitem,
 				struct timeval *transfered_timestamps)
 {
-        size_t transfer_size;
-        size_t frame_size;
+	ssize_t transfer_size;
+	size_t frame_size;
 	struct gpf_pipeline_t *pipeline;
 	struct <sample>gpf_priv *priv;
 	size_t data_size;
-	size_t writesize;
+	ssize_t writesize;
 	void *buf_tmp;
 	ssize_t rc;
 
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
 	pipeline = hnd->pipeline;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = <sample>_PRIV(pipe);
+	priv = <sample>_PRIV(pipeitem);
 
 
-	LIB_ASSERT(pipe->prev != NULL);
+	LIB_ASSERT(pipeitem->prev != NULL);
 
 	/* convert timeval to bytes to transfer */
-	frame_size = pipe->width * pipe->height * PF_ByPP(priv->pf_input.size);
+	frame_size = pipeitem->width * pipeitem->height * PF_ByPP(priv->pf_input.size);
 	transfer_size = _gpf_gettransfersize(frame_size, transfered_timestamps);
 
-        GET_PIPE_TRANSFERSIZE;
-        LIMIT_TRANSFERSIZE;
+        GET_PIPE_TRANSFERSIZE(hnd_pipeline, pipeitem, transfer_size);
+        LIMIT_TRANSFERSIZE(pipeitem, (size_t)transfer_size);
 
-	pipe->width = pipe->prev->width;
-	pipe->height = pipe->prev->height;
+	pipeitem->width = pipeitem->prev->width;
+	pipeitem->height = pipeitem->prev->height;
 
 
 	/* the amount of memory, that we have to transfer */
-	data_size = PIPE_READBUFSIZE(pipe);
+	data_size = PIPE_READBUFSIZE(pipeitem);
 	LIB_ASSERT(data_size > 0);
 
 	/* The size to make the conversion possible */
-	REALLOC_BUFCONVSIZE(sizeof(ggi_color));
+	REALLOC_BUFCONVSIZE(pipeitem, sizeof(ggi_color));
 
-	writesize = pipe->width * pipe->height * <bytes_per_pixel>;
+	writesize = pipeitem->width * pipeitem->height * <bytes_per_pixel>;
 
-	LIB_ASSERT(PIPE_READBUFSIZE(pipe) >= priv->input_data_size);
+	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) >= priv->input_data_size);
 
 	if ((PF_ByPP(priv->pf_input.size) == PF_ByPP(priv->pf_output.size))
 	  || (PF_ByPP(priv->pf_input.size) == sizeof(ggi_color)))
@@ -86,20 +86,20 @@ ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 					/ PF_ByPP(priv->pf_input.size);
 	}	/* if */
 
-	rc = _gpf_realloc_writebuf(pipe, write_size);
+	rc = _gpf_realloc_writebuf(pipeitem, write_size);
 	if (rc != GGI_OK) {
 		goto err0;
 	}	/* if */
 
 	GPFDPRINT_TRANSFER("pipe-rgba: input/output buf-size (%i, %i), "
-			"priv->io_data_size (%i, %i), transfer_size (%i)\n",
-			PIPE_READBUFSIZE(pipe),PIPE_WRITEBUFSIZE(pipe),
+			"priv->io_data_size (%lu, %lu), transfer_size (%li)\n",
+			PIPE_READBUFSIZE(pipeitem),PIPE_WRITEBUFSIZE(pipeitem),
 			priv->input_data_size, priv->output_data_size,
 			transfer_size);
 
 
 	/* Change this to your own declarations in <sample>_gpf.h */
-	rc = priv->doconversion(pipeline, pipe,	writesize);
+	rc = priv->doconversion(pipeline, pipeitem, writesize);
 
 	if (rc < 0) {
 		GPFDPRINT("%s:%s:%i: error after conversion - rc: %i\n",
@@ -107,7 +107,7 @@ ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 		goto err1;
 	}	/* if */
 
-	LIB_ASSERT(pipe->writebytes == rc);
+	LIB_ASSERT(pipeitem->writebytes == rc);
 	if (rc > 0) {
 		/* Proceed to next pipe */
 		hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->next;
@@ -120,23 +120,23 @@ ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 	return rc;
 
 err1:
-	_gpf_free_writebuf(pipe);
+	_gpf_free_writebuf(pipeitem);
 err0:
-	free(pipe->buf_conv);
-	pipe->buf_conv = NULL;
-	pipe->buf_conv_size = 0;
+	free(pipeitem->buf_conv);
+	pipeitem->buf_conv = NULL;
+	pipeitem->buf_conv_size = 0;
 	return rc;
 }	/* GPF_<sample>_transfernextstreamnextblock */
 
 
 
-int GPF_<sample>_getformat(struct gpf_pipeline_item_t *pipe,
+int GPF_<sample>_getformat(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_pipeline_item_t *from_pipe,
 			int chain)
 {
 	struct <sample>gpf_priv *priv;
 
-	priv = <sample>_PRIV(pipe);
+	priv = <sample>_PRIV(pipeitem);
 
 
 	/* In the pipe.c file, you set up the format descriptions, this

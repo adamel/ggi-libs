@@ -57,7 +57,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 
 
 static int GPFopen(struct gpf_handle_opio_t *opio,
-		   struct gpf_pipeline_item_t *pipe,
+		   struct gpf_pipeline_item_t *pipeitem,
 		   struct gpf_dlhandle *dlh, const char *args,
 		   va_list ap, uint32 *dlret)
 {
@@ -66,7 +66,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 
 
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for <sample> sublib\n",
-		opio, pipe, dlh, args ? args : "(NULL)", ap, dlret);
+		opio, pipeitem, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIBGPF_PROTO_PRIVATE(opio) = malloc(sizeof(struct <sample>gpf_priv));
 	if (LIBGPF_PROTO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
@@ -94,18 +94,20 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 }	/* GPFopen */
 
 
-static int GPFclose(struct gpf_pipeline_item_t *pipe,
+static int GPFclose(struct gpf_pipeline_item_t *pipeitem,
 		    struct gpf_dlhandle *dlh)
 {
 	GPFDPRINT_LIBS("GPFclose(%p, %p) called for <sample> sublib\n",
-			pipe, dlh);
+			pipeitem, dlh);
 
-	free(LIBGPF_PIPE_PRIVATE(pipe));
-	LIBGPF_PIPE_PRIVATE(pipe) = NULL;
+	free(LIBGPF_PIPE_PRIVATE(pipeitem));
+	LIBGPF_PIPE_PRIVATE(pipeitem) = NULL;
 
 	return 0;
 }	/* GPFclose */
 
+
+int GPFdl_<sample>(int func, void **funcptr);
 
 int GPFdl_<sample>(int func, void **funcptr)
 {

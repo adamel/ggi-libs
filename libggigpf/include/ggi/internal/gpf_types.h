@@ -121,12 +121,12 @@ enum gpf_pipe_dataformats_t {
 #define LIBGPF_PIPE_DLHANDLE(pipe)	((pipe)->dlhandle)
 
 /* proto macros */
-#define LIBGPF_PROTO_PRIVATE(io)	(LIBGPF_PIPE_PRIVATE((io)->opproto->pipe))
-#define LIBGPF_PROTO_DLHANDLE(io)	(LIBGPF_PIPE_DLHANDLE((io)->opproto->pipe))
+#define LIBGPF_PROTO_PRIVATE(io)	(LIBGPF_PIPE_PRIVATE((io)->opproto->pipeitem))
+#define LIBGPF_PROTO_DLHANDLE(io)	(LIBGPF_PIPE_DLHANDLE((io)->opproto->pipeitem))
 
 /* io macros */
-#define LIBGPF_IO_PRIVATE(io)		(LIBGPF_PIPE_PRIVATE((io)->pipe))
-#define LIBGPF_IO_DLHANDLE(io)		(LIBGPF_PIPE_DLHANDLE((io)->pipe))
+#define LIBGPF_IO_PRIVATE(io)		(LIBGPF_PIPE_PRIVATE((io)->pipeitem))
+#define LIBGPF_IO_DLHANDLE(io)		(LIBGPF_PIPE_DLHANDLE((io)->pipeitem))
 
 #define LIBGPF_IO_MARK_EOS(io)		(io)->opproto->is_eos = 1
 #define LIBGPF_IO_UNMARK_EOS(io)	(io)->opproto->is_eos = 0
@@ -186,32 +186,32 @@ enum gpf_pipe_dataformats_t {
 #define PIPE_WRITECACHESIZE(pipe)	(pipe)->next->cache_size
 
 
-#define LIMIT_TRANSFERSIZE					\
-	if (transfer_size > PIPE_READBUFSIZE(pipe)) {		\
-		transfer_size = PIPE_READBUFSIZE(pipe);		\
+#define LIMIT_TRANSFERSIZE(pipe, transfersize)			\
+	if (transfersize > PIPE_READBUFSIZE(pipe)) {		\
+		transfersize = PIPE_READBUFSIZE(pipe);		\
 	}	/* if */
 
 
-#define GET_TARGET_TRANSFERSIZE					\
+#define GET_TARGET_TRANSFERSIZE(hnd_pipeline, pipe, transfersize)	\
 	if (PIPE_ISLASTTRANSFER(hnd_pipeline, pipe)) {		\
-		transfer_size = PIPE_READCACHESIZE(pipe);	\
+		transfersize = PIPE_READCACHESIZE(pipe);	\
 	} else {						\
-		if (PIPE_WRITEBUFPOS(pipe->prev) >= transfer_size) {	\
-			transfer_size += PIPE_READCACHESIZE(pipe);	\
+		if (PIPE_WRITEBUFPOS(pipe->prev) >= transfersize) {	\
+			transfersize += PIPE_READCACHESIZE(pipe);	\
 		} else {					\
-			transfer_size = PIPE_WRITEBUFPOS(pipe->prev)	\
+			transfersize = PIPE_WRITEBUFPOS(pipe->prev)	\
 				+ PIPE_READCACHESIZE(pipe);	\
 		}	/* if */				\
 	}	/* if */
 
 
-#define GET_PIPE_TRANSFERSIZE					\
+#define GET_PIPE_TRANSFERSIZE(hnd_pipeline, pipe, transfersize)	\
 	if (PIPE_ISLASTTRANSFER(hnd_pipeline, pipe->prev)) {	\
-		transfer_size = pipe->prev->writebytes		\
+		transfersize = pipe->prev->writebytes		\
 				+ PIPE_READCACHESIZE(pipe);	\
 	} else {						\
 		if (PIPE_READCACHESIZE(pipe) > 0) {		\
-			transfer_size = PIPE_READCACHESIZE(pipe);	\
+			transfersize = PIPE_READCACHESIZE(pipe);\
 		} else {					\
 			hnd_pipeline->pipe_index =		\
 				hnd_pipeline->pipe_index->prev;	\
@@ -220,12 +220,12 @@ enum gpf_pipe_dataformats_t {
 	}	/* if */
 
 
-#define REALLOC_BUFCONVSIZE(size)				\
+#define REALLOC_BUFCONVSIZE(pipe, size)				\
 	if (pipe->buf_conv_size != size) {			\
 		void *buf_tmp;					\
 								\
 		buf_tmp = realloc(pipe->buf_conv, size);	\
-		if (!buf_tmp) {					\
+		if (buf_tmp == NULL) {				\
 			free(pipe->buf_conv);			\
 			pipe->buf_conv = NULL;			\
 			pipe->buf_conv_size = 0;		\
@@ -237,25 +237,25 @@ enum gpf_pipe_dataformats_t {
 
 
 
-#define PIPE_READCACHEDATA(pipe, size)				\
-	memmove(PIPE_READBUF(pipe), (char *)PIPE_READBUF(pipe) +	\
-		(PIPE_READBUFPOS(pipe) - 			\
-		(pipe->readbytes - pipe->writebytes)), size);	\
-	PIPE_READCACHESIZE(pipe) = size;
+#define PIPE_READCACHEDATA(pipeitem, size)				\
+	memmove(PIPE_READBUF(pipeitem), (char *)PIPE_READBUF(pipeitem) +	\
+		(PIPE_READBUFPOS(pipeitem) - 			\
+		(pipeitem->readbytes - pipeitem->writebytes)), size);	\
+	PIPE_READCACHESIZE(pipeitem) = size;
 
-#define PIPE_WRITECACHEDATA(pipe, size)				\
-	memmove(PIPE_WRITEBUF(pipe), (char *)PIPE_WRITEBUF(pipe) +	\
-		(PIPE_WRITEBUFPOS(pipe) -			\
-		(pipe->readbytes - pipe->writebytes)), size);	\
-	PIPE_WRITECACHESIZE(pipe) = size;
+#define PIPE_WRITECACHEDATA(pipeitem, size)				\
+	memmove(PIPE_WRITEBUF(pipeitem), (char *)PIPE_WRITEBUF(pipeitem) +	\
+		(PIPE_WRITEBUFPOS(pipeitem) -			\
+		(pipeitem->readbytes - pipeitem->writebytes)), size);	\
+	PIPE_WRITECACHESIZE(pipeitem) = size;
 
-#define PIPE_ISLASTTRANSFER(hnd_pipeline, pipe)			\
-	((hnd_pipeline)->pipe_lasttransfer == (pipe))
+#define PIPE_ISLASTTRANSFER(hnd_pipeline, pipeitem)		\
+	((hnd_pipeline)->pipe_lasttransfer == (pipeitem))
 
-#define PIPELINEITEM_MARK(pipe, chain)		\
-	pipe->mark[PIPELINEITEM_FITS][chain]
-#define PIPELINEITEM_STRMARK(pipe, chain)	\
-	pipe->mark[PIPELINEITEM_FINDSTRING][chain]
+#define PIPELINEITEM_MARK(pipeitem, chain)		\
+	pipeitem->mark[PIPELINEITEM_FITS][chain]
+#define PIPELINEITEM_STRMARK(pipeitem, chain)	\
+	pipeitem->mark[PIPELINEITEM_FINDSTRING][chain]
 
 
 #endif	/* _GPF_INTERNAL_TYPES_H */

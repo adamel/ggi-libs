@@ -65,7 +65,7 @@ static struct {
  * Returns the directory where global config files are kept
  */
 
-const char *gpfGetConfDir(void)
+static const char *gpfGetConfDir(void)
 {
 #ifdef __WIN32__
 	/* On Win32 we allow overriding of the compiled in path. */

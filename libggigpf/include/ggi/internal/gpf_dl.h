@@ -64,12 +64,12 @@ struct gpf_dlhandle;
 typedef int (gpffunc_dlentry)(int func, void **funcptr);
 
 typedef int (gpffunc_open)(struct gpf_handle_opio_t *opio,
-			struct gpf_pipeline_item_t *pipe,
+			struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_dlhandle *dlh,
 			const char *arg, va_list ap, uint32 *dlret);
-typedef int (gpffunc_exit)(struct gpf_pipeline_item_t *pipe,
+typedef int (gpffunc_exit)(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_dlhandle *dlh);
-typedef int (gpffunc_close)(struct gpf_pipeline_item_t *pipe,
+typedef int (gpffunc_close)(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_dlhandle *dlh);
 
 
@@ -101,7 +101,7 @@ typedef struct gpf_dlhandle {
 	char	*name;
 	int	usecnt;
 
-	struct gpf_pipeline_item_t *pipe;
+	struct gpf_pipeline_item_t *pipeitem;
 	gpffunc_dlentry	*entry;
 	gpffunc_open	*open;
 	gpffunc_exit	*exit;
@@ -124,10 +124,10 @@ struct gpf_op_head {
 
 
 int _gpfOpenDL(struct gpf_handle_opio_t *opio,
-		struct gpf_pipeline_item_t *pipe,
+		struct gpf_pipeline_item_t *pipeitem,
 		const char *name, const char *args,
 		va_list ap, int type);
-int _gpfCloseDL(struct gpf_pipeline_item_t *pipe);
+int _gpfCloseDL(struct gpf_pipeline_item_t *pipeitem);
 
 
 #endif	/* _GPF_INTERNAL_DL_H */

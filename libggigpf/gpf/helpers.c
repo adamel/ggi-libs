@@ -85,15 +85,15 @@ void *_gpf_realloc(void *ptr, size_t siz)
 */
 
 
-int _gpf_alloc_readbuf(struct gpf_pipeline_item_t *pipe, size_t siz)
+int _gpf_alloc_readbuf(struct gpf_pipeline_item_t *pipeitem, size_t siz)
 {
-	LIB_ASSERT(PIPE_READBUF(pipe) == NULL);
-	LIB_ASSERT(PIPE_READBUFSIZE(pipe) == 0);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) == NULL);
+	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) == 0);
 
-	PIPE_READBUF(pipe) = calloc(1, siz);
-	if (PIPE_READBUF(pipe) == NULL) goto err0;
+	PIPE_READBUF(pipeitem) = calloc(1, siz);
+	if (PIPE_READBUF(pipeitem) == NULL) goto err0;
 
-	PIPE_READBUFSIZE(pipe) = siz;
+	PIPE_READBUFSIZE(pipeitem) = siz;
 	return GGI_OK;
 
 err0:
@@ -101,20 +101,20 @@ err0:
 }	/* _gpf_alloc_readbuf */
 
 
-int _gpf_realloc_readbuf(struct gpf_pipeline_item_t *pipe, size_t siz)
+int _gpf_realloc_readbuf(struct gpf_pipeline_item_t *pipeitem, size_t siz)
 {
 	void *tmp;
 	size_t oldsize;
-	if (siz == 0) return _gpf_free_readbuf(pipe);
+	if (siz == 0) return _gpf_free_readbuf(pipeitem);
 
-	oldsize = PIPE_READBUFSIZE(pipe);
-	tmp = realloc(PIPE_READBUF(pipe), siz);
+	oldsize = PIPE_READBUFSIZE(pipeitem);
+	tmp = realloc(PIPE_READBUF(pipeitem), siz);
 	if (tmp == NULL) {
 		goto err0;
 	}	/* if */
-	PIPE_READBUF(pipe) = tmp;
+	PIPE_READBUF(pipeitem) = tmp;
 
-	PIPE_READBUFSIZE(pipe) = siz;
+	PIPE_READBUFSIZE(pipeitem) = siz;
 	return GGI_OK;
 
 err0:
@@ -122,15 +122,15 @@ err0:
 }	/* _gpf_realloc_readbuf */
 
 
-int _gpf_free_readbuf(struct gpf_pipeline_item_t *pipe)
+int _gpf_free_readbuf(struct gpf_pipeline_item_t *pipeitem)
 {
-	LIB_ASSERT(PIPE_READBUF(pipe) != NULL);
-	LIB_ASSERT(PIPE_READBUFSIZE(pipe) > 0);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) != NULL);
+	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) > 0);
 
-	free(PIPE_READBUF(pipe));
+	free(PIPE_READBUF(pipeitem));
 
-	PIPE_READBUF(pipe) = NULL;
-	PIPE_READBUFSIZE(pipe) = 0;
+	PIPE_READBUF(pipeitem) = NULL;
+	PIPE_READBUFSIZE(pipeitem) = 0;
 
 	return GGI_OK;
 }	/* _gpf_free_readbuf */
@@ -144,16 +144,16 @@ int _gpf_free_readbuf(struct gpf_pipeline_item_t *pipe)
 */
 
 
-int _gpf_alloc_writebuf(struct gpf_pipeline_item_t *pipe, size_t siz)
+int _gpf_alloc_writebuf(struct gpf_pipeline_item_t *pipeitem, size_t siz)
 {
-	LIB_ASSERT(PIPE_WRITEBUF(pipe) == NULL);
-	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipe) == 0);
+	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) == NULL);
+	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipeitem) == 0);
 
-	PIPE_WRITEBUF(pipe) = calloc(1, siz);
-	if (PIPE_WRITEBUF(pipe) == NULL) goto err0;
+	PIPE_WRITEBUF(pipeitem) = calloc(1, siz);
+	if (PIPE_WRITEBUF(pipeitem) == NULL) goto err0;
 
 
-	PIPE_WRITEBUFSIZE(pipe) = siz;
+	PIPE_WRITEBUFSIZE(pipeitem) = siz;
 	return GGI_OK;
 
 err0:
@@ -161,20 +161,20 @@ err0:
 }	/* _gpf_alloc_writebuf */
 
 
-int _gpf_realloc_writebuf(struct gpf_pipeline_item_t *pipe, size_t siz)
+int _gpf_realloc_writebuf(struct gpf_pipeline_item_t *pipeitem, size_t siz)
 {
 	void *tmp;
 	size_t oldsize;
-	if (siz == 0) return _gpf_free_writebuf(pipe);
+	if (siz == 0) return _gpf_free_writebuf(pipeitem);
 
-	oldsize = PIPE_WRITEBUFSIZE(pipe);
-	tmp = realloc(PIPE_WRITEBUF(pipe), siz);
+	oldsize = PIPE_WRITEBUFSIZE(pipeitem);
+	tmp = realloc(PIPE_WRITEBUF(pipeitem), siz);
 	if (tmp == NULL) {
 		goto err0;
 	}	/* if */
-	PIPE_WRITEBUF(pipe) = tmp;
+	PIPE_WRITEBUF(pipeitem) = tmp;
 
-	PIPE_WRITEBUFSIZE(pipe) = siz;
+	PIPE_WRITEBUFSIZE(pipeitem) = siz;
 	return GGI_OK;
 
 err0:
@@ -182,15 +182,15 @@ err0:
 }	/* _gpf_realloc_writebuf */
 
 
-int _gpf_free_writebuf(struct gpf_pipeline_item_t *pipe)
+int _gpf_free_writebuf(struct gpf_pipeline_item_t *pipeitem)
 {
-	LIB_ASSERT(PIPE_WRITEBUF(pipe) != NULL);
-	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipe) > 0);
+	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) != NULL);
+	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipeitem) > 0);
 
-	free(PIPE_WRITEBUF(pipe));
+	free(PIPE_WRITEBUF(pipeitem));
 
-	PIPE_WRITEBUF(pipe) = NULL;
-	PIPE_WRITEBUFSIZE(pipe) = 0;
+	PIPE_WRITEBUF(pipeitem) = NULL;
+	PIPE_WRITEBUFSIZE(pipeitem) = 0;
 
 	return GGI_OK;
 }	/* _gpf_free_writebuf */

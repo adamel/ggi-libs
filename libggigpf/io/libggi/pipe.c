@@ -230,17 +230,17 @@ err0:
 
 int GPF_LIBGGI_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 {
-	struct gpf_pipeline_item_t *pipe;
+	struct gpf_pipeline_item_t *pipeitem;
 	int rc = GGI_OK;
 
 
-	pipe = opio->pipe;
+	pipeitem = opio->pipeitem;
 
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
 	switch (opio->type) {
 	case GPF_DLTYPE_INPUT:
-		LIB_ASSERT(pipe->output_head == NULL);
+		LIB_ASSERT(pipeitem->output_head == NULL);
 
 		GPFDPRINT_TARGET("%s:%s:%i: get infolist of the input target\n",
 				DEBUG_INFO);
@@ -248,8 +248,8 @@ int GPF_LIBGGI_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 		/* This target interacts as an input, so we need the
 		 * information, what it offers...
 		 */
-		pipe->output_head = _LIBGGI_getInfolist(opio, INFOLIST_OUTPUT);
-		if (!pipe->output_head) {
+		pipeitem->output_head = _LIBGGI_getInfolist(opio, INFOLIST_OUTPUT);
+		if (!pipeitem->output_head) {
 			rc = GGI_ENOMEM;
 			goto err0;
 		}	/* if */
@@ -257,7 +257,7 @@ int GPF_LIBGGI_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 
 
 	case GPF_DLTYPE_OUTPUT:
-		LIB_ASSERT(pipe->input_head == NULL);
+		LIB_ASSERT(pipeitem->input_head == NULL);
 
 		GPFDPRINT_TARGET("%s:%s:%i: get infolist of the output target\n",
 				DEBUG_INFO);
@@ -265,8 +265,8 @@ int GPF_LIBGGI_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 		/* This target interacts as an output, so we need the
 		 * information, what it can handle from the input.
 		 */
-		pipe->input_head = _LIBGGI_getInfolist(opio, INFOLIST_INPUT);
-		if (!pipe->input_head) {
+		pipeitem->input_head = _LIBGGI_getInfolist(opio, INFOLIST_INPUT);
+		if (!pipeitem->input_head) {
 			rc = GGI_ENOMEM;
 			goto err0;
 		}	/* if */

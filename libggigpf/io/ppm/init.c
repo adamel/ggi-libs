@@ -115,7 +115,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 
 
 static int GPFopen(struct gpf_handle_opio_t *opio,
-		   struct gpf_pipeline_item_t *pipe,
+		   struct gpf_pipeline_item_t *pipeitem,
 		   struct gpf_dlhandle *dlh, const char *args,
 		   va_list ap, uint32 *dlret)
 {
@@ -123,7 +123,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	struct ppmgpf_priv *priv;
 
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for ppm sublib\n",
-		opio, pipe, dlh, args ? args : "(NULL)", ap, dlret);
+		opio, pipeitem, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIBGPF_IO_PRIVATE(opio) = malloc(sizeof(struct ppmgpf_priv));
 	if (LIBGPF_IO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
@@ -145,18 +145,18 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 		opio->read = GPF_PPM_read;
 		opio->write = GPF_PPM_write;
 
-		opio->pipe->getformat = GPF_PPM_getformat;
+		opio->pipeitem->getformat = GPF_PPM_getformat;
 		opio->pipe_getinfolist = GPF_PPM_pipe_getinfolist;
 
 		if (LIBGPF_IO_ISINPUT(opio)) {
-			opio->pipe->setup = GPF_PPM_setup_input;
-			opio->pipe->transfernextstreamblock
+			opio->pipeitem->setup = GPF_PPM_setup_input;
+			opio->pipeitem->transfernextstreamblock
 				= GPF_PPM_transfernextstreamblock_input;
 		}	/* if */
 
 		if (LIBGPF_IO_ISOUTPUT(opio)) {
-			opio->pipe->setup = GPF_PPM_setup_output;
-			opio->pipe->transfernextstreamblock
+			opio->pipeitem->setup = GPF_PPM_setup_output;
+			opio->pipeitem->transfernextstreamblock
 				= GPF_PPM_transfernextstreamblock_output;
 		}	/* if */
 	}	/* if */
@@ -166,24 +166,26 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 }	/* GPFopen */
 
 
-static int GPFclose(struct gpf_pipeline_item_t *pipe,
+static int GPFclose(struct gpf_pipeline_item_t *pipeitem,
 		    struct gpf_dlhandle *dlh)
 {
 	GPFDPRINT_LIBS("GPFclose(%p, %p) called for ppm sublib\n",
-			pipe, dlh);
+			pipeitem, dlh);
 
-	if (pipe->buf_conv_size > 0) {
-		free(pipe->buf_conv);
-		pipe->buf_conv = NULL;
-		pipe->buf_conv_size = 0;
+	if (pipeitem->buf_conv_size > 0) {
+		free(pipeitem->buf_conv);
+		pipeitem->buf_conv = NULL;
+		pipeitem->buf_conv_size = 0;
 	}	/* if */
 
-	free(LIBGPF_PIPE_PRIVATE(pipe));
-	LIBGPF_PIPE_PRIVATE(pipe) = NULL;
+	free(LIBGPF_PIPE_PRIVATE(pipeitem));
+	LIBGPF_PIPE_PRIVATE(pipeitem) = NULL;
 
 	return GGI_OK;
 }	/* GPFclose */
 
+
+int GPFdl_ppm(int func, void **funcptr);
 
 int GPFdl_ppm(int func, void **funcptr)
 {

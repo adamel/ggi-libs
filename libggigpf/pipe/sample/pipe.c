@@ -49,11 +49,11 @@ static int _<sample>_getinfonr(int chain)
 /* fills in the information of pixelformats it can handle
  * from the input
  */
-static void _<sample>_fillinfo_input(struct gpf_pipeline_item_t *pipe,
+static void _<sample>_fillinfo_input(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_infolist_t *item,
 			int nr)
 {
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 	LIB_ASSERT(item != NULL);
 
 	/* Initizalize everything with zero */
@@ -84,8 +84,8 @@ static void _<sample>_fillinfo_input(struct gpf_pipeline_item_t *pipe,
 		 */
 
 
-		LIB_ASSERT(<sample>_PRIV(pipe)->input_data_size > 0);
-		item->memory_usage = <sample>_PRIV(pipe)->input_data_size;
+		LIB_ASSERT(<sample>_PRIV(pipeitem)->input_data_size > 0);
+		item->memory_usage = <sample>_PRIV(pipeitem)->input_data_size;
 		item->runtime = item->memory_usage * 1.0;
 		break;
 
@@ -100,11 +100,11 @@ static void _<sample>_fillinfo_input(struct gpf_pipeline_item_t *pipe,
 
 /* fills in the information of pixelformats it can convert to
  */
-static void _<sample>_fillinfo_output(struct gpf_pipeline_item_t *pipe,
+static void _<sample>_fillinfo_output(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_infolist_t *item,
 			int nr)
 {
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 	LIB_ASSERT(item != NULL);
 
 	/* Initizalize everything with zero */
@@ -130,8 +130,8 @@ static void _<sample>_fillinfo_output(struct gpf_pipeline_item_t *pipe,
 		 * two above item->pf.* lines
 		 */
 
-		LIB_ASSERT(<sample>_PRIV(pipe)->output_data_size > 0);
-		item->memory_usage = <sample>_PRIV(pipe)->output_data_size;
+		LIB_ASSERT(<sample>_PRIV(pipeitem)->output_data_size > 0);
+		item->memory_usage = <sample>_PRIV(pipeitem)->output_data_size;
 		item->runtime = item->memory_usage * 2.0;
 		break;
 
@@ -146,20 +146,20 @@ static void _<sample>_fillinfo_output(struct gpf_pipeline_item_t *pipe,
 
 
 
-static void _<sample>_fillinfo(struct gpf_pipeline_item_t *pipe,
+static void _<sample>_fillinfo(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_infolist_t *item,
 			int nr, int chain)
 {
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 	LIB_ASSERT(item != NULL);
 
 	switch (chain) {
 	case INFOLIST_INPUT:
-		_<sample>_fillinfo_input(pipe, item, nr);
+		_<sample>_fillinfo_input(pipeitem, item, nr);
 		break;
 
 	case INFOLIST_OUTPUT:
-		_<sample>_fillinfo_output(pipe, item, nr);
+		_<sample>_fillinfo_output(pipeitem, item, nr);
 		break;
 
 	}	/* switch */
@@ -170,21 +170,21 @@ static void _<sample>_fillinfo(struct gpf_pipeline_item_t *pipe,
 
 
 static struct gpf_infolist_t *_<sample>_getInfolist(
-					struct gpf_pipeline_item_t *pipe,
+					struct gpf_pipeline_item_t *pipeitem,
 					int chain)
 {
 	int nr, i;
 	struct gpf_infolist_t *head = NULL;
 	struct gpf_infolist_t *item = NULL;
 
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
 	nr = _<sample>_getinfonr(chain);
 	item = _gpfInfoListCreate();
 	if (!item) {
 		goto err0;
 	}	/* if */
-	_<sample>_fillinfo(pipe, item, 0, chain);
+	_<sample>_fillinfo(pipeitem, item, 0, chain);
 	head = item;
 
 	for (i = 1; i < nr; i++) {
@@ -193,7 +193,7 @@ static struct gpf_infolist_t *_<sample>_getInfolist(
 			goto err1;
 		}	/* if */
 
-		_<sample>_fillinfo(pipe, item, i, chain);
+		_<sample>_fillinfo(pipeitem, item, i, chain);
 
 		_gpfInfoListAppend(head, item);
 	}	/* for */
@@ -243,33 +243,33 @@ static int _<sample>_connectinfolist(struct gpf_infolist_t *input_head,
 
 
 
-int GPF_<sample>_getinfolist(struct gpf_pipeline_item_t *pipe)
+int GPF_<sample>_getinfolist(struct gpf_pipeline_item_t *pipeitem)
 {
 	int rc = GGI_OK;
 
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
-	LIB_ASSERT(pipe->input_head == NULL);
-	LIB_ASSERT(pipe->output_head == NULL);
+	LIB_ASSERT(pipeitem->input_head == NULL);
+	LIB_ASSERT(pipeitem->output_head == NULL);
 
 
-	pipe->input_head = _<sample>_getInfolist(pipe, INFOLIST_INPUT);
-	if (!pipe->input_head) {
+	pipeitem->input_head = _<sample>_getInfolist(pipeitem, INFOLIST_INPUT);
+	if (!pipeitem->input_head) {
 		goto err0;
 	}	/* if */
 
-	pipe->output_head = _<sample>_getInfolist(pipe, INFOLIST_OUTPUT);
-	if (!pipe->output_head) {
+	pipeitem->output_head = _<sample>_getInfolist(pipeitem, INFOLIST_OUTPUT);
+	if (!pipeitem->output_head) {
 		goto err1;
 	}	/* if */
 
-	rc = _<sample>_connectinfolist(pipe->input_head, pipe->output_head);
+	rc = _<sample>_connectinfolist(pipeitem->input_head, pipeitem->output_head);
 	LIB_ASSERT(rc == GGI_OK);
 
 	return rc;
 
 err1:
-	_gpfInfoListDestroy(&pipe->input_head);
+	_gpfInfoListDestroy(&pipeitem->input_head);
 err0:
 	return rc;
 }	/* GPF_<sample>_getinfolist */

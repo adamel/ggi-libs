@@ -68,10 +68,10 @@ read:
 	/* A must: Tell the pipeline management some information
 	 * to solve a chicken/egg problem.
 	 */
-	opio->pipe->width = GGI_AUTO;
-	opio->pipe->height = GGI_AUTO;
-	opio->pipe->depth = GGI_AUTO;	/* Significant bits per pixel */
-	opio->pipe->size = GGI_AUTO;	/* Bits per pixel */
+	opio->pipeitem->width = GGI_AUTO;
+	opio->pipeitem->height = GGI_AUTO;
+	opio->pipeitem->depth = GGI_AUTO;	/* Significant bits per pixel */
+	opio->pipeitem->size = GGI_AUTO;	/* Bits per pixel */
 
 	return rc;
 
@@ -231,7 +231,7 @@ ssize_t GPF_RAW_write(struct gpf_handle_opio_t *opio,
 
 int GPF_RAW_setup_input(gpf_handle_t handle,
 			struct gpf_handle_pipeline_t *hnd_pipeline,
-			struct gpf_pipeline_item_t *pipe,
+			struct gpf_pipeline_item_t *pipeitem,
 			int pipeline_channel)
 {
 	int rc;
@@ -244,25 +244,25 @@ int GPF_RAW_setup_input(gpf_handle_t handle,
 
 	priv = RAW_PRIV(hnd_pipeline->opio_input);
 
-	LIB_ASSERT(PIPE_READBUF(pipe) == NULL);
-	LIB_ASSERT(PIPE_WRITEBUF(pipe) == NULL);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) == NULL);
+	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) == NULL);
 
 	GPFDPRINT("io-raw (input): setting it up to act as input target\n");
 
-	LIB_ASSERT(pipe->width > 0);
-	LIB_ASSERT(pipe->height > 0);
+	LIB_ASSERT(pipeitem->width > 0);
+	LIB_ASSERT(pipeitem->height > 0);
 
-	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_INPUT) != NULL);
-	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT) == NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) != NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) == NULL);
 
-	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->pf,
+	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT)->pf,
 		sizeof(struct gpf_pixelformat_t));
-	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->nr;
+	priv->nr = PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT)->nr;
 
 	/* Set up some internal function pointers, if necessary
 	 */
 
-	data_size = pipe->width * pipe->height * 1;
+	data_size = pipeitem->width * pipeitem->height * 1;
 	LIB_ASSERT(data_size > 0);
 
 	/* set total amount of transfering timestamps */
@@ -277,28 +277,28 @@ int GPF_RAW_setup_input(gpf_handle_t handle,
 	LIBGPF_TS_TRANSFER(handle).tv_sec = 1;
 
 	/* the amount of memory, that we have to transfer */
-	rc = _gpf_alloc_readbuf(pipe, data_size);
+	rc = _gpf_alloc_readbuf(pipeitem, data_size);
 	if (rc != GGI_OK) {
 		GPFDPRINT("%s:%s:%i: io-raw (input): memory allocation failed\n",
 			DEBUG_INFO);
 		goto err0;
 	}	/* if */
 
-	rc = _gpf_alloc_writebuf(pipe, data_size);
+	rc = _gpf_alloc_writebuf(pipeitem, data_size);
 	if (rc != GGI_OK) {
 		GPFDPRINT("%s:%s:%i: io-raw (input): memory allocation failed\n",
 			DEBUG_INFO);
 		goto err1;
 	}	/* if */
 
-	LIB_ASSERT(pipe->buf_conv == NULL);
-	LIB_ASSERT(pipe->buf_conv_size == 0);
+	LIB_ASSERT(pipeitem->buf_conv == NULL);
+	LIB_ASSERT(pipeitem->buf_conv_size == 0);
 
 
 	return GGI_OK;
 
 err1:
-	_gpf_free_readbuf(pipe);
+	_gpf_free_readbuf(pipeitem);
 err0:
 	return GGI_ENOMEM;
 }	/* GPF_RAW_setup_input */
@@ -307,7 +307,7 @@ err0:
 
 int GPF_RAW_setup_output(gpf_handle_t handle,
 			struct gpf_handle_pipeline_t *hnd_pipeline,
-			struct gpf_pipeline_item_t *pipe,
+			struct gpf_pipeline_item_t *pipeitem,
 			int pipeline_channel)
 {
 	struct rawgpf_priv *priv = NULL;
@@ -315,19 +315,19 @@ int GPF_RAW_setup_output(gpf_handle_t handle,
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
 	pipeline = hnd_pipeline->pipeline;
 	priv = RAW_PRIV(hnd_pipeline->opio_output);
 
 	GPFDPRINT("io-raw (output): setting it up to act as output target\n");
 
-	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_INPUT) == NULL);
-	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT) != NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) == NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) != NULL);
 
-	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT)->pf,
+	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT)->pf,
 		sizeof(struct gpf_pixelformat_t));
-	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT)->nr;
+	priv->nr = PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT)->nr;
 
 	/* Set up some internal function pointers, if necessary
 	 */
@@ -338,12 +338,12 @@ int GPF_RAW_setup_output(gpf_handle_t handle,
 }	/* GPF_RAW_setup_output */
 
 
-int GPF_RAW_getformat(struct gpf_pipeline_item_t *pipe,
+int GPF_RAW_getformat(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_pipeline_item_t *from_pipe,
 			int chain)
 {
 	struct rawgpf_priv *priv;
-	priv = (struct rawgpf_priv *)LIBGPF_PIPE_PRIVATE(pipe);
+	priv = (struct rawgpf_priv *)LIBGPF_PIPE_PRIVATE(pipeitem);
 
 	switch (chain) {
 	case INFOLIST_INPUT:

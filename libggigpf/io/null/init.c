@@ -30,14 +30,14 @@
 
 
 static int GPFopen(struct gpf_handle_opio_t *opio,
-		   struct gpf_pipeline_item_t *pipe,
+		   struct gpf_pipeline_item_t *pipeitem,
 		   struct gpf_dlhandle *dlh, const char *args,
 		   va_list ap, uint32 *dlret)
 {
 	struct nullgpf_priv *priv;
 
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for null sublib\n",
-		opio, pipe, dlh, args ? args : "(NULL)", ap, dlret);
+		opio, pipeitem, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIBGPF_IO_PRIVATE(opio) = malloc(sizeof(struct nullgpf_priv));
 	if (LIBGPF_IO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
@@ -61,18 +61,18 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	opio->write = GPF_NULL_write;
 	opio->doio = GPF_NULL_doio;
 
-	opio->pipe->getformat = GPF_NULL_getformat;
+	opio->pipeitem->getformat = GPF_NULL_getformat;
 	opio->pipe_getinfolist = GPF_NULL_pipe_getinfolist;
 
 	if (opio->type & GPF_DLTYPE_INPUT) {
-		opio->pipe->setup = GPF_NULL_setup_input;
-		opio->pipe->transfernextstreamblock
+		opio->pipeitem->setup = GPF_NULL_setup_input;
+		opio->pipeitem->transfernextstreamblock
 			= GPF_NULL_transfernextstreamblock_input;
 	}	/* if */
 
 	if (opio->type & GPF_DLTYPE_OUTPUT) {
-		opio->pipe->setup = GPF_NULL_setup_output;
-		opio->pipe->transfernextstreamblock
+		opio->pipeitem->setup = GPF_NULL_setup_output;
+		opio->pipeitem->transfernextstreamblock
 			= GPF_NULL_transfernextstreamblock_output;
 	}	/* if */
 
@@ -81,18 +81,20 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 }	/* GPFopen */
 
 
-static int GPFclose(struct gpf_pipeline_item_t *pipe,
+static int GPFclose(struct gpf_pipeline_item_t *pipeitem,
 		    struct gpf_dlhandle *dlh)
 {
 	GPFDPRINT_LIBS("GPFclose(%p, %p) called for null sublib\n",
-			pipe, dlh);
+			pipeitem, dlh);
 
-	free(LIBGPF_PIPE_PRIVATE(pipe));
-	LIBGPF_PIPE_PRIVATE(pipe) = NULL;
+	free(LIBGPF_PIPE_PRIVATE(pipeitem));
+	LIBGPF_PIPE_PRIVATE(pipeitem) = NULL;
 
 	return GGI_OK;
 }	/* GPFclose */
 
+
+int GPFdl_null(int func, void **funcptr);
 
 int GPFdl_null(int func, void **funcptr)
 {

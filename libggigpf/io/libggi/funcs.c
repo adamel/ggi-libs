@@ -43,10 +43,10 @@ int GPF_LIBGGI_open(struct gpf_handle_opio_t *opio)
 	 * which allows you to choose between the
 	 * visible and the virtual visual size...
 	 */
-	opio->pipe->width = priv->mode.virt.x;
-	opio->pipe->height = priv->mode.virt.y;
-	opio->pipe->depth = GT_DEPTH(priv->mode.graphtype);
-	opio->pipe->size = GT_SIZE(priv->mode.graphtype);
+	opio->pipeitem->width = priv->mode.virt.x;
+	opio->pipeitem->height = priv->mode.virt.y;
+	opio->pipeitem->depth = GT_DEPTH(priv->mode.graphtype);
+	opio->pipeitem->size = GT_SIZE(priv->mode.graphtype);
 
 	return rc;
 }	/* GPF_LIBGGI_open */
@@ -302,7 +302,7 @@ static int GPF_LIBGGI_perform_conversion(struct libggigpf_priv *priv)
 
 int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 			struct gpf_handle_pipeline_t *hnd_pipeline,
-			struct gpf_pipeline_item_t *pipe,
+			struct gpf_pipeline_item_t *pipeitem,
 			int pipeline_channel)
 {
 	int rc;
@@ -313,7 +313,7 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
 	pipeline = hnd_pipeline->pipeline;
 	priv = LIBGGI_PRIV(hnd_pipeline->opio_input);
@@ -321,23 +321,23 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	GPFDPRINT("io-libggi (input): setting it up to act as input target\n");
 
 
-	LIB_ASSERT(PIPE_READBUF(pipe) == NULL);
-	LIB_ASSERT(PIPE_WRITEBUF(pipe) == NULL);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) == NULL);
+	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) == NULL);
 
-	LIB_ASSERT(pipe->width > 0);
-	LIB_ASSERT(pipe->height > 0);
+	LIB_ASSERT(pipeitem->width > 0);
+	LIB_ASSERT(pipeitem->height > 0);
 
-	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_INPUT) != NULL);
-	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT) == NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) != NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) == NULL);
 
-	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->pf,
+	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT)->pf,
 		sizeof(struct gpf_pixelformat_t));
-	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->nr;
+	priv->nr = PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT)->nr;
 
 	/* Set up some internal function pointers, if necessary
 	 */
 
-	data_size = pipe->width * pipe->height * PF_ByPP(priv->pf.size);
+	data_size = pipeitem->width * pipeitem->height * PF_ByPP(priv->pf.size);
 	LIB_ASSERT(data_size > 0);
 
 	/* set total amount of transfering timestamps */
@@ -350,22 +350,22 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	LIBGPF_TS_TRANSFER(handle).tv_sec = 1;
 
 	/* the amount of memory, that we have to transfer */
-	rc = _gpf_alloc_readbuf(pipe, data_size);
+	rc = _gpf_alloc_readbuf(pipeitem, data_size);
 	if (rc != GGI_OK) {
 		GPFDPRINT_PIPEMGR("%s:%s:%i: io-libggi (input): memory allocation failed\n",
 			DEBUG_INFO);
 		goto err0;
 	}	/* if */
 
-	rc = _gpf_alloc_writebuf(pipe, data_size);
+	rc = _gpf_alloc_writebuf(pipeitem, data_size);
 	if (rc != GGI_OK) {
 		GPFDPRINT_PIPEMGR("%s:%s:%i: io-libggi (input): memory allocation failed\n",
 			DEBUG_INFO);
 		goto err1;
 	}	/* if */
 
-	LIB_ASSERT(pipe->buf_conv == NULL);
-	LIB_ASSERT(pipe->buf_conv_size == 0);
+	LIB_ASSERT(pipeitem->buf_conv == NULL);
+	LIB_ASSERT(pipeitem->buf_conv_size == 0);
 
 	if (!GPF_LIBGGI_perform_conversion(priv)) {
 		GPFDPRINT("io-libggi (input): performs no conversion\n");
@@ -378,7 +378,7 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	return GGI_OK;
 
 err1:
-	_gpf_free_readbuf(pipe);
+	_gpf_free_readbuf(pipeitem);
 err0:
 	return GGI_ENOMEM;
 }	/* GPF_LIBGGI_setup_input */
@@ -389,7 +389,7 @@ err0:
 
 int GPF_LIBGGI_setup_output(gpf_handle_t handle,
 			struct gpf_handle_pipeline_t *hnd_pipeline,
-			struct gpf_pipeline_item_t *pipe,
+			struct gpf_pipeline_item_t *pipeitem,
 			int pipeline_channel)
 {
 	struct libggigpf_priv *priv = NULL;
@@ -397,7 +397,7 @@ int GPF_LIBGGI_setup_output(gpf_handle_t handle,
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
 	pipeline = hnd_pipeline->pipeline;
 	priv = LIBGGI_PRIV(hnd_pipeline->opio_output);
@@ -405,12 +405,12 @@ int GPF_LIBGGI_setup_output(gpf_handle_t handle,
 	GPFDPRINT("io-libggi (output): setting it up to act as output target\n");
 
 
-	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_INPUT) == NULL);
-	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT) != NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) == NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) != NULL);
 
-	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT)->pf,
+	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT)->pf,
 		sizeof(struct gpf_pixelformat_t));
-	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT)->nr;
+	priv->nr = PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT)->nr;
 
 	/* Set up some internal function pointers, if necessary
 	 */
@@ -429,7 +429,7 @@ int GPF_LIBGGI_setup_output(gpf_handle_t handle,
 
 
 
-int GPF_LIBGGI_getformat(struct gpf_pipeline_item_t *pipe,
+int GPF_LIBGGI_getformat(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_pipeline_item_t *from_pipe,
 			int chain)
 {

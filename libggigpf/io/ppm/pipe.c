@@ -301,14 +301,14 @@ err0:
 int GPF_PPM_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 {
 	int rc = GGI_OK;
-	struct gpf_pipeline_item_t *pipe;
+	struct gpf_pipeline_item_t *pipeitem;
 
-	pipe = opio->pipe;
+	pipeitem = opio->pipeitem;
 
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
-	LIB_ASSERT(pipe->input_head == NULL);
-	LIB_ASSERT(pipe->output_head == NULL);
+	LIB_ASSERT(pipeitem->input_head == NULL);
+	LIB_ASSERT(pipeitem->output_head == NULL);
 
 
 	switch (opio->type) {
@@ -316,8 +316,8 @@ int GPF_PPM_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 		/* This target interacts as an input, so we need the
 		 * information, what it offers...
 		 */
-		pipe->output_head = _PPM_getInfolist(opio, INFOLIST_OUTPUT);
-		if (!pipe->output_head) {
+		pipeitem->output_head = _PPM_getInfolist(opio, INFOLIST_OUTPUT);
+		if (!pipeitem->output_head) {
 			rc = GGI_ENOMEM;
 			goto err0;
 		}	/* if */
@@ -328,8 +328,8 @@ int GPF_PPM_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 		/* This target interacts as an output, so we need the
 		 * information, what it can handle from the input.
 		 */
-		pipe->input_head = _PPM_getInfolist(opio, INFOLIST_INPUT);
-		if (!pipe->input_head) {
+		pipeitem->input_head = _PPM_getInfolist(opio, INFOLIST_INPUT);
+		if (!pipeitem->input_head) {
 			rc = GGI_ENOMEM;
 			goto err0;
 		}	/* if */

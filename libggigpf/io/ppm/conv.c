@@ -31,11 +31,11 @@
 int GPF_PPM_transfernextstreamblock_input(
 			gpf_handle_t handle,
 			struct gpf_handle_pipeline_t *hnd_pipeline,
-			struct gpf_pipeline_item_t *pipe,
+			struct gpf_pipeline_item_t *pipeitem,
 			struct timeval *transfered_timestamps)
 {
 	ssize_t rc;
-	size_t transfer_size;
+	ssize_t transfer_size;
 	size_t frame_size;
 	struct gpf_pipeline_t *pipeline = NULL;
 	struct gpf_handle_opio_t *opio = NULL;
@@ -43,19 +43,19 @@ int GPF_PPM_transfernextstreamblock_input(
 	struct timeval seekend;
 
 	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
 	GPFDPRINT_TRANSFER("io-ppm (input): used in handle %p, pipe: %p\n",
-			handle, pipe);
+			handle, pipeitem);
 
 	pipeline = hnd_pipeline->pipeline;
 	opio = hnd_pipeline->opio_input;
 	priv = PPM_PRIV(opio);
 
-	LIB_ASSERT(PIPE_READBUF(pipe) != NULL);
-	LIB_ASSERT(PIPE_READBUFSIZE(pipe) > 0);
-	LIB_ASSERT(PIPE_WRITEBUF(pipe) != NULL);
-	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipe) > 0);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) != NULL);
+	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) > 0);
+	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) != NULL);
+	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipeitem) > 0);
 
 
 	LIBGPF_TS_CLEAR(&seekend);
@@ -76,16 +76,23 @@ int GPF_PPM_transfernextstreamblock_input(
 		transfered_timestamps->tv_usec = 0.0;
 	}	/* if */
 
-	frame_size = PIPE_READBUFSIZE(pipe);
-	transfer_size = gpfDataMgrPipeSetup(hnd_pipeline, pipe,
+	frame_size = PIPE_READBUFSIZE(pipeitem);
+	transfer_size = gpfDataMgrPipeSetup(hnd_pipeline, pipeitem,
 				frame_size, transfered_timestamps, 
 				GPF_PIPE_INPUT);
 
-	rc = gpfDataMgrProducer(hnd_pipeline, pipe,
+	if (transfer_size < 0) {
+		/* error occured */
+		fprintf(stderr, "io-ppm (input): gpfDataMgrPipeSetup() failed\n");
+		rc = transfer_size;
+		goto exit;
+	}	/* if */
+
+	rc = gpfDataMgrProducer(hnd_pipeline, pipeitem,
 				transfer_size, transfer_size,
 				GPF_PIPE_INPUT);
 
-	if ((rc == 0) && (PIPE_READCACHESIZE(pipe) == 0)) {
+	if ((rc == 0) && (PIPE_READCACHESIZE(pipeitem) == 0)) {
 		GPFDPRINT_TRANSFER("io-ppm (input): There's no more data to read\n");
 		hnd_pipeline->pipe_index = NULL;
 		goto exit;
@@ -96,27 +103,27 @@ int GPF_PPM_transfernextstreamblock_input(
 	}	/* if */
 
 	/* Check here, if there's another frame */
-	if (priv->is_frame_finished(priv, pipe)) {
+	if (priv->is_frame_finished(priv, pipeitem)) {
 		priv->max_frames++;
 		GPFDPRINT_TRANSFER("io-ppm (input): there's another frame (%i)\n",
 				priv->max_frames);
 	}	/* if */
 
-	pipe->readbytes = rc;
+	pipeitem->readbytes = rc;
 
-	rc = gpfDataMgrConsumer(hnd_pipeline, pipe,
-			pipe->readbytes, pipe->readbytes,
+	rc = gpfDataMgrConsumer(hnd_pipeline, pipeitem,
+			(ssize_t)pipeitem->readbytes, (ssize_t)pipeitem->readbytes,
 			GPF_PIPE_INPUT);
 	if (rc < 0) {
 		GPFDPRINT("io-ppm (input): error %i occured during write\n", rc);
 		goto exit;
 	}	/* if */
 
-	gpfDataMgrPipeFinish(hnd_pipeline, pipe, rc, GPF_PIPE_INPUT);
+	gpfDataMgrPipeFinish(hnd_pipeline, pipeitem, rc, GPF_PIPE_INPUT);
 
 exit:
-	pipe->buf_conv = NULL;
-	pipe->buf_conv_size = 0;
+	pipeitem->buf_conv = NULL;
+	pipeitem->buf_conv_size = 0;
 
 	return rc;
 }	/* GPF_PPM_transfernextstreamblock_input */
@@ -126,12 +133,12 @@ exit:
 int GPF_PPM_transfernextstreamblock_output(
 			gpf_handle_t handle,
 			struct gpf_handle_pipeline_t *hnd_pipeline,
-			struct gpf_pipeline_item_t *pipe,
+			struct gpf_pipeline_item_t *pipeitem,
 			struct timeval *transfered_timestamps)
 {
 	ssize_t rc;
-	size_t tmp_size;
-	size_t transfer_size;
+	ssize_t tmp_size;
+	ssize_t transfer_size;
 	size_t frame_size;
 	struct gpf_handle_opio_t *opio = NULL;
 	struct gpf_pipeline_t *pipeline = NULL;
@@ -139,30 +146,37 @@ int GPF_PPM_transfernextstreamblock_output(
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
-	GPFDPRINT_TRANSFER("io-ppm (output): uses handle: %p, pipe: %p\n",
-			handle, pipe);
+	GPFDPRINT_TRANSFER("io-ppm (output): uses handle: %p, pipeitem: %p\n",
+			handle, pipeitem);
 
 	pipeline = hnd_pipeline->pipeline;
 	opio = hnd_pipeline->opio_output;
 	priv = PPM_PRIV(opio);
 
-	LIB_ASSERT(PIPE_READBUF(pipe) != NULL);
-	LIB_ASSERT(PIPE_READBUFSIZE(pipe) > 0);
-	LIB_ASSERT(pipe->prev != NULL);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) != NULL);
+	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) > 0);
+	LIB_ASSERT(pipeitem->prev != NULL);
 
-	opio->pipe->width = pipe->prev->width;
-	opio->pipe->height = pipe->prev->height;
+	opio->pipeitem->width = pipeitem->prev->width;
+	opio->pipeitem->height = pipeitem->prev->height;
 
 	frame_size = priv->width * priv->height * priv->bypp;
-	transfer_size = gpfDataMgrPipeSetup(hnd_pipeline, pipe, 
+	transfer_size = gpfDataMgrPipeSetup(hnd_pipeline, pipeitem, 
 				frame_size, transfered_timestamps, 
 				GPF_PIPE_OUTPUT);
+	if (transfer_size < 0) {
+		/* error occured */ 
+		fprintf(stderr, "io-ppm (input): gpfDataMgrPipeSetup() failed\n");
+		rc = transfer_size;
+		goto exit;
+	}	/* if */
+
 	tmp_size = transfer_size;
 
 	while (tmp_size > 0) {
-		rc = gpfDataMgrProducer(hnd_pipeline, pipe,
+		rc = gpfDataMgrProducer(hnd_pipeline, pipeitem,
 					tmp_size, transfer_size,
 					GPF_PIPE_OUTPUT);
 		if (rc < 0) {
@@ -172,18 +186,18 @@ int GPF_PPM_transfernextstreamblock_output(
 		}	/* if */
 		if (rc == 0) break;	/* ready? */
 
-		pipe->readbytes += rc;
+		pipeitem->readbytes += rc;
 		GPFDPRINT_TRANSFER("io-ppm (output): %i bytes were read, now try to write them\n", rc);
 
 		/* Check here, if there's another frame */
-		if (priv->is_frame_finished(priv, pipe)) {
+		if (priv->is_frame_finished(priv, pipeitem)) {
 			priv->max_frames++;
 			GPFDPRINT_TRANSFER("io-ppm (input): there's another frame (%i)\n",
 					priv->max_frames);
 		}	/* if */
 
 		/* performs conversion if needed */
-		rc = gpfDataMgrConsumer(hnd_pipeline, pipe, rc, rc,
+		rc = gpfDataMgrConsumer(hnd_pipeline, pipeitem, rc, rc,
 					GPF_PIPE_OUTPUT);
 		if (rc < 0) {
 			fprintf(stderr, "io-ppm (output): error %i during writing occured\n",
@@ -193,13 +207,13 @@ int GPF_PPM_transfernextstreamblock_output(
 
 		GPFDPRINT_TRANSFER("io-ppm (output): %i bytes written\n", rc);
 
-		pipe->writebytes += rc;
+		pipeitem->writebytes += rc;
 		tmp_size -= rc;
 	}	/* while */
 
-	rc = gpfDataMgrPipeFinish(hnd_pipeline, pipe, -1, 
+	rc = gpfDataMgrPipeFinish(hnd_pipeline, pipeitem, -1, 
 					GPF_PIPE_OUTPUT);
-
+exit:
 	return rc;
 }	/* GPF_PPM_transfernextstreamblock_output */
 

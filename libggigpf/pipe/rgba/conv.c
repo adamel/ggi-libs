@@ -33,8 +33,8 @@
 
 
 static ssize_t _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
-				struct gpf_pipeline_item_t *pipe,
-				size_t buf_size)
+				struct gpf_pipeline_item_t *pipeitem,
+				ssize_t buf_size)
 {
 	struct rgbagpf_priv *priv;
 	size_t conv_bytes;
@@ -42,71 +42,71 @@ static ssize_t _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 	size_t writebytes;
 	ssize_t rc;
 
-	priv = RGBA_PRIV(pipe);
+	priv = RGBA_PRIV(pipeitem);
 
-	LIB_ASSERT(pipe->buf_conv_size == sizeof(ggi_color));
+	LIB_ASSERT(pipeitem->buf_conv_size == sizeof(ggi_color));
 
-	pipe->readbytes = pipe->writebytes = 0;
+	pipeitem->readbytes = pipeitem->writebytes = 0;
 	conv_bytes = buf_size;
 	while (conv_bytes > 0) {
-		readbytes = pipeline->read(pipe,
+		readbytes = pipeline->read(pipeitem,
 					PF_ByPP(priv->pf_input.size),
-					buf_size);
+					(size_t)buf_size);
 		if (readbytes == 0) break;	/* ready ? */
 
 		if (readbytes < PF_ByPP(priv->pf_input.size)) {
 			GPFDPRINT_TRANSFER("pipe-rgba: (after reading) read position at %i, "
 					"write position at %i, cache %i byte(s)\n",
-				PIPE_READBUFPOS(pipe), PIPE_WRITEBUFPOS(pipe), conv_bytes);
-			PIPE_READCACHEDATA(pipe, conv_bytes);
+				PIPE_READBUFPOS(pipeitem), PIPE_WRITEBUFPOS(pipeitem), conv_bytes);
+			PIPE_READCACHEDATA(pipeitem, conv_bytes);
 			goto exit;
 		}	/* if */
 		LIB_ASSERT(readbytes == PF_ByPP(priv->pf_input.size));
 
-		pipe->readbytes += readbytes;
+		pipeitem->readbytes += readbytes;
 
-		priv->dounmap(priv, pipe->buf_conv,
+		priv->dounmap(priv, pipeitem->buf_conv,
 				PF_ByPP(priv->pf_input.size),
-				pipe->buf_conv_size);
+				pipeitem->buf_conv_size);
 
-		priv->domap(priv, pipe->buf_conv,
-				pipe->buf_conv_size,
+		priv->domap(priv, pipeitem->buf_conv,
+				pipeitem->buf_conv_size,
 				PF_ByPP(priv->pf_output.size));
 
-		writebytes = pipeline->write(pipe,
+		writebytes = pipeline->write(pipeitem,
 				PF_ByPP(priv->pf_output.size),
-				PIPE_WRITEBUFSIZE(pipe));
+				PIPE_WRITEBUFSIZE(pipeitem));
 		if (writebytes < PF_ByPP(priv->pf_output.size)) {
-			GPFDPRINT_TRANSFER("pipe-rgba: (after reading) read position at %i, "
-					"write position at %i, cache %i byte(s)\n",
-				PIPE_READBUFPOS(pipe), PIPE_WRITEBUFPOS(pipe), conv_bytes);
-			PIPE_READCACHEDATA(pipe, conv_bytes);
+			GPFDPRINT_TRANSFER("pipe-rgba: (after reading) read position at %lu, "
+					"write position at %lu, cache %i byte(s)\n",
+				PIPE_READBUFPOS(pipeitem), PIPE_WRITEBUFPOS(pipeitem), conv_bytes);
+			PIPE_READCACHEDATA(pipeitem, conv_bytes);
 			goto exit;
 		}	/* if */
 
 		LIB_ASSERT(writebytes == PF_ByPP(priv->pf_output.size));
 
-		pipe->writebytes += readbytes;
+		pipeitem->writebytes += readbytes;
 		conv_bytes -= readbytes;
 	}	/* while */
 
-	PIPE_READCACHESIZE(pipe) = 0;
-	GPFDPRINT_TRANSFER("pipe-rgba: (after reading) read position at %i, "
-			"write position at %i, 0 bytes cached\n",
-			PIPE_READBUFPOS(pipe), PIPE_WRITEBUFPOS(pipe));
+	PIPE_READCACHESIZE(pipeitem) = 0;
+	GPFDPRINT_TRANSFER("pipe-rgba: (after reading) read position at %li, "
+			"write position at %li, 0 bytes cached\n",
+			PIPE_READBUFPOS(pipeitem), PIPE_WRITEBUFPOS(pipeitem));
 
 exit:
-	GPFDPRINT_TRANSFER("pipe-rgba: %i bytes transfered\n",
-			pipe->writebytes);
+	GPFDPRINT_TRANSFER("pipe-rgba: %lu bytes transfered\n",
+			pipeitem->writebytes);
 
-	rc = pipe->writebytes;
+	rc = pipeitem->writebytes;
 	return rc;
 }	/* _gpfRGBA_conv_rgba2rgba */
 
 /* ---------------------------------------------------------------------- */
 
 
-int GPF_color_TRUE_mapcolor_gte16(struct rgbagpf_priv *rgba, char *buf_map,
+static int GPF_color_TRUE_mapcolor_gte16(struct rgbagpf_priv *rgba, char *buf_map,
 				size_t input_size, size_t output_size)
 {
 	LIB_ASSERT(input_size == sizeof(ggi_color));
@@ -122,7 +122,7 @@ int GPF_color_TRUE_mapcolor_gte16(struct rgbagpf_priv *rgba, char *buf_map,
 }	/* GPF_color_TRUE_mapcolor_gte16 */
 
 
-int GPF_color_TRUE_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
+static int GPF_color_TRUE_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
 				size_t input_size, size_t output_size)
 {
 	ggi_color col = { 0,0,0,0};
@@ -154,7 +154,7 @@ int GPF_color_TRUE_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
 }	/* GPF_true_mapcolor */
 
 
-int GPF_color_GREY_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
+static int GPF_color_GREY_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
 			size_t input_size, size_t output_size)
 {
 	const ggi_color *col;
@@ -183,7 +183,7 @@ int GPF_color_GREY_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
 
 /* ---------------------------------------------------------------------- */
 
-int GPF_color_TRUE_unmappixel_gte16(struct rgbagpf_priv *rgba, char *buf_unmap,
+static int GPF_color_TRUE_unmappixel_gte16(struct rgbagpf_priv *rgba, char *buf_unmap,
 			size_t input_size, size_t output_size)
 {
 	LIB_ASSERT(input_size == sizeof(ggi_color));
@@ -199,7 +199,7 @@ int GPF_color_TRUE_unmappixel_gte16(struct rgbagpf_priv *rgba, char *buf_unmap,
 }	/* GPF_color_TRUE_unmappixel_gte16 */
 
 
-int GPF_color_TRUE_unmappixel_gte8(struct rgbagpf_priv *rgba, char *buf_unmap,
+static int GPF_color_TRUE_unmappixel_gte8(struct rgbagpf_priv *rgba, char *buf_unmap,
 			size_t input_size, size_t output_size)
 {
 	ggi_color col;
@@ -235,7 +235,7 @@ int GPF_color_TRUE_unmappixel_gte8(struct rgbagpf_priv *rgba, char *buf_unmap,
 }	/* GPF_color_TRUE_unmappixel_gte8 */
 
 
-int GPF_color_TRUE_unmappixel_gte4(struct rgbagpf_priv *rgba, char *buf_unmap,
+static int GPF_color_TRUE_unmappixel_gte4(struct rgbagpf_priv *rgba, char *buf_unmap,
 			size_t input_size, size_t output_size)
 {
 	ggi_color col;
@@ -276,7 +276,7 @@ int GPF_color_TRUE_unmappixel_gte4(struct rgbagpf_priv *rgba, char *buf_unmap,
 }	/* GPF_color_TRUE_unmappixel_gte4 */
 
 
-int GPF_color_TRUE_unmappixel_gte2(struct rgbagpf_priv *rgba, char *buf_unmap,
+static int GPF_color_TRUE_unmappixel_gte2(struct rgbagpf_priv *rgba, char *buf_unmap,
 			size_t input_size, size_t output_size)
 {
 	ggi_color col;
@@ -319,7 +319,7 @@ int GPF_color_TRUE_unmappixel_gte2(struct rgbagpf_priv *rgba, char *buf_unmap,
 
 
 /* For the rare but extremely painful cases. */
-int GPF_color_TRUE_unmappixel_gte1(struct rgbagpf_priv *rgba, char *buf_unmap,
+static int GPF_color_TRUE_unmappixel_gte1(struct rgbagpf_priv *rgba, char *buf_unmap,
 			size_t input_size, size_t output_size)
 {
 	ggi_color col;
@@ -369,7 +369,7 @@ int GPF_color_TRUE_unmappixel_gte1(struct rgbagpf_priv *rgba, char *buf_unmap,
 }	/* GPF_color_TRUE_unmapping_gte1 */
 
 
-int GPF_color_GREY_unmappixel(struct rgbagpf_priv *rgba, char *buf_unmap,
+static int GPF_color_GREY_unmappixel(struct rgbagpf_priv *rgba, char *buf_unmap,
 			size_t input_size, size_t output_size)
 {
 	ggi_color col;
@@ -399,7 +399,7 @@ int GPF_color_GREY_unmappixel(struct rgbagpf_priv *rgba, char *buf_unmap,
 
 
 
-
+#if 0	/* Defined, but unused */
 static int _gpf_mask2shift(uint32 mask)
 {
 	int shift;
@@ -410,7 +410,7 @@ static int _gpf_mask2shift(uint32 mask)
 
 	return shift;
 }	/* _gpf_mask2shift */
-
+#endif
 
 static int calc_total(ggi_pixel mask)
 {
@@ -440,7 +440,7 @@ static int calc_nbits(ggi_pixel mask)
 
 int GPF_RGBA_setup(gpf_handle_t handle,
 		struct gpf_handle_pipeline_t *hnd_pipeline,
-		struct gpf_pipeline_item_t *pipe,
+		struct gpf_pipeline_item_t *pipeitem,
 		int pipeline_channel)
 {
 	struct rgbagpf_priv *priv;
@@ -456,7 +456,7 @@ int GPF_RGBA_setup(gpf_handle_t handle,
 	int bluetot_output = 0;
 
 
-	priv = RGBA_PRIV(pipe);
+	priv = RGBA_PRIV(pipeitem);
 	col_greypriv = COLOR_GREYPRIV(priv);
 	col_truepriv = COLOR_TRUEPRIV(priv);
 

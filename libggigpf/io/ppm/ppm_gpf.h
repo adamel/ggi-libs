@@ -61,7 +61,7 @@ typedef ssize_t (PPM_conv)(struct ppmgpf_priv *priv,
 			size_t size_in, size_t size_out);
 
 typedef int (PPM_is_frame_finished)(struct ppmgpf_priv *priv,
-				struct gpf_pipeline_item_t *pipe);
+				struct gpf_pipeline_item_t *pipeitem);
 
 
 PPM_conv			GPF_PPM_conv_8to16;

@@ -46,7 +46,7 @@ static ssize_t read_str(struct gpf_handle_opio_t *opio,
 
 	priv = PPM_PRIV(opio);
 
-	GPFDPRINT_TARGET("%s:%s:%i: called (buf: %p, size: %i)\n",
+	GPFDPRINT_TARGET("%s:%s:%i: called (buf: %p, size: %lu)\n",
 			DEBUG_INFO, buf, size);
 	maxsize = size;
 	buf_str = (unsigned char *)buf;
@@ -59,10 +59,10 @@ static ssize_t read_str(struct gpf_handle_opio_t *opio,
 	}	/* while */
 
 
-	GPFDPRINT_TARGET("%s:%s:%i: read data (%i, %p) - rc (%i)\n",
+	GPFDPRINT_TARGET("%s:%s:%i: read data (%p, %lu) - rc (%li)\n",
 			DEBUG_INFO, buf, size, rc);
 
-	return (rc < 0) ? rc : (maxsize - size);
+	return (rc < 0) ? rc : (ssize_t)(maxsize - size);
 }	/* read_str */
 
 
@@ -76,7 +76,7 @@ static ssize_t write_str(struct gpf_handle_opio_t *opio,
 
 	priv = PPM_PRIV(opio);
 
-	GPFDPRINT_TARGET("%s:%s:%i: called (buf: %p, size: %i)\n",
+	GPFDPRINT_TARGET("%s:%s:%i: called (buf: %p, size: %lu)\n",
 			DEBUG_INFO, buf, size);
 
 	maxsize = size;
@@ -86,17 +86,17 @@ static ssize_t write_str(struct gpf_handle_opio_t *opio,
 		if (rc <= 0) break;
 	}	/* for */
 
-	GPFDPRINT_TARGET("%s:%s:%i: read data (%i, %p) - rc (%i)\n",
+	GPFDPRINT_TARGET("%s:%s:%i: write data (%p, %lu) - rc (%li)\n",
 			DEBUG_INFO, buf, size, rc);
 
-	return (rc < 0) ? rc : (maxsize - size);
+	return (rc < 0) ? rc : (ssize_t)(maxsize - size);
 }	/* write_str */
 
 
 
 
 static int open4output(struct gpf_handle_opio_t *opio,
-			struct gpf_pipeline_item_t *pipe,
+			struct gpf_pipeline_item_t *pipeitem,
 			struct ppmgpf_priv *priv)
 {
 	int rc = GGI_OK;
@@ -108,11 +108,11 @@ static int open4output(struct gpf_handle_opio_t *opio,
 	memset(buf, 0, MAX_LINELEN);
 
 
-	LIB_ASSERT(pipe->prev != NULL);
+	LIB_ASSERT(pipeitem->prev != NULL);
 
-	priv->width = opio->pipe->width = pipe->prev->width;
-	priv->height = opio->pipe->height = pipe->prev->height;
-	priv->bypp = PF_ByPP(opio->pipe->size);
+	priv->width = opio->pipeitem->width = pipeitem->prev->width;
+	priv->height = opio->pipeitem->height = pipeitem->prev->height;
+	priv->bypp = PF_ByPP(opio->pipeitem->size);
 
 	switch (priv->bypp) {
 	case 3:
@@ -262,7 +262,8 @@ read:
 		GPFDPRINT_TARGET("%s:%s:%i: format: P3\n", DEBUG_INFO);
 		priv->format = PPM_FORMAT_P3;
 	} else {
-		fprintf(stderr, "io-ppm (output): Unknown file format!\n");
+		fprintf(stderr, "io-ppm (input): %c%c: Unknown file format!\n",
+			buf[0], buf[1]);
 		rc = GGI_ENOMATCH;
 		goto err1;
 	}	/* if */
@@ -284,10 +285,10 @@ read:
 	GPFDPRINT_TARGET("%s:%s:%i: width: %i, height: %i, depth: %i, bypp: %i\n",
 		DEBUG_INFO, priv->width, priv->height, priv->depth, priv->bypp);
 
-	opio->pipe->width = priv->width;
-	opio->pipe->height = priv->height;
+	opio->pipeitem->width = priv->width;
+	opio->pipeitem->height = priv->height;
 	LIB_ASSERT(priv->bypp > 0);
-	opio->pipe->depth = opio->pipe->size = (priv->bypp * 8);
+	opio->pipeitem->depth = opio->pipeitem->size = (priv->bypp * 8);
 
 	rc = GGI_OK;
 	goto exit;
@@ -296,7 +297,7 @@ read:
 
 
 write:
-	if ((opio->pipe->width == 0) || (opio->pipe->height == 0)) {
+	if ((opio->pipeitem->width == 0) || (opio->pipeitem->height == 0)) {
 		/* Ooops! This target is probably opened _before_
 		 * the input one. Fail!
 		 */
@@ -309,9 +310,9 @@ write:
 		goto err0;
 	}	/* if */
 
-	priv->width = opio->pipe->width;
-	priv->height = opio->pipe->height;
-	priv->bypp = PF_ByPP(opio->pipe->size);
+	priv->width = opio->pipeitem->width;
+	priv->height = opio->pipeitem->height;
+	priv->bypp = PF_ByPP(opio->pipeitem->size);
 
 exit:
 	LIB_ASSERT(rc == GGI_OK);
@@ -420,7 +421,7 @@ ssize_t GPF_PPM_read(struct gpf_handle_opio_t *opio,
 	ssize_t rc;
 	struct ppmgpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: opio: %p, buf: %p, size: %i\n",
+	GPFDPRINT_TARGET("%s:%s:%i: opio: %p, buf: %p, size: %lu\n",
 			DEBUG_INFO, opio, buf, size);
 	priv = PPM_PRIV(opio);
 
@@ -430,7 +431,7 @@ ssize_t GPF_PPM_read(struct gpf_handle_opio_t *opio,
 
 		rc = opio->opproto->read(opio, priv->buf,
 					priv->bufsize);
-		GPFDPRINT_TARGET("%s:%s:%i: read data: %i\n",
+		GPFDPRINT_TARGET("%s:%s:%i: read data: %li\n",
 				DEBUG_INFO, rc);
 
 		if (rc < 0) {
@@ -443,7 +444,7 @@ ssize_t GPF_PPM_read(struct gpf_handle_opio_t *opio,
 	} else {
 		rc = opio->opproto->read(opio, buf, size);
 
-		GPFDPRINT_TARGET("%s:%s:%i: read data: %i\n",
+		GPFDPRINT_TARGET("%s:%s:%i: read data: %li\n",
 				DEBUG_INFO, rc);
 		if (rc < 0) {
 			/* error occured */
@@ -531,7 +532,7 @@ static int GPF_PPM_perform_conversion(struct ppmgpf_priv *priv)
 
 int GPF_PPM_setup_input(gpf_handle_t handle,
 			struct gpf_handle_pipeline_t *hnd_pipeline,
-			struct gpf_pipeline_item_t *pipe,
+			struct gpf_pipeline_item_t *pipeitem,
 			int pipeline_channel)
 {
 	int rc;
@@ -541,31 +542,31 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
 	priv = PPM_PRIV(hnd_pipeline->opio_input);
 
-	LIB_ASSERT(PIPE_READBUF(pipe) == NULL);
-	LIB_ASSERT(PIPE_WRITEBUF(pipe) == NULL);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) == NULL);
+	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) == NULL);
 
 	GPFDPRINT("io-ppm (input): setting it up to act as input target\n");
 
-	LIB_ASSERT(pipe->width > 0);
-	LIB_ASSERT(pipe->height > 0);
+	LIB_ASSERT(pipeitem->width > 0);
+	LIB_ASSERT(pipeitem->height > 0);
 
 
-	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_INPUT) != NULL);
-	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT) == NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) != NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) == NULL);
 
-	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->pf,
+	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT)->pf,
 		sizeof(struct gpf_pixelformat_t));
-	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->nr;
+	priv->nr = PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT)->nr;
 
 	/* set up some internal function pointers */
 	priv->is_frame_finished = _ppm_input_is_frame_finished;
 	priv->readbytes = 0;
 
-	data_size = pipe->width * pipe->height * PF_ByPP(priv->pf.size);
+	data_size = pipeitem->width * pipeitem->height * PF_ByPP(priv->pf.size);
 	LIB_ASSERT(data_size > 0);
 
 	/* set total amount of transfering timestamps */
@@ -577,22 +578,22 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	LIBGPF_TS_TRANSFER(handle).tv_sec = 1;
 
 	/* the amount of memory, that we have to transfer */
-	rc = _gpf_alloc_readbuf(pipe, data_size);
+	rc = _gpf_alloc_readbuf(pipeitem, data_size);
 	if (rc != GGI_OK) {
 		GPFDPRINT("%s:%s:%i: io-ppm (input): memory allocation failed\n",
 			DEBUG_INFO);
 		goto err0;
 	}	/* if */
 
-	rc = _gpf_alloc_writebuf(pipe, data_size);
+	rc = _gpf_alloc_writebuf(pipeitem, data_size);
 	if (rc != GGI_OK) {
 		GPFDPRINT("%s:%s:%i: io-ppm (input): memory allocation failed\n",
 			DEBUG_INFO);
 		goto err1;
 	}	/* if */
 
-	LIB_ASSERT(pipe->buf_conv == NULL);
-	LIB_ASSERT(pipe->buf_conv_size == 0);
+	LIB_ASSERT(pipeitem->buf_conv == NULL);
+	LIB_ASSERT(pipeitem->buf_conv_size == 0);
 
 	if (!GPF_PPM_perform_conversion(priv)) {
 		GPFDPRINT("io-ppm (input): performs no conversion\n");
@@ -629,9 +630,9 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	return GGI_OK;
 
 err2:
-	_gpf_free_writebuf(pipe);
+	_gpf_free_writebuf(pipeitem);
 err1:
-	_gpf_free_readbuf(pipe);
+	_gpf_free_readbuf(pipeitem);
 err0:
 	return GGI_ENOMEM;
 }	/* GPF_PPM_setup_input */
@@ -641,7 +642,7 @@ err0:
 
 int GPF_PPM_setup_output(gpf_handle_t handle,
 			struct gpf_handle_pipeline_t *hnd_pipeline,
-			struct gpf_pipeline_item_t *pipe,
+			struct gpf_pipeline_item_t *pipeitem,
 			int pipeline_channel)
 {
 	int rc;
@@ -649,18 +650,18 @@ int GPF_PPM_setup_output(gpf_handle_t handle,
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
 	priv = PPM_PRIV(hnd_pipeline->opio_output);
 
 	GPFDPRINT("io-ppm (output): setting it up to act as output target\n");
 
-	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_INPUT) == NULL);
-	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT) != NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) == NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) != NULL);
 
-	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT)->pf,
+	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT)->pf,
 		sizeof(struct gpf_pixelformat_t));
-	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT)->nr;
+	priv->nr = PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT)->nr;
 	priv->writebytes = 0;
 
 	/* set up some internal function pointers */
@@ -675,14 +676,14 @@ int GPF_PPM_setup_output(gpf_handle_t handle,
 	}	/* if */
 
 
-	rc = open4output(hnd_pipeline->opio_output, pipe, priv);
+	rc = open4output(hnd_pipeline->opio_output, pipeitem, priv);
 
 
 	return rc;
 }	/* GPF_PPM_setup_output */
 
 
-int GPF_PPM_getformat(struct gpf_pipeline_item_t *pipe,
+int GPF_PPM_getformat(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_pipeline_item_t *from_pipe,
 			int chain)
 {
@@ -701,7 +702,7 @@ int GPF_PPM_getformat(struct gpf_pipeline_item_t *pipe,
 
 
 int _ppm_input_is_frame_finished(struct ppmgpf_priv *priv,
-				struct gpf_pipeline_item_t *pipe)
+				struct gpf_pipeline_item_t *pipeitem)
 {
 	size_t frame_size;
 
@@ -721,7 +722,7 @@ int _ppm_input_is_frame_finished(struct ppmgpf_priv *priv,
 
 
 int _ppm_output_is_frame_finished(struct ppmgpf_priv *priv,
-				struct gpf_pipeline_item_t *pipe)
+				struct gpf_pipeline_item_t *pipeitem)
 {
 	size_t frame_size;
 

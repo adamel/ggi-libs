@@ -45,11 +45,11 @@ static int _RGBA_getinfonr(int chain)
 /* fills in the information of pixelformats it can handle
  * from the input
  */
-static void _RGBA_fillinfo_input(struct gpf_pipeline_item_t *pipe,
+static void _RGBA_fillinfo_input(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_infolist_t *item,
 			int nr)
 {
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 	LIB_ASSERT(item != NULL);
 
 	memset(&item->pf, 0, sizeof(struct gpf_pixelformat_t));
@@ -59,8 +59,8 @@ static void _RGBA_fillinfo_input(struct gpf_pipeline_item_t *pipe,
 		item->pf.cf = GPF_CF_RGBA;
 		item->pf.flags = GPF_PIPE_DF_RGBA | GPF_PIPE_DF_ALLVARIANTS;
 
-		LIB_ASSERT(RGBA_PRIV(pipe)->input_data_size > 0);
-		item->memory_usage = RGBA_PRIV(pipe)->input_data_size;
+		LIB_ASSERT(RGBA_PRIV(pipeitem)->input_data_size > 0);
+		item->memory_usage = RGBA_PRIV(pipeitem)->input_data_size;
 		item->runtime = item->memory_usage * 1.0;
 		break;
 	default:
@@ -74,11 +74,11 @@ static void _RGBA_fillinfo_input(struct gpf_pipeline_item_t *pipe,
 
 /* fills in the information of pixelformats it can convert to
  */
-static void _RGBA_fillinfo_output(struct gpf_pipeline_item_t *pipe,
+static void _RGBA_fillinfo_output(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_infolist_t *item,
 			int nr)
 {
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 	LIB_ASSERT(item != NULL);
 
 	memset(&item->pf, 0, sizeof(struct gpf_pixelformat_t));
@@ -89,15 +89,15 @@ static void _RGBA_fillinfo_output(struct gpf_pipeline_item_t *pipe,
 		item->pf.flags = GPF_PIPE_DF_RGBA | GPF_PIPE_DF_ALLVARIANTS;
 
 
-		LIB_ASSERT(RGBA_PRIV(pipe)->output_data_size > 0);
-		LIB_ASSERT(RGBA_PRIV(pipe)->input_data_size > 0);
+		LIB_ASSERT(RGBA_PRIV(pipeitem)->output_data_size > 0);
+		LIB_ASSERT(RGBA_PRIV(pipeitem)->input_data_size > 0);
 
-		if (RGBA_PRIV(pipe)->output_data_size
-		  >= RGBA_PRIV(pipe)->input_data_size)
+		if (RGBA_PRIV(pipeitem)->output_data_size
+		  >= RGBA_PRIV(pipeitem)->input_data_size)
 		{
-			item->memory_usage = RGBA_PRIV(pipe)->output_data_size;
+			item->memory_usage = RGBA_PRIV(pipeitem)->output_data_size;
 		} else {
-			item->memory_usage = RGBA_PRIV(pipe)->input_data_size;
+			item->memory_usage = RGBA_PRIV(pipeitem)->input_data_size;
 		}	/* if */
 
 		item->runtime = item->memory_usage * 2.0;
@@ -113,20 +113,20 @@ static void _RGBA_fillinfo_output(struct gpf_pipeline_item_t *pipe,
 
 
 
-static void _RGBA_fillinfo(struct gpf_pipeline_item_t *pipe,
+static void _RGBA_fillinfo(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_infolist_t *item,
 			int nr, int chain)
 {
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 	LIB_ASSERT(item != NULL);
 
 	switch (chain) {
 	case INFOLIST_INPUT:
-		_RGBA_fillinfo_input(pipe, item, nr);
+		_RGBA_fillinfo_input(pipeitem, item, nr);
 		break;
 
 	case INFOLIST_OUTPUT:
-		_RGBA_fillinfo_output(pipe, item, nr);
+		_RGBA_fillinfo_output(pipeitem, item, nr);
 		break;
 
 	}	/* switch */
@@ -137,21 +137,21 @@ static void _RGBA_fillinfo(struct gpf_pipeline_item_t *pipe,
 
 
 static struct gpf_infolist_t *_RGBA_getInfolist(
-					struct gpf_pipeline_item_t *pipe,
+					struct gpf_pipeline_item_t *pipeitem,
 					int chain)
 {
 	int nr, i;
 	struct gpf_infolist_t *head = NULL;
 	struct gpf_infolist_t *item = NULL;
 
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
 	nr = _RGBA_getinfonr(chain);
 	item = _gpfInfoListCreate();
 	if (!item) {
 		goto err0;
 	}	/* if */
-	_RGBA_fillinfo(pipe, item, 0, chain);
+	_RGBA_fillinfo(pipeitem, item, 0, chain);
 	head = item;
 
 	for (i = 1; i < nr; i++) {
@@ -160,7 +160,7 @@ static struct gpf_infolist_t *_RGBA_getInfolist(
 			goto err1;
 		}	/* if */
 
-		_RGBA_fillinfo(pipe, item, i, chain);
+		_RGBA_fillinfo(pipeitem, item, i, chain);
 
 		_gpfInfoListAppend(head, item);
 	}	/* for */
@@ -201,33 +201,33 @@ static int _RGBA_connectinfolist(struct gpf_infolist_t *input_head,
 
 
 
-int GPF_RGBA_getinfolist(struct gpf_pipeline_item_t *pipe)
+int GPF_RGBA_getinfolist(struct gpf_pipeline_item_t *pipeitem)
 {
 	int rc = GGI_OK;
 
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
-	LIB_ASSERT(pipe->input_head == NULL);
-	LIB_ASSERT(pipe->output_head == NULL);
+	LIB_ASSERT(pipeitem->input_head == NULL);
+	LIB_ASSERT(pipeitem->output_head == NULL);
 
 
-	pipe->input_head = _RGBA_getInfolist(pipe, INFOLIST_INPUT);
-	if (!pipe->input_head) {
+	pipeitem->input_head = _RGBA_getInfolist(pipeitem, INFOLIST_INPUT);
+	if (!pipeitem->input_head) {
 		goto err0;
 	}	/* if */
 
-	pipe->output_head = _RGBA_getInfolist(pipe, INFOLIST_OUTPUT);
-	if (!pipe->output_head) {
+	pipeitem->output_head = _RGBA_getInfolist(pipeitem, INFOLIST_OUTPUT);
+	if (!pipeitem->output_head) {
 		goto err1;
 	}	/* if */
 
-	rc = _RGBA_connectinfolist(pipe->input_head, pipe->output_head);
+	rc = _RGBA_connectinfolist(pipeitem->input_head, pipeitem->output_head);
 	LIB_ASSERT(rc == GGI_OK);
 
 	return rc;
 
 err1:
-	_gpfInfoListDestroy(&pipe->input_head);
+	_gpfInfoListDestroy(&pipeitem->input_head);
 err0:
 	return rc;
 }	/* GPF_RGBA_getinfolist */

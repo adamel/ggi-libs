@@ -103,7 +103,7 @@ static int _gpfLoadDL(const char *filename, const char *symprefix,
 }	/* _gpfLoadDL */
 
 
-int _gpfAddDL(struct gpf_handle_opio_t *opio, struct gpf_pipeline_item_t *pipe,
+static int _gpfAddDL(struct gpf_handle_opio_t *opio, struct gpf_pipeline_item_t *pipeitem,
 		const char *name, const char *args,
 		va_list ap, int type)
 {
@@ -114,7 +114,7 @@ int _gpfAddDL(struct gpf_handle_opio_t *opio, struct gpf_pipeline_item_t *pipe,
 	int err;
 
 	GPFDPRINT_LIBS("_gpfAddDL(%p, \"%s\", \"%s\", 0x%x) called\n",
-			pipe, name, args ? args : "(null)", type);
+			pipeitem, name, args ? args : "(null)", type);
 
 	if ((filename = ggMatchConfig(_gpfConfigHandle, name, NULL)) == NULL) {
 		GPFDPRINT_LIBS("no config entry for sublib: %s\n",
@@ -126,16 +126,16 @@ int _gpfAddDL(struct gpf_handle_opio_t *opio, struct gpf_pipeline_item_t *pipe,
 	GPFDPRINT_LIBS("_gpfLoadDL returned %d (%p)\n", err, dlh);
 	if (err) return err;
 
-	dlh->pipe = pipe;
+	dlh->pipeitem = pipeitem;
 	if (opio != NULL) {
 		/* happens only, when opening a target/protocol sublib */
-		pipe->istarget = 1;
+		pipeitem->istarget = 1;
 		opio->type = type;
 	}	/* if */
 
-	err = dlh->open(opio, pipe, dlh, args, ap, &dlret);
+	err = dlh->open(opio, pipeitem, dlh, args, ap, &dlret);
 	GPFDPRINT_LIBS("%d = dlh->open(%p, %p, %p, \"%s\", %p, %d) - %s\n",
-			err, opio, pipe, dlh, args ? args : "(null)",
+			err, opio, pipeitem, dlh, args ? args : "(null)",
 			ap, dlret, filename);
 	if (err) {
 		ggFreeModule(dlh->handle);
@@ -147,9 +147,9 @@ int _gpfAddDL(struct gpf_handle_opio_t *opio, struct gpf_pipeline_item_t *pipe,
 	tmp = (gpf_dlhandle_l *)_gpf_malloc(sizeof(gpf_dlhandle_l));
 	tmp->handle = dlh;
 
-	LIB_ASSERT(pipe != NULL);
-	tmp->next = pipe->head.dlhandle;
-	pipe->head.dlhandle = tmp;
+	LIB_ASSERT(pipeitem != NULL);
+	tmp->next = pipeitem->head.dlhandle;
+	pipeitem->head.dlhandle = tmp;
 
 
 	dlh->usecnt++;
@@ -166,8 +166,8 @@ int _gpfAddDL(struct gpf_handle_opio_t *opio, struct gpf_pipeline_item_t *pipe,
 		tmp = (gpf_dlhandle_l *)_gpf_malloc(sizeof(gpf_dlhandle_l));
 		tmp->handle = dlh;
 
-		tmp->next = LIBGPF_PIPE_DLHANDLE(pipe);
-		LIBGPF_PIPE_DLHANDLE(pipe) = tmp;
+		tmp->next = LIBGPF_PIPE_DLHANDLE(pipeitem);
+		LIBGPF_PIPE_DLHANDLE(pipeitem) = tmp;
 	}	/* if */
 
 	dlh->name = strdup(name);
@@ -177,25 +177,25 @@ int _gpfAddDL(struct gpf_handle_opio_t *opio, struct gpf_pipeline_item_t *pipe,
 
 
 
-int _gpfOpenDL(struct gpf_handle_opio_t *opio, struct gpf_pipeline_item_t *pipe,
+int _gpfOpenDL(struct gpf_handle_opio_t *opio, struct gpf_pipeline_item_t *pipeitem,
 		const char *name, const char *args, va_list ap, int type)
 {
-	return _gpfAddDL(opio, pipe, name, args, ap, type);
+	return _gpfAddDL(opio, pipeitem, name, args, ap, type);
 }	/* _gpfOpenDL */
 
 
-void _gpfExitDL(struct gpf_pipeline_item_t *pipe,
+static void _gpfExitDL(struct gpf_pipeline_item_t *pipeitem,
 		gpf_dlhandle_l *lib)
 {
 	for (; lib != NULL; lib = lib->next) {
 		if (lib->handle->exit) {
-			lib->handle->exit(pipe, lib->handle);
+			lib->handle->exit(pipeitem, lib->handle);
 		}	/* if */
 	}	/* for */
 }	/* _gpfExitDL */
 
 
-static void _gpfRemoveDL(struct gpf_pipeline_item_t *pipe,
+static void _gpfRemoveDL(struct gpf_pipeline_item_t *pipeitem,
 			gpf_dlhandle_l **lib)
 {
 	gpf_dlhandle_l *tmp = NULL, **prev = NULL;
@@ -209,7 +209,8 @@ static void _gpfRemoveDL(struct gpf_pipeline_item_t *pipe,
 					libtmp->handle->name);
 			*libprev = libtmp->next;
 			if (libtmp->handle->close) {
-				libtmp->handle->close(pipe, libtmp->handle);
+				libtmp->handle->close(pipeitem,
+						libtmp->handle);
 			}	/* if */
 
 			GPFDPRINT_LIBS("Closing handle: 0x%x\n",
@@ -218,8 +219,8 @@ static void _gpfRemoveDL(struct gpf_pipeline_item_t *pipe,
 
 			/* Now, clean up the master handle */
 
-			prev = &LIBGPF_PIPE_DLHANDLE(pipe);
-			tmp = LIBGPF_PIPE_DLHANDLE(pipe);
+			prev = &LIBGPF_PIPE_DLHANDLE(pipeitem);
+			tmp = LIBGPF_PIPE_DLHANDLE(pipeitem);
 
 			for (; tmp; tmp=tmp->next) {
 				if (tmp->handle == libtmp->handle) break;
@@ -241,17 +242,17 @@ static void _gpfRemoveDL(struct gpf_pipeline_item_t *pipe,
 }	/* _gpfRemoveDL */
 
 
-void _gpfZapDL(struct gpf_pipeline_item_t *pipe, gpf_dlhandle_l **lib)
+static void _gpfZapDL(struct gpf_pipeline_item_t *pipeitem, gpf_dlhandle_l **lib)
 {
 	gpf_dlhandle_l *tmp, *next;
 
-	GPFDPRINT_LIBS("_gpfZapDL(%p, %p) called\n", pipe, lib);
+	GPFDPRINT_LIBS("_gpfZapDL(%p, %p) called\n", pipeitem, lib);
 
 	for (tmp = *lib; tmp; tmp = tmp->next) {
 		tmp->handle->usecnt--;
 	}	/* for */
 
-	_gpfRemoveDL(pipe, lib);
+	_gpfRemoveDL(pipeitem, lib);
 
 	for (tmp = *lib; tmp; tmp = next) {
 		next = tmp->next;
@@ -264,10 +265,10 @@ void _gpfZapDL(struct gpf_pipeline_item_t *pipe, gpf_dlhandle_l **lib)
 
 
 
-int _gpfCloseDL(struct gpf_pipeline_item_t *pipe)
+int _gpfCloseDL(struct gpf_pipeline_item_t *pipeitem)
 {
-	_gpfExitDL(pipe, pipe->head.dlhandle);
-	_gpfZapDL(pipe, &pipe->head.dlhandle);
+	_gpfExitDL(pipeitem, pipeitem->head.dlhandle);
+	_gpfZapDL(pipeitem, &pipeitem->head.dlhandle);
 
 	return GGI_OK;
 }	/* _gpfCloseDL */

@@ -100,7 +100,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 
 
 static int GPFopen(struct gpf_handle_opio_t *opio,
-		   struct gpf_pipeline_item_t *pipe,
+		   struct gpf_pipeline_item_t *pipeitem,
 		   struct gpf_dlhandle *dlh, const char *args,
 		   va_list ap, uint32 *dlret)
 {
@@ -108,7 +108,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	struct <sample>gpf_priv *priv;
 
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for <sample> sublib\n",
-		opio, pipe, dlh, args ? args : "(NULL)", ap, dlret);
+		opio, pipeitem, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIBGPF_IO_PRIVATE(opio) = malloc(sizeof(struct <sample>gpf_priv));
 	if (LIBGPF_IO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
@@ -135,18 +135,18 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 		opio->read = GPF_<sample>_read;
 		opio->write = GPF_<sample>_write;
 
-		opio->pipe->getformat = GPF_<sample>_getformat;
+		opio->pipeitem->getformat = GPF_<sample>_getformat;
 		opio->pipe_getinfolist = GPF_<sample>_pipe_getinfolist;
 
 		if (opio->type & GPF_DLTYPE_INPUT) {
-			opio->pipe->setup = GPF_<sample>_setup_input;
-			opio->pipe->transfernextstreamblock
+			opio->pipeitem->setup = GPF_<sample>_setup_input;
+			opio->pipeitem->transfernextstreamblock
 				= GPF_<sample>_transfernextstreamblock_input;
 		}	/* if */
 
 		if (opio->type & GPF_DLTYPE_OUTPUT) {
-			opio->pipe->setup = GPF_<sample>_setup_output;
-			opio->pipe->transfernextstreamblock
+			opio->pipeitem->setup = GPF_<sample>_setup_output;
+			opio->pipeitem->transfernextstreamblock
 				= GPF_<sample>_transfernextstreamblock_output;
 		}	/* if */
 	}	/* if */
@@ -156,14 +156,14 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 }	/* GPFopen */
 
 
-static int GPFclose(struct gpf_pipeline_item_t *pipe,
+static int GPFclose(struct gpf_pipeline_item_t *pipeitem,
 		    struct gpf_dlhandle *dlh)
 {
 	GPFDPRINT_LIBS("GPFclose(%p, %p) called for <sample> sublib\n",
-			pipe, dlh);
+			pipeitem, dlh);
 
-	free(LIBGPF_PIPE_PRIVATE(pipe));
-	LIBGPF_PIPE_PRIVATE(pipe) = NULL;
+	free(LIBGPF_PIPE_PRIVATE(pipeitem));
+	LIBGPF_PIPE_PRIVATE(pipeitem) = NULL;
 
 	return GGI_OK;
 }	/* GPFclose */

@@ -31,11 +31,11 @@
 ssize_t GPF_<sample>_transfernextstreamblock_input(
 				gpf_handle_t handle,
 				struct gpf_handle_pipeline_t *hnd_pipeline,
-				struct gpf_pipeline_item_t *pipe,
+				struct gpf_pipeline_item_t *pipeitem,
 				struct timeval *transfered_timestamps)
 {
 	ssize_t rc;
-	size_t transfer_size;
+	ssize_t transfer_size;
 	size_t frame_size;
 	struct gpf_pipeline_t *pipeline = NULL;
 	struct gpf_handle_opio_t *opio = NULL;
@@ -43,19 +43,19 @@ ssize_t GPF_<sample>_transfernextstreamblock_input(
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
-	GPFDPRINT_TRANSFER("io-<sample> (input): used in handle: %p, pipe: %p\n",
-			handle, pipe);
+	GPFDPRINT_TRANSFER("io-<sample> (input): used in handle: %p, pipeitem: %p\n",
+			handle, pipeitem);
 
 	pipeline = hnd_pipeline->pipeline;
 	opio = hnd_pipeline->opio_input;
 	priv = <sample>_PRIV(opio);
 
-	LIB_ASSERT(PIPE_READBUF(pipe) != NULL);
-	LIB_ASSERT(PIPE_READBUFSIZE(pipe) > 0);
-	LIB_ASSERT(PIPE_WRITEBUF(pipe) != NULL);
-	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipe) > 0);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) != NULL);
+	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) > 0);
+	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) != NULL);
+	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipeitem) > 0);
 
 	FIXME("%s:%s:%i: Limit timestamp to SEEK_END, if it exceeds\n",
 		DEBUG_INFO);
@@ -71,15 +71,21 @@ ssize_t GPF_<sample>_transfernextstreamblock_input(
 	}	/* if */
 
 	frame_size = <calculate the frame_size here>;
-	transfer_size = gpfDataMgrPipeSetup(hnd_pipeline, pipe,
+	transfer_size = gpfDataMgrPipeSetup(hnd_pipeline, pipeitem,
 				frame_size, transfered_timestamps,
 				GPF_PIPE_INPUT);
+	if (transfer_size < 0) {
+		/* error occured */
+		fprintf(stderr, "io-<sample> (input): gpfDataMgrPipeSetup failed\n");
+		rc = transfer_size;
+		goto exit;
+	}	/* if */
 
-	rc = gpfDataMgrProducer(hnd_pipeline, pipe,
+	rc = gpfDataMgrProducer(hnd_pipeline, pipeitem,
 				transfer_size, transfer_size,
 				GPF_PIPE_INPUT);
 
-	if ((rc == 0) && (PIPE_READCACHESIZE(pipe) == 0)) {
+	if ((rc == 0) && (PIPE_READCACHESIZE(pipeitem) == 0)) {
 		hnd_pipeline->pipe_index = NULL;
 		goto exit;
 	}	/* if */
@@ -87,20 +93,20 @@ ssize_t GPF_<sample>_transfernextstreamblock_input(
 		goto exit;
 	}	/* if */
 
-	pipe->readbytes = rc;
-	rc = gpfDataMgrConsumer(hnd_pipeline, pipe,
-			pipe->readbytes, pipe->readbytes,
+	pipeitem->readbytes = rc;
+	rc = gpfDataMgrConsumer(hnd_pipeline, pipeitem,
+			pipeitem->readbytes, pipeitem->readbytes,
 			GPF_PIPE_INPUT);
 	if (rc < 0) {
-		GPFDPRINT("io-libggi (input): error %i occured during write\n", rc);
+		GPFDPRINT("io-<sample> (input): error %i occured during write\n", rc);
 		goto exit;
 	}	/* if */
 
-	gpfConsumeData(hnd_pipeline, pipe, rc, GPF_PIPE_INPUT);
+	gpfConsumeData(hnd_pipeline, pipeitem, rc, GPF_PIPE_INPUT);
 
 exit:
-	pipe->buf_conv = NULL;
-	pipe->buf_conv_size = 0;
+	pipeitem->buf_conv = NULL;
+	pipeitem->buf_conv_size = 0;
 
 	return rc;
 }	/* GPF_<sample>_transfernextstreamblock_input */
@@ -110,12 +116,12 @@ exit:
 ssize_t GPF_<sample>_transfernextstreamblock_output(
 				gpf_handle_t handle,
 				struct gpf_handle_pipeline_t *hnd_pipeline,
-				struct gpf_pipeline_item_t *pipe,
+				struct gpf_pipeline_item_t *pipeitem,
 				struct timeval *transfered_timestamps)
 {
 	ssize_t rc;
-	size_t tmp_size;
-	size_t transfer_size;
+	ssize_t tmp_size;
+	ssize_t transfer_size;
 	size_t frame_size;
 	struct gpf_handle_opio_t *opio = NULL;
 	struct gpf_pipeline_t *pipeline = NULL;
@@ -123,27 +129,34 @@ ssize_t GPF_<sample>_transfernextstreamblock_output(
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
-	GPFDPRINT_TRANSFER("io-libggi (output): used in handle: %p, pipe: %p\n",
-			handle, pipe);
+	GPFDPRINT_TRANSFER("io-<sample> (output): used in handle: %p, pipeitem: %p\n",
+			handle, pipeitem);
 
 	pipeline = hnd_pipeline->pipeline;
 	opio = hnd_pipeline->opio_output;
 	priv = <sample>_PRIV(opio);
 
-	LIB_ASSERT(PIPE_READBUF(pipe) != NULL);
-	LIB_ASSERT(PIPE_READBUFSIZE(pipe) > 0);
-	LIB_ASSERT(pipe->prev != NULL);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) != NULL);
+	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) > 0);
+	LIB_ASSERT(pipeitem->prev != NULL);
 
 	frame_size = <calculate the frame_size here>;
-	transfer_size = gpfDataMgrPipeSetup(hnd_pipeline, pipe,
+	transfer_size = gpfDataMgrPipeSetup(hnd_pipeline, pipeitem,
 				frame_size, transfered_timestamps,
 				GPF_PIPE_OUTPUT);
+	if (transfer_size < 0) {
+		/* error occured */
+		fprintf(stderr, "io-<sample> (output): gpfDatamgrPipeSetup failed\n");
+		rc = transfer_size;
+		goto exit;
+	}	/* if */
+
 	tmp_size = transfer_size;
 
 	do {
-		rc = gpfDataMgrProducer(hnd_pipeline, pipe,
+		rc = gpfDataMgrProducer(hnd_pipeline, pipeitem,
 					tmp_size, transfer_size,
 					GPF_PIPE_OUTPUT);
 		if (rc < 0) {
@@ -157,7 +170,7 @@ ssize_t GPF_<sample>_transfernextstreamblock_output(
 		GPFDPRINT_TRANSFER("io-<sample> (output): %i bytes were read, now try to write them\n", rc);
 
 		/* performs conversion if needed */
-		rc = gpfDataMgrConsumer(hnd_pipeline, pipe, rc, rc,
+		rc = gpfDataMgrConsumer(hnd_pipeline, pipeitem, rc, rc,
 					GPF_PIPE_OUTPUT);
 		if (rc < 0) {
 			fprintf(stderr, "io-<sample> (output): error %i during writing occured\n",
@@ -171,7 +184,7 @@ ssize_t GPF_<sample>_transfernextstreamblock_output(
 		tmp_size -= rc;
 	} while (rc > 0);
 
-	rc = gpfDataMgrPipeFinish(hnd_pipeline, pipe, -1,
+	rc = gpfDataMgrPipeFinish(hnd_pipeline, pipeitem, -1,
 					GPF_PIPE_OUTPUT);
 
 	return rc;

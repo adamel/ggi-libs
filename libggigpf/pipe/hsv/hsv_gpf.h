@@ -53,8 +53,8 @@ GPFpipe_TransferNextStreamBlock	GPF_HSV_transfernextstreamblock;
 struct hsvgpf_priv;
 
 typedef ssize_t (DoConversion)(struct gpf_pipeline_t *pipeline,
-			       struct gpf_pipeline_item_t *pipe,
-			       size_t buf_size);
+			       struct gpf_pipeline_item_t *pipeitem,
+			       ssize_t buf_size);
 
 typedef int (GPF_map)(struct hsvgpf_priv *hsv, char *buf_map,
 			size_t input_size, size_t output_size);			
