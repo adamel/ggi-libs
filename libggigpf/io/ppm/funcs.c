@@ -235,13 +235,33 @@ ssize_t GPF_PPM_read(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
 			void *buf, size_t size)
 {
+	ssize_t rc;
 	struct ppmgpf_priv *priv;
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = PPM_PRIV(opio);
 
+	if (priv->doconv) {
+		LIB_ASSERT(priv->buf != NULL);
 
-	return GGI_OK;
+		rc = opio->opproto->read(handle, opio, priv->buf, size);
+		if (rc < 0) {
+			/* error occured */
+			goto exit;
+		}	/* if */
+
+#warning perform conversion here
+	} else {
+		rc = opio->opproto->read(handle, opio, buf, size);
+		if (rc < 0) {
+			/* error occured */
+			goto exit;
+		}	/* if */
+	}	/* if */
+
+
+exit:
+	return rc;
 }	/* GPF_PPM_read */
 
 
@@ -249,11 +269,20 @@ ssize_t GPF_PPM_write(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
 			void *buf, size_t size)
 {
+	ssize_t rc;
 	struct ppmgpf_priv *priv;
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = PPM_PRIV(opio);
 
+	if (priv->doconv) {
+		LIB_ASSERT(priv->buf != NULL);
 
-	return GGI_OK;
+#warning perform conversion here
+		rc = opio->opproto->write(handle, opio, priv->buf, size);
+	} else {
+		rc = opio->opproto->write(handle, opio, buf, size);
+	}	/* if */
+
+	return rc;
 }	/* GPF_PPM_write */

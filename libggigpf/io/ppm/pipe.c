@@ -112,41 +112,94 @@ int GPF_PPM_pipe_colorquery(gpf_handle_t handle,
 
 	switch (priv->colorquery_count) {
 	case 0:
-		/* RGB format: r16g16b16
-		 *
-		 * we can always provide RGB_FFF, because we can
-		 * scale the colors up, if necessary
-		 */
-		pf[0].flags = 0;
+		switch (priv->bypp) {
+		case 1:
+			/* RGB foramt: r8g8b8
+			 *
+			 * we can always provide RGB_888, because we can
+			 * scale the colors down, if necessary
+			 */
+			pf[0].flags = 0;
 
-		pf[0].depth = sizeof(ggi_color);
-		pf[0].size = sizeof(ggi_color);
+			pf[0].depth = 24;
+			pf[0].size = 24;
 
-		pf[0].type.rgba.red_mask = 0xFFFF;
-		pf[0].type.rgba.green_mask = 0xFFFF;
-		pf[0].type.rgba.blue_mask = 0xFFFF;
+			pf[0].type.rgba.red_mask = 0xFF0000;
+			pf[0].type.rgba.green_mask = 0x00FF00;
+			pf[0].type.rgba.blue_mask = 0x0000FF;
 
-		memcpy(&priv->pf, pf, sizeof(struct gpf_pixelformat_t));
-		priv->colorquery_count++;
+			memcpy(&priv->pf, pf, sizeof(struct gpf_pixelformat_t));
+			priv->doconv = 0;
+			priv->colorquery_count++;
+			break;
+
+		case 2:
+			/* RGB format: r16g16b16
+			 *
+			 * we can always provide RGB_FFF, because we can
+			 * scale the colors up, if necessary
+			 */
+			pf[0].flags = 0;
+
+			pf[0].depth = sizeof(ggi_color);
+			pf[0].size = sizeof(ggi_color);
+
+			pf[0].type.rgba.red_mask = 0xFFFF;
+			pf[0].type.rgba.green_mask = 0xFFFF;
+			pf[0].type.rgba.blue_mask = 0xFFFF;
+
+			memcpy(&priv->pf, pf, sizeof(struct gpf_pixelformat_t));
+			priv->doconv = 1;
+			priv->colorquery_count++;
+			break;
+
+		}	/* switch */
 		break;
 
 	case 1:
-		/* RGB foramt: r8g8b8
-		 *
-		 * we can always provide RGB_888, because we can
-		 * scale the colors down, if necessary
-		 */
-		pf[0].flags = 0;
 
-		pf[0].depth = 24;
-		pf[0].size = 24;
+		switch (priv->bypp) {
+		case 1:
+			/* RGB format: r16g16b16
+			 *
+			 * we can always provide RGB_FFF, because we can
+			 * scale the colors up, if necessary
+			 */
+			pf[0].flags = 0;
 
-		pf[0].type.rgba.red_mask = 0xFF0000;
-		pf[0].type.rgba.green_mask = 0x00FF00;
-		pf[0].type.rgba.blue_mask = 0x0000FF;
+			pf[0].depth = sizeof(ggi_color);
+			pf[0].size = sizeof(ggi_color);
 
-		memcpy(&priv->pf, pf, sizeof(struct gpf_pixelformat_t));
-		priv->colorquery_count++;
+			pf[0].type.rgba.red_mask = 0xFFFF;
+			pf[0].type.rgba.green_mask = 0xFFFF;
+			pf[0].type.rgba.blue_mask = 0xFFFF;
+
+			memcpy(&priv->pf, pf, sizeof(struct gpf_pixelformat_t));
+			priv->doconv = 1;
+			priv->colorquery_count++;
+			break;
+
+		case 2:
+			/* RGB foramt: r8g8b8
+			 *
+			 * we can always provide RGB_888, because we can
+			 * scale the colors down, if necessary
+			 */
+			pf[0].flags = 0;
+
+			pf[0].depth = 24;
+			pf[0].size = 24;
+
+			pf[0].type.rgba.red_mask = 0xFF0000;
+			pf[0].type.rgba.green_mask = 0x00FF00;
+			pf[0].type.rgba.blue_mask = 0x0000FF;
+
+			memcpy(&priv->pf, pf, sizeof(struct gpf_pixelformat_t));
+			priv->doconv = 0;
+			priv->colorquery_count++;
+			break;
+
+		}	/* switch */
 		break;
 
 	case 2:
@@ -164,6 +217,7 @@ int GPF_PPM_pipe_colorquery(gpf_handle_t handle,
 		pf[0].type.rgba.blue_mask = 0x0000FF;
 
 		memcpy(&priv->pf, pf, sizeof(struct gpf_pixelformat_t));
+		priv->doconv = 1;
 		priv->colorquery_count++;
 		break;
 
@@ -183,6 +237,7 @@ int GPF_PPM_pipe_colorquery(gpf_handle_t handle,
 		pf[0].type.rgba.blue_mask = 0xFFFF;
 
 		memcpy(&priv->pf, pf, sizeof(struct gpf_pixelformat_t));
+		priv->doconv = 1;
 		break;
 	}	/* switch */
 
