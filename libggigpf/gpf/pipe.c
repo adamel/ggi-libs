@@ -35,6 +35,9 @@
 
 static int _gpfCheckPipe(gpf_handle_t handle, char **pipe_modul)
 {
+	int input_color, output_color;
+	int rc;
+
 	LIB_ASSERT(pipe_modul != NULL);
 	LIB_ASSERT(pipe_modul[0] == NULL);
 
@@ -42,6 +45,22 @@ static int _gpfCheckPipe(gpf_handle_t handle, char **pipe_modul)
 
 	/* figure out, which conversion sublib fits
 	 */
+
+	/* Query input target first
+	 */
+	rc = handle->opio_input->pipe_colorquery(handle,
+					handle->opio_input,
+					&input_color);
+	LIB_ASSERT(rc == GGI_OK);
+
+	/* then the output
+	 */
+	rc = handle->opio_output->pipe_colorquery(handle, 
+					handle->opio_output,
+					&output_color);
+	LIB_ASSERT(rc == GGI_OK);
+
+
 	pipe_modul[0] = "pipe-raw";
 
 	return GGI_OK;
@@ -76,7 +95,7 @@ static int _gpfGetBufAddr(gpf_handle_t handle)
 
 	/* Ask output target for a buffer address to write to.
 	 */
-	pipe->buf_output = handle->opio_output->pipe_query(handle,
+	pipe->buf_output = handle->opio_output->pipe_bufquery(handle,
 				handle->opio_output,
 				&pipe->buf_output_size,
 				&pipe->output_flags);
@@ -91,7 +110,7 @@ static int _gpfGetBufAddr(gpf_handle_t handle)
 				DEBUG_INFO,
 				pipe->buf_output, pipe->buf_output_size);
 
-		rc = handle->opio_input->pipe_check(handle,
+		rc = handle->opio_input->pipe_bufcheck(handle,
 				handle->opio_input,
 				&pipe->buf_output,
 				pipe->buf_output_size,
@@ -132,7 +151,7 @@ query_input_target4buffer:
 
 		/* Ask input target for a buffer address to read from.
 		 */
-		pipe->buf_input = handle->opio_input->pipe_query(handle,
+		pipe->buf_input = handle->opio_input->pipe_bufquery(handle,
 				handle->opio_input,
 				&pipe->buf_input_size,
 				&pipe->input_flags);
@@ -149,7 +168,7 @@ query_input_target4buffer:
 				DEBUG_INFO,
 				pipe->buf_input, pipe->buf_input_size);
 
-			rc = handle->opio_output->pipe_check(handle,
+			rc = handle->opio_output->pipe_bufcheck(handle,
 					handle->opio_output,
 					&pipe->buf_input,
 					pipe->buf_input_size,
@@ -209,7 +228,7 @@ query_input_target4buffer:
 					}	/* if */
 				}	/* if */
 
-				rc = handle->opio_input->pipe_check(handle,
+				rc = handle->opio_input->pipe_bufcheck(handle,
 						handle->opio_input,
 						&pipe->buf_input,
 						pipe->buf_input_size,
@@ -246,7 +265,7 @@ query_input_target4buffer:
 				return GGI_OK;
 			}	/* if */
 
-			rc = handle->opio_output->pipe_check(handle,
+			rc = handle->opio_output->pipe_bufcheck(handle,
 					handle->opio_output,
 					&pipe->buf_input,
 					pipe->buf_input_size,
@@ -296,7 +315,7 @@ alloc_output_buffer:
 					}	/* if */
 				}	/* if */
 
-				rc = handle->opio_input->pipe_check(handle,
+				rc = handle->opio_input->pipe_bufcheck(handle,
 						handle->opio_output,
 						&pipe->buf_output,
 						pipe->buf_output_size,

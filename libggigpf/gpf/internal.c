@@ -133,8 +133,10 @@ static void *_gpf_init_opio(struct gpf_handle_opio_t *io)
 
 	io->doio = (void *)_default_error;
 
-	io->pipe_query = (void *)_default_error;
-	io->pipe_check = (void *)_default_error;
+	io->pipe_bufquery = (void *)_default_error;
+	io->pipe_bufcheck = (void *)_default_error;
+
+	io->pipe_colorquery = (void *)_default_error;
 
 
 	return &(io->head);

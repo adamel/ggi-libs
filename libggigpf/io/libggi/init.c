@@ -188,8 +188,10 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		opio->write = GPF_LIBGGI_write;
 		opio->doio = GPF_LIBGGI_doio;
 
-		opio->pipe_query = GPF_LIBGGI_pipe_query;
-		opio->pipe_check = GPF_LIBGGI_pipe_check;
+		opio->pipe_bufquery = GPF_LIBGGI_pipe_bufquery;
+		opio->pipe_bufcheck = GPF_LIBGGI_pipe_bufcheck;
+
+		opio->pipe_colorquery = GPF_LIBGGI_pipe_colorquery;
 	}	/* if */
 
 	*dlret = (GPF_DL_OPIO);

@@ -28,7 +28,7 @@
 #include "libggi_gpf.h"
 
 
-void *GPF_LIBGGI_pipe_query(gpf_handle_t handle,
+void *GPF_LIBGGI_pipe_bufquery(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
 			size_t *size, int *flags)
 {
@@ -58,10 +58,10 @@ void *GPF_LIBGGI_pipe_query(gpf_handle_t handle,
 		  GT_ByPP(priv->mode.graphtype);
 
 	return NULL;
-}	/* GPF_LIBGGI_pipe_query */
+}	/* GPF_LIBGGI_pipe_bufquery */
 
 
-int GPF_LIBGGI_pipe_check(gpf_handle_t handle,
+int GPF_LIBGGI_pipe_bufcheck(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
 			const void *buf, size_t size,
 			int *flags)
@@ -83,4 +83,20 @@ int GPF_LIBGGI_pipe_check(gpf_handle_t handle,
 	}	/* if */
 
 	return rc;
-}	/* GPF_LIBGGI_pipe_check */
+}	/* GPF_LIBGGI_pipe_bufcheck */
+
+
+
+int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
+                        struct gpf_handle_opio_t *opio,
+                        int *colorflags)
+{
+	struct libggigpf_priv *priv;
+
+	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	priv = LIBGGI_PRIV(opio);
+
+	colorflags[0] = GPF_PIPE_CF_RGBA_FFFF | GPF_PIPE_CF_GGIVIS;
+
+	return GGI_OK;
+}	/* GPF_LIBGGI_pipe_colorquery */

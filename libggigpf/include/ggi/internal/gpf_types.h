@@ -35,10 +35,10 @@
 /* flags
  */
 
-/* flags for communication between
- * conversion (= pipe) and targets
+/* flags to determine a probably working
+ * buffer address
  */
-enum gpf_pipe_t {
+enum gpf_pipe_buf_t {
 
 	/* buffer address is ok */
 	GPF_PIPE_BUFADDR_OK		= 0x00000000,
@@ -69,6 +69,73 @@ enum gpf_pipe_t {
 
 	/* bufsize may be bigger */
 	GPF_PIPE_BUFSIZE_MAYBIGGER	= 0x00000100,
+};
+
+
+/* flags for communication between
+ * pipe and targets sublibs
+ */
+enum gpf_pipe_colorformats_t {
+
+	/* pixelformat is stored in a pallette  */
+	GPF_PIPE_CF_PALETTED		= 0x00001000,
+
+	/* we provide a ggi visual - very special */
+	GPF_PIPE_CF_GGIVIS		= 0x00002000,
+
+	/* rgba types */
+	GPF_PIPE_CF_RGBA		= 0x00010000,
+	GPF_PIPE_CF_RGBA_332		= 0x00010001,
+	GPF_PIPE_CF_RGBA_555		= 0x00010002,
+	GPF_PIPE_CF_RGBA_565		= 0x00010003,
+	GPF_PIPE_CF_RGBA_888		= 0x00010004,
+	GPF_PIPE_CF_RGBA_8888		= 0x00010005,
+	GPF_PIPE_CF_RGBA_FFFF		= 0x00010006,
+
+	/* bgr types */
+	GPF_PIPE_CF_BGRA		= 0x00020000,
+	GPF_PIPE_CF_BGRA_233		= 0x00020001,
+	GPF_PIPE_CF_BGRA_555		= 0x00020002,
+	GPF_PIPE_CF_BGRA_565		= 0x00020003,
+	GPF_PIPE_CF_BGRA_888		= 0x00020004,
+	GPF_PIPE_CF_BGRA_8888		= 0x00020005,
+	GPF_PIPE_CF_BGRA_FFFF		= 0x00020006,
+
+	/* yuv types */
+	GPF_PIPE_CF_YUV			= 0x00030000,
+	GPF_PIPE_CF_YUV_421		= 0x00030001,
+	GPF_PIPE_CF_YUV_422		= 0x00030002,
+	GPF_PIPE_CF_YUV_444		= 0x00030003,
+
+	/* yuv variants */
+	GPF_PIPE_CF_YUV_YUV		= 0x00030000,
+	GPF_PIPE_CF_YUV_VYUY		= 0x00030010,
+	GPF_PIPE_CF_YUV_UYVY		= 0x00030020,
+
+
+	/* additional stuff */
+
+	/* means data contains non-graphic stuff like sound,
+	 * which is the case on videos, for example
+	 */	
+	GPF_PIPE_CF_SOUND_MASK		= 0x0FF00000,
+
+	/* some windows sound formats */
+	GPF_PIPE_CF_SOUND_WAV		= 0x01100000,
+	GPF_PIPE_CF_SOUND_AVI		= 0x01200000,
+
+	/* quicktime sound */
+	GPF_PIPE_CF_SOUND_QUICKTIME	= 0x02100000,
+
+	/* sound is in mpeg-format */
+	GPF_PIPE_CF_SOUND_MPEG1		= 0x03100000,
+	GPF_PIPE_CF_SOUND_MPEG2		= 0x03200000,
+	GPF_PIPE_CF_SOUND_MP3		= 0x03300000,
+	GPF_PIPE_CF_SOUND_MPEG4		= 0x03400000,
+
+
+	/* unknown/unsupported format */
+	GPF_PIPE_CF_UNKNOWN		= 0x80000000,
 };
 
 

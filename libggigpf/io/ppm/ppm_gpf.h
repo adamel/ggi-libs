@@ -47,9 +47,10 @@ GPFio_write			GPF_PPM_write;
 
 GPFio_doio			GPF_PPM_doio;
 
-GPFio_pipe_query		GPF_PPM_pipe_query;
-GPFio_pipe_check		GPF_PPM_pipe_check;
+GPFio_pipe_bufquery		GPF_PPM_pipe_bufquery;
+GPFio_pipe_bufcheck		GPF_PPM_pipe_bufcheck;
 
+GPFio_pipe_colorquery		GPF_PPM_pipe_colorquery;
 
 
 

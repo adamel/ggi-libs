@@ -151,8 +151,10 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		opio->write = GPF_PPM_write;
 		opio->doio = GPF_PPM_doio;
 
-		opio->pipe_query = GPF_PPM_pipe_query;
-		opio->pipe_check = GPF_PPM_pipe_check;
+		opio->pipe_bufquery = GPF_PPM_pipe_bufquery;
+		opio->pipe_bufcheck = GPF_PPM_pipe_bufcheck;
+
+		opio->pipe_colorquery = GPF_PPM_pipe_colorquery;
 	}	/* if */
 
 	*dlret = (GPF_DL_OPIO);

@@ -128,14 +128,18 @@ typedef int (GPFio_doio)(gpf_handle_t handle,
 
 
 /* communication with the conversion module */
-typedef void *(GPFio_pipe_query)(gpf_handle_t handle,
+typedef void *(GPFio_pipe_bufquery)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
 			size_t *size, int *flags);
 
-typedef int (GPFio_pipe_check)(gpf_handle_t handle,
+typedef int (GPFio_pipe_bufcheck)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
 			const void *buf, size_t size,
 			int *flags);
+
+typedef int (GPFio_pipe_colorquery)(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio,
+			int *colorflags);
 
 
 
@@ -166,9 +170,10 @@ struct gpf_handle_opio_t {
 	GPFio_doio		*doio;
 
 	/* called by the conversion module (= pipeline) */
-	GPFio_pipe_query	*pipe_query;
-	GPFio_pipe_check	*pipe_check;
+	GPFio_pipe_bufquery	*pipe_bufquery;
+	GPFio_pipe_bufcheck	*pipe_bufcheck;
 
+	GPFio_pipe_colorquery	*pipe_colorquery;
 
 
 	/* sublib specific data */
