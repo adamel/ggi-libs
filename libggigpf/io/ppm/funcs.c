@@ -252,6 +252,9 @@ ssize_t GPF_PPM_read(struct gpf_handle_opio_t *opio,
 
 		rc = opio->opproto->read(opio, priv->buf,
 					priv->bufsize);
+		fprintf(stderr, "%s:%s:%i: \n",
+			DEBUG_INFO);
+
 		if (rc < 0) {
 			/* error occured */
 			goto exit;

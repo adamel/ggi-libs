@@ -382,7 +382,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		size_t size_bypp, conv_size;
 
 		read_buf = base_buf;
-		size_bypp = GT_SIZE(priv->mode.graphtype);
+		size_bypp = GT_ByPP(priv->mode.graphtype);
 		conv_size = size_bypp_total;
 
 		while (conv_size > size_bypp || conv_size == size_bypp) {
@@ -435,7 +435,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 		base_buf = (char *)write_buf;
 
-		size_bypp = GT_SIZE(priv->mode.graphtype);
+		size_bypp = GT_ByPP(priv->mode.graphtype);
 		conv_size = size_bypp_total;
 
 		while (conv_size > size_bypp || conv_size == size_bypp) {
