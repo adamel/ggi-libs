@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.12 2001/10/21 13:48:03 cegger Exp $
+dnl $Id: configure.in,v 1.13 2001/10/22 16:18:45 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -34,6 +34,10 @@ build_tcp_proto="no"
 build_udp_proto="no"
 build_http_proto="no"
 build_ftp_proto="no"
+
+dnl pipes
+build_vis2vis_pipe="no"
+
 
 
 dnl ========================================================================
@@ -164,6 +168,7 @@ dnl Checks for target-specific libraries and headers
 
 IOSUBDIRS=""
 PROTOSUBDIRS=""
+PIPESUBDIRS=""
 
 dnl Use AC_PATH_XTRA if you want to build something that uses X
 dnl if test "x$build_native_target" != "xno"; then
@@ -265,6 +270,19 @@ if test "x$build_ftp_proto" = "xno"; then
 else
   PROTOSUBDIRS="$PROTOSUBDIRS ftp"
   build_ftp_proto="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+
+dnl ========================================================================
+dnl Check for pipes (conversion sublibs)
+
+AC_MSG_CHECKING(if we should build vis2vis     pipe)
+if test "x$build_vis2vis_pipe" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  PIPESUBDIRS="$PIPESUBDIRS vis2vis"
+  build_vis2vis_pipe="yes"
   AC_MSG_RESULT(yes)
 fi
 

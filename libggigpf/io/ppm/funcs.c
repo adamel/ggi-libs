@@ -76,7 +76,7 @@ read:
 
 	buf = priv->buf;
 
-	sprintf(str, "%c%c", ((char *)buf)[0], ((char *)buf)[1]);
+	sprintf(str, "%c%c", buf[0], buf[1]);
 
 	if (strncmp(str, "P6", 2) == 0) {
 		priv->format = PPM_FORMAT_P6;
@@ -271,6 +271,7 @@ int GPF_PPM_donextstreamdatablock(gpf_handle_t handle,
 	if (opio->type & GPF_DLTYPE_INPUT) {
 		return opio->opproto->read(handle, opio,
 					priv->buf, priv->bufsize);
+
 #warning evaluate buf-data
 	}	/* if */
 
