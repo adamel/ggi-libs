@@ -273,10 +273,14 @@ void _gpfZapDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 int _gpfCloseDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		int type)
 {
-	_gpfExitDL(hnd, opio, opio->opproto->head.dlhandle);
+	if (opio->opproto != NULL) {
+		_gpfExitDL(hnd, opio, opio->opproto->head.dlhandle);
+	}	/* if */
 	_gpfExitDL(hnd, opio, opio->head.dlhandle);
 
-	_gpfZapDL(hnd, opio, &opio->opproto->head.dlhandle, type);
+	if (opio->opproto != NULL) {
+		_gpfZapDL(hnd, opio, &opio->opproto->head.dlhandle, type);
+	}	/* if */
 	_gpfZapDL(hnd, opio, &opio->head.dlhandle, type);
 
 	return GGI_OK;

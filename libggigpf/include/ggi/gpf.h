@@ -124,7 +124,7 @@ struct gpf_fileinfo_t {
  *
  * ggiBuf_t buf = ggiBufCreateBuffer(vis, ...);
  * ...
- * handle = gpfOpen("gstreamer(www-proxy:%p)", "plugin(avi)",
+ * handle = gpfOpen("gstreamer", "(www-proxy:%s):plugin(avi)",
  *		"libbuf", "%p", "http://www.avi-collection.org/intro.avi", buf);
  *
  * 2. Example how to load a gif-picture from local disk into a GGI visual:

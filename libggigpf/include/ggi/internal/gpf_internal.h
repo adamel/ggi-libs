@@ -44,10 +44,10 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 int _gpfCloseTarget(gpf_handle_t hnd, int type);
 
 
-struct gpf_handle_opproto_t *_gpfOpenProtocol(const char *protocol,
-					const char *params);
+int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+		const char *protocol, const char *argf, void *argptr);
 
-int _gpfCloseProtocol(struct gpf_handle_opproto_t *proto);
+int _gpfCloseProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio);
 
 
 gpf_handle_t _gpfNewHandle(void);

@@ -198,7 +198,8 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 {
 	struct gpf_handle_opio_t *io = NULL;
 	char *protocol = NULL;
-	char *proto_args = NULL;
+	char *proto_argf = NULL;
+	void *proto_args = NULL;
 	int rc;
 
 	io = calloc(1, sizeof(struct gpf_handle_opio_t));
@@ -215,7 +216,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 
 #if 0
 		rc = _gpfParseProtocol(argf, argptr,
-				&protocol, &proto_args);
+				&protocol, &proto_argf, &proto_args);
 		if (rc != GGI_OK) {
 			break;
 		}	/* if */
@@ -251,8 +252,8 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 	/* If protocol == NULL || proto_args == NULL, then
 	 * _gpfOpenProtocol fails always here
 	 */
-	io->opproto = _gpfOpenProtocol(protocol, proto_args);
-	if (!io->opproto) {
+	rc = _gpfOpenProtocol(hnd, io, protocol, proto_argf, proto_args);
+	if (rc != GGI_OK) {
 		rc = GGI_ENOMEM;
 		goto err2;
 	}	/* if */
@@ -309,7 +310,7 @@ int _gpfCloseTarget(gpf_handle_t hnd, int type)
 	GPFDPRINT_CORE("Close target %p\n", target);
 
 	do {
-		rc = _gpfCloseProtocol(target[0]->opproto);
+		rc = _gpfCloseProtocol(hnd, target[0]);
 		if (rc != GGI_OK) {
 			break;
 		}	/* if */
@@ -328,71 +329,98 @@ int _gpfCloseTarget(gpf_handle_t hnd, int type)
 
 
 
-struct gpf_handle_opproto_t *_gpfOpenProtocol(const char *protocol,
-                                        const char *params)
+int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
+		const char *protocol, const char *argf, void *argptr)
 {
-#if 0
-	GPFDPRINT_CORE("Loading protocols for %s\n", target);
+	struct gpf_handle_opproto_t *proto = NULL;
+	int rc;
 
-	inp_protolist = NULL;
+	LIB_ASSERT(hnd != NULL);
+	LIB_ASSERT(opio != NULL);
 
-	sprintf(str,"GPF_PROTO_%s_%d", target, ++globalopencount);
-	mangle_variable(str);
-	if (!inp_protolist) {
-		inp_protolist = getenv(str);
-		GPFDPRINT_CORE("Checking %s : %s\n",
-				str,inp_protolist ? inp_protolist : "(nil)");
+	if (protocol == NULL) {
+		rc = GGI_ENOMATCH;
+		goto err0;		
 	}	/* if */
 
-	sprintf(str,"GPF_PROTO_%s", target);
-	mangle_variable(str);
-	if (!inp_protolist) {
-		inp_protolist = getenv(str);
-		GPFDPRINT_CORE("Checking %s : %s\n",
-				str,inp_protolist ? inp_protolist : "(nil)");
+	LIB_ASSERT(protocol != NULL);
+
+	proto = calloc(1, sizeof(struct gpf_handle_opproto_t));
+	if (!proto) {
+		rc = GGI_ENOMEM;
+		goto err0;
 	}	/* if */
 
-	strcpy(str,"GPF_PROTO");
-	if (!inp_protolist) {
-		inp_protolist = getenv(str);
-		GPFDPRINT_CORE("Checking %s : %s\n",
-				str,inp_protolist ? inp_protolist : "(nil)");
-	}	/* if */
 
-	if (inp_protolist) {
-		struct gpf_protocol_t *in_proto;
+	GPFDPRINT_CORE("Loading protocols for %s\n", protocol);
 
-		in_proto = _gpfOpenProtocol(inp_protolist, NULL);
+	do {
+		char *tmp;
 
-		if (inp == NULL) {
-			fprintf(stderr, "LibGPF: failed to load input: %s\n",
-				inp_protolist);
+		if (strlen(protocol) == 0) {
+			fprintf(stderr, "LIBGPF: Missing protocol descrptor !\n");
+			rc = GGI_ENOMATCH;
+			break;
+		}	/* if */
+
+		tmp = malloc(strlen(protocol) + 6);
+		if (!tmp) {
+			rc = GGI_ENOMEM;
+			break;
+		}	/* if */
+
+		if (strncmp(protocol, "proto-", 6) != 0) {
+			snprintf(tmp, strlen(protocol) + 7,
+				"proto-%s", protocol);
 		} else {
-			hnd->proto = gpfJoinProto(hnd->proto, in_proto);
+			strncpy(tmp, protocol, strlen(protocol));
 		}	/* if */
-	}	/* if */
 
-	if (hnd->proto == NULL) {
-		/* Add dummy input source so we can use sendevent */
-		hnd->proto = _gpfOpenProtocol("null", NULL);
-		if (hnd->proto == NULL) {
-			/* Something is wrong here - bail out */
-			GPFDPRINT_CORE("Cannot open proto-null\n");
-			gpfClose(hnd);
-			return NULL;
+		rc = _gpfOpenDL(hnd, opio, tmp,
+				argf, argptr, GPF_DLTYPE_PROTO);
+		free(tmp);
+		if (rc != GGI_OK) {
+			goto err1;
 		}	/* if */
-	}	/* if */
-#endif
 
-	return NULL;
+	} while (0);
+
+
+	opio->opproto = proto;
+
+	LIB_ASSERT(rc == GGI_OK);
+	return GGI_OK;
+
+
+err1:
+	free(proto);
+err0:
+	return rc;
 }	/* _gpfOpenProtocol */
 
 
-int _gpfCloseProtocol(struct gpf_handle_opproto_t *proto)
+int _gpfCloseProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio)
 {
-	LIB_ASSERT(proto != NULL);
+	int rc = GGI_OK;
 
-	return GGI_OK;
+	LIB_ASSERT(hnd != NULL);
+	LIB_ASSERT(opio != NULL);
+	LIB_ASSERT(opio->opproto != NULL);
+
+
+	GPFDPRINT_CORE("Close protocol %p\n", opio->opproto);
+
+	do {
+		rc = _gpfCloseDL(hnd, opio, GPF_DLTYPE_PROTO);
+		if (rc != GGI_OK) {
+			break;
+		}	/* if */
+
+		free(opio->opproto);
+		opio->opproto = NULL;
+	} while (0);
+
+	return rc;
 }	/* _gpfCloseProtocol */
 
 

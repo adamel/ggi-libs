@@ -442,6 +442,7 @@ int gpfCloseOutput(gpf_handle_t handle)
 		LIB_ASSERT(rc == GGI_OK);
 	}	/* if */
 
+exit:
 	return rc;
 }	/* gpfCloseOutput */
 
