@@ -30,22 +30,9 @@
 
 int GPF_LIBGGI_open(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
 {
-	int rc;
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
-	rc = opio->opproto->open(handle, opio);
-	if (rc != GGI_OK) {
-		goto exit;
-	}	/* if */
-
-#if 0
-	opio->conv->request(hnd, opio,
-		GPF_BUFFER, &(priv->buf), );
-#endif
-
-
-exit:
-	return rc;
+	return opio->opproto->open(handle, opio);
 }	/* GPF_LIBGGI_open */
 
 

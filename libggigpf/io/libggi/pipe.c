@@ -37,6 +37,25 @@ void *GPF_LIBGGI_pipe_query(gpf_handle_t handle,
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
+	LIB_ASSERT(priv->buf == NULL);
+	LIB_ASSERT(priv->bufsize == 0);
+
+
+	/* We can use any kind of buffer. So we
+	 * wanna have an external buffer, so
+	 * that the input target has a chance to
+	 * optimize data-transfer.
+	 */
+	flags[0] = (GPF_PIPE_BUFADDR_EXTERN |
+			GPF_PIPE_BUFSIZE_MAYSMALLER |
+			GPF_PIPE_BUFSIZE_MAYBIGGER);
+
+	/* But we tell them, which size we wanna have for
+	 * optimal speed.
+	 */
+	size[0] = priv->mode.virt.x *
+		  priv->mode.virt.y *
+		  GT_ByPP(priv->mode.graphtype);
 
 	return NULL;
 }	/* GPFio_pipe_query */
@@ -47,11 +66,21 @@ int GPF_LIBGGI_pipe_check(gpf_handle_t handle,
 			const void *buf, size_t size,
 			int *flags)
 {
+	int rc = GGI_OK;
 	struct libggigpf_priv *priv;
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
+	/* We accept any buffer-alignment,
+	 * so we only check the size.
+	 */
+	if (size <= 0) {
+		/* obviously too less memory, so fail
+		 */
+		rc = GGI_ENOTALLOC;
+		flags[0] = GPF_PIPE_BUFSIZE_TOOSMALL;
+	}	/* if */
 
-	return GGI_OK;
+	return rc;
 }	/* GPFio_pipe_check */
