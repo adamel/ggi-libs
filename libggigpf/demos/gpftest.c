@@ -80,7 +80,7 @@ static int do_demo(ggi_visual_t vis)
 	printf("start data-transfer\n");
 	gpfStartStream(handle);
 
-	while (!gpfIsStopped(handle)) {
+	while (!gpfIsStopped(handle) && !ggiKbhit(vis)) {
 		gpfTransferNextStreamBlock(handle, NULL);
 	}	/* while */
 
