@@ -44,9 +44,11 @@ va_list _gpfArgs2valist(void *dummy, ...)
 
 
 
-struct gpf_pipeline_item_t *_gpfOpenPipe(const char *pipe_string)
+struct gpf_pipeline_item_t *_gpfOpenPipe(const char *pipe_string,
+				struct gpf_pipeline_item_t *prev_pipe)
 {
 	struct gpf_pipeline_item_t *pipe = NULL;
+	va_list ap;
 
 	int rc;
 
@@ -60,8 +62,11 @@ struct gpf_pipeline_item_t *_gpfOpenPipe(const char *pipe_string)
 		goto err0;
 	}	/* if */
 
-	rc = _gpfOpenDL(NULL, pipe, pipe_string, NULL,
-			NULL, GPF_DLTYPE_LOCAL);
+	ap = _gpfArgs2valist(NULL, prev_pipe);
+
+	rc = _gpfOpenDL(NULL, pipe, pipe_string, "-prev_pipe=%p",
+			ap, GPF_DLTYPE_LOCAL);
+	va_end(ap);
 	if (rc == GGI_OK) {
 		goto err1;
 	}	/* if */

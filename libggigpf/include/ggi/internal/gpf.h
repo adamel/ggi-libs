@@ -133,11 +133,12 @@ typedef int (GPFpipe_getinfolist)(struct gpf_pipeline_item_t *pipe);
 struct gpf_pipeline_item_t {
 	struct gpf_op_head head;
 
-	struct gpf_pipeline_item_t	*pipe;
-
 	gpf_dlhandle_l  *dlhandle;
 
+
+	struct gpf_pipeline_item_t *prev;
 	struct gpf_pipeline_item_t *next;
+
 	struct gpf_infolist_t *input_head;
 	struct gpf_infolist_t *output_head;
 

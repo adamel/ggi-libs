@@ -496,6 +496,7 @@ int _gpfPipelineItemAppend(struct gpf_pipeline_t *pipeline,
 	LIB_ASSERT(index->next == NULL);
 
 	index->next = pipeitem;
+	pipeitem->prev = index;
 	LIB_ASSERT(pipeitem->next == NULL);
 
 	return GGI_OK;
@@ -510,10 +511,15 @@ int _gpfPipelineItemInsert(struct gpf_pipeline_item_t *item,
 	LIB_ASSERT(item != NULL);
 	LIB_ASSERT(pipe != NULL);
 	LIB_ASSERT(pipe->next == NULL);
-
+	LIB_ASSERT(pipe->prev == NULL);
 
 	pipe->next = item->next;
 	item->next = pipe;
+
+	pipe->prev = item;
+	if (pipe->next != NULL) {
+		pipe->next->prev = pipe;
+	}	/* if */
 
 	return GGI_OK;
 }	/* _gpfPipelineItemInsert */
@@ -529,7 +535,12 @@ int _gpfPipelineItemRemove(struct gpf_pipeline_item_t *item,
 	LIB_ASSERT(pipe != NULL);
 
 	item->next = pipe->next;
+	if (item->next != NULL) {
+		item->next->prev = item;
+	}	/* if */
+
 	pipe->next = NULL;
+	pipe->prev = NULL;
 
 	return GGI_OK;
 }	/* _gpfPipelineItemRemove */
@@ -611,8 +622,10 @@ int  _gpfPipelineItemFits(struct gpf_pipeline_item_t *source,
 	LIB_ASSERT(source != NULL);
 	LIB_ASSERT(sink != NULL);
 
-	index_src = _gpfInfoListGetMarkPos(source, PIPELINEITEM_FITS, 0);
-	index_sink = _gpfInfoListGetMarkPos(sink, PIPELINEITEM_FITS, 1);
+	index_src = _gpfInfoListGetMarkPos(source,
+				PIPELINEITEM_FITS, INFOLIST_INPUT);
+	index_sink = _gpfInfoListGetMarkPos(sink,
+				PIPELINEITEM_FITS, INFOLIST_OUTPUT);
 
 	if (index_src == NULL) index_src = source->input_head;
 	if (index_sink == NULL) index_sink = sink->output_head;
@@ -623,9 +636,11 @@ int  _gpfPipelineItemFits(struct gpf_pipeline_item_t *source,
 			found = _gpfCompareEntries(index_src, index_sink);
 			if (found) {
 				_gpfInfoListSetMarkPos(source, index_src,
-							PIPELINEITEM_FITS, 0);
+						PIPELINEITEM_FITS,
+						INFOLIST_INPUT);
 				_gpfInfoListSetMarkPos(sink, index_sink,
-							PIPELINEITEM_FITS, 1);
+						PIPELINEITEM_FITS,
+						INFOLIST_OUTPUT);
 				return 1;
 			}	/* if */
 
@@ -638,8 +653,10 @@ int  _gpfPipelineItemFits(struct gpf_pipeline_item_t *source,
 
 	LIB_ASSERT(found == 0);
 
-	_gpfInfoListClearMarkPos(source, PIPELINEITEM_FITS, 0);
-	_gpfInfoListClearMarkPos(sink, PIPELINEITEM_FITS, 1);
+	_gpfInfoListClearMarkPos(source,
+			PIPELINEITEM_FITS, INFOLIST_INPUT);
+	_gpfInfoListClearMarkPos(sink,
+			PIPELINEITEM_FITS, INFOLIST_OUTPUT);
 
 	return 0;
 }	/* _gpfPipelineItemFits */
@@ -684,8 +701,10 @@ int _gpfPipelineItemFindString(char *pipe_string,
 	LIB_ASSERT(next->input_head != NULL);
 
 
-	prev_idx = _gpfInfoListGetMarkPos(prev, PIPELINEITEM_FINDSTRING, 0);
-	next_idx = _gpfInfoListGetMarkPos(next, PIPELINEITEM_FINDSTRING, 1);
+	prev_idx = _gpfInfoListGetMarkPos(prev,
+				PIPELINEITEM_FINDSTRING, INFOLIST_INPUT);
+	next_idx = _gpfInfoListGetMarkPos(next,
+				PIPELINEITEM_FINDSTRING, INFOLIST_OUTPUT);
 
 	if (prev_idx == NULL) prev_idx = prev->output_head;
 	if (next_idx == NULL) next_idx = next->input_head;
@@ -740,7 +759,8 @@ int _gpfPipelineItemFindString(char *pipe_string,
 
 			if (input_sublib == output_sublib) {
 				if (_gpfCompareEntries(next_idx, prev_idx)) {
-					input_sublib = output_sublib = GPF_CF_RAW;
+					input_sublib = GPF_CF_RAW;
+					output_sublib = GPF_CF_RAW;
 				}	/* if */
 			}	/* if */
 
@@ -748,25 +768,36 @@ int _gpfPipelineItemFindString(char *pipe_string,
 			/* add "pipe-" prefix to string */
 #ifdef HAVE_SNPRINTF
 			snprintf(pipe_string, GGI_MAX_APILEN, "pipe-%s2%s",
-				sublibname[input_sublib], sublibname[output_sublib]);
+				sublibname[input_sublib],
+				sublibname[output_sublib]);
 #else
 			sprintf(pipe_string, "pipe-%s2%s",
-				sublibname[input_sublib], sublibname[output_sublib]);
+				sublibname[input_sublib],
+				sublibname[output_sublib]);
 #endif
 
-			fprintf(stderr, "%s:%s:%i: found string for pipe_modul: %s\n", DEBUG_INFO, pipe_string);
+			fprintf(stderr,
+				"%s:%s:%i: found string for pipe_modul: %s\n",
+				DEBUG_INFO, pipe_string);
 
-			_gpfInfoListSetMarkPos(prev, prev_idx, PIPELINEITEM_FINDSTRING, 0);
-			_gpfInfoListSetMarkPos(next, next_idx, PIPELINEITEM_FINDSTRING, 1);
+			_gpfInfoListSetMarkPos(prev, prev_idx,
+					PIPELINEITEM_FINDSTRING,
+					INFOLIST_INPUT);
+			_gpfInfoListSetMarkPos(next, next_idx,
+					PIPELINEITEM_FINDSTRING,
+					INFOLIST_OUTPUT);
 
 			return 1;
 		}	/* for */
 	}	/* for */
 
-	GPFDPRINT_CORE("%s:%s:%i: no suitable string found\n", DEBUG_INFO);
+	GPFDPRINT_CORE("%s:%s:%i: no suitable string found\n",
+			DEBUG_INFO);
 
-	_gpfInfoListClearMarkPos(prev, PIPELINEITEM_FINDSTRING, 0);
-	_gpfInfoListClearMarkPos(next, PIPELINEITEM_FINDSTRING, 1);
+	_gpfInfoListClearMarkPos(prev,
+			PIPELINEITEM_FINDSTRING, INFOLIST_INPUT);
+	_gpfInfoListClearMarkPos(next,
+			PIPELINEITEM_FINDSTRING, INFOLIST_OUTPUT);
 
 	return 0;
 }	/* _gpfPipelineItemFindString */
@@ -1138,7 +1169,7 @@ struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(
 	GPFDPRINT_CORE("%s:%s:%i: open pipe: %s\n",
 			DEBUG_INFO, pipe_string);
 
-	pipe = _gpfOpenPipe(pipe_string);
+	pipe = _gpfOpenPipe(pipe_string, prev);
 	if (!pipe) {
 		goto err0;
 	}	/* if */

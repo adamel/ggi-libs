@@ -35,6 +35,7 @@
  *      "exported" Function prototypes
  */
 
+GPFpipe_getinfolist GPF_RGBA_getinfolist;
 GPFpipe_TransferNextStreamBlock	GPF_RGBA_transfernextstreamblock;
 
 
