@@ -596,7 +596,7 @@ See Also
 Controls
 ~~~~~~~~
 
-.. manpage:: 3 gicControlAllocate gicControlFree gicControlAttachFeature gicControlDetachFeature gicControlLookupFeature icControlGetFeature gicControlNumFeatures gicControlGetName gicControlWrite gicControlRead icControlMapActions gicControlFindConflict gicControlHandleEvent
+.. manpage:: 3 gicControlAllocate gicControlFree gicControlAttachFeature gicControlDetachFeature gicControlLookupFeature gicControlGetFeature gicControlNumFeatures gicControlGetName gicControlWrite gicControlRead gicControlMapActions gicControlFindConflict gicControlHandleEvent
 
 
 Synopsis
@@ -652,7 +652,7 @@ See Also
 Contexts
 ~~~~~~~~
 
-.. manpage:: 3 gicContextAllocate gicContextFree gicContextAttachControl icContextDetachControl gicContextLookupControl gicContextGetControl gicContextNumControls gicContextGetName gicContextWrite gicContextRead gicContextMapActions gicContextFindConflict icContextHandleEvent
+.. manpage:: 3 gicContextAllocate gicContextFree gicContextAttachControl gicContextDetachControl gicContextLookupControl gicContextGetControl gicContextNumControls gicContextGetName gicContextWrite gicContextRead gicContextMapActions gicContextFindConflict gicContextHandleEvent
 
 
 Synopsis
