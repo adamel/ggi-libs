@@ -224,7 +224,7 @@ static confmgr_info my_info =
 
 
 static void no_action(gic_actionlist *action, 
-		      gic_feature *feature, int newstate)
+		      gic_feature *feature, int newstate,gic_flag flag)
 {
 	/* do nothing */
 }

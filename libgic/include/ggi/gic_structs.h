@@ -15,6 +15,10 @@ typedef sint32 gic_state;
 #define GIC_STATE_MIDDLE ((GIC_STATE_MIN+GIC_STATE_MAX)/2)
 #define GIC_NOACTION  (-1)
 
+typedef uint32 gic_flag;
+#define GIC_FLAG_MUSTKNOWMASK	0x0000ffff
+#define GIC_FLAG_PULSE		0x00000001	/* This event is "pulsed" */
+
 /* We support several "levels" of conflict.
  */
 enum gic_conflict {
@@ -51,11 +55,12 @@ enum gic_conflict {
 };
 
 struct gic_recognizer;
+struct gic_feature;	/* forward declaration */
 
 typedef struct gic_recognizerdriver {
 
 	const  char *drivername;	/* DLL responsible for this control */
-	gic_state (*check)         (struct gic_recognizer *ctrl,gii_event *event);
+	gic_state (*check)         (struct gic_recognizer *ctrl,gii_event *event, struct gic_feature *feature);
 	int	  (*get_name)      (struct gic_recognizer *ctrl,char *string,int maxlen);
 
 	int	  (*write_pvtdata) (struct gic_recognizer *ctrl,char *string,int maxlen);
@@ -75,12 +80,10 @@ typedef struct gic_recognizer {
 	gic_state	confidence;	/* For training */
 } gic_recognizer;
 
-struct gic_feature;	/* forward declaration */
-
 typedef struct gic_actionlist {
 	struct gic_actionlist	*next;
 	char *name;
-	void (*action)(struct gic_actionlist *action,struct gic_feature *feature,gic_state newstate);
+	void (*action)(struct gic_actionlist *action,struct gic_feature *feature,gic_state newstate,gic_flag flag);
 	void *privdata;
 } gic_actionlist;
 

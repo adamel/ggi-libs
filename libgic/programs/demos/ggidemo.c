@@ -16,7 +16,7 @@
 #include <ggi/ggi.h>
 
 ggi_visual_t	vis;
-ggi_pixel	white,black;
+ggi_pixel	white,black,red;
 int sx,sy;
 
 
@@ -33,7 +33,7 @@ int sx,sy;
  * Very simple, but not always easily doable, as you might want to 
  * interrupt running loops and such.
  */
-void boss_action(gic_actionlist *action,gic_feature *feature,int newstate)
+void boss_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag)
 {
 	exit(999);
 }
@@ -41,31 +41,31 @@ void boss_action(gic_actionlist *action,gic_feature *feature,int newstate)
 enum directions {UP,DOWN,LEFT,RIGHT};
 int directions[RIGHT+1]={UP,DOWN,LEFT,RIGHT};
 
-void turn_action(gic_actionlist *action,gic_feature *feature,int newstate)
+void turn_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag)
 {
 	switch(*((int *)action->privdata)) {
 		case UP:
 			ggiSetGCForeground(vis,black);
 			ggiDrawBox(vis,sx/2-10,0,20,sy/2);
-			ggiSetGCForeground(vis,white);
+			ggiSetGCForeground(vis,(flag & GIC_FLAG_PULSE) ? red : white);
 			ggiDrawBox(vis,sx/2-10,sy/2-newstate/(GIC_STATE_MAX/(sy/2.2)),20,newstate/(GIC_STATE_MAX/(sy/2.2)));
 			break;
 		case DOWN:
 			ggiSetGCForeground(vis,black);
 			ggiDrawBox(vis,sx/2-10,sy/2,20,sy-1);
-			ggiSetGCForeground(vis,white);
+			ggiSetGCForeground(vis,(flag & GIC_FLAG_PULSE) ? red : white);
 			ggiDrawBox(vis,sx/2-10,sy/2,20,newstate/(GIC_STATE_MAX/(sy/2.2)));
 			break;
 		case LEFT:
 			ggiSetGCForeground(vis,black);
 			ggiDrawBox(vis,0,sy/2-10,sx/2,20);
-			ggiSetGCForeground(vis,white);
+			ggiSetGCForeground(vis,(flag & GIC_FLAG_PULSE) ? red : white);
 			ggiDrawBox(vis,sx/2-newstate/(GIC_STATE_MAX/(sx/2.2)),sy/2-10,newstate/(GIC_STATE_MAX/(sx/2.2)),20);
 			break;
 		case RIGHT:
 			ggiSetGCForeground(vis,black);
 			ggiDrawBox(vis,sx/2,sy/2-10,sx-1,20);
-			ggiSetGCForeground(vis,white);
+			ggiSetGCForeground(vis,(flag & GIC_FLAG_PULSE) ? red : white);
 			ggiDrawBox(vis,sx/2,sy/2-10,newstate/(GIC_STATE_MAX/(sx/2.2)),20);
 			break;
 	}
@@ -74,7 +74,7 @@ void turn_action(gic_actionlist *action,gic_feature *feature,int newstate)
 
 #define CHEATCOOKIE 0x68b9d7f0
 
-void cheat_action(gic_actionlist *action,gic_feature *feature,int newstate)
+void cheat_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag)
 {
 #if 0
 	printf("Cheat: %08x\n",newstate);  /* Use that to find out the cookie ... */
@@ -94,7 +94,7 @@ struct globalstate {
 	gic_state	mainmenu;
 } globalstate;
 
-void action_setstate(gic_actionlist *action,gic_feature *feature,int newstate)
+void action_setstate(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag)
 {
 	*((gic_state *)action->privdata)=newstate;
 }
@@ -312,6 +312,8 @@ int main(void)
 		black=ggiMapColor(vis,&color);	/* pixelvalues to work with. */
 		color.r=color.g=color.b=0xffff;
 		white=ggiMapColor(vis,&color);
+		color.r=0xffff;color.g=color.b=0;
+		red=ggiMapColor(vis,&color);
 	}
 
 

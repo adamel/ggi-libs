@@ -65,8 +65,8 @@ int		gicFeatureDetachRecognizer(gic_feature *feature, gic_recognizer *recognizer
 gic_recognizer *gicFeatureGetRecognizer(gic_feature *feature, int number);
 int		gicFeatureNumRecognizers(gic_feature *feature);
 
-int		gicFeatureAttachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate), void *privdata, char *name);
-int		gicFeatureDetachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate), void *privdata, char *name);
+int		gicFeatureAttachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag), void *privdata, char *name);
+int		gicFeatureDetachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag), void *privdata, char *name);
 
 int		gicFeatureWrite		  (gic_feature *feature, FILE *file);
 gic_feature    *gicFeatureRead		  (FILE *file);
@@ -76,7 +76,7 @@ int		gicFeatureFindConflict	  (gic_feature *feature, gic_recognizer *rec,gic_rec
 
 /* "Fake" a feature activation. Pretty much like a SendEvent.
  */
-int		gicFeatureActivate	  (gic_feature *feature, int newstate);
+int		gicFeatureActivate	  (gic_feature *feature, int newstate,gic_flag flag);
 
 /* Check for a feature activation. Tries all recognizers. RC is number of 
  * activations, i.e. zero for an unmatched event.

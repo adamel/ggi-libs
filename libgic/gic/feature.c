@@ -1,4 +1,4 @@
-/* $Id$
+/* $Id: feature.c,v 1.7 1999/02/05 11:30:52 ajapted Exp $
 ******************************************************************************
 
    LibGIC - Features
@@ -157,7 +157,7 @@ int gicFeatureFindConflict(gic_feature *feature, gic_recognizer *rec,gic_recogni
 	return 0;
 }
 
-int		gicFeatureAttachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate), void *privdata, char *name)
+int		gicFeatureAttachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag), void *privdata, char *name)
 {
 	gic_actionlist *listitem;
 
@@ -172,7 +172,7 @@ int		gicFeatureAttachAction	  (gic_feature *feature, void (*action)(gic_actionli
 	return 0;
 }
 
-int		gicFeatureDetachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate), void *privdata, char *name)
+int		gicFeatureDetachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag), void *privdata, char *name)
 {
 	gic_actionlist *listitem,**last;
 
@@ -190,16 +190,15 @@ int		gicFeatureDetachAction	  (gic_feature *feature, void (*action)(gic_actionli
 	return -1;
 }
 
-int             gicFeatureActivate        (gic_feature *feature, int newstate)
+int             gicFeatureActivate        (gic_feature *feature, int newstate,gic_flag flag)
 {
 	gic_actionlist *listitem;
 
 	/* Call all actions ... */
 	for(listitem=feature->actions;listitem!=NULL;
 		listitem=listitem->next) {
-		listitem->action(listitem,feature,newstate);
+		listitem->action(listitem,feature,newstate,flag);
 	}
-	feature->state=newstate;
 	return 0;
 }
 
@@ -207,16 +206,12 @@ int             gicFeatureHandleEvent(gic_feature *feature, gii_event *event)
 {
 	gic_recognizer *listitem;
 	int rc=0;
-	int hlp;
 
-	/* Call all recognizers, and if they return >=0 the actions ... */
+	/* Call all recognizers. If they want, THEY call FeatureActivate ... */
 	for(listitem=feature->recognizers;listitem!=NULL;
 		listitem=listitem->next) {
-		if ( 0 <= (hlp=listitem->driver->
-				check(listitem,event))) {
-			gicFeatureActivate(feature,hlp);
+		if ( listitem->driver->check(listitem,event,feature) )
 			rc++;
-		}
 	}
 	return rc;
 }
@@ -244,7 +239,7 @@ int	gicFeatureWrite	(gic_feature *feature,FILE *where)
 	return 0;
 }
 
-static void default_action(gic_actionlist *action,gic_feature *feature,int newstate)
+static void default_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag)
 {
 	DPRINT_CORE("Warning: default_action called for action %s on feature %s.\n",
 			action->name,feature->name);

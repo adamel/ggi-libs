@@ -17,7 +17,7 @@ typedef struct mousebutton_data
 static gic_recognizerdriver mycontrols;
 
 
-static int getbutton(gic_recognizer *ctrl, gii_event *event)
+static int getbutton(gic_recognizer *ctrl, gii_event *event,gic_feature *feature)
 {
 	MouseButtonData *but = ctrl->privdata;
 
@@ -26,23 +26,24 @@ static int getbutton(gic_recognizer *ctrl, gii_event *event)
 		"Press" : "Release", event->pbutton.button, but->button);
 
 	if (event->pbutton.button != but->button) {
-		return GIC_NOACTION;
+		return 0;
 	}
 
-	return (event->any.type == evPtrButtonPress) ?
-		GIC_STATE_MAX : GIC_STATE_MIN;
+	gicFeatureActivate(feature,(event->any.type == evPtrButtonPress) ?
+		GIC_STATE_MAX : GIC_STATE_MIN , 0);
+	return 1;
 }
 
-static gic_state mbutton_check(gic_recognizer *ctrl,gii_event *event)
+static gic_state mbutton_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature)
 {
 	DPRINT_LIBS("MouseButton: Check with %p,%p.\n",ctrl,event);
 
 	if ((event->any.type == evPtrButtonPress) ||
 	    (event->any.type == evPtrButtonRelease)) {
-		return getbutton(ctrl, event);
+		return getbutton(ctrl, event,feature);
 	}
 
-	return GIC_NOACTION;
+	return 0;
 }
 
 static int mbutton_register(gic_recognizer **ctrl,MouseButtonData *but,gic_state state)

@@ -20,7 +20,7 @@ static gic_recognizerdriver mycontrols;
 #define sign(x) ( x > 0 ? 1 : -1 )
 #define abs(x)  ( x > 0 ? x : -x )
 
-static int getrelmouse(struct relmouse *kp,gii_event *event)
+static int getrelmouse(struct relmouse *kp,gii_event *event,gic_feature *feature)
 {
 	int myval;
 
@@ -38,24 +38,28 @@ static int getrelmouse(struct relmouse *kp,gii_event *event)
 		case MWHEEL:
 			myval=event->pmove.wheel;break;
 		default:
-			return GIC_NOACTION;
+			return 0;
 	}
 	if (sign(myval)==sign(kp->max)) {
 		if (abs(myval)>abs(kp->max)) myval=kp->max;
-		return (gic_state) ((double)GIC_STATE_MAX*myval/(double)kp->max);
+		gicFeatureActivate(feature,
+			(gic_state) ((double)GIC_STATE_MAX*myval/(double)kp->max)
+			,GIC_FLAG_PULSE);
+		return 1;
 	}
-	return GIC_STATE_MIN;
+	gicFeatureActivate(feature,GIC_STATE_MIN,GIC_FLAG_PULSE);
+	return 1;
 }
 
-static gic_state relmouse_check(gic_recognizer *ctrl,gii_event *event)
+static gic_state relmouse_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature)
 {
 	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 
 	if (event->any.type==evPtrRelative) {
-		return getrelmouse(ctrl->privdata,event);
+		return getrelmouse(ctrl->privdata,event,feature);
 	}
 
-	return GIC_NOACTION;
+	return 0;
 }
 
 static struct trainingstate {
