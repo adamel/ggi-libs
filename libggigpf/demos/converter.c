@@ -25,6 +25,10 @@
 #include <ggi/gpf.h>
 
 
+#if 0
+#define USE_PARAMS
+#endif
+
 static int do_conv(const char *filename, const char *filename_output)
 {
 	int rc;
@@ -66,7 +70,7 @@ int main(int argc, char **argv)
 	char *filename;
 	char *filename_output;
 
-#if 0
+#ifdef USE_PARAMS
 	if (argc < 3) {
 		printf("Usage: %s file:/<path>/<filename>.ppm "
 			"file:/<path>/<newfilename>.ppm",
@@ -74,10 +78,11 @@ int main(int argc, char **argv)
 		return -1;
 	}	/* if */
 	filename = argv[1];
+	filename_output = argv[2];
 #else
 	filename = "file:./ggi_logo.ppm";
-#endif
 	filename_output = "file:./test.ppm";
+#endif
 
 	printf("Load %s, convert and store it as %s\n",
 		filename, filename_output);

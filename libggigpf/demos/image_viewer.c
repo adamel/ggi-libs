@@ -25,6 +25,10 @@
 #include <ggi/gpf.h>
 
 
+#if 0
+#define USE_PARAMS
+#endif
+
 static int do_scroll(ggi_visual_t vis, ggi_mode *mode,
 		int *x, int *y, int *xstep, int *ystep)
 {
@@ -120,7 +124,7 @@ int main(int argc, char **argv)
 	ggi_visual_t vis;
 	char *filename;
 
-#if 1
+#ifdef USE_PARAMS
 	if (argc < 2) {
 		printf("Usage: %s file:/<path>/<filename>.ppm\n", argv[0]);
 		return -1;
@@ -160,7 +164,7 @@ int main(int argc, char **argv)
 
 	/* Turn on asynchronous mode (which should always be used) */
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
-	
+
 
 	/* Try the API functions */
 	do_demo(vis, filename);
