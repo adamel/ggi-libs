@@ -35,8 +35,6 @@
 #include <stdlib.h>
 
 
-#if 0
-
 
 /* Startup/Shutdown:
  */
@@ -45,90 +43,127 @@ int gpfInit(void);
 int gpfExit(void);
 int gpfPanic(const char *format,...);
 
-/* Opening and Closing picture sources
+
+/* Structure
  */
 
-typedef struct gpf_handle_t {
-	FILE *f;
-} gpf_handle_t;
+#ifdef HAVE_STRUCT_GPF
+typedef struct gpf_handle *gpf_handle_t;
+#else
+struct gpf_handle { };
+
+typedef struct gpf_handle *gpf_handle_t;
+#endif
 
 
-gpf_handle_t gpfOpen(const char *URL, const char *driverandoptions, ...);
+enum gpf_flags {
+	GPF_CONTINUE	= 0x00000000,
+	GPF_FIRST_IMAGE	= 0x00000001,
+};
 
-/* This really is:
-    gpf_handle_t gpfOpen(const char *URL, const char *driverandoptions,
-             void *URLoptions,void *driveroptions);
-    The void * allows to give arbitrarily complex stuff to both the
-    URL decoding and loading driver and the fileformat driver. */
 
-/* These are wrappers to conveniently access some common cases */
-gpf_handle_t gpfOpenTcpStream(const char *socket,
-			const char *driverandoptions, ...);
-gph_handle_t gpfOpenCallback(void *cb, const char *driverandoptions, ...);
 
-/* Open a file of a given type (NULL in driverandoptions for autoselect).
+
+/* FIXME: The pixelformat stuff should be
+ * moved to libgcp later on
  */
 
+#define GPF_MAX_CHANNEL	128
 
-gpfClose (gpf_handle_t handle);
+struct gpf_channellayout_t {
+	char bitmeaning;	/* r,g,b,a, y,u,v, C,M,Y,K... */
+	char bitnum;		/* number of bit for this channel */
+	char layout;		/* Endianness */
+	char padding;		/* ... */
+};
+
+
+struct gpf_pixelformat_t {
+	int nbchannel;	/* number of used channel */
+	struct gpf_channellayout_t layout[GPF_MAX_CHANNEL];
+};
+
+
+struct gpf_fileinfo_t {
+	int width,height;
+	int frames;
+	int palette_size;	/* -1 means no palette */
+
+	/* We can probably borrow from DirectBuffer here */
+	struct gpf_pixelformat_t pixelformat;
+
+	/* An image might have additional data (i.e. videos has sound-data).
+	 * As the user knows, which (picture/video)-data-format he is
+	 * about to handle, he knows also how to interpret the void *data.
+	 */
+	void *data;
+	size_t data_size;
+};
+
+
+
+
+
+/* Opens a source and a destination target.
+ * The syntax is this: <protocol>:(<location>):<target>:(<target-options>)
+ * 
+ * <protocol>: The protocol used to transfer the data
+ * <location>: The location the data transfered from/to
+ * <target>:   The io-target used for input (source) / output (destination)
+ * <target-options>: Here you can tell the io-target, what to do.
+ *		Note, that this format is target dependent.
+ * 
+ * 1. Example how to load an avi-video from an webserver into a libbuf
+ * object, where a gstreamer avi-plugin is used to do this:
+ *
+ * ggiBuf_t buf = ggiBufCreateBuffer(vis, ...);
+ * ...
+ * handle = gpfOpen("http:(//www.avi-collection.org/intro.avi):
+ *		gstreamer:(plugin:avi)",
+ *		"target:():libbuf:(%p)", buf);
+ *
+ * 2. Example how to load a gif-picture from local disk into a GGI visual:
+ *
+ * vis = ggiOpen("memory");
+ * ...
+ * handle = gpfOpen("file:(/usr/local/ftp/pub/picture-collection/GGI_logo.gif):
+ *		gif:()", "target:():libggi:(%p)", vis);
+ *
+ * 3. Example how to save a jpg-picture from GGI visual
+ * to a remote ftpserver.
+ *
+ * handle = gpfOpen("target:():libggi:(%p)",
+ *		"ftp:(//ftp.picture-collection.org/pub/image.jpg):
+ *		jpg:()", vis);
+ */
+gpf_handle_t gpfOpen(const char *source, const char *dest, ...);
+
 
 /* Close a given stream, flush buffers and free ressources.
  */
-
-int gpfSelectImage(gpf_handle_t handle,int imagenumber);
-
-/* for multiimage Formats
-*/
-
-#define GPF_MAXNUMBITS	128
-
-typedef struct gpf_pixelformat_t {
-	char channel;	/* r,g,b,a, y,u,v, C,M,Y,K... */
-	char bitnumber;	/* bit # of channel */
-};
-
-typedef struct {
-	int width,height;
-
-	/* We can probably borrow from DirectBuffer here */
-	gpf_pixelformat_t pixelformat[GPF_MAXNUMBITS];
-} gpf_imageinfo_t;
-
-int gpfGetImageInfo(gpf_handle_t handle,gpf_imageinfo_t *info);
-
-/* get the most important image data */
+gpfClose (gpf_handle_t handle);
 
 
-/* high-level stuff */
+/* for multiimage Formats (animated gif, interlaced jpeg, video, ...)
+ */
+int gpfSelectImage(gpf_handle_t handle, int num_image);
+int gpfGetSelectedImage(gpf_handle_t handle, int *num_image);
+
+
+/* get the most important image data
+ */
+int gpfGetFileInfo(gpf_handle_t handle, struct gpf_fileinfo_t **info);
+
+
 
 typedef void (*gpfIndicatorCallback)(int current, int total);
 
-typedef int (*gpfReadCallback)(int x,int y, int width,int height, void *data, int pixelwidth);
-typedef int (*gpfWriteCallback)(int x,int y, int width,int height, void *data, int pixelwidth);
 
-gpfRead(gpf_handle_t handle,gpfReadCallback cbR, gpfIndicatorCallback cbI);
+int gpfStartStream(gpf_handle_t handle);
+int gpfStopStream(gpf_handle_t handle);
 
-/* Try to read the selected image. the callback will be used like you
- * would use write() and PutBox(); I.e. you call it with the rectangle you
- * have data for and it returns the number of pixels it processed. This
- * gives a small complication, if it doesn't accept whole lines, but that
- * can be taken care of by a single glue function that handles the case by
- * trying to first send the rest of incomplete lines.
- *
- * The reader-libs should use reasonably sized buffers, like one line for
- * simple format, or 8 lines for JPG. Don't know yet what to do about
- * interlaced or progressive formats.
- *
- * If the cbI callback function is not NULL, it will be called 100 times
- * during the reading, allowing you to display a progress indicator.
- */
 
-gpfWrite(gpf_handle_t handle, gpfWriteCallback cbW, gpfIndicatorCallback cbI);
-
-/* Similar to gpfRead.
- */
-
-#endif
+int gpfDoNextStreamDataBlock(gpf_handle_t handle, gpfIndicatorCallback cbI);
 
 
 #endif	/* _GPF_H */

@@ -1,58 +1,126 @@
 /*
-   ******************************************************************************
+ ******************************************************************************
 
-   LIBGPF: library internals
+ LIBGPF: library internals
 
-   Copyright (C) 2000 Christoph Egger   [Christoph_Egger@t-online.de]
+ Copyright (C) 2000 Christoph Egger   [Christoph_Egger@t-online.de]
 
-   Permission is hereby granted, free of charge, to any person obtaining a
-   copy of this software and associated documentation files (the "Software"),
-   to deal in the Software without restriction, including without limitation
-   the rights to use, copy, modify, merge, publish, distribute, sublicense,
-   and/or sell copies of the Software, and to permit persons to whom the
-   Software is furnished to do so, subject to the following conditions:
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom the
+ Software is furnished to do so, subject to the following conditions:
 
-   The above copyright notice and this permission notice shall be included in
-   all copies or substantial portions of the Software.
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
 
-   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
-   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
-   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
-   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+ THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-   ******************************************************************************
+ ******************************************************************************
  */
 
 #ifndef _GGI_GPF_INT_H
 #define _GGI_GPF_INT_H
 
 
-#define _BUILDING_LIBGPF
+#define HAVE_STRUCT_GPF
 
-
-#include <ggi/ggi.h>
-#include <ggi/internal/debug.h>
+#include <ggi/internal/internal.h>
 #include <ggi/gpf.h>
 
 
-/* Data types for the API functions */
-typedef int (gpffunc_function1)(ggi_visual_t vis, int arg1);
-typedef int (gpffunc_function2)(ggi_visual_t vis, int arg1, int arg2);
+enum gpf_protocol_type {
 
-typedef struct gpfpriv {
-	gpffunc_function1  *function1; /* Ponter to an API function */
-	gpffunc_function2  *function2; /* Ponter to another API function */
+	/* protocol to reference a target directly */
+	GPF_PROTO_TARGET	= 0x00000000,
 
-	void *priv;	/* Here sublibs can store visual specific private data.
-			   If you have more than one sublib (for each visual)
-			   that needs private data, just add more pointers or
-			   add the data fields directly in this structure. */
-} gpfpriv;
-
-
-#define LIBGPF_PRIV(gpfpriv, data)	gpfpriv->data
+	/* use one or more of these protocols for data-transfer
+	 */
+	GPF_PROTO_FILE		= 0x00000001,
+	GPF_PROTO_HTTP		= 0x00000002,
+	GPF_PROTO_FTP		= 0x00000003,
+	GPF_PROTO_TCP		= 0x00000004,
+	GPF_PROTO_UDP		= 0x00000005,
+};
 
 
-#endif /* _GGI_EDEMO_INT_H */
+
+
+
+/* Data types for the API functions
+ */
+
+typedef int (GPFopen)(gpf_handle_t handle, const char *args);
+typedef int (GPFclose)(gpf_handle_t handle);
+
+typedef int (GPFselectimage)(gpf_handle_t handle, int num_image);
+typedef int (GPFgetselectedimage)(gpf_handle_t handle, int *num_image);
+
+typedef int (GPFstartstream)(gpf_handle_t handle);
+typedef int (GPFstopstream)(gpf_handle_t handle);
+
+typedef int (GPFDoNextStreamDataBlock)(gpf_handle_t handle);
+
+
+struct gpf_hooks_t {
+
+	/* open/close are called _after_ parsing is done
+	 */
+	GPFopen				*open;
+	GPFclose			*close;
+
+	GPFselectimage			*selectimage;
+	GPFgetselectedimage		*getselectedimage;
+
+	GPFstartstream			*startstream;
+	GPFstopstream			*stopstream;
+
+	GPFDoNextStreamDataBlock	*donextstreamdatablock;
+
+
+	/* sublib specific data */
+	void *priv;
+};
+
+
+
+struct gpf_protocol_t {
+
+	enum gpf_protocol_type ptype;
+
+	/* This allows tunneling of protocols over another one.
+	 * Example: TARGET over HTTP
+	 * This also allows to use another lower level protocol.
+	 * Example: HTTP over TCP/UDP
+	 */
+	struct gpf_protocol_t *next;
+
+	struct gpf_hooks_t *proto;
+	struct gpf_hooks_t *target;
+};
+
+
+
+struct gpf_handle {
+
+	struct gpf_fileinfo_t fileinfo;
+
+	/* current frame-number */
+	int cur_frame;
+
+	/* true, when started, false, when stopped */
+	int started;
+
+	struct gpf_protocol_t *input;
+	struct gpf_protocol_t *output;
+};
+
+
+
+#endif	/* _GGI_GPF_INT_H */
