@@ -28,7 +28,7 @@ static void gicAclibLazyRecalc(gicAclibLazyData *data)
 /* 
  * The LazyAction. Bind this to all recognizers you want to use it for.
  */
-void gicAclibLazyAction(gic_actionlist *action,gic_feature *feature,gic_state newstate,gic_flag flag,int recnum)
+void gicAclibLazyAction(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,gic_state newstate,gic_flag flag,int recnum)
 {
 	gicAclibLazyData *data=action->privdata;
 

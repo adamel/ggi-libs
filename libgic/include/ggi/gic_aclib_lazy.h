@@ -21,6 +21,6 @@ typedef struct gicAclibLazyData {
 	gic_state	array[MAXRECOGNIZERS];
 } gicAclibLazyData;
 
-void gicAclibLazyAction(gic_actionlist *action,gic_feature *feature,gic_state newstate,gic_flag flag,int recnum);
+void gicAclibLazyAction(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,gic_state newstate,gic_flag flag,int recnum);
 gic_state gicAclibLazyGetstate(gicAclibLazyData *data);
 void gicAclibLazyReset(gicAclibLazyData *data);

@@ -16,16 +16,16 @@
 
 /* We use that to show the names of all recognizers bound to a feature.
  */
-void showRecognizers(gic_feature *feature)
+void showRecognizers(gic_handle_t hand, gic_feature *feature)
 {
 	int x;
 	gic_recognizer *rec;
 	char buffer[256];
 
 	for(x=0;;x++) {
-		if (NULL==(rec=gicFeatureGetRecognizer(feature,x)))
+		if (NULL==(rec=gicFeatureGetRecognizer(hand, feature,x)))
 			break;
-		gicRecognizerGetName(rec,buffer,sizeof(buffer));
+		gicRecognizerGetName(hand, rec,buffer,sizeof(buffer));
 		printf("Rec#%d: '%s'\n",x+1,buffer);
 	}
 }
@@ -38,25 +38,21 @@ void showRecognizers(gic_feature *feature)
  * posts program-events.
  *
  */
-void my_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
+void my_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
 	printf("my_action(%s) called with newstate=0x%x, privdata=%p, flag=%x.\n",
 		action->name,newstate,action->privdata,flag);
-	showRecognizers(feature);
+	showRecognizers(hand, feature);
 	return;
 }
 
-void my_action2(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
+void my_action2(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
 	printf("my_action2(%s) called with newstate=0x%x, pridata=%p, flag=%x.\n",
 		action->name,newstate,action->privdata,flag);
-	showRecognizers(feature);
+	showRecognizers(hand, feature);
 	return;
 }
-
-/* Removeme ! Move that to gicInit(); !
- */
-gic_recognizer *key_init(void);
 
 /* As one cannot reliably save function mappings, you need a table for 
  * mapping between action-names (like "mynextaction") and the functions
@@ -71,7 +67,7 @@ gic_actionlist actionmapping[]= {
 	{NULL,NULL,NULL,NULL}
 };
 
-void training(void)
+void training(gic_handle_t hand)
 {
 	int error;
 	gic_recognizer	*trainresult,*trainremain;
@@ -79,26 +75,26 @@ void training(void)
 	gic_feature	*bla;
 
 	trainresult=NULL;
-	error=gicRecognizerTrainStart(&trainresult);
+	error=gicRecognizerTrainStart(hand, &trainresult);
 	printf("gicRecognizerTrain init returned: %d,%p.\n",error,trainresult);
 
 	event.any.type=evKeyPress;
 	event.key.sym=0x41;
 	event.key.label=0x40;
-	error=gicRecognizerTrain(&trainresult,&event);
+	error=gicRecognizerTrain(hand, &trainresult,&event);
 	printf("gicRecognizerTrain event returned: %d,%p.\n",error,trainresult);
 
 	event.any.type=evKeyRelease;
 	event.key.sym=0x41;
 	event.key.label=0x40;
-	error=gicRecognizerTrain(&trainresult,&event);
+	error=gicRecognizerTrain(hand, &trainresult,&event);
 	printf("gicRecognizerTrain event returned: %d,%p.\n",error,trainresult);
 
 	trainremain=trainresult->next;
-	error=gicFeatureAttachRecognizer(bla,trainresult);
+	error=gicFeatureAttachRecognizer(hand, bla,trainresult);
 	printf("Attached found recognizer to prev: %d.\n",error);
 
-	error=gicRecognizerTrainStop(&trainremain);
+	error=gicRecognizerTrainStop(hand, &trainremain);
 	printf("gicRecognizerTrain init (freeing unused entries ...) returned: %d,%p.\n",error,trainremain);
 
 }
@@ -108,6 +104,10 @@ void training(void)
  */
 int main(void)
 {
+	/* gic_handle_t is an opaque handle to any instance of LibGIC running.
+	 */
+	gic_handle_t	handle;
+
 	/* gic_head is a type that stores a collection of different
 	 * "contexts". A typical application will have several contexts,
 	 * as you will want different actions to be invoked, when you
@@ -141,21 +141,25 @@ int main(void)
 	 */
 	gicInit();
 
+	/* Open a default LibGIC instance.
+	 */
+	handle=gicOpen(NULL);
+
 	/* Read in the config file. Yes it is that simple.
 	 */
 	config=fopen("demo.gic","r");
-	head=gicHeadRead(config);
+	head=gicHeadRead(handle,config);
 	fclose(config);
 
 	/* For demonstration purposes, dump the read data to stdout.
 	 */
-	gicHeadWrite(head,stdout);
+	gicHeadWrite(handle,head,stdout);
 	
 	/* Now look up the contexts in the head. You could as well store 
 	 * individual contexts, but this is much more convenient.
 	 */
-	menu=gicHeadLookupContext(head,"Menu context");
-	game=gicHeadLookupContext(head,"Game context");
+	menu=gicHeadLookupContext(handle,head,"Menu context");
+	game=gicHeadLookupContext(handle,head,"Game context");
 	printf("Looked up contexts game=%p menu=%p.\n",game,menu);
 
 	/* We have the structure, but actions are not completely mapped yet,
@@ -164,7 +168,7 @@ int main(void)
 	 * establish those.
 	 */
 	printf("(Re)mapping all events.\n");
-	gicHeadMapActions(head,actionmapping);
+	gicHeadMapActions(handle,head,actionmapping);
 
 	/* Now we are set. We would now use LibGII to get events and send 
 	 * them to LibGIC. For demonstration purposes, we just make up the
@@ -176,23 +180,24 @@ int main(void)
 	 */
 	printf(" sending evCommand - don't think someone matches that ...\n");
 	event.any.type=evCommand;
-	gicContextHandleEvent(menu, &event);
+	gicContextHandleEvent(handle,menu, &event);
 
 	printf(" sending evKeyPress (sym='A', label='@')\n");
 	event.any.type=evKeyPress;
 	event.key.sym=0x41;
 	event.key.label=0x40;
-	gicContextHandleEvent(menu, &event);
+	gicContextHandleEvent(handle,menu, &event);
 
 	printf(" sending evKeyPress (sym='A', label='A')\n");
 	event.any.type=evKeyPress;
 	event.key.label=0x41;
-	gicContextHandleEvent(menu, &event);
+	gicContextHandleEvent(handle,menu, &event);
 
 	printf(" sending evKeyRelease (sym='A', label='A')\n");
 	event.any.type=evKeyRelease;
-	gicContextHandleEvent(menu, &event);
+	gicContextHandleEvent(handle,menu, &event);
 	
+	gicClose(handle);
 	gicExit();
 	return 0;
 }

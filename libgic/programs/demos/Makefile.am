@@ -8,7 +8,7 @@ else
 libggi_progs =
 endif
 
-noinst_PROGRAMS = test demo $(libggi_progs)
+noinst_PROGRAMS = demo $(libggi_progs)
 
 ggidemo_SOURCES =  ggidemo.c ggidemo.gic.c
 ggidemo_LDADD = $(top_builddir)/gic/libgic.a \

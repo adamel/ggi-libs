@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.4 1999/04/11 15:00:16 becka Exp $
+/* $Id: main.c,v 1.5 1999/04/24 15:04:47 becka Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -277,6 +277,8 @@ static void my_make_sound(confmgr_info *info, confmgr_sound sound)
  
 static confmgr_info my_info =
 {
+	NULL,    /* handle: filled in later */
+
 	NULL,    /* head: filled in later */
 
 	NULL, NULL,  /* appl_priv & manager_priv */
@@ -525,6 +527,8 @@ int main(int argc, char **argv, char **envp)
 	int result;
 
 	char *filename = "configmanager.gic";
+	
+	gic_handle_t handle;
 
 	
 	/* handle args */
@@ -538,6 +542,8 @@ int main(int argc, char **argv, char **envp)
 	if (gicInit() < 0) {
 		ggiPanic("Couldn't init GIC\n");
 	}
+	handle=gicOpen(NULL);
+	my_info.handle=handle;
 	if (ggiInit() < 0) {
 		ggiPanic("Couldn't init GGI\n");
 	}
@@ -550,7 +556,7 @@ int main(int argc, char **argv, char **envp)
 		ggiPanic("Couldn't open config file.\n");
 	}
 	
-	my_info.head = gicHeadRead(fp);
+	my_info.head = gicHeadRead(handle,fp);
 	fclose(fp);
 	
 	if (my_info.head == NULL) {
@@ -569,8 +575,7 @@ int main(int argc, char **argv, char **envp)
 		ggiPanic("Unable to set mode.\n");
 	}
 	
-	gic_inp=ggiJoinInputs(vis,NULL);
-//	printf("gic_inp is %p\n",gic_inp);
+	gicInputRegister(handle, ggiJoinInputs(vis,NULL));
 
 	setup_colors();
 	setup_textures();
@@ -598,10 +603,11 @@ int main(int argc, char **argv, char **envp)
 			ggiPanic("Couldn't write to config file.\n");
 		}
 
-		gicHeadWrite(my_info.head, fp);
+		gicHeadWrite(handle, my_info.head, fp);
 		fclose(fp);
 	}
 	
+	gicClose(handle);
 	gicExit();
 	ggiClose(vis);
 	ggiExit();

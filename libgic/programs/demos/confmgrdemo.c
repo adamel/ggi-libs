@@ -187,6 +187,8 @@ static void my_make_sound(confmgr_info *info,
 
 static confmgr_info my_info =
 {
+	NULL,		 /* handle: filled in later */
+
 	NULL,		 /* head: filled in later */
 
 	NULL, NULL,	 /* private stuff */
@@ -227,6 +229,7 @@ int main(int argc, char **argv)
 	int err;
 
 	char *filename = "confmgrdemo.gic";
+	gic_handle_t handle;
 
 	
 	/* handle args */
@@ -240,6 +243,9 @@ int main(int argc, char **argv)
 	if (gicInit() < 0) {
 		ggiPanic("Couldn't init GIC\n");
 	}
+	handle=gicOpen(NULL);
+	my_info.handle=handle;
+
 	if (ggiInit() < 0) {
 		ggiPanic("Couldn't init GGI\n");
 	}
@@ -253,7 +259,7 @@ int main(int argc, char **argv)
 		ggiPanic("Couldn't open config file.\n");
 	}
 	
-	my_info.head = gicHeadRead(fp);
+	my_info.head = gicHeadRead(handle, fp);
 	fclose(fp);
 	
 	if (my_info.head == NULL) {
@@ -302,6 +308,7 @@ int main(int argc, char **argv)
 	ggiClose(vis);
 
 	ggiExit();
+	gicClose(handle);
 	gicExit();
 
 	return 0;

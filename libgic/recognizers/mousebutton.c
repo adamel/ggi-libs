@@ -1,4 +1,4 @@
-/* $Id: mousebutton.c,v 1.1 1999/02/17 00:21:01 marcus Exp $
+/* $Id: mousebutton.c,v 1.2 1999/02/20 02:18:28 becka Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrButtonPress Events.
@@ -42,7 +42,7 @@ typedef struct mousebutton_data
 static gic_recognizerdriver mycontrols;
 
 
-static int getbutton(gic_recognizer *ctrl, gii_event *event,gic_feature *feature,int recnum)
+static int getbutton(gic_handle_t hand, gic_recognizer *ctrl, gii_event *event,gic_feature *feature,int recnum)
 {
 	MouseButtonData *but = ctrl->privdata;
 
@@ -54,24 +54,24 @@ static int getbutton(gic_recognizer *ctrl, gii_event *event,gic_feature *feature
 		return 0;
 	}
 
-	gicFeatureActivate(feature,(event->any.type == evPtrButtonPress) ?
+	gicFeatureActivate(hand, feature,(event->any.type == evPtrButtonPress) ?
 		GIC_STATE_MAX : GIC_STATE_MIN , 0, recnum);
 	return 1;
 }
 
-static int mbutton_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature,int recnum)
+static int mbutton_check(gic_handle_t hand, gic_recognizer *ctrl,gii_event *event,gic_feature *feature,int recnum)
 {
 	GICDPRINT_LIBS("MouseButton: Check with %p,%p.\n",ctrl,event);
 
 	if ((event->any.type == evPtrButtonPress) ||
 	    (event->any.type == evPtrButtonRelease)) {
-		return getbutton(ctrl, event, feature, recnum);
+		return getbutton(hand, ctrl, event, feature, recnum);
 	}
 
 	return 0;
 }
 
-static int mbutton_register(gic_recognizer **ctrl,MouseButtonData *but,gic_state state)
+static int mbutton_register(gic_handle_t hand, gic_recognizer **ctrl,MouseButtonData *but,gic_state state)
 {
 	gic_recognizer *new_rec, *rl;
 	MouseButtonData *new_but;
@@ -103,7 +103,7 @@ static int mbutton_register(gic_recognizer **ctrl,MouseButtonData *but,gic_state
 	new_rec->confidence = state;
 	new_rec->privdata   = new_but;
 	
-	gicRecognizerTrainAdd(ctrl,new_rec);
+	gicRecognizerTrainAdd(hand, ctrl, new_rec);
 	
 	return 1;
 }
@@ -113,7 +113,7 @@ static struct trainingstate {
 	int got_button;  /* -1 when no current button */
 } trainingstate;
 
-static int mbutton_train(gic_recognizer **ctrl, gii_event *event)
+static int mbutton_train(gic_handle_t hand, gic_recognizer **ctrl, gii_event *event)
 {
 	int rc;
 	GICDPRINT_LIBS("MouseButton: Training with %p,%p.\n",ctrl,event);
@@ -147,7 +147,7 @@ static int mbutton_train(gic_recognizer **ctrl, gii_event *event)
 
 		but.button = trainingstate.got_button;
 
-		rc+=mbutton_register(ctrl, &but, GIC_STATE_MAX);
+		rc+=mbutton_register(hand, ctrl, &but, GIC_STATE_MAX);
 
 		GICDPRINT_LIBS("MouseButton: Registered button %d ...\n",
 			    trainingstate.got_button);
@@ -158,7 +158,7 @@ static int mbutton_train(gic_recognizer **ctrl, gii_event *event)
 	return rc;
 }
  
-static int mbutton_write_pvtdata(gic_recognizer *ctrl,char *string,int maxlen)
+static int mbutton_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,char *string,int maxlen)
 {
 	MouseButtonData *but = ctrl->privdata;
 
@@ -172,7 +172,7 @@ static int mbutton_write_pvtdata(gic_recognizer *ctrl,char *string,int maxlen)
 	return 0;
 }
 
-static int mbutton_read_pvtdata(gic_recognizer *ctrl,const char *string)
+static int mbutton_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,const char *string)
 {
 	MouseButtonData *but;
 
@@ -187,7 +187,7 @@ static int mbutton_read_pvtdata(gic_recognizer *ctrl,const char *string)
 	return 0;
 }
 
-static void mbutton_free_pvtdata(gic_recognizer *ctrl)
+static void mbutton_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
 {
 	MouseButtonData *but = ctrl->privdata;
 
@@ -197,7 +197,7 @@ static void mbutton_free_pvtdata(gic_recognizer *ctrl)
 	return;
 }
 
-static int mbutton_get_name(gic_recognizer *ctrl,char *string,int maxlen)
+static int mbutton_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string,int maxlen)
 {
 	MouseButtonData *but = ctrl->privdata;
 
@@ -219,7 +219,7 @@ static int mbutton_get_name(gic_recognizer *ctrl,char *string,int maxlen)
 	return 0;
 }
 
-static int mbutton_check_conflict(gic_recognizer *ctrl,gic_recognizer *ctrl2)
+static int mbutton_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gic_recognizer *ctrl2)
 {
 	MouseButtonData *but1 = ctrl ->privdata;
 	MouseButtonData *but2 = ctrl2->privdata;
@@ -239,7 +239,7 @@ static int mbutton_check_conflict(gic_recognizer *ctrl,gic_recognizer *ctrl2)
 	return GIC_C_NOCONFLICT;
 }
 
-int	mbutton_get_opposite (gic_recognizer *recognizer,gic_recognizer **opposite)
+int	mbutton_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
 {
 	return -1;	/* FIXME */
 }
@@ -258,7 +258,7 @@ static gic_recognizerdriver mycontrols =
 	mbutton_get_opposite
 };
 
-int mousebutton_init(void)
+int mousebutton_init(gic_handle_t hand)
 {
-	return gicRecognizerDriverRegister(&mycontrols);
+	return gicRecognizerDriverRegister(hand,&mycontrols);	/* FIXME ! */
 }

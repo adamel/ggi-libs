@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.4 1999/04/21 20:39:12 becka Exp $
+/* $Id: valuator.c,v 1.5 1999/04/24 15:04:47 becka Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -29,8 +29,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <ggi/internal/gic.h>
 #include <ggi/gic.h>
-#include <ggi/internal/gic_debug.h>
 
 struct valuator
 { 
@@ -68,7 +68,7 @@ static enum rangeret rangecomp(sint32 mi1,sint32 ma1,sint32 mi2,sint32 ma2)
 	return INTERSECT;
 }
 
-static int getvaluator(struct valuator *kp,gii_event *event,gic_feature *feature,int recnum)
+static int getvaluator(gic_handle_t hand, struct valuator *kp,gii_event *event,gic_feature *feature,int recnum)
 {
 	sint32 myval;
 	gic_state state;
@@ -93,27 +93,27 @@ static int getvaluator(struct valuator *kp,gii_event *event,gic_feature *feature
 	state=((double)myval-kp->min)/((double)kp->max-kp->min)*
 		((double)GIC_STATE_MAX-GIC_STATE_MIN)+GIC_STATE_MIN;
 		
-	gicFeatureActivate( feature, state,
+	gicFeatureActivate( hand, feature, state,
 		event->any.type==evValRelative ? GIC_FLAG_PULSE : 0,
 		recnum);
 
 	return 1;
 }
 
-static int valuator_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature,int recnum)
+static int valuator_check(gic_handle_t hand, gic_recognizer *ctrl,gii_event *event,gic_feature *feature,int recnum)
 {
 	GICDPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 
 	/* FIXME ! Check ->origin ! */
 	if (event->any.type==evValRelative ||
 	    event->any.type==evValAbsolute) {
-		return getvaluator(ctrl->privdata,event, feature, recnum);
+		return getvaluator(hand, ctrl->privdata,event, feature, recnum);
 	}
 
 	return 0;
 }
 
-static int valuator_register(gic_recognizer **ctrl,gii_event *event)
+static int valuator_register(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
 {
 	gic_recognizer *rl;
 	struct valuator *mkp;
@@ -141,7 +141,7 @@ static int valuator_register(gic_recognizer **ctrl,gii_event *event)
 			rl->confidence=GIC_STATE_MIDDLE;	/* FIXME ! */
 			rl->privdata=mkp;
 			mkp->min=mkp->max=event->val.value[axisnum-event->val.first];	/* Fixme */
-			gicRecognizerTrainAdd(ctrl,rl);
+			gicRecognizerTrainAdd(hand, ctrl, rl);
 		}
 
 		mkp->device=event->any.origin;
@@ -152,13 +152,13 @@ static int valuator_register(gic_recognizer **ctrl,gii_event *event)
 			mkp->max=event->val.value[axisnum-event->val.first];
 		}
 		rl->confidence=GIC_STATE_MIDDLE+abs(mkp->max-mkp->min);
-		gicRecognizerTrainMove(ctrl,rl);
+		gicRecognizerTrainMove(hand, ctrl, rl);
 		rc++;
 	}
 	return 1;
 }
 
-static int    valuator_train(gic_recognizer **ctrl,gii_event *event)
+static int    valuator_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
 {
 	int rc;
 	GICDPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
@@ -170,7 +170,7 @@ static int    valuator_train(gic_recognizer **ctrl,gii_event *event)
 		    event->any.type==evValAbsolute ) {	
 			/* O.K. match. Remember the stats */
 			GICDPRINT_LIBS("Keys: Remembering last valuator ...\n");
-			rc+=valuator_register(ctrl,event);
+			rc+=valuator_register(hand, ctrl, event);
 			return rc;
 		}
 	} else {
@@ -184,17 +184,17 @@ static int    valuator_train(gic_recognizer **ctrl,gii_event *event)
  * axisnumber min max (hex, 8 digits) device (string)
  */
  
-static int    valuator_write_pvtdata(gic_recognizer *ctrl,char *string,int maxlen)
+static int    valuator_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,char *string,int maxlen)
 {
 	struct valuator *valuatorp=ctrl->privdata;
 	gii_cmddata_getdevinfo devinfo;
 	gii_cmddata_getvalinfo valinfo;
 
 
-	if (!gic_inp || giiQueryDeviceInfo(gic_inp, valuatorp->device, &devinfo)) {
+	if (!hand->input || giiQueryDeviceInfo(hand->input, valuatorp->device, &devinfo)) {
 		devinfo.shortname[0]='\0';
 	}
-	if (!gic_inp || giiQueryValInfo(gic_inp, valuatorp->device, 
+	if (!hand->input || giiQueryValInfo   (hand->input, valuatorp->device, 
 			valuatorp->axisnum, &valinfo)) {
 		valinfo.shortname[0]='\0';
 	}
@@ -214,7 +214,7 @@ static int    valuator_write_pvtdata(gic_recognizer *ctrl,char *string,int maxle
 	return 0;
 }
 
-static int    valuator_read_pvtdata(gic_recognizer *ctrl,const char *string)
+static int    valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,const char *string)
 {
 	struct valuator *valuatorp;
 	char devname[20],axisname[20];
@@ -232,13 +232,13 @@ static int    valuator_read_pvtdata(gic_recognizer *ctrl,const char *string)
 	valuatorp->device =devfallback;		/* Hope for good defaults ... */
 	valuatorp->axisnum=axisfallback;
 
-        if (gic_inp) {
+        if (hand->input) {
 		for(x=0;x<0xffffffff;x++) {
 			/* O.K. - ask for all device descriptors ... */
 			gii_cmddata_getdevinfo devinfo;
 			gii_cmddata_getvalinfo valinfo;
 
-			if (giiQueryDeviceInfoByNumber(gic_inp, x, &device, &devinfo )) 
+			if (giiQueryDeviceInfoByNumber(hand->input, x, &device, &devinfo )) 
 				break;
 			
 			GICDPRINT_LIBS("devinfo: %s (%s) %x look for %s\n",
@@ -247,7 +247,7 @@ static int    valuator_read_pvtdata(gic_recognizer *ctrl,const char *string)
 			if (strcmp(devinfo.shortname,devname)) continue;
 			GICDPRINT_LIBS("devinfo for %x found.\n",device);
 			for(y=0;y<0xffffffff;y++) {
-				if (giiQueryValInfo(gic_inp, device, y, &valinfo))
+				if (giiQueryValInfo(hand->input, device, y, &valinfo))
 					break;
 				GICDPRINT_LIBS("valinfo: %s (%s) %d look for %s\n",
 					valinfo.longname,valinfo.shortname,
@@ -265,7 +265,7 @@ static int    valuator_read_pvtdata(gic_recognizer *ctrl,const char *string)
 	return 0;
 }
 
-static void   valuator_free_pvtdata(gic_recognizer *ctrl)
+static void   valuator_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
 {
 	struct valuator *valuatorp=ctrl->privdata;
 
@@ -274,14 +274,14 @@ static void   valuator_free_pvtdata(gic_recognizer *ctrl)
 	return;
 }
 
-static int    valuator_get_name(gic_recognizer *ctrl,char *string,int maxlen)
+static int    valuator_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string,int maxlen)
 {
 	struct valuator *valuatorp=ctrl->privdata;
 	char hlpstr[50];
 	gii_cmddata_getvalinfo valinfo;
 
-	if (gic_inp) {
-		giiQueryValInfo(gic_inp, valuatorp->device, 
+	if (hand->input) {
+		giiQueryValInfo(hand->input, valuatorp->device, 
 			valuatorp->axisnum, &valinfo);
 
 		sprintf(hlpstr, "%s%c", 
@@ -298,7 +298,7 @@ static int    valuator_get_name(gic_recognizer *ctrl,char *string,int maxlen)
 	return 0;
 }
 
-static int    valuator_check_conflict(gic_recognizer *ctrl,gic_recognizer *ctrl2)
+static int    valuator_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gic_recognizer *ctrl2)
 {
 	struct valuator *valuatorp =ctrl ->privdata;
 	struct valuator *valuatorp2=ctrl2->privdata;
@@ -321,7 +321,7 @@ static int    valuator_check_conflict(gic_recognizer *ctrl,gic_recognizer *ctrl2
 	return GIC_C_NOCONFLICT;
 }
 
-int	valuator_get_opposite (gic_recognizer *recognizer,gic_recognizer **opposite)
+int	valuator_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,gic_recognizer **opposite)
 {
 	return -1;	/* FIXME */
 }
@@ -338,7 +338,7 @@ static gic_recognizerdriver mycontrols= {
 	valuator_get_opposite
 };
 
-int valuator_init(void)
+int valuator_init(gic_handle_t hand)
 {
-	return gicRecognizerDriverRegister(&mycontrols);
+	return gicRecognizerDriverRegister(hand,&mycontrols);
 }

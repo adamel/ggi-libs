@@ -1,4 +1,4 @@
-/* $Id: gic_confmgr.h,v 1.6 1999/02/18 14:23:26 ajapted Exp $
+/* $Id: gic_confmgr.h,v 1.7 1999/02/23 11:08:10 ajapted Exp $
 ******************************************************************************
 
    Config Manager for LibGIC.
@@ -27,6 +27,10 @@
 
 #ifndef _GGI_GIC_CONFMGR_H
 #define _GGI_GIC_CONFMGR_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif /* __cplusplus */
 
 #include <ggi/gic.h>
 
@@ -197,6 +201,10 @@ typedef struct confmgr_border
 
 typedef struct confmgr_info
 {
+	/* The LibGIC handle to which all the rest belongs.
+	 */
+	gic_handle_t handle;
+
 	/* The LibGIC head, whose contexts, controls & features will be
 	 * managed by the config manager.
 	 */
@@ -334,5 +342,8 @@ int gicConfigManager(confmgr_info *info);
 #define CONFMGR_EINVAL      -774   /* Invalid argument(s) */
 #define CONFMGR_ENOROOM     -775   /* The screen is too small */
 
+#ifdef __cplusplus
+}
+#endif /* __cplusplus */
 
 #endif /* _GGI_GIC_CONFMGR_H */

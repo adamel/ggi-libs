@@ -34,8 +34,9 @@ int sx,sy;
  * Very simple, but not always easily doable, as you might want to 
  * interrupt running loops and such.
  */
-void boss_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
+void boss_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
+	gicClose(hand);
 	gicExit();
 	ggiClose(vis);
 	ggiExit();
@@ -45,7 +46,7 @@ void boss_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_fl
 enum directions {UP,DOWN,LEFT,RIGHT};
 int directions[RIGHT+1]={UP,DOWN,LEFT,RIGHT};
 
-void turn_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
+void turn_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
 	switch(*((int *)action->privdata)) {
 		case UP:
@@ -78,7 +79,7 @@ void turn_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_fl
 
 #define CHEATCOOKIE 0x68b9d7f0
 
-void cheat_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
+void cheat_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
 #if 0
 	printf("Cheat: %08x\n",newstate);  /* Use that to find out the cookie ... */
@@ -98,7 +99,7 @@ struct globalstate {
 	gic_state	mainmenu;
 } globalstate;
 
-void action_setstate(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
+void action_setstate(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
 	*((gic_state *)action->privdata)=newstate;
 }
@@ -129,7 +130,7 @@ gic_actionlist actionmapping[]= {
 	{NULL,NULL,NULL,NULL}
 };
 
-void training(gic_context *context,char *Control,char *Feature)
+void training(gic_handle_t hand, gic_context *context,char *Control,char *Feature)
 {
 	int error,numold;
 	char buffer[128],buffer2[128];
@@ -145,15 +146,15 @@ void training(gic_context *context,char *Control,char *Feature)
 	ggiSetGCBackground(vis,black);
 	ggiPuts(vis,10,10,"Training mode. Press the keys you want bound to the action and then <Esc>.");
 
-	control=gicContextLookupControl(context,Control);
-	feature=gicControlLookupFeature(control,Feature);
+	control=gicContextLookupControl(hand, context,Control);
+	feature=gicControlLookupFeature(hand, control,Feature);
 	sprintf(buffer,"Training: %-10s(%p),%-10s(%p).",Control,control,Feature,feature);
 	ggiPuts(vis,10,30,buffer);
 	
 	for(numold=0;;numold++) {
-		conflict=gicFeatureGetRecognizer(feature,numold);
+		conflict=gicFeatureGetRecognizer(hand, feature,numold);
 		if (NULL==conflict) break;
-		gicRecognizerGetName(conflict,buffer2,sizeof(buffer2));
+		gicRecognizerGetName(hand, conflict,buffer2,sizeof(buffer2));
 		sprintf(buffer,"Binding %d: %-40s",numold,buffer2);
 		ggiPuts(vis,10,70+10*numold,buffer);
 	}
@@ -161,18 +162,18 @@ void training(gic_context *context,char *Control,char *Feature)
 
 	trainresult=NULL;
 	retrain:
-	error=gicRecognizerTrainStart(&trainresult);
+	error=gicRecognizerTrainStart(hand, &trainresult);
 	ggiFlush(vis);
 
 	do {
 		ggiEventRead(vis,&event,emAll);
-		error=gicRecognizerTrain(&trainresult,&event);
+		error=gicRecognizerTrain(hand, &trainresult,&event);
 		sprintf(buffer,"Traning RC = %4d",error);
 		ggiPuts(vis,10,50,buffer);
 		if (error>0) {
 			
 			for(numold=0,trainremain=trainresult;trainremain;numold++,trainremain=trainremain->next) {
-				gicRecognizerGetName(trainremain,buffer2,sizeof(buffer2));
+				gicRecognizerGetName(hand, trainremain,buffer2,sizeof(buffer2));
 				sprintf(buffer,"Train %d: %-37s",numold,buffer2);
 				ggiPuts(vis,sx/2,70+10*numold,buffer);
 			}
@@ -185,9 +186,9 @@ void training(gic_context *context,char *Control,char *Feature)
 		conflict=NULL;
 		ggiFlush(vis);
 
-		while((error=gicContextFindConflict(context,trainresult,&conflict,&conffeat)))
+		while((error=gicContextFindConflict(hand, context,trainresult,&conflict,&conffeat)))
 		{
-			gicRecognizerGetName(conflict,buffer2,sizeof(buffer2));
+			gicRecognizerGetName(hand, conflict,buffer2,sizeof(buffer2));
 			sprintf(buffer,"Found conflict, class=%x at %p [%-30s]",error,conflict,buffer2);
 			ggiPuts(vis,10,50,buffer);
 			sprintf(buffer,"Conflict is with feature %s(%p).",conffeat->name,conffeat);
@@ -198,15 +199,15 @@ void training(gic_context *context,char *Control,char *Feature)
 		}
 
 		trainremain=trainresult->next;
-		error=gicFeatureAttachRecognizer(feature,trainresult);
-		error=gicRecognizerTrainStop(&trainremain);
+		error=gicFeatureAttachRecognizer(hand, feature,trainresult);
+		error=gicRecognizerTrainStop(hand, &trainremain);
 	}
 
 	ggiPuts(vis,10,50,"Training o.k. ...         ");
 	for(numold=0;;numold++) {
-		conflict=gicFeatureGetRecognizer(feature,numold);
+		conflict=gicFeatureGetRecognizer(hand, feature,numold);
 		if (NULL==conflict) break;
-		gicRecognizerGetName(conflict,buffer2,sizeof(buffer2));
+		gicRecognizerGetName(hand, conflict,buffer2,sizeof(buffer2));
 		sprintf(buffer,"NewBinding %d: %-37s",numold,buffer2);
 		ggiPuts(vis,10,70+10*numold,buffer);
 	}
@@ -214,7 +215,7 @@ void training(gic_context *context,char *Control,char *Feature)
 	sleep(1);
 }
 
-void main_menu(gic_context *menu,gic_context *game)
+void main_menu(gic_handle_t hand, gic_context *menu,gic_context *game)
 {
 	gii_event event;
 
@@ -224,11 +225,11 @@ void main_menu(gic_context *menu,gic_context *game)
 	ggiPuts(vis,10,10,"Menu mode.");
 	ggiFlush(vis);
 
-	training(game,"Turning","up");
-	training(game,"Turning","down");
-	training(game,"Turning","left");
-	training(game,"Turning","right");
-	training(game,"Boss Key","lazy");
+	training(hand, game,"Turning","up");
+	training(hand, game,"Turning","down");
+	training(hand, game,"Turning","left");
+	training(hand, game,"Turning","right");
+	training(hand, game,"Boss Key","lazy");
 
 	ggiSetGCForeground(vis,black);
 	ggiFillscreen(vis);
@@ -242,6 +243,10 @@ void main_menu(gic_context *menu,gic_context *game)
  */
 int main(void)
 {
+	/* gic_handle_t is an opaque handle to any instance of LibGIC running.
+	 */
+	gic_handle_t	handle;
+
 	/* gic_head is a type that stores a collection of different
 	 * "contexts". A typical application will have several contexts,
 	 * as you will want different actions to be invoked, when you
@@ -274,6 +279,8 @@ int main(void)
 	/* Initialize LibGIC
 	 */
 	gicInit();
+	handle=gicOpen(NULL);
+
 	gicAclibLazyReset(&lazydata);
 
 	/* Read in the config file. It it is not there, create it from the
@@ -286,14 +293,14 @@ int main(void)
 		fclose(config);
 		config=fopen("ggidemo.gic","r");
 	}
-	head=gicHeadRead(config);
+	head=gicHeadRead(handle,config);
 	fclose(config);
 
 	/* Now look up the contexts in the head. You could as well store 
 	 * individual contexts, but this is much more convenient.
 	 */
-	menu=gicHeadLookupContext(head,"Menu context");
-	game=gicHeadLookupContext(head,"Game context");
+	menu=gicHeadLookupContext(handle, head,"Menu context");
+	game=gicHeadLookupContext(handle, head,"Game context");
 	printf("Looked up contexts game=%p menu=%p.\n",game,menu);
 
 	/* We have the structure, but actions are not completely mapped yet,
@@ -302,7 +309,7 @@ int main(void)
 	 * establish those.
 	 */
 	printf("(Re)mapping all events.\n");
-	gicHeadMapActions(head,actionmapping);
+	gicHeadMapActions(handle, head,actionmapping);
 
 	/* Now we are set. We now use LibGGI to get events and send 
 	 * them to LibGIC. 
@@ -334,9 +341,9 @@ int main(void)
 
 	while(1) {
 		ggiEventRead(vis,&event,emAll);
-		gicContextHandleEvent(game, &event);
+		gicContextHandleEvent(handle, game, &event);
 		if (globalstate.mainmenu>GIC_STATE_MIDDLE) {
-			main_menu(menu,game);
+			main_menu(handle, menu,game);
 		}
 		ggiSetGCForeground(vis,black);
 		ggiDrawBox(vis,0,0,sx,20);
@@ -345,6 +352,7 @@ int main(void)
 		ggiFlush(vis);
 	}
 
+	gicClose(handle);
 	gicExit();
 	ggiClose(vis);
 	ggiExit();

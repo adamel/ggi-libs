@@ -1,4 +1,4 @@
-/* $Id: head.c,v 1.7 1999/04/11 15:00:16 becka Exp $
+/* $Id: head.c,v 1.8 1999/04/24 15:04:47 becka Exp $
 ******************************************************************************
 
    LibGIC - Heads
@@ -31,9 +31,7 @@
 
 #include <ggi/gic.h>
 
-gii_input_t gic_inp=NULL;
-
-gic_head *gicHeadAllocate	(char *name)
+gic_head *gicHeadAllocate	(gic_handle_t hand,char *name)
 {
 	gic_head *ret;
 	
@@ -45,12 +43,12 @@ gic_head *gicHeadAllocate	(char *name)
 	return ret;
 }
 
-void	  gicHeadFree		(gic_head *head)
+void	  gicHeadFree		(gic_handle_t hand,gic_head *head)
 {
 	free(head);
 }
 
-int	  gicHeadAttachContext	(gic_head *head,gic_context *context)
+int	  gicHeadAttachContext	(gic_handle_t hand,gic_head *head,gic_context *context)
 {
 	gic_contextlist *listitem,*cur;
 
@@ -75,7 +73,7 @@ int	  gicHeadAttachContext	(gic_head *head,gic_context *context)
 	return 0;
 }
 
-int	  gicHeadDetachContext	(gic_head *head,gic_context *context)
+int	  gicHeadDetachContext	(gic_handle_t hand,gic_head *head,gic_context *context)
 {
 	gic_contextlist *listitem,**last;
 
@@ -91,7 +89,7 @@ int	  gicHeadDetachContext	(gic_head *head,gic_context *context)
 	return -1;
 }
 
-gic_context  *gicHeadLookupContext	(gic_head *head,const char *name)
+gic_context  *gicHeadLookupContext	(gic_handle_t hand,gic_head *head,const char *name)
 {
 	gic_contextlist *listitem;
 
@@ -105,7 +103,7 @@ gic_context  *gicHeadLookupContext	(gic_head *head,const char *name)
 	return NULL;
 }
 
-gic_context *gicHeadGetContext(gic_head *head, int number)
+gic_context *gicHeadGetContext		(gic_handle_t hand,gic_head *head, int number)
 {
 	gic_contextlist *listitem;
 
@@ -118,7 +116,7 @@ gic_context *gicHeadGetContext(gic_head *head, int number)
 	return NULL;
 }
 
-int gicHeadNumContexts(gic_head *head)
+int gicHeadNumContexts			(gic_handle_t hand,gic_head *head)
 {
 	int count=0;
 	gic_contextlist *listitem;
@@ -131,21 +129,21 @@ int gicHeadNumContexts(gic_head *head)
 	return count;
 }
 
-int	gicHeadWrite	(gic_head *head,FILE *where)
+int	gicHeadWrite			(gic_handle_t hand,gic_head *head,FILE *where)
 {
 	gic_contextlist *listitem;
 
 	fprintf(where,"gic:Head \"%s\"\n",head->name);
 	for(listitem=head->contexts;listitem!=NULL;listitem=listitem->next)
 	{
-		gicContextWrite(listitem->context,where);
+		gicContextWrite(hand,listitem->context,where);
 	}
 	fprintf(where,"gic:Head END\n");
 
 	return 0;
 }
 
-gic_head	*gicHeadRead(FILE *where)
+gic_head	*gicHeadRead		(gic_handle_t hand,FILE *where)
 {
 	gic_context	*context;
 	gic_head	*head;
@@ -155,28 +153,28 @@ gic_head	*gicHeadRead(FILE *where)
 	if ( 0==strncmp("gic:Head \"",buffer,10) && 
 	     (hlp=strchr(buffer+10,'"'))) {
 		*hlp='\0';	/* Terminate string */
-		head=gicHeadAllocate(buffer+10);
+		head=gicHeadAllocate(hand,buffer+10);
 		if (head==NULL) return NULL;
 
 		/* Attention: The last gicContextRead will fail, as it reads
 		 * the gic:Head END. This is intended behaviour. It detects
 		 * the end of the contexts.
 		 */
-		while( (context=gicContextRead(where)) )
-			gicHeadAttachContext(head,context);
+		while( (context=gicContextRead(hand,where)) )
+			gicHeadAttachContext(hand,head,context);
 
 		return head;
 	}
 	return NULL;
 }
 
-int	gicHeadMapActions	(gic_head *head,gic_actionlist *actions)
+int	gicHeadMapActions		(gic_handle_t hand,gic_head *head,gic_actionlist *actions)
 {
 	gic_contextlist *listitem;
 
 	for(listitem=head->contexts;listitem!=NULL;listitem=listitem->next)
 	{
-		gicContextMapActions(listitem->context,actions);
+		gicContextMapActions(hand,listitem->context,actions);
 	}
 
 	return 0;

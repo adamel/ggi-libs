@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.4 1999/02/17 00:21:01 marcus Exp $
+/* $Id: init.c,v 1.5 1999/02/22 00:16:14 becka Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -27,8 +27,7 @@
 
 #include <stdlib.h>
 
-#include <ggi/gic.h>
-#include <ggi/internal/gic_debug.h>
+#include <ggi/internal/gic.h>
 
 /* Global variables */
 uint32                _gicDebugState = 0;
@@ -38,11 +37,11 @@ void                 *_gic_global_lock = NULL;
 /* Static variables */
 static int	 _gicLibIsUp = 0;
 
-int key_init(void);
-int relmouse_init(void);
-int mousebutton_init(void);
-int cheat_init(void);
-int valuator_init(void);
+int key_init		(gic_handle_t hand);
+int relmouse_init	(gic_handle_t hand);
+int mousebutton_init	(gic_handle_t hand);
+int cheat_init		(gic_handle_t hand);
+int valuator_init	(gic_handle_t hand);
 
 int gicInit(void)
 {
@@ -63,12 +62,6 @@ int gicInit(void)
 		_gicDebugSync = 1;
 	}
 
-	key_init();
-	relmouse_init();
-	mousebutton_init();
-	cheat_init();
-	valuator_init();
-
 	_gicLibIsUp++;
 	return 0;
 }
@@ -85,4 +78,32 @@ int gicExit(void)
 	return 0;
 }
 
+gic_handle	*gicOpen(const char *drivers,...)
+{
+	gic_handle *rc;
+	
+	rc=malloc(sizeof(gic_handle));
+	if (rc) {
+		rc->input  =NULL;
+		rc->reclist=NULL;
+		key_init(rc);
+		relmouse_init(rc);
+		mousebutton_init(rc);
+		cheat_init(rc);
+		valuator_init(rc);
+	}
+	return rc;
+}
+
+int	gicClose(gic_handle_t hand)
+{
+	free(hand);
+	return 0;
+}
+
+int             gicInputRegister(gic_handle_t hand,gii_input_t inp)
+{
+	hand->input=inp;
+	return 0;
+}
 

@@ -1,4 +1,4 @@
-/* $Id: control.c,v 1.9 1999/02/20 07:10:55 ajapted Exp $
+/* $Id: control.c,v 1.10 1999/02/27 02:25:29 ajapted Exp $
 ******************************************************************************
 
    LibGIC - Controls
@@ -30,7 +30,7 @@
 
 #include <ggi/gic.h>
 
-gic_control    *gicControlAllocate	(char *name,char *shortname)
+gic_control    *gicControlAllocate	(gic_handle_t hand,char *name,char *shortname)
 {
 	gic_control *ret;
 
@@ -44,12 +44,12 @@ gic_control    *gicControlAllocate	(char *name,char *shortname)
 	return ret;
 }
 
-void		gicControlFree		(gic_control *control)
+void		gicControlFree		(gic_handle_t hand,gic_control *control)
 {
 	free(control);
 }
 
-int gicControlAttachFeature (gic_control *control, gic_feature *feature)
+int gicControlAttachFeature 		(gic_handle_t hand,gic_control *control, gic_feature *feature)
 {
 	gic_featurelist *listitem, *cur;
 
@@ -74,7 +74,7 @@ int gicControlAttachFeature (gic_control *control, gic_feature *feature)
 	return 0;
 }
 
-int gicControlDetachFeature (gic_control *control,gic_feature *feature)
+int gicControlDetachFeature 		(gic_handle_t hand,gic_control *control,gic_feature *feature)
 {
 	gic_featurelist *listitem,**last;
 
@@ -90,7 +90,7 @@ int gicControlDetachFeature (gic_control *control,gic_feature *feature)
 	return -1;
 }
 
-gic_feature  *gicControlLookupFeature	(gic_control *control,const char *name)
+gic_feature  *gicControlLookupFeature	(gic_handle_t hand,gic_control *control,const char *name)
 {
 	gic_featurelist *listitem;
 
@@ -104,7 +104,7 @@ gic_feature  *gicControlLookupFeature	(gic_control *control,const char *name)
 	return NULL;
 }
 
-gic_feature *gicControlGetFeature(gic_control *control, int number)
+gic_feature *gicControlGetFeature	(gic_handle_t hand,gic_control *control, int number)
 {
 	gic_featurelist *listitem;
 
@@ -117,7 +117,7 @@ gic_feature *gicControlGetFeature(gic_control *control, int number)
 	return NULL;
 }
 
-int gicControlNumFeatures(gic_control *control)
+int gicControlNumFeatures		(gic_handle_t hand,gic_control *control)
 {
 	int count=0;
 	gic_featurelist *listitem;
@@ -130,7 +130,7 @@ int gicControlNumFeatures(gic_control *control)
 	return count;
 }
 
-int     gicControlHandleEvent(gic_control *control, gii_event *event)
+int     gicControlHandleEvent		(gic_handle_t hand,gic_control *control, gii_event *event)
 {
 	gic_featurelist *listitem;
 	int rc=0;
@@ -138,12 +138,12 @@ int     gicControlHandleEvent(gic_control *control, gii_event *event)
 	/* Check all features ... */
 	for(listitem=control->features;listitem!=NULL;
 		listitem=listitem->next) {
-			rc+=gicFeatureHandleEvent(listitem->feature,event);
+			rc+=gicFeatureHandleEvent(hand,listitem->feature,event);
 	}
 	return rc;
 }
 
-int	gicControlWrite	(gic_control *control,FILE *where)
+int	gicControlWrite			(gic_handle_t hand,gic_control *control,FILE *where)
 {
 	gic_featurelist *listitem;
 
@@ -151,14 +151,14 @@ int	gicControlWrite	(gic_control *control,FILE *where)
 		control->name,control->shortname);
 	for(listitem=control->features;listitem!=NULL;listitem=listitem->next)
 	{
-		gicFeatureWrite(listitem->feature,where);
+		gicFeatureWrite(hand,listitem->feature,where);
 	}
 	fprintf(where,"gic:    Control END\n");
 
 	return 0;
 }
 
-gic_control	*gicControlRead(FILE *where)
+gic_control	*gicControlRead		(gic_handle_t hand,FILE *where)
 {
 	gic_control	*control;
 	gic_feature	*feature;
@@ -173,7 +173,7 @@ gic_control	*gicControlRead(FILE *where)
 		if ( (hlp =strchr(hlp+1,'"')) &&
 		     (hlp2=strchr(hlp+1,'"')) ) {
 			*hlp2='\0';
-			control=gicControlAllocate(buffer+17,hlp+1);
+			control=gicControlAllocate(hand,buffer+17,hlp+1);
 		} 
 		if (NULL==control) return NULL;
 
@@ -181,34 +181,34 @@ gic_control	*gicControlRead(FILE *where)
 		 * the gic:Head END. This is intended behaviour. It detects
 		 * the end of the contexts.
 		 */
-		while( (feature=gicFeatureRead(where)) )
-			gicControlAttachFeature(control,feature);
+		while( (feature=gicFeatureRead(hand,where)) )
+			gicControlAttachFeature(hand,control,feature);
 
 		return control;
 	}
 	return NULL;
 }
 
-int	gicControlMapActions	(gic_control *control,gic_actionlist *actions)
+int	gicControlMapActions		(gic_handle_t hand,gic_control *control,gic_actionlist *actions)
 {
 	gic_featurelist *listitem;
 
 	for(listitem=control->features;listitem!=NULL;listitem=listitem->next)
 	{
-		gicFeatureMapActions(listitem->feature,actions);
+		gicFeatureMapActions(hand,listitem->feature,actions);
 	}
 
 	return 0;
 }
 
-int		gicControlFindConflict	  (gic_control *control, gic_recognizer *rec,gic_recognizer **start_and_return,gic_feature **optional)
+int		gicControlFindConflict	 (gic_handle_t hand,gic_control *control, gic_recognizer *rec,gic_recognizer **start_and_return,gic_feature **optional)
 {
 	gic_featurelist *listitem;
 	int rc;
 
 	for(listitem=control->features;listitem!=NULL;listitem=listitem->next)
 	{
-		if ((rc=gicFeatureFindConflict(listitem->feature,rec,start_and_return))) {
+		if ((rc=gicFeatureFindConflict(hand,listitem->feature,rec,start_and_return))) {
 			if (optional)
 				*optional=listitem->feature;
 			return rc;
@@ -217,7 +217,7 @@ int		gicControlFindConflict	  (gic_control *control, gic_recognizer *rec,gic_rec
 	return 0;
 }
 
-int gicControlGetName (gic_control *control, char *string, int maxlen)
+int gicControlGetName 			(gic_handle_t hand,gic_control *control, char *string, int maxlen)
 {
 	strncpy(string, control->name, maxlen);
 	string[maxlen-1] = 0;
