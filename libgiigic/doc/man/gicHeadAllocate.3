@@ -1,4 +1,4 @@
-.TH "gicHeadAllocate" 3 "2004-10-28" "libgiigic-current" GGI
+.TH "gicHeadAllocate" 3 "2004-11-03" "libgiigic-current" GGI
 .SH NAME
 \fBgicHeadAllocate\fR, \fBgicHeadFree\fR, \fBgicHeadAttachContext\fR, \fBgicHeadDetachContext\fR, \fBgicHeadLookupContext\fR, \fBgicHeadGetContext\fR, \fBgicHeadNumContexts\fR, \fBgicHeadWrite\fR, \fBgicHeadRead\fR, \fBgicHeadMapActions\fR : Heads
 .SH SYNOPSIS
@@ -60,7 +60,7 @@ of contexts.
 \fBgicHeadWrite()\fR can be used to write out a textual description of the head.
 This is usually used to write out a config file after it changed.
 
-\fBgicHeadRead()\fR will read such a \fBfile\fR, allocate a gic_head and fill it with
+\fBgicHeadRead()\fR will read such a \fIfile\fR, allocate a gic_head and fill it with
 the read data. After that, you should call \fBgicHeadMapActions()\fR to
 reestablish the connection between the actions and the action callbacks.
 .SH RETURN VALUE

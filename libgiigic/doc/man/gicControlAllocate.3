@@ -1,4 +1,4 @@
-.TH "gicControlAllocate" 3 "2004-10-28" "libgiigic-current" GGI
+.TH "gicControlAllocate" 3 "2004-11-03" "libgiigic-current" GGI
 .SH NAME
 \fBgicControlAllocate\fR, \fBgicControlFree\fR, \fBgicControlAttachFeature\fR, \fBgicControlDetachFeature\fR, \fBgicControlLookupFeature\fR, \fBgicControlGetFeature\fR, \fBgicControlNumFeatures\fR, \fBgicControlGetName\fR, \fBgicControlWrite\fR, \fBgicControlRead\fR, \fBgicControlMapActions\fR, \fBgicControlFindConflict\fR, \fBgicControlHandleEvent\fR : Controls
 .SH SYNOPSIS
@@ -55,7 +55,7 @@ query for the number of controls.
 \fBgicControlGetName()\fR can be used to query for the name of a control.
 
 \fBgicControlWrite()\fR writes a description of the control given to the given
-\fBfile\fR. It can be read back with \fBgicContextRead()\fR which will allocate and
+\fIfile\fR. It can be read back with \fBgicContextRead()\fR which will allocate and
 return a control if successful. Afterwards \fBgicControlMapActions()\fR should be
 called to reestablish the mapping between actions and callbacks.
 
