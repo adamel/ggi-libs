@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.3 1999/01/30 18:32:18 becka Exp $
+/* $Id: gic_confmgr.h,v 1.5 1999/02/17 00:21:01 marcus Exp $
 ******************************************************************************
 
    Config Manager for LibGIC.
@@ -83,11 +83,16 @@ typedef enum confmgr_style
 	CONFMGR_STYLE_ITEM_CURRENT,
 	CONFMGR_STYLE_ITEM_HIGHLIGHT,
 
-	/* The style for the bindings, where `HIGHLIGHT' is for the
-	 * current binding.
+	/* The style for the bindings, analogous to the ones for items
+	 * above.
 	 */
 	CONFMGR_STYLE_BINDING_TEXT,
-	CONFMGR_STYLE_BINDING_HIGHLIGHT
+	CONFMGR_STYLE_BINDING_CURRENT,
+	CONFMGR_STYLE_BINDING_HIGHLIGHT,
+
+	/* The background drawn behind the bars in TEST mode.
+	 */
+	CONFMGR_STYLE_TEST_BACKGROUND
 
 } confmgr_style;
 
