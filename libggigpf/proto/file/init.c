@@ -30,58 +30,24 @@
 
 #include <string.h>
 
-
-static const gg_option optlist[] =
-{
-	{ "location", "" },
-};
-
-#define OPT_LOCATION	0
-
-#define NUM_OPTS        (sizeof(optlist)/sizeof(gg_option))
-
-
 static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		const char *args, va_list ap)
 {
-	gg_option options[NUM_OPTS];
-	char str[GPF_MAXPARAM_LEN];
+	char *location;
 
 
-	GPFDPRINT_PROTO("%s:%s:%i: entered\n", DEBUG_INFO);
-	fprintf(stderr, "%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
+	GPFDPRINT_PROTO("%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
 
 	if (!args || !args[0]) {
 		fprintf(stderr, "display-file: Missing filename.\n");
 		return GGI_EARGREQ;
 	}	/* if */
 
-	memcpy(options, optlist, sizeof(options));
-	args = ggParseOptions(args, options, NUM_OPTS);
-	if (args == NULL) {
-		fprintf(stderr, "proto-file: error in arguments.\n");
-		return GGI_EARGINVAL;
-	}	/* if */
+	location = FILE_PRIV(opio)->location;
+	memcpy(location, args, strlen(args)+1);
 
-	fprintf(stderr, "%s:%s:%i: options[OPT_LOCATION].result (%s)\n",
-		DEBUG_INFO, options[OPT_LOCATION].result);
-
-	GPFDPRINT_PROTO("%s:%s:%i: proto-file has args.\n",
-		DEBUG_INFO);
-
-	if (options[OPT_LOCATION].result) {
-		GPFDPRINT_PROTO("proto-file: location=\"%s\"\n",
-				options[OPT_LOCATION].result);
-
-		_gpfParseArgs(options[OPT_LOCATION].result, &ap, &str);
-
-		strncpy(FILE_PRIV(opio)->location, str, strlen(str) + 1);
-	}	/* if */
-
-	fprintf(stderr, "%s:%s:%i: location (%s)\n",
+	GPFDPRINT_PROTO("%s:%s:%i: location (%s)\n",
 		DEBUG_INFO, FILE_PRIV(opio)->location);
-
-	GPFDPRINT_PROTO("%s:%s:%i: leaving\n", DEBUG_INFO);
 
 	return GGI_OK;
 }	/* GPFinit */

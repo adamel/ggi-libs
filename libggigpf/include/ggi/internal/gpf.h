@@ -103,15 +103,15 @@ typedef int (GPFio_open)(gpf_handle_t handle,
 typedef int (GPFio_close)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio);
 
-typedef int (GPFio_setcurrimage)(gpf_handle_t handle,
+typedef int (GPFio_setcurrframe)(gpf_handle_t handle,
 				struct gpf_handle_opio_t *opio,
-				int num_image);
-typedef int (GPFio_getcurrimage)(gpf_handle_t handle,
+				int num_frame);
+typedef int (GPFio_getcurrframe)(gpf_handle_t handle,
 				struct gpf_handle_opio_t *opio,
-				int *num_image);
-typedef int (GPFio_getnumimages)(gpf_handle_t handle,
+				int *num_frame);
+typedef int (GPFio_getnumframes)(gpf_handle_t handle,
 				struct gpf_handle_opio_t *opio,
-				int *num_images);
+				int *num_frames);
 
 typedef ssize_t (GPFio_read)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
@@ -160,9 +160,9 @@ struct gpf_handle_opio_t {
 	GPFio_open			*open;
 	GPFio_close			*close;
 
-	GPFio_setcurrimage		*setcurrimage;
-	GPFio_getcurrimage		*getcurrimage;
-	GPFio_getnumimages		*getnumimages;
+	GPFio_setcurrframe		*setcurrframe;
+	GPFio_getcurrframe		*getcurrframe;
+	GPFio_getnumframes		*getnumframes;
 
 	GPFio_read			*read;
 	GPFio_write			*write;

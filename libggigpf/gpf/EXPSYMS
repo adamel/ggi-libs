@@ -2,22 +2,27 @@ gpfInit
 gpfExit
 
 gpfOpen
-gpfOpenTcpStream
-gpfOpenCallback
+gpfOpenInput
+gpfOpenOutput
 gpfClose
+gpfCloseInput
+gpfCloseOutput
 
-gpfSelectImage
-gpfGetImageInfo
+gpfIsOpened
 
-gpfRead
-gpfWrite
+gpfSetCurrFrame
+gpfGetCurrFrame
+gpfGetNumFrames
 
+gpfGetFileInfo
 
+gpfSetFlags
+gpfGetFlags
 
-gpfStartReadImage
-gpfReadNextTile
-gpfReadStop
+gpfStartStream
+gpfStopStream
 
-gpfStartWriteImage
-gpfWriteNextTile
-gpfWriteStop
+gpfTransferNextStreamBlock
+
+gpfIsStopped
+gpfIsEOS

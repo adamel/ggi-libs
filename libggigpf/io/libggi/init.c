@@ -176,9 +176,9 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		opio->open = GPF_LIBGGI_open;
 		opio->close = GPF_LIBGGI_close;
 
-		opio->setcurrimage = GPF_LIBGGI_setcurrimage;
-		opio->getcurrimage = GPF_LIBGGI_getcurrimage;
-		opio->getnumimages = GPF_LIBGGI_getnumimages;
+		opio->setcurrframe = GPF_LIBGGI_setcurrframe;
+		opio->getcurrframe = GPF_LIBGGI_getcurrframe;
+		opio->getnumframes = GPF_LIBGGI_getnumframes;
 
 		opio->read = GPF_LIBGGI_read;
 		opio->write = GPF_LIBGGI_write;

@@ -55,7 +55,7 @@ static int do_demo(ggi_visual_t vis)
 	ggiSetGCForeground(vismem, ggiMapColor(vismem, &color));
 	ggiDrawBox(vismem, 0,0, 200,200);
 
-	gpfSetFlags(handle, GPF_FIRST_IMAGE);
+	gpfSetFlags(handle, GPF_FIRST_FRAME);
 
 	printf("start data-transfer\n");
 	gpfStartStream(handle);

@@ -41,6 +41,7 @@ int _gpfParseArgs(const char *args, va_list *argptr, ...)
 	void **ptr, *argptr_ptr;
 	char **str, *argptr_str;
 	int **integer, *argptr_int;
+	long **longint, *argptr_long;
 
 	GPFDPRINT_CORE("%s:%s:%i: entered\n", DEBUG_INFO);
 
@@ -84,6 +85,16 @@ int _gpfParseArgs(const char *args, va_list *argptr, ...)
 
 			GPFDPRINT_CORE("integer: (%i)\n", integer[0]);
 			continue;
+
+		case 'l':	/* long int */
+			longint = va_arg(ap, long **);
+			argptr_long = va_arg(argptr[0], long *);
+
+			memcpy(longint, &argptr_long, sizeof(long *));
+
+			GPFDPRINT_CORE("longint: (%i)\n", longint[0]);
+			continue;
+
 		}	/* switch */
 	}	/* for */
 
@@ -128,7 +139,7 @@ int _gpfGetLastArg(char *fmt, va_list *ap)
 int _gpfParseProtocol(const char *argf, void *argptr,
 		char *protocol, char *proto_argf, void **proto_argptr)
 {
-	char *str;
+	char *str = NULL;
 
 	LIB_ASSERT(protocol != NULL);
 	LIB_ASSERT(proto_argf != NULL);
@@ -137,7 +148,6 @@ int _gpfParseProtocol(const char *argf, void *argptr,
 
 	GPFDPRINT_CORE("%s:%s:%i: Parse Protocol (argf: %s)\n",
 			DEBUG_INFO, argf);
-
 
 	do {
 		if (argf != NULL) {
@@ -150,21 +160,18 @@ int _gpfParseProtocol(const char *argf, void *argptr,
 			break;
 		} 	/* if */
 
-		if (str[0] == '/') {
+		if (str[0] == ':') {
 			/* protocol identified */
-			memcpy(protocol, argf, str - argf - 1);
-			str[0] = '\0';
+			memcpy(protocol, argf, strlen(argf) - strlen(str));
 			str++;		
 
+			memcpy(proto_argf, str, strlen(str) + 1);
+
 			GPFDPRINT_CORE("%s:%s:%i: Protocol (%s, %s)\n",
-				DEBUG_INFO, protocol[0], argf);
+				DEBUG_INFO, protocol, proto_argf);
 		}	/* if */
 
 	} while (0);
-
-	if (argf != NULL) {
-		memcpy(proto_argf, argf, strlen(argf) + 1);
-	}	/* if */
 
 	proto_argptr[0] = (argptr != NULL) ? argptr : NULL;
 

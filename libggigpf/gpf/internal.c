@@ -126,8 +126,8 @@ static void *_gpf_init_opio(struct gpf_handle_opio_t *io)
 
 	io->open = (void *)_default_error;
 	io->close = (void *)_default_error;
-	io->setcurrimage = (void *)_default_error;
-	io->getcurrimage = (void *)_default_error;
+	io->setcurrframe = (void *)_default_error;
+	io->getcurrframe = (void *)_default_error;
 	io->read = (void *)_default_error;
 	io->write = (void *)_default_error;
 
@@ -218,6 +218,8 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 	do {
 		char *tmp;
 
+		memset(protocol, 0, sizeof(char) * GPF_MAXPARAM_LEN);
+		memset(proto_argf, 0, sizeof(char) * GPF_MAXPARAM_LEN);
 
 		rc = _gpfParseProtocol(argf, ap,
 				protocol, proto_argf, &proto_ap);

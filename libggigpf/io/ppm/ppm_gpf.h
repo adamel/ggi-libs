@@ -38,14 +38,12 @@
 GPFio_open			GPF_PPM_open;
 GPFio_close			GPF_PPM_close;
 
-GPFio_setcurrimage		GPF_PPM_setcurrimage;
-GPFio_getcurrimage		GPF_PPM_getcurrimage;
-GPFio_getnumimages		GPF_PPM_getnumimages;
+GPFio_setcurrframe		GPF_PPM_setcurrframe;
+GPFio_getcurrframe		GPF_PPM_getcurrframe;
+GPFio_getnumframes		GPF_PPM_getnumframes;
 
 GPFio_read			GPF_PPM_read;
 GPFio_write			GPF_PPM_write;
-
-GPFio_doio			GPF_PPM_doio;
 
 GPFio_pipe_bufquery		GPF_PPM_pipe_bufquery;
 GPFio_pipe_bufcheck		GPF_PPM_pipe_bufcheck;

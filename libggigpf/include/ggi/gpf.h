@@ -60,14 +60,31 @@ enum gpf_flags {
 	GPF_REQUEST_MASK	= 0xFFFFFFFF,
 	GPF_RESPONSE_MASK	= 0xFFFFFFFF,
 
-	/* start/continue playing starting with current frame */
+	/* start/continue playing starting with current frame
+	 * (default)
+	 */
 	GPF_CONTINUE		= 0x00000000,
 
 	/* start/continue playing starting with first frame */
-	GPF_FIRST_IMAGE		= 0x00000001,
+	GPF_FIRST_FRAME		= 0x00000001,
 
-	/* need realtime transfer */
-	GPF_REALTIME		= 0x00000002,
+	/* may skip some data */
+	GPF_MAY_SKIP		= 0x00000002,
+
+	/* need realtime capabilities */
+	GPF_REALTIME		= 0x00000004,
+
+	/* need an exactly constant rate */
+	GPF_FIXED_RATE		= 0x00000008,
+
+	/* transfer rate given in KByte/s
+	 * (default)
+	 */
+	GPF_RATE_KBYTE		= 0x00000010,
+
+	/* transfer rate given in KBit/s
+	 */
+	GPF_RATE_KBIT		= 0x00000020,
 };
 
 
@@ -200,11 +217,10 @@ struct gpf_fileinfo_t {
 
 /* Opens a source and a destination target.
  * The syntax is this:
- *	<input-target(<sub-target with options>)>:<input-target-options>:
- *	<output-target(<sub-target with options>)>:(<output-target-options>)
+ *	"<input-target>", "<input-target-options>",
+ *	"<output-target>", "<output-target-options>"
  * 
- * <target>: The io-target used for input (source) / output (destination)
- * <sub-target>: Go through another target
+ * <target>: The io-target used for input (source) / output (sink)
  * <target-options>: Here you can tell the io-target, what to do.
  *		Note, that this format is target dependent.
  * 
@@ -213,7 +229,7 @@ struct gpf_fileinfo_t {
  *
  * ggiBuf_t buf = ggiBufCreateBuffer(vis, ...);
  * ...
- * handle = gpfOpen("gstreamer", "(www-proxy:%s):plugin(avi)",
+ * handle = gpfOpen("gstreamer", "-location=www-proxy(%s) -plugin=avi",
  *		"libbuf", "-buf=%p",
  *		"http://www.avi-collection.org/intro.avi", buf);
  *
@@ -222,15 +238,15 @@ struct gpf_fileinfo_t {
  * vis = ggiOpen("memory");
  * ...
  * handle = gpfOpen("gif",
- *		"file:/usr/local/ftp/pub/picture-collection/GGI_logo.gif",
- *		"libggi", "-vis=%p", vis);
+ *	"-location=file:/usr/local/ftp/pub/picture-collection/GGI_logo.gif",
+ *	"libggi", "-vis=%p", vis);
  *
  * 3. Example how to save a jpg-picture from GGI visual
  * to a remote ftpserver.
  *
  * handle = gpfOpen("libggi","-vis=%p",
- *		"jpg", "ftp://ftp.picture-collection.org/pub/image.jpg",
- *		vis);
+ *	"jpg", "-location=ftp://ftp.picture-collection.org/pub/image.jpg",
+ *	vis);
  */
 
 gpf_handle_t gpfOpen(char *input, char *inputargf,
@@ -248,10 +264,8 @@ int gpfCloseInput(gpf_handle_t handle);
 int gpfCloseOutput(gpf_handle_t handle);
 
 
-#ifndef HAVE_STRUCT_GPF
 #define GPF_DLTYPE_INPUT	0x01
 #define GPF_DLTYPE_OUTPUT	0x02
-#endif
 
 int gpfIsOpened(gpf_handle_t handle, int type);
 
@@ -259,19 +273,25 @@ int gpfIsOpened(gpf_handle_t handle, int type);
 
 /* for multiimage Formats (animated gif, interlaced jpeg, video, ...)
  */
-int gpfSetCurrImage(gpf_handle_t handle, int num_image);
-int gpfGetCurrImage(gpf_handle_t handle, int *num_image);
-int gpfGetNumImages(gpf_handle_t handle, int *num_images);
+int gpfSetCurrFrame(gpf_handle_t handle, int num_frame);
+int gpfGetCurrFrae(gpf_handle_t handle, int *num_frame);
+int gpfGetNumFrames(gpf_handle_t handle, int *num_frames);
 
 
-/* get the most important image data
+/* transfer rate
+ */
+int gpfSetTransferRate(gpf_handle_t handle, int rate);
+int gpfGetTransferRate(gpf_handle_t handle);
+
+
+/* get the most important file data
  */
 int gpfGetFileInfo(gpf_handle_t handle, struct gpf_fileinfo_t **info);
 
 
 
-/* Flag handling. You can only change flags, when data-transfer
- * is not started.
+/* Flag handling. Changing flags have only an effect, when
+ * data-transfer is stopped.
  */
 
 #define gpfAddFlags(handle, flags)	\

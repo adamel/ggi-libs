@@ -28,33 +28,55 @@
 #include <ggi/internal/gpf.h>
 
 
-/* for multiimage Formats (animated gif, interlaced jpeg, video, ...)
+/* for multiframe Formats (animated gif, interlaced jpeg, video, ...)
  */
-int gpfSetCurrImage(gpf_handle_t handle, int num_image)
+int gpfSetCurrFrame(gpf_handle_t handle, int num_frame)
 {
-	return handle->opio_input->setcurrimage(handle,
+	return handle->opio_input->setcurrframe(handle,
 					handle->opio_input,
-					num_image);
-}	/* gpfSetCurrImage */
+					num_frame);
+}	/* gpfSetCurrFrame */
 
 
-int gpfGetCurrImage(gpf_handle_t handle, int *num_image)
+int gpfGetCurrFrame(gpf_handle_t handle, int *num_frame)
 {
-	return handle->opio_input->getcurrimage(handle,
+	return handle->opio_input->getcurrframe(handle,
 					handle->opio_input,
-					num_image);
-}	/* gpfGetCurrImage */
+					num_frame);
+}	/* gpfGetCurrFrame */
 
 
-int gpfGetNumImages(gpf_handle_t handle, int *num_images)
+int gpfGetNumFrames(gpf_handle_t handle, int *num_frames)
 {
-	return handle->opio_input->getnumimages(handle,
+	return handle->opio_input->getnumframes(handle,
 					handle->opio_input,
-					num_images);
-}	/* gpfGetNumImages */
+					num_frames);
+}	/* gpfGetNumFrames */
 
 
 int gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
 {
 	return handle->pipe->transfernextstreamblock(handle, cbI);
 }	/* gpfDoNextStreamDataBlock */
+
+
+int gpfSetTransferRate(gpf_handle_t handle, int rate)
+{
+#if 0
+	return handle->pipe->settransferrate(handle, rate);
+#else
+	/* Not yet implemented */
+	return -1;
+#endif
+}	/* gpfSetTransferRate */
+
+
+int gpfGetTransferRate(gpf_handle_t handle)
+{
+#if 0
+	return handle->pipe->gettransferrate(handle);
+#else
+	/* not yet implemented */
+	return -1;
+#endif
+}	/* gpfGetTransferRate */

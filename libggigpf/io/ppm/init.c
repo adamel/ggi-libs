@@ -143,13 +143,12 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		opio->open = GPF_PPM_open;
 		opio->close = GPF_PPM_close;
 
-		opio->setcurrimage = GPF_PPM_setcurrimage;
-		opio->getcurrimage = GPF_PPM_getcurrimage;
-		opio->getnumimages = GPF_PPM_getnumimages;
+		opio->setcurrframe = GPF_PPM_setcurrframe;
+		opio->getcurrframe = GPF_PPM_getcurrframe;
+		opio->getnumframes = GPF_PPM_getnumframes;
 
 		opio->read = GPF_PPM_read;
 		opio->write = GPF_PPM_write;
-		opio->doio = GPF_PPM_doio;
 
 		opio->pipe_bufquery = GPF_PPM_pipe_bufquery;
 		opio->pipe_bufcheck = GPF_PPM_pipe_bufcheck;

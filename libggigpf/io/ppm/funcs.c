@@ -73,6 +73,10 @@ read:
 	 * it has at least 8 bytes.
 	 */
 	rc = opio->opproto->read(handle, opio, priv->buf, 8);
+	if (rc != GGI_OK) {
+		/* read error occured */
+		goto exit;
+	}	/* if */
 
 	buf = priv->buf;
 
@@ -168,8 +172,8 @@ int GPF_PPM_close(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
 
 
 
-int GPF_PPM_setcurrimage(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio, int num_image)
+int GPF_PPM_setcurrframe(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio, int num_frame)
 {
 	struct ppmgpf_priv *priv;
 
@@ -178,23 +182,23 @@ int GPF_PPM_setcurrimage(gpf_handle_t handle,
 
 
 	if (opio->type & GPF_DLTYPE_INPUT) {
-		if (num_image != 1) return GGI_ENODEVICE;
-		handle->cur_frame = num_image;
+		if (num_frame != 1) return GGI_ENODEVICE;
+		handle->cur_frame = num_frame;
 		return GGI_OK;
 	}	/* if */
 
 	if (opio->type & GPF_DLTYPE_OUTPUT) {
-		if (num_image != 1) return GGI_ENODEVICE;
-		handle->cur_frame = num_image;
+		if (num_frame != 1) return GGI_ENODEVICE;
+		handle->cur_frame = num_frame;
 		return GGI_OK;
 	}	/* if */
 
 	return GGI_ENODEVICE;
-}	/* GPF_PPM_setcurrimage */
+}	/* GPF_PPM_setcurrframe */
 
 
-int GPF_PPM_getcurrimage(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio, int *num_image)
+int GPF_PPM_getcurrframe(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio, int *num_frame)
 {
 	struct ppmgpf_priv *priv;
 
@@ -203,23 +207,23 @@ int GPF_PPM_getcurrimage(gpf_handle_t handle,
 
 
 	if (opio->type & GPF_DLTYPE_INPUT) {
-		*num_image = 1;
-		LIB_ASSERT(*num_image == handle->cur_frame);
-		return (*num_image > 0) ? GGI_OK : GGI_ENODEVICE;
+		*num_frame = 1;
+		LIB_ASSERT(*num_frame == handle->cur_frame);
+		return (*num_frame > 0) ? GGI_OK : GGI_ENODEVICE;
 	}	/* if */
 
 	if (opio->type & GPF_DLTYPE_OUTPUT) {
-		*num_image = 1;
-		LIB_ASSERT(*num_image == handle->cur_frame);
-		return (*num_image > 0) ? GGI_OK : GGI_ENODEVICE;
+		*num_frame = 1;
+		LIB_ASSERT(*num_frame == handle->cur_frame);
+		return (*num_frame > 0) ? GGI_OK : GGI_ENODEVICE;
 	}	/* if */
 
 	return GGI_ENODEVICE;
-}	/* GPF_PPM_getcurrimage */
+}	/* GPF_PPM_getcurrframe */
 
 
-int GPF_PPM_getnumimages(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio, int *num_images)
+int GPF_PPM_getnumframes(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio, int *num_frames)
 {
 	struct ppmgpf_priv *priv;
 
@@ -227,7 +231,7 @@ int GPF_PPM_getnumimages(gpf_handle_t handle,
 	priv = PPM_PRIV(opio);
 
 	return 1;
-}	/* GPF_PPM_getnumimages */
+}	/* GPF_PPM_getnumframes */
 
 
 
