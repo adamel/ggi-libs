@@ -212,12 +212,12 @@ int GPF_PPM_open(struct gpf_handle_opio_t *opio)
 
 
 	if (LIBGPF_IO_ISINPUT(opio)) {
-		flags = O_SYNC | O_RDONLY;
+		flags = O_RDONLY;
 		goto read;
 	}	/* if */
 
 	if (LIBGPF_IO_ISOUTPUT(opio)) {
-		flags = O_SYNC | O_CREAT | O_TRUNC | O_WRONLY /* O_RDWR */;
+		flags = O_CREAT | O_TRUNC | O_WRONLY /* O_RDWR */;
 		goto write;
 	}	/* if */
 
