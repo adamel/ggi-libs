@@ -493,6 +493,9 @@ int _gpfPipelineItemDestroy(struct gpf_pipeline_item_t **pipeitem)
 	LIB_ASSERT(pipeitem[0] != NULL);
 
 	if (!_gpfPipelineItemIsTarget(pipeitem[0])) {
+		GPFDPRINT_CORE("%s:%s:%i: this item belongs to no target\n",
+				DEBUG_INFO);
+
 		rc = _gpfInfoListDestroy(&(pipeitem[0]->input_head));
 		if (rc != GGI_OK) {
 			/* an error occured */
@@ -989,7 +992,6 @@ int _gpfPipelineDestroy(struct gpf_pipeline_t **pipeline_head,
 
 			fprintf(stderr, "check point F\n");
 
-			free(item_idx);
 			item_idx = item_tmp;
 		}	/* while */
 
@@ -1457,26 +1459,29 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 		rc = _gpfPipelineItemInsert(item_idx, pipe);
 		LIB_ASSERT(rc == GGI_OK);
 
+		pipe->getinfolist(pipe);
+
 		if (!_gpfPipelineIsUnique(head, pipeline)) {
 			_gpfPipelineItemRemove(item_idx, pipe);
 			GPFDPRINT_CORE("%s:%s:%i: no unique pipeline - retry\n",
 					DEBUG_INFO);
+
+			_gpfPipelineItemDestroy(&pipe);
+
 			continue;
 		}	/* if */
 
-		_gpfInfoListClearMarkPos(source,
+		_gpfInfoListClearMarkPos(item_idx,
 				PIPELINEITEM_FITS, INFOLIST_INPUT);
-		_gpfInfoListClearMarkPos(sink,
+		_gpfInfoListClearMarkPos(item_idx->next,
 				PIPELINEITEM_FITS, INFOLIST_OUTPUT);
-
-		pipe->getinfolist(pipe);
 
 		/* don't go one step ahead to force a recheck,
 		 * that the found sublib actually fits
 		 */
 	}	/* for */
 
-	if (!found) goto err3;
+	if (!found) goto err1;
 
 	LIB_ASSERT(found != 0);
 	return pipeline;
