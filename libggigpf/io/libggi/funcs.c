@@ -65,9 +65,18 @@ int GPF_LIBGGI_timestamp(struct gpf_handle_opio_t *opio,
 			struct timeval *tv, int whence)
 {
 	struct libggigpf_priv *priv;
+	struct timeval seekstart, seekend;
+	struct timeval tmp;
+
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
+
+	LIBGPF_TS_CLEAR(&tmp);
+	LIBGPF_TS_CLEAR(&seekstart);
+	LIBGPF_TS_CLEAR(&seekend);
+	seekend.tv_sec = priv->mode.frames;
+
 
 	switch (whence & GPF_SEEK_OPMASK) {
 	case GPF_SEEK_GET:
@@ -89,20 +98,12 @@ int GPF_LIBGGI_timestamp(struct gpf_handle_opio_t *opio,
 
 		case GPF_SEEK_END:
 
-			/* Return the result of GPF_SEEK_END - tv seconds,
-			 * where GPF_SEEK_END is the timestamp
-			 * of the last frame. tv is simply the
-			 * given parameter. If the result is negative
-			 * then fail by returning GGI_ENOMATCH
-			 *
-			 * Hint: Use _gpf_ts_sub() to do the subtraction.
-			 */
+			_gpf_ts_sub(tv, &tmp, tv);
+			if (LIBGPF_TS_NEG(tv)) {
+				return GGI_ENOMATCH;
+			}	/* if */
 
-			FIXME("%s:%s:%i: GPF_SEEK_GET | GPF_SEEK_END "
-				"not implemented\n",
-				DEBUG_INFO);
-			return GGI_ENOMATCH;
-
+			return GGI_OK;
 		}	/* switch */
 		break;
 
@@ -110,26 +111,68 @@ int GPF_LIBGGI_timestamp(struct gpf_handle_opio_t *opio,
 
 		switch (whence & GPF_SEEK_POSMASK) {
 		case GPF_SEEK_REL:
-			FIXME("%s:%s:%i: GPF_SEEK_SET | GPF_SEEK_REL "
-				"not implemented\n",
+
+			_gpf_ts_add(&tmp, &opio->cur_ts, tv);
+			if (_gpf_ts_limit(&tmp, &tmp, &seekstart, &seekend)) {
+				/* position exceeds ranges */
+				return GGI_ENOMATCH;
+			}	/* if */
+
+			opio->cur_ts = tmp;
+
+			FIXME("%s:%s:%i: tell GPF_LIBGGI_read()/write() "
+				"to move their position to new timestamp\n"
 				DEBUG_INFO);
-			break;
+
+			return GGI_OK;
+
 		case GPF_SEEK_ABS:
-			FIXME("%s:%s:%i: GPF_SEEK_SET | GPF_SEEK_ABS "
-				"not implemented\n",
+
+			if (_gpf_ts_limit(&tmp, tv, &seekstart, &seekend)) {
+				/* position exceeds ranges */
+				return GGI_ENOMATCH;
+			}	/* if */
+
+			opio->cur_ts = tmp;
+
+			FIXME("%s:%s:%i: tell GPF_LIBGGI_read()/write() "
+				"to move their position to new timestamp\n"
 				DEBUG_INFO);
-			break;
+
+			return GGI_OK;
 
 		case GPF_SEEK_LAST:
-			FIXME("%s:%s:%i: GPF_SEEK_SET | GPF_SEEK_LAST "
-				"not implemented\n",
+
+			_gpf_ts_add(&tmp, &opio->last_ts, tv);
+			if (_gpf_ts_limit(&tmp, &tmp, &seekstart, &seekend)) {
+				/* position exceeds ranges */
+				return GGI_ENOMATCH;
+			}	/* if */
+
+			opio->cur_ts = tmp;
+
+			FIXME("%s:%s:%i: tell GPF_LIBGGI_read()/write() "
+				"to move their position to new timestamp\n"
 				DEBUG_INFO);
-			break;
+
+			return GGI_OK;
+
 		case GPF_SEEK_END:
-			FIXME("%s:%s:%i: GPF_SEEK_SET | GPF_SEEK_END "
-				"not implemented\n",
+
+			_gpf_ts_add(&tmp, &seekend, tv);
+			if (_gpf_ts_limit(&tmp, &tmp, &seekstart, &seekend)) {
+				/* position exceeds ranges */
+				return GGI_ENOMATCH;
+			}	/* if */
+
+			opio->cur_ts = tmp;
+
+			FIXME("%s:%s:%i: tell GPF_LIBGGI_read()/write() "
+				"to move their position to new timestamp\n"
 				DEBUG_INFO);
-			break;
+
+			return GGI_OK;
+
 		}	/* switch */
 		break;
 	}	/* switch */
@@ -194,18 +237,6 @@ int GPF_LIBGGI_getcurrframe(struct gpf_handle_opio_t *opio,
 
 	return GGI_ENODEVICE;
 }	/* GPF_LIBGGI_getcurrframe */
-
-
-int GPF_LIBGGI_getnumframes(struct gpf_handle_opio_t *opio,
-				int *num_frames)
-{
-	struct libggigpf_priv *priv;
-
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = LIBGGI_PRIV(opio);
-
-	return priv->mode.frames;
-}	/* GPF_LIBGGI_getnumframes */
 #endif
 
 
@@ -308,9 +339,8 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 
 	/* set total amount of transfering timestamps */
 	LIBGPF_TS_CLEAR(&LIBGPF_TS_TOTAL(handle));
-	LIBGPF_TS_TOTAL(handle).tv_sec = -1;	/* -1 means unknown */
-	FIXME("%s:%s:%i: use number of frames here instead of -1\n",
-		DEBUG_INFO);
+	LIBGPF_TS_TOTAL(handle).tv_sec = priv->mode.frames;
+	LIB_ASSERT(priv->mode.frames > 0);
 
 	/* set transfer rate (1 second means 1 frame) */
 	LIBGPF_TS_CLEAR(&LIBGPF_TS_TRANSFER(handle));

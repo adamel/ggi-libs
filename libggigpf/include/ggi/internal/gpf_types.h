@@ -97,8 +97,12 @@ enum gpf_pipe_dataformats_t {
 					((ts1)->tv_sec == (ts2)->tv_sec &&	\
 					(ts1)->tv_usec cmp (ts2)->tv_usec))
 
-#define LIBGPF_TS_GTZ(ts)		(((ts)->tv_sec >= 0) && ((ts)->tv_usec >= 0))
-#define LIBGPF_TS_LTZ(ts)		(((ts)->tv_sec <= 0) && ((ts)->tv_usec <= 0))
+#define LIBGPF_TS_POS(ts)	LIBGPF_TS_POS(ts)
+#define LIBGPF_TS_NEG(ts)	LIBGPF_TS_LTZ(ts)
+#define LIBGPF_TS_ZERO(ts)	(((ts)->tv_sec == 0) && ((ts)->tv_usec == 0))
+
+#define LIBGPF_TS_GTZ(ts)	(((ts)->tv_sec >= 0) && ((ts)->tv_usec >= 0))
+#define LIBGPF_TS_LTZ(ts)	(((ts)->tv_sec <= 0) && ((ts)->tv_usec <= 0))
 
 
 #define LIBGPF_TS_CLEAR(ts)		(ts)->tv_sec = (ts)->tv_usec = 0;

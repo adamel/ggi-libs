@@ -288,3 +288,80 @@ int _gpf_ts_sub(struct timeval *result, const struct timeval *ts1,
 
 	return GGI_OK;
 }	/* _gpf_ts_sub */
+
+
+/* limits ts on limitto and returns the changed value (= result) */
+int _gpf_ts_maxlimit(struct timeval *result, const struct timeval *ts,
+			const struct timeval *limitto)
+{
+	int rc = 0;
+	*result = *ts;
+
+	if (result->tv_sec > limitto->tv_sec) {
+		result->tv_sec = limitto->tv_sec;
+		rc = 1;
+	}	/* if */
+
+	if ((result->tv_sec == limitto->tv_sec)
+	  && (result->tv_usec > limitto->tv_usec)) {
+		result->tv_usec = limitto->tv_usec;
+		rc = 1;
+	}	/* if */
+
+	return rc;
+}	/* _gpf_ts_maxlimit */
+
+
+/* limits ts on limitto and returns the changed value (= result) */
+int _gpf_ts_minlimit(struct timeval *result, const struct timeval *ts,
+			const struct timeval *limitto)
+{
+	int rc = 0;
+	*result = *ts;
+
+	if (result->tv_sec < limitto->tv_sec) {
+		result->tv_sec = limitto->tv_sec;
+		rc = 1;
+	}	/* if */
+
+	if ((result->tv_sec == limitto->tv_sec)
+	  && (result->tv_usec < limitto->tv_usec)) {
+		result->tv_usec = limitto->tv_usec;
+		rc = 1;
+	}	/* if */
+
+	return rc;
+}	/* _gpf_ts_minlimit */
+
+
+/* limits ts on minlimit and maxlimit
+ * It is assumed, that minlimit <= maxlimit
+ */
+int _gpf_ts_limit(struct timeval *result, const struct timeval *ts,
+			const struct timeval *minlimit,
+			const struct timeval *maxlimit)
+{
+	int rc = 0;
+	int rc1, rc2;
+
+	rc1 = _gpf_ts_maxlimit(result, ts, maxlimit);
+	rc2 = _gpf_ts_minlimit(result, result, minlimit);
+
+	rc = rc1 | rc2;
+
+	return rc;
+}	/* _gpf_ts_limit */
+
+
+/* returns true, when seekend is known.
+ * seekend is unknown, when it is -1.
+ */
+int _gpf_ts_seekend_is_known(const struct timeval *seekend)
+{
+	if ((seekend->tv_sec == -1) && (seekend->tv_usec == 0)) {
+		return 0;
+	}	/* if */
+
+	return 1;
+}	/* if */
+

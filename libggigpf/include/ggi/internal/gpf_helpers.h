@@ -64,4 +64,18 @@ int _gpf_ts_add(struct timeval *result, const struct timeval *ts1,
 int _gpf_ts_sub(struct timeval *result, const struct timeval *ts1,
 		const struct timeval *ts2);
 
+int _gpf_ts_maxlimit(struct timeval *result, const struct timeval *ts,
+		const struct timeval *limitto);
+
+int _gpf_ts_minlimit(struct timeval *result, const struct timeval *ts,
+		const struct timeval *limitto);
+
+int _gpf_ts_limit(struct timeval *result, const struct timeval *ts,
+		const struct timeval *minlimit,
+		const struct timeval *maxlimit);
+
+int _gpf_ts_seekend_is_known(const struct timeval *seekend);
+
+
+
 #endif	/* _GPF_INTERNAL_HELPERS_H */

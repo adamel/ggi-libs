@@ -39,6 +39,7 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(gpf_handle_t handle,
 	struct gpf_pipeline_t *pipeline = NULL;
 	struct gpf_handle_opio_t *opio = NULL;
 	struct libggigpf_priv *priv = NULL;
+	struct timeval seekend;
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(pipe != NULL);
@@ -56,8 +57,13 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(gpf_handle_t handle,
 	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipe) > 0);
 
 
-	FIXME("%s:%s:%i: Limit timestamp to SEEK_END, if it exceeds\n",
-		DEBUG_INFO);
+	LIBGPF_TS_CLEAR(&seekend);
+	seekend.tv_sec = priv->mode.frames;
+
+	if (_gpf_ts_seekend_is_known(&seekend)) {
+		_gpf_ts_maxlimit(transfered_timestamps,
+				transfered_timestamps, &seekend);
+	}	/* if */
 
 	/* It is known that 1 frame == 1 second
 	 * and never transfer more than one frame at once
