@@ -22,6 +22,10 @@ int gicFeatureDetachAction(gic_handle_t hand,
 .fi
 
 .SH DESCRIPTION
-TODO Write something useful here
+\fBgicFeatureAttachAction()\fR and \fBgicFeatureDetachAction()\fR are used to bind an
+action (i.e. a callback function) to a feature. This is usually handled
+by higher layers, which map whole sets of actions using a gic_actionlist.
 .SH RETURN VALUE
+\fBgicFeatureAttachAction()\fR and \fBgicFeatureDetachAction()\fR return 0 on success
+and an errorcode on failure.
 .SH SEE ALSO

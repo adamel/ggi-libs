@@ -14,12 +14,11 @@ int gicFeatureHandleEvent(gic_handle_t hand,
 .fi
 
 .SH DESCRIPTION
-To manually activate a feature, call gicFeatureActivate(). This will 
+To manually activate a feature, call \fBgicFeatureActivate()\fR. This will 
 activate the relevant callbacks.
 
-You can feed events to gicFeatureHandleEvent() to activate the relevant
-callbacks. However, usually one uses gicContextHandleEvent().
-
-TODO Write something useful here
+You can feed events to \fBgicFeatureHandleEvent()\fR to activate the relevant
+callbacks. However, usually one uses \fBgicContextHandleEvent()\fR.
 .SH RETURN VALUE
 .SH SEE ALSO
+\fBgicContextHandleEvent(3)\fR

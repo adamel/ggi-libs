@@ -29,7 +29,7 @@ int          gicHeadMapActions   (gic_handle_t hand,
 .fi
 
 .SH DESCRIPTION
-A gic_head is libgiigics notion of a collection of contexts. Each context
+A gic_head is LIBGIIGIC's notion of a collection of contexts. Each context
 describes the mappings between inputs and actions for a given situation 
 in a program.
 
@@ -37,41 +37,41 @@ Thus a head usually describes all the contexts of a program that are
 managed by libgiigic.
 
 Usually a program will not have to bother with most functions as it will
-read its config via gicHeadRead(). However when building apps that 
+read its config via \fBgicHeadRead()\fR. However when building apps that 
 can (re)build the configuration files, the other functions become useful.
 
-A gic_head is allocated using gicHeadAllocate(), which takes the gic handle 
+A gic_head is allocated using \fBgicHeadAllocate()\fR, which takes the gic handle 
 it will be associated with and a name for the Head. It returns the allocated 
 head or NULL on failure.
 
-gicHeadFree() frees an allocated gic_head.
+\fBgicHeadFree()\fR frees an allocated gic_head.
 
-gicHeadAttachContext() and gicHeadDetachContext() are used to attach and
+\fBgicHeadAttachContext()\fR and \fBgicHeadDetachContext()\fR are used to attach and
 detach contexts from a head. A context refers to a situation in a program
 that has an input mapping attached to it. Most programs will have multiple
 such contexts, like one for accessing the menus, one for the game mode,
 etc.
 
-gicHeadLookupContext() and gicHeadGetContext() can be used to get access to
+\fBgicHeadLookupContext()\fR and \fBgicHeadGetContext()\fR can be used to get access to
 contexts attached to a head. The former accesses the contexts by name, the
-latter by number. You can use gicHeadNumContexts() to query for the number
+latter by number. You can use \fBgicHeadNumContexts()\fR to query for the number
 of contexts.
 
-gicHeadWrite() can be used to write out a textual description of the head.
+\fBgicHeadWrite()\fR can be used to write out a textual description of the head.
 This is usually used to write out a config file after it changed.
 
-gicHeadRead() will read such a file, allocate a gic_head and fill it with
-the read data. After that, you should call gicHeadMapActions() to
+\fBgicHeadRead()\fR will read such a \fBfile\fR, allocate a gic_head and fill it with
+the read data. After that, you should call \fBgicHeadMapActions()\fR to
 reestablish the connection between the actions and the action callbacks.
 .SH RETURN VALUE
-gicHeadRead() and gicHeadAllocate() return the read/allocated head on return
+\fBgicHeadRead()\fR and \fBgicHeadAllocate()\fR return the read/allocated head on return
 or NULL on failure.
 
-gicHeadAttachContext(), gicHeadDetachContext(), gicHeadWrite() and
-gicHeadMapActions() return 0 on success and an error code on failure.
+\fBgicHeadAttachContext()\fR, \fBgicHeadDetachContext()\fR, \fBgicHeadWrite()\fR and
+\fBgicHeadMapActions()\fR return 0 on success and an error code on failure.
 
-gicHeadLookupContext() and gicHeadGetContext() return the requested context
+\fBgicHeadLookupContext()\fR and \fBgicHeadGetContext()\fR return the requested context
 or NULL on failure.
 
-gicHeadNumContexts() return the number of contexts attached to the head.
+\fBgicHeadNumContexts()\fR return the number of contexts attached to the head.
 .SH SEE ALSO
