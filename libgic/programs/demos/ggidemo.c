@@ -382,7 +382,94 @@ void highlight_face(Polygon3D *poly)
 		lastx=x;
 	}
 }
+/* The menu 
+ */
+int main_menu(gic_handle_t hand, gic_context *menucon)
+{
+  int xstart,ystart;
+  int x,curpos,rc;
 
+#define NUMMMENPT 3
+  
+  const char *menu[NUMMMENPT]={
+  	"Train Controls",
+  	" Back to Game ",
+  	" Quit Program "
+  };
+  
+  xstart=(vissizex-(14       * 8))/2;
+  ystart=(vissizey-(NUMMMENPT*10))/2;
+
+	ggiSetDisplayFrame(vis,0);
+	ggiSetWriteFrame(vis,0);
+
+	ggiSetGCForeground(vis,black);
+	ggiFillscreen(vis);
+	
+	ggiSetGCForeground(vis,white);
+	ggiDrawBox(vis,xstart-10,ystart-5,14*8+2*10,NUMMMENPT*10+2*5);
+	ggiSetGCForeground(vis,black);
+	ggiDrawBox(vis,xstart- 7,ystart-3,14*8+ 2*7,NUMMMENPT*10+2*3);
+	ggiFlush(vis);
+
+	curpos=0;rc=-1;
+	while(rc==-1) {
+		for(x=0;x<NUMMMENPT;x++) {
+			if (curpos==x) {
+				ggiSetGCForeground(vis,black);
+				ggiSetGCBackground(vis,white);
+			} else {
+				ggiSetGCForeground(vis,white);
+				ggiSetGCBackground(vis,black);
+			}
+			ggiPuts(vis,xstart,ystart+10*x,menu[x]);
+		}
+		ggiFlush(vis);
+		if (ggiEventPoll(vis,emAll,NULL))
+		{
+			ggi_event event;
+			ggiEventRead(vis,&event,emAll);
+			gicContextHandleEvent(hand, menucon, &event);
+
+			if (event.any.type==evKeyPress)
+			{
+				switch(event.key.sym)
+				{
+					case GIIK_Right:
+					case GIIK_Down:
+						if (curpos<NUMMMENPT-1) curpos++;
+						break;
+					case GIIK_Left:
+					case GIIK_Up:
+						if (curpos) curpos--;
+						break;
+					case GIIK_Enter:
+						switch(curpos) {
+							case 0: /* trainme */
+							case 1: rc=0;break;
+							case 2: rc=1;break;
+						}
+						break;
+				}
+			}
+		}
+	}
+	return rc;
+
+#if 0
+	training(hand, game,"Turning","up");
+	training(hand, game,"Turning","down");
+	training(hand, game,"Turning","left");
+	training(hand, game,"Turning","right");
+	training(hand, game,"Boss Key","lazy");
+
+	ggiSetGCForeground(vis,black);
+	ggiFillscreen(vis);
+	ggiSetGCForeground(vis,white);
+	ggiPuts(vis,10,10,"Training done. Now test them !");
+	ggiFlush(vis);
+#endif
+}
 
 /*
  * O.K. - here we go for LibGIC again ...
@@ -459,6 +546,8 @@ void turn_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,
 /* Note, that you can pretty safely have cheatcodes in your LibGIC 
  * configuration. I hope that breaking this is about as hard/easy as
  * just debug-tracing the program.
+ * The default cheat is "gabbagabbahey" in honor of the great minds that
+ * inspired LibGIC.
  */
 
 #define CHEATCOOKIE 0x68b9d7f0
@@ -842,9 +931,7 @@ int main(int argc, char **argv)
 
 			if (globalstate.wantmenu) {
 				globalstate.wantmenu=0;
-				printf("You would see a menu now, if I implemented it yet.\n"
-				       "Enter 'gabbagabbahey', please.\n");
-//				main_menu(handle, menu,game);
+				if (main_menu(handle,menu)) globalstate.quit=1;
 			}
 
 			/* O.K. - nothing we want to handle with LibGIC. Maybe
@@ -994,26 +1081,4 @@ void training(gic_handle_t hand, gic_context *context,char *Control,char *Featur
 	sleep(1);
 }
 
-void main_menu(gic_handle_t hand, gic_context *menu,gic_context *game)
-{
-	gii_event event;
-
-	ggiSetGCForeground(vis,black);
-	ggiFillscreen(vis);
-	ggiSetGCForeground(vis,white);
-	ggiPuts(vis,10,10,"Menu mode.");
-	ggiFlush(vis);
-
-	training(hand, game,"Turning","up");
-	training(hand, game,"Turning","down");
-	training(hand, game,"Turning","left");
-	training(hand, game,"Turning","right");
-	training(hand, game,"Boss Key","lazy");
-
-	ggiSetGCForeground(vis,black);
-	ggiFillscreen(vis);
-	ggiSetGCForeground(vis,white);
-	ggiPuts(vis,10,10,"Training done. Now test them !");
-	ggiFlush(vis);
-}
 #endif
