@@ -1,4 +1,4 @@
-/* $Id: bse.c,v 1.1.1.1 2001/05/01 18:45:15 cegger Exp $
+/* $Id: bse.c,v 1.2 2001/05/03 17:37:44 cegger Exp $
 ******************************************************************************
 
    Bse extension stubs.
@@ -382,8 +382,6 @@ int ggiBseMove(ggiBse_t bse, int x,int y)
 
 		ggiBseShowAboveCollide(bse, x, y);
 		ggiBseShowAboveCollide(bse, oldx, oldy);
-
-		ggiFlushRegion(bse->vis, x,y, bse->cw, bse->ch);
 		break;
 		}
 
@@ -425,7 +423,6 @@ int ggiBseHide(ggiBse_t bse)
 		ggiBseHideAboveCollide(bse, bse->x,bse->y);
 		rc = ggiPutBox(bse->vis, bse->x,bse->y, bse->cw,bse->ch,
 				bse->subtype.emusprite.backgr);
-
 		ggiBseShowAboveCollide(bse, bse->x,bse->y);
 		break;
 	}	/* switch */
@@ -496,10 +493,6 @@ int ggiBseShow(ggiBse_t bse)
 				    bse->x,bse->y, 0,0, ROP_NOP);
 
 		ggiBseShowAboveCollide(bse, bse->x,bse->y);
-
-		printf("%s:%s:%i: cw,ch (%i,%i)\n",
-			DEBUG_INFO, bse->cw, bse->ch);
-		ggiFlushRegion(bse->vis, bse->x,bse->y, bse->cw, bse->ch);
 		break;
 		}
 
