@@ -88,9 +88,18 @@ int gpfStartStream(gpf_handle_t handle)
 		gpfStopStream(handle);
 	} else {
 		handle->started = 1;
+
+		if ((handle->pipe_index != NULL)
+		  && (handle->props.flags & GPF_FRAME_CONTINUE))
+		{
+			/* we continue here not restart */
+			GPFDPRINT_CORE("%s:%s:%i: stream continues\n",
+					DEBUG_INFO);
+		}	/* if */
+
 		handle->pipe_index = handle->pipeline->item_head;
-		GPFDPRINT_CORE("%s:%s:%i: stream started\n",
-			DEBUG_INFO);
+		GPFDPRINT_CORE("%s:%s:%i: stream (re)started\n",
+				DEBUG_INFO);
 	}	/* if */
 
 	return GGI_OK;
@@ -217,20 +226,18 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
 
 	sum_bytes_transfered = 0;
 	while (handle->pipe_index != NULL) {
-		GPFDPRINT_CORE("%s:%s:%i: do transfer\n",
-				DEBUG_INFO);
+		GPFDPRINT_CORE("%s:%s:%i: do transfer\n", DEBUG_INFO);
 
 		bytes_transfered = handle->pipe_index->transfernextstreamblock(
 						handle, handle->pipe_index);
 
 		GPFDPRINT_CORE("%s:%s:%i: bytes transfered: %i\n",
-			DEBUG_INFO, bytes_transfered);
+				DEBUG_INFO, bytes_transfered);
 
 		if (bytes_transfered < 0) {
 			/* error occured */
 			rc = bytes_transfered;
-			fprintf(stderr, "unexpected conversion error: %i\n",
-				rc);
+			fprintf(stderr, "unexpected conversion error: %i\n", rc);
 			fprintf(stderr, "transfer stopped\n");
 			gpfStopStream(handle);
 
@@ -260,7 +267,7 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
 		handle->pipe_index = handle->pipe_index->next;
 
 		GPFDPRINT_CORE("%s:%s:%i: bytes transfered (status): %i\n",
-			DEBUG_INFO, sum_bytes_transfered);
+				DEBUG_INFO, sum_bytes_transfered);
 	}	/* while */
 
 	gpfStopStream(handle);
