@@ -76,10 +76,10 @@ enum gpf_flags {
 enum gpf_colorformat_t {
 	GPF_CF_RAW	= 0,
 	GPF_CF_RGBA	= 1,
-	GPF_CF_BGRA	= 1,
-	GPF_CF_YUV	= 2,
-	GPF_CF_YIQ	= 3,
-	GPF_CF_YCbCr	= 4,
+	GPF_CF_BGRA	= 2,
+	GPF_CF_YUV	= 3,
+	GPF_CF_YIQ	= 4,
+	GPF_CF_YCbCr	= 5,
 };
 
 

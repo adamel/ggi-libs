@@ -109,6 +109,8 @@ int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 
 	memset(pf, 0, sizeof(struct gpf_pixelformat_t));
 	pf[0].cf = GPF_CF_RGBA;
+	pf[0].size = GT_SIZE(priv->mode.graphtype);
+	pf[0].depth = GT_DEPTH(priv->mode.graphtype);
 	pf[0].type.rgba.red_mask = ggi_pf[0].red_mask;
 	pf[0].type.rgba.red_shift = ggi_pf[0].red_shift;
 	pf[0].type.rgba.green_mask = ggi_pf[0].green_mask;
@@ -122,37 +124,28 @@ int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 
 	switch (priv->colorquery_count) {
 	case 0:
+		/* native RGB format
+		 */
+
+		if (GT_SCHEME(priv->mode.graphtype) == GT_GREYSCALE) {
+			pf[0].flags = GPF_PIPE_DF_GREYSCALE;
+		}	/* if */
+
 		switch (GT_SIZE(priv->mode.graphtype)) {
-#if 0
 		case 1:
-			pf[0].flags = GPF_PIPE_DF_RGB_111
-					| GPF_PIPE_DF_GRAYSCALE;
-			break;
 		case 2:
-			pf[0].flags = GPF_PIPE_DF_RGB_2
-					| GPF_PIPE_DF_GRAYSCALE;
-			break;
 		case 4:
-			pf[0].flags = GPF_PIPE_DF_RGB_121
-					| GPF_PIPE_DF_GRAYSCALE;
-			break;
-#endif
 		case 8:
-			pf[0].flags = GPF_PIPE_DF_RGB_332;
-			break;
-		case 15:
-			pf[0].flags = GPF_PIPE_DF_RGB_555;
-			break;
 		case 16:
-			pf[0].flags = GPF_PIPE_DF_RGB_565;
-			break;
 		case 24:
-			pf[0].flags = GPF_PIPE_DF_RGB_888;
+			pf[0].type.rgba.alpha_mask = 0;
+			pf[0].type.rgba.alpha_shift = 0;
 			break;
-		case 32:
-			pf[0].flags = GPF_PIPE_DF_RGBA_8888;
+
+		default:
 			break;
 		}	/* switch */
+
 
 		memcpy(&priv->pf, pf,
 			sizeof(struct gpf_pixelformat_t));
@@ -160,12 +153,22 @@ int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 		break;
 
 	case 1:
-		pf[0].flags = GPF_PIPE_DF_RGBA_FFFF | GPF_PIPE_DF_ARRAY;
+		/* RGB: r16g16b16a16
+		 */
+
+		pf[0].flags = 0;
+
+		pf[0].size = sizeof(ggi_color);
+		pf[0].depth = sizeof(ggi_color);
 
 		pf[0].type.rgba.red_mask = 0xFFFF;
+		pf[0].type.rgba.red_shift = 0;
 		pf[0].type.rgba.green_mask = 0xFFFF;
+		pf[0].type.rgba.green_shift = 0;
 		pf[0].type.rgba.blue_mask = 0xFFFF;
+		pf[0].type.rgba.blue_shift = 0;
 		pf[0].type.rgba.alpha_mask = 0xFFFF;
+		pf[0].type.rgba.alpha_shift = 0;
 
 		memcpy(&priv->pf, pf,
 			sizeof(struct gpf_pixelformat_t));
@@ -173,37 +176,29 @@ int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 		break;
 
 	case 2:
+		/* RAW format with extra information:
+		 * native RGB format
+		 */
+
+		if (GT_SCHEME(priv->mode.graphtype) == GT_GREYSCALE) {
+			pf[0].flags = GPF_PIPE_DF_GREYSCALE;
+		}	/* if */
+
 		switch (GT_SIZE(priv->mode.graphtype)) {
-#if 0
 		case 1:
-			pf[0].flags = GPF_PIPE_DF_RGB_111
-					| GPF_PIPE_DF_GRAYSCALE;
-			break;
 		case 2:
-			pf[0].flags = GPF_PIPE_DF_RGB_2
-					| GPF_PIPE_DF_GRAYSCALE;
-			break;
 		case 4:
-			pf[0].flags = GPF_PIPE_DF_RGB_121
-					| GPF_PIPE_DF_GRAYSCALE;
-			break;
-#endif
 		case 8:
-			pf[0].flags = GPF_PIPE_DF_RGB_332;
-			break;
-		case 15:
-			pf[0].flags = GPF_PIPE_DF_RGB_555;
-			break;
 		case 16:
-			pf[0].flags = GPF_PIPE_DF_RGB_565;
-			break;
 		case 24:
-			pf[0].flags = GPF_PIPE_DF_RGB_888;
+			pf[0].type.rgba.alpha_mask = 0;
+			pf[0].type.rgba.alpha_shift = 0;
 			break;
-		case 32:
-			pf[0].flags = GPF_PIPE_DF_RGBA_8888;
+
+		default:
 			break;
 		}	/* switch */
+
 		pf[0].flags |= GPF_PIPE_DF_RAW;
 		memcpy(&priv->pf, pf,
 			sizeof(struct gpf_pixelformat_t));
@@ -211,14 +206,24 @@ int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 		break;
 
 	default:
-		pf[0].flags = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGBA_FFFF
-			| GPF_PIPE_DF_ARRAY
+		/* RAW format with extra information:
+		 * RGB format: r16g16b16a16
+		 */
+
+		pf[0].flags = GPF_PIPE_DF_RAW
 			| GPF_PIPE_DF_NOMOREALTERNATIVES;
 
+		pf[0].size = sizeof(ggi_color);
+		pf[0].depth = sizeof(ggi_color);
+
 		pf[0].type.rgba.red_mask = 0xFFFF;
+		pf[0].type.rgba.red_shift = 0;
 		pf[0].type.rgba.green_mask = 0xFFFF;
+		pf[0].type.rgba.green_shift = 0;
 		pf[0].type.rgba.blue_mask = 0xFFFF;
+		pf[0].type.rgba.blue_shift = 0;
 		pf[0].type.rgba.alpha_mask = 0xFFFF;
+		pf[0].type.rgba.alpha_shift = 0;
 
 		memcpy(&priv->pf, pf,
 			sizeof(struct gpf_pixelformat_t));

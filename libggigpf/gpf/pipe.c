@@ -65,8 +65,6 @@ static int _gpfCheckPipe(gpf_handle_t handle, char *pipe_modul,
 	GPFDPRINT_CORE("%s:%s:%i: called\n", DEBUG_INFO);
 
 
-	input_sublib = output_sublib = GPF_SUBLIB_UNDEFINED;
-
 	/* figure out, which conversion sublib fits
 	 */
 
@@ -86,27 +84,45 @@ static int _gpfCheckPipe(gpf_handle_t handle, char *pipe_modul,
 
 
 
-	if (pf_input[0].cf & GPF_CF_RAW) {
+	switch (pf_input[0].cf) {
+	case GPF_CF_RAW:
 		input_sublib = GPF_SUBLIB_RAW;
-	} else if ((pf_input[0].cf & GPF_CF_RGBA)
-	   || (pf_input[0].cf & GPF_CF_BGRA))
-	{
+		break;
+
+	case GPF_CF_RGBA:
+	case GPF_CF_BGRA:
 		input_sublib = GPF_SUBLIB_RGBA;
-	} else if (pf_input[0].flags & GPF_CF_YUV) {
+		break;
+
+	case GPF_CF_YUV:
 		input_sublib = GPF_SUBLIB_YUV;
-	}	/* if */
+		break;
+
+	default:
+		input_sublib = GPF_SUBLIB_UNDEFINED;
+		break;
+	}	/* switch */
 
 
 
-	if (pf_output[0].cf & GPF_CF_RAW) {
+	switch (pf_output[0].cf) {
+	case GPF_CF_RAW:
 		output_sublib = GPF_SUBLIB_RAW;
-	} else if ((pf_output[0].cf & GPF_CF_RGBA)
-	   || (pf_output[0].cf & GPF_CF_BGRA))
-	{
+		break;
+
+	case GPF_CF_RGBA:
+	case GPF_CF_BGRA:
 		output_sublib = GPF_SUBLIB_RGBA;
-	} else if (pf_output[0].cf & GPF_CF_YUV) {
+		break;
+
+	case GPF_CF_YUV:
 		output_sublib = GPF_SUBLIB_YUV;
-	}	/* if */
+		break;
+
+	default:
+		output_sublib = GPF_SUBLIB_UNDEFINED;
+		break;
+	}	/* switch */
 
 
 	if ((input_sublib == GPF_SUBLIB_UNDEFINED)

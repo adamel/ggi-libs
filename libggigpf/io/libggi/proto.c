@@ -111,6 +111,8 @@ static ssize_t GPF_proto_read(gpf_handle_t handle,
 
 	size_bypp = size / GT_ByPP(priv->mode.graphtype);
 
+#warning Handle case of "query_count = 1 and 3"
+
 	switch (priv->opmode) {
 	case OPMODE_FRAME:
 		width = priv->mode.virt.x;
@@ -388,6 +390,8 @@ static ssize_t GPF_proto_write(gpf_handle_t handle,
 	priv = LIBGGI_PRIV(opio);
 
 	size_bypp = size / GT_ByPP(priv->mode.graphtype);
+
+#warning Handle case of "query_count = 1 and 3"
 
 	switch (priv->opmode) {
 	case OPMODE_FRAME:

@@ -105,15 +105,23 @@ int GPF_PPM_pipe_colorquery(gpf_handle_t handle,
 	memset(pf, 0, sizeof(struct gpf_pixelformat_t));
 
 	pf[0].cf = GPF_CF_RGBA;
+	pf[0].type.rgba.red_shift = 0;
+	pf[0].type.rgba.green_shift = 0;
+	pf[0].type.rgba.blue_shift = 0;
 	pf[0].type.rgba.alpha_mask = 0x0000;
 	pf[0].type.rgba.alpha_shift = 0;
 
 	switch (priv->colorquery_count) {
 	case 0:
-		/* we can always provide RGB_FFF, because we can
+		/* RGB format: r16g16b16
+		 *
+		 * we can always provide RGB_FFF, because we can
 		 * scale the colors up, if necessary
 		 */
-		pf[0].flags = GPF_PIPE_DF_RGB_FFF | GPF_PIPE_DF_ARRAY;
+		pf[0].flags = 0;
+
+		pf[0].depth = sizeof(ggi_color);
+		pf[0].size = sizeof(ggi_color);
 
 		pf[0].type.rgba.red_mask = 0xFFFF;
 		pf[0].type.rgba.green_mask = 0xFFFF;
@@ -124,10 +132,15 @@ int GPF_PPM_pipe_colorquery(gpf_handle_t handle,
 		break;
 
 	case 1:
-		/* we can always provide RGB_888, because we can
+		/* RGB foramt: r8g8b8
+		 *
+		 * we can always provide RGB_888, because we can
 		 * scale the colors down, if necessary
 		 */
-		pf[0].flags = GPF_PIPE_DF_RGB_888;
+		pf[0].flags = 0;
+
+		pf[0].depth = 24;
+		pf[0].size = 24;
 
 		pf[0].type.rgba.red_mask = 0xFF0000;
 		pf[0].type.rgba.green_mask = 0x00FF00;
@@ -138,7 +151,14 @@ int GPF_PPM_pipe_colorquery(gpf_handle_t handle,
 		break;
 
 	case 2:
-		pf[0].flags = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGB_888;
+		/* RAW format with extra information:
+		 * RGB format r8g8b8
+		 */
+
+		pf[0].flags = GPF_PIPE_DF_RAW;
+
+		pf[0].depth = 24;
+		pf[0].size = 24;
 
 		pf[0].type.rgba.red_mask = 0xFF0000;
 		pf[0].type.rgba.green_mask = 0x00FF00;
@@ -149,9 +169,15 @@ int GPF_PPM_pipe_colorquery(gpf_handle_t handle,
 		break;
 
 	default:
-		pf[0].flags = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGB_FFF
-			| GPF_PIPE_DF_ARRAY
+		/* RAW format with extra information:
+		 * RGB format r16g16b16
+		 */
+
+		pf[0].flags = GPF_PIPE_DF_RAW
 			| GPF_PIPE_DF_NOMOREALTERNATIVES;
+
+		pf[0].depth = sizeof(ggi_color);
+		pf[0].size = sizeof(ggi_color);
 
 		pf[0].type.rgba.red_mask = 0xFFFF;
 		pf[0].type.rgba.green_mask = 0xFFFF;
