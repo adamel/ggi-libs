@@ -267,6 +267,13 @@ exit:
 err2:
 	_gpfCloseTarget(hnd, GPF_DLTYPE_INPUT);
 err1:
+	if (inited) {
+		ggLock(_gpfHandles.mutex);
+		_gpfHandles.handles--;
+		_gpfHandles.handle = hnd->next;
+		ggUnlock(_gpfHandles.mutex);	
+	}	/* if */
+
 	_gpfDestroyHandle(hnd);
 err0:
 	GPFDPRINT_CORE("gpfOpenInput: failure\n");
@@ -364,6 +371,13 @@ exit:
 err2:
 	_gpfCloseTarget(hnd, GPF_DLTYPE_OUTPUT);
 err1:
+	if (inited) {
+		ggLock(_gpfHandles.mutex);
+		_gpfHandles.handles--;
+		_gpfHandles.handle = hnd->next;
+		ggUnlock(_gpfHandles.mutex);	
+	}	/* if */
+
 	_gpfDestroyHandle(hnd);
 err0:
 	GPFDPRINT_CORE("gpfOpenOutput: failure\n");
@@ -512,6 +526,8 @@ int gpfClose(gpf_handle_t handle)
 
 	if (hnd == NULL) return GGI_EARGINVAL;
 
+	GPFDPRINT_CORE("%s:%s:%i: lock mutex (%p)\n",
+			DEBUG_INFO, _gpfHandles.mutex);
 	ggLock(_gpfHandles.mutex);
 
 	if (phnd == NULL) {
@@ -522,8 +538,13 @@ int gpfClose(gpf_handle_t handle)
 
 	_gpfHandles.handles--;
 
+	GPFDPRINT_CORE("%s:%s:%i: unlock mutex (%p)\n",
+			DEBUG_INFO, _gpfHandles.mutex);
 	ggUnlock(_gpfHandles.mutex);
 
+
+	GPFDPRINT_CORE("%s:%s:%i: destroy handle (%p)\n",
+			DEBUG_INFO, hnd);
 	_gpfDestroyHandle(hnd);
 
 	GPFDPRINT_CORE("gpfClose: done!\n");
