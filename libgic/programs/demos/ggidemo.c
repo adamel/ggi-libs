@@ -851,7 +851,6 @@ gic_actionlist actionmapping[]= {
 	{NULL,NULL,NULL,NULL}
 };
 
-
 /* Now for the main routine, which rotates a 3d cube and while doing so 
  * demonstrates how a LibGIC using program looks like.
  *
@@ -1245,8 +1244,9 @@ int main(int argc, char **argv)
 				}
 			} 
 		}
-		if (frame>=0)
+		if (frame>=0) {
 			ggiSetDisplayFrame(vis,frame);
+		}
 		ggiFlush(vis);
 		frcnt++;
 		if (frame>=0)
