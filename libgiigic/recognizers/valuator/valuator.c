@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.9 2004/11/14 22:56:09 cegger Exp $
+/* $Id: valuator.c,v 1.6 2004/11/03 19:01:53 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -113,7 +113,7 @@ static int getvaluator(gic_handle_t hand, struct valuator *kp,gii_event *event,
 	sint32 myval;
 	gic_state state;
 
-	DPRINT_LIBS("Valuator: valuatorEvent dev=%08x,first=%08x,count=%08x",
+	GICDPRINT_LIBS("Valuator: valuatorEvent dev=%08x,first=%08x,count=%08x",
 		event->any.origin,event->val.first,event->val.count);
 
 	if ( kp->device != event->any.origin ||
@@ -143,7 +143,7 @@ static int getvaluator(gic_handle_t hand, struct valuator *kp,gii_event *event,
 static int valuator_check(gic_handle_t hand, gic_recognizer *ctrl,
 		gii_event *event,gic_feature *feature,int recnum)
 {
-	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
+	GICDPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 
 	/* FIXME ! Check ->origin ! */
 	if (event->any.type==evValRelative ||
@@ -178,13 +178,8 @@ static int valuator_register(gic_handle_t hand, gic_recognizer **ctrl,gii_event 
 		}
 	
 		if (!rl) {	/* Nothing found - attach a new one. */
-			rl = malloc(sizeof(gic_recognizer));
-			if (rl == NULL) return GGI_ENOMEM;
-			mkp = malloc(sizeof(struct valuator));
-			if (mkp == NULL) {
-				free(rl);
-				return GGI_ENOMEM;
-			}
+			if (NULL==(rl =malloc(sizeof(gic_recognizer )))) return -1;
+			if (NULL==(mkp=malloc(sizeof(struct valuator)))) { free(rl); return -1;}
 	
 			rl->driver=&mycontrols;
 			rl->confidence=GIC_STATE_MIDDLE;	/* FIXME ! */
@@ -210,20 +205,20 @@ static int valuator_register(gic_handle_t hand, gic_recognizer **ctrl,gii_event 
 static int valuator_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
 {
 	int rc;
-	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
+	GICDPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
 
 	rc=0;
 	if (event) {
-		DPRINT_LIBS("Keys: Analyzing event ...\n");
+		GICDPRINT_LIBS("Keys: Analyzing event ...\n");
 		if (event->any.type==evValRelative||
 		    event->any.type==evValAbsolute ) {	
 			/* O.K. match. Remember the stats */
-			DPRINT_LIBS("Keys: Remembering last valuator ...\n");
+			GICDPRINT_LIBS("Keys: Remembering last valuator ...\n");
 			rc+=valuator_register(hand, ctrl, event);
 			return rc;
 		}
 	} else {
-		DPRINT_LIBS("Keys: Initialized training state.\n");
+		GICDPRINT_LIBS("Keys: Initialized training state.\n");
 	}
 	return rc;
 }
@@ -249,9 +244,8 @@ static int valuator_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 		valinfo.shortname[0]='\0';
 	}
 
-	if (maxlen < 40) {
-		*string='\0';
-		return GGI_ENOSPACE;
+	if (maxlen<40) {
+		*string='\0';return -1;
 	}
 	sprintf(string,"%08x %08x (%s) (%s) %08x %08x",
 		valuatorp->min,
@@ -275,8 +269,8 @@ static int valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 
 	valuatorp=ctrl->privdata=malloc(sizeof(struct valuator));
 	sscanf(string,"%x %x (%[^)]) (%[^)]) %x %x",
-		(uint32 *)&valuatorp->min,
-		(uint32 *)&valuatorp->max,
+		&valuatorp->min,
+		&valuatorp->max,
 		_devname,
 		axisname,
 		&devfallback,
@@ -293,19 +287,19 @@ static int valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 			if (giiQueryDeviceInfoByNumber(hand->input, x, &device, &devinfo )) 
 				break;
 			
-			DPRINT_LIBS("devinfo: %s (%s) %x look for %s\n",
+			GICDPRINT_LIBS("devinfo: %s (%s) %x look for %s\n",
 				devinfo.longname,devinfo.shortname,
 				device,_devname);
 			if (strcmp(devinfo.shortname,_devname)) continue;
-			DPRINT_LIBS("devinfo for %x found.\n",device);
+			GICDPRINT_LIBS("devinfo for %x found.\n",device);
 			for(y=0;y<0xffffffff;y++) {
 				if (giiQueryValInfo(hand->input, device, y, &valinfo))
 					break;
-				DPRINT_LIBS("valinfo: %s (%s) %d look for %s\n",
+				GICDPRINT_LIBS("valinfo: %s (%s) %d look for %s\n",
 					valinfo.longname,valinfo.shortname,
 					y,axisname);
 				if (strcmp(valinfo.shortname,axisname)) continue;
-				DPRINT_LIBS("valinfo found.\n");
+				GICDPRINT_LIBS("valinfo found.\n");
 				valuatorp->device =device;
 				valuatorp->axisnum=y;
 				break;
@@ -337,25 +331,14 @@ static int valuator_get_name(gic_handle_t hand, gic_recognizer *ctrl,
 		giiQueryValInfo(hand->input, valuatorp->device, 
 			valuatorp->axisnum, &valinfo);
 
-#ifdef HAVE_SNPRINTF
-		snprintf(hlpstr, 50, "%s%c", 
-			valinfo.shortname, 
-			valuatorp->min < valuatorp->max ? '+' : '-' );
-#else
 		sprintf(hlpstr, "%s%c", 
 			valinfo.shortname, 
 			valuatorp->min < valuatorp->max ? '+' : '-' );
-#endif
 	} else {
-#ifdef HAVE_SNPRINTF
-		snprintf(hlpstr, 50, "V%x_%d_%d_%d", 
-			valuatorp->device, valuatorp->axisnum, 
-			valuatorp->min,valuatorp->max);
-#else
+
 		sprintf(hlpstr, "V%x_%d_%d_%d", 
 			valuatorp->device, valuatorp->axisnum, 
 			valuatorp->min,valuatorp->max);
-#endif
 	}
 
 	strncpy(string,hlpstr,maxlen);
@@ -388,7 +371,7 @@ static int valuator_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gic_r
 static int valuator_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,
 			gic_recognizer **opposite)
 {
-	return GGI_ENOMATCH;	/* FIXME */
+	return -1;	/* FIXME */
 }
 
 

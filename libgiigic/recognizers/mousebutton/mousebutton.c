@@ -1,4 +1,4 @@
-/* $Id: mousebutton.c,v 1.8 2004/11/14 22:56:09 cegger Exp $
+/* $Id: mousebutton.c,v 1.6 2004/11/03 18:53:39 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrButtonPress Events.
@@ -82,7 +82,7 @@ static int getbutton(gic_handle_t hand, gic_recognizer *ctrl, gii_event *event,g
 {
 	MouseButtonData *but = ctrl->privdata;
 
-	DPRINT_LIBS("MouseButton: Button%s %d [want %d].\n",
+	GICDPRINT_LIBS("MouseButton: Button%s %d [want %d].\n",
 		(event->any.type == evPtrButtonPress) ?
 		"Press" : "Release", event->pbutton.button, but->button);
 
@@ -98,7 +98,7 @@ static int getbutton(gic_handle_t hand, gic_recognizer *ctrl, gii_event *event,g
 static int mbutton_check(gic_handle_t hand, gic_recognizer *ctrl,gii_event *event,
 			gic_feature *feature,int recnum)
 {
-	DPRINT_LIBS("MouseButton: Check with %p,%p.\n",ctrl,event);
+	GICDPRINT_LIBS("MouseButton: Check with %p,%p.\n",ctrl,event);
 
 	if ((event->any.type == evPtrButtonPress) ||
 	    (event->any.type == evPtrButtonRelease)) {
@@ -131,13 +131,8 @@ static int mbutton_register(gic_handle_t hand, gic_recognizer **ctrl,MouseButton
 		}
 	}
 
-	new_rec = malloc(sizeof(gic_recognizer));
-	if (new_rec == NULL) return GGI_ENOMEM;
-	new_but = malloc(sizeof(MouseButtonData));
-	if (new_but == NULL) {
-		free(new_rec);
-		return GGI_ENOMEM;
-	}
+	if (NULL==(new_rec=malloc(sizeof(gic_recognizer )))) return -1;
+	if (NULL==(new_but=malloc(sizeof(MouseButtonData)))) { free(new_rec); return -1;}
 	
 	memcpy(new_but, but, sizeof(MouseButtonData));
 
@@ -158,25 +153,25 @@ static struct trainingstate {
 static int mbutton_train(gic_handle_t hand, gic_recognizer **ctrl, gii_event *event)
 {
 	int rc;
-	DPRINT_LIBS("MouseButton: Training with %p,%p.\n",ctrl,event);
+	GICDPRINT_LIBS("MouseButton: Training with %p,%p.\n",ctrl,event);
 
 	rc=0;
 	if (event == NULL) {
 
 		trainingstate.got_button = -1;
 
-		DPRINT_LIBS("MouseButton: Initialized training state.\n");
+		GICDPRINT_LIBS("MouseButton: Initialized training state.\n");
 
 		return 0;
 	}
 
-	DPRINT_LIBS("MouseButton: Analyzing event ...\n");
+	GICDPRINT_LIBS("MouseButton: Analyzing event ...\n");
 
 	if (event->any.type == evPtrButtonPress) {
 
 		trainingstate.got_button = event->pbutton.button;
 
-		DPRINT_LIBS("MouseButton: Remembered button %d ...\n",
+		GICDPRINT_LIBS("MouseButton: Remembered button %d ...\n",
 			    trainingstate.got_button);
 		
 		return 0;
@@ -191,7 +186,7 @@ static int mbutton_train(gic_handle_t hand, gic_recognizer **ctrl, gii_event *ev
 
 		rc+=mbutton_register(hand, ctrl, &but, GIC_STATE_MAX);
 
-		DPRINT_LIBS("MouseButton: Registered button %d ...\n",
+		GICDPRINT_LIBS("MouseButton: Registered button %d ...\n",
 			    trainingstate.got_button);
 		
 		return rc;
@@ -207,7 +202,7 @@ static int mbutton_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 
 	if (maxlen < 20) {
 		*string='\0';
-		return GGI_ENOSPACE;
+		return -1;
 	}
 
 	sprintf(string, "%d", but->button);
@@ -221,8 +216,9 @@ static int mbutton_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 	MouseButtonData *but;
 
 	but = ctrl->privdata = malloc(sizeof(MouseButtonData));
+
 	if (but == NULL) {
-		return GGI_ENOMEM;
+		return -1;
 	}
 	
 	sscanf(string, "%i", &but->button);
@@ -252,24 +248,11 @@ static int mbutton_get_name(gic_handle_t hand, gic_recognizer *ctrl,
 	if (maxlen<=1) {
 		/* The user must be Joking ... */
 	} else if (maxlen<=5) {
-#ifdef HAVE_SNPRINTF
-		snprintf(namebuf, 40, "M%.*s%d", (int)(maxlen-2), "But",but->button);
-#else
 		sprintf(namebuf, "M%.*s%d", (int)(maxlen-2), "But",but->button);
-#endif
 	} else if (maxlen<=9) {
-#ifdef HAVE_SNPRINTF
-		snprintf(namebuf, 40, "%.*sBut%d", (int)(maxlen-4), "Mouse", but->button);
-#else
 		sprintf(namebuf, "%.*sBut%d", (int)(maxlen-4), "Mouse", but->button);
-#endif
-	} else {
-#ifdef HAVE_SNPRINTF
-		snprintf(namebuf, 40, "Mouse%.*s%d", (int)(maxlen-6), "Button", but->button);
-#else
+	} else
 		sprintf(namebuf, "Mouse%.*s%d", (int)(maxlen-6), "Button", but->button);
-#endif
-	}
 	
 	strncpy(string, namebuf, maxlen);
 
@@ -300,7 +283,7 @@ static int mbutton_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
 static int mbutton_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,
 			gic_recognizer **opposite)
 {
-	return GGI_ENOMATCH;	/* FIXME */
+	return -1;	/* FIXME */
 }
 
 

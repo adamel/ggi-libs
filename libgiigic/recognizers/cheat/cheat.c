@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.7 2004/11/14 22:30:27 cegger Exp $
+/* $Id: cheat.c,v 1.6 2004/11/03 18:44:12 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.
@@ -112,7 +112,7 @@ static int chkcheat(gic_handle_t hand, struct cheatpress *kp,
 	int x;
 
 #if 0 /* Foo? */
-	DPRINT_LIBS("Cheat: cheatEvent L%04x,B%04xS%04x [want %c,%04x].\n",
+	GICDPRINT_LIBS("Cheat: cheatEvent L%04x,B%04xS%04x [want %c,%04x].\n",
 		event->cheat.label,event->cheat.button,event->cheat.sym,
 		modemap[kp->mode],kp->value);
 #endif
@@ -145,7 +145,7 @@ static int chkcheat(gic_handle_t hand, struct cheatpress *kp,
 static int cheat_check(gic_handle_t hand, gic_recognizer *ctrl,
 		gii_event *event,gic_feature *feature,int recnum)
 {
-	DPRINT_LIBS("Cheat: Check with %p,%p.\n",ctrl,event);
+	GICDPRINT_LIBS("Cheat: Check with %p,%p.\n",ctrl,event);
 	switch(event->any.type) {
 	case evKeyPress:
 		return chkcheat(hand, ctrl->privdata,event->key.label,feature,recnum);
@@ -167,15 +167,9 @@ static int cheat_register(gic_handle_t hand, gic_recognizer **ctrl)
 			return 1;
 		}
 	}
-
-	rl = malloc(sizeof(gic_recognizer));
-	if (rl == NULL) return GGI_ENOMEM;
-
-	mkp = malloc(sizeof(struct cheatpress));
-	if (mkp == NULL) {
-		free(rl);
-		return GGI_ENOMEM;
-	}
+	
+	if (NULL==(rl =malloc(sizeof(gic_recognizer )))) return -1;
+	if (NULL==(mkp=malloc(sizeof(struct cheatpress)))) { free(rl); return -1;}
 	
 	memcpy(mkp,&trainingstate,sizeof(trainingstate));
 	rl->driver=&mycontrols;
@@ -189,10 +183,10 @@ static int    cheat_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *ev
 {
 	int x;
 
-	DPRINT_LIBS("Cheat: Training with %p,%p.\n",ctrl,event);
+	GICDPRINT_LIBS("Cheat: Training with %p,%p.\n",ctrl,event);
 
 	if (event) {
-		DPRINT_LIBS("Cheat: Analyzing event ...\n");
+		GICDPRINT_LIBS("Cheat: Analyzing event ...\n");
 		if (event->any.type==evKeyPress) {	/* O.K. remember the press */
 			if (trainingstate.numkeys<MAXKEYS) {
 				trainingstate.keybuf[trainingstate.numkeys++]=
@@ -207,13 +201,13 @@ static int    cheat_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *ev
 					crc_add(trainingstate.check1,
 						trainingstate.seed,POLY1);
 			}
-			DPRINT_LIBS("Cheat: %2d %08x %08x\n",trainingstate.numkeys,
+			GICDPRINT_LIBS("Cheat: %2d %08x %08x\n",trainingstate.numkeys,
 				trainingstate.seed,trainingstate.check1);
 			return cheat_register(hand, ctrl);
 		}
 	} else {
 		trainingstate.numkeys=0;
-		DPRINT_LIBS("Cheat: Initialized training state.\n");
+		GICDPRINT_LIBS("Cheat: Initialized training state.\n");
 	}
 	return 0;
 }
@@ -230,9 +224,8 @@ static int cheat_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 {
 	struct cheatpress *cheatp=ctrl->privdata;
 
-	if (maxlen < 20) {
-		*string='\0';
-		return GGI_ENOSPACE;
+	if (maxlen<20) {
+		*string='\0';return -1;
 	}
 	sprintf(string,"%2d %08x %08x",cheatp->numkeys,cheatp->seed,cheatp->check1);
 
@@ -277,7 +270,7 @@ static int cheat_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
 static int cheat_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,
 		gic_recognizer **opposite)
 {
-	return GGI_ENOMATCH;	/* Cheats have no natural opposite */
+	return -1;	/* Cheats have no natural opposite */
 }
 
 

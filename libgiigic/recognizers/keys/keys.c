@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.8 2004/11/14 22:56:09 cegger Exp $
+/* $Id: keys.c,v 1.6 2004/11/03 18:49:01 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -83,7 +83,7 @@ static gic_recognizerdriver mycontrols= {
 
 static int chkkey(struct keypress *kp,gii_event *event)
 {
-	DPRINT_LIBS("Keys: keyEvent L%04x,B%04xS%04x [want %c,%04x].\n",
+	GICDPRINT_LIBS("Keys: keyEvent L%04x,B%04xS%04x [want %c,%04x].\n",
 		event->key.label,event->key.button,event->key.sym,
 		modemap[kp->mode],kp->value);
 
@@ -103,7 +103,7 @@ static int chkkey(struct keypress *kp,gii_event *event)
 static int key_check(gic_handle_t hand, gic_recognizer *ctrl,
 		gii_event *event,gic_feature *feature,int recnum)
 {
-	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
+	GICDPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 	switch(event->any.type) {
 	case evKeyPress:
 	case evKeyRepeat:
@@ -143,13 +143,8 @@ static int keys_register(gic_handle_t hand, gic_recognizer **ctrl,struct keypres
 		}
 	}
 
-	rl = malloc(sizeof(gic_recognizer));
-	if (rl == NULL) return GGI_ENOMEM;
-	mkp = malloc(sizeof(struct keypress));
-	if (mkp == NULL) {
-		free(rl);
-		return GGI_ENOMEM;
-	}
+	if (NULL==(rl =malloc(sizeof(gic_recognizer)))) return -1;
+	if (NULL==(mkp=malloc(sizeof(struct keypress   )))) { free(rl); return -1;}
 	
 	memcpy(mkp,kp,sizeof(struct keypress));
 	rl->driver=&mycontrols;
@@ -171,27 +166,27 @@ static int key_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
 	struct keypress kp;
 	int rc;
 
-	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
+	GICDPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
 
 	rc=0;
 	if (event) {
-		DPRINT_LIBS("Keys: Analyzing event ...\n");
+		GICDPRINT_LIBS("Keys: Analyzing event ...\n");
 		switch(event->any.type) {
 		case evKeyPress:	/* O.K. remember the press */
 			trainingstate.label =event->key.label;
 			trainingstate.button=event->key.button;
 			trainingstate.sym   =event->key.sym;
-			DPRINT_LIBS("Keys: Remembering last pressed key ...\n");
+			GICDPRINT_LIBS("Keys: Remembering last pressed key ...\n");
 			return 0;
 		case evKeyRelease:
-			DPRINT_LIBS("Keys: Checking released key ...\n");
+			GICDPRINT_LIBS("Keys: Checking released key ...\n");
 			if ((unsigned)trainingstate.label == event->key.label &&
 			    trainingstate.label != GIIK_VOID)
 			{
 				kp.mode=LABEL;
 				kp.value=event->key.label;
 				rc+=keys_register(hand, ctrl,&kp,CONFIDENCE(100));
-				DPRINT_LIBS("Keys: register label mode ...\n");
+				GICDPRINT_LIBS("Keys: register label mode ...\n");
 			}
 			if ((unsigned)trainingstate.sym == event->key.sym &&
 			    trainingstate.sym != GIIK_VOID)
@@ -199,7 +194,7 @@ static int key_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
 				kp.mode=SYMBOL;
 				kp.value=event->key.sym;
 				rc+=keys_register(hand, ctrl,&kp,CONFIDENCE(90));
-				DPRINT_LIBS("Keys: register symbol mode ...\n");
+				GICDPRINT_LIBS("Keys: register symbol mode ...\n");
 			}
 			if ((unsigned)trainingstate.button == event->key.button &&
 			    trainingstate.button != GIIK_VOID)
@@ -207,14 +202,14 @@ static int key_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
 				kp.mode=BUTTON;
 				kp.value=event->key.button;
 				rc+=keys_register(hand, ctrl,&kp,CONFIDENCE(80));
-				DPRINT_LIBS("Keys: register button mode ...\n");
+				GICDPRINT_LIBS("Keys: register button mode ...\n");
 			}
 		}
 	} else {
 		trainingstate.sym=
 		trainingstate.label=
 		trainingstate.button=GIIK_VOID;
-		DPRINT_LIBS("Keys: Initialized training state.\n");
+		GICDPRINT_LIBS("Keys: Initialized training state.\n");
 	}
 	return rc;
 }
@@ -231,9 +226,8 @@ static int key_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 {
 	struct keypress *keyp=ctrl->privdata;
 
-	if (maxlen < 7) {
-		*string='\0';
-		return GGI_ENOSPACE;
+	if (maxlen<7) {
+		*string='\0';return -1;
 	}
 	sprintf(string,"%c %04x",modemap[keyp->mode],keyp->value);
 
@@ -289,30 +283,18 @@ static char *name_of_key(uint32 value, int is_label, int want_short)
 		}
 
 		if (c < 32) {
-#ifdef HAVE_SNPRINTF
-			snprintf(namebuf, 40, " ^%c", c+64);
-#else
 			sprintf(namebuf, " ^%c", c+64);
-#endif
 			return namebuf;
 		}
 
 		if (((0x21 <= c) && (c <= 0x7e)) ||
 		    ((0xA1 <= c) && (c <= 0xff))) {
-#ifdef HAVE_SNPRINTF
-			snprintf(namebuf, 40, " %c", c);
-#else
 			sprintf(namebuf, " %c", c);
-#endif
 			return namebuf;
 		}
 
 	} else if (GII_KTYP(value) == GII_KT_FN) {
-#ifdef HAVE_SNPRINTF
-		snprintf(namebuf, 40, "<F%d>", GII_KVAL(value));
-#else
 		sprintf(namebuf, "<F%d>", GII_KVAL(value));
-#endif
 		return namebuf;
 	
 	} else if (GII_KTYP(value) == GII_KT_MOD) {
@@ -437,11 +419,7 @@ static char *name_of_key(uint32 value, int is_label, int want_short)
 
 	/* Last resort, use hex value... */
 
-#ifdef HAVE_SNPRINTF
-	snprintf(namebuf, 40, "_%4x", value);
-#else
 	sprintf(namebuf, "_%4x", value);
-#endif
 
 	return namebuf;
 }
@@ -455,40 +433,24 @@ static int key_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string,siz
 	switch(keyp->mode) {
 
 	    case LABEL:  
-#ifdef HAVE_SNPRINTF
-		snprintf(hlpstr, 30, "L%s", name_of_key(keyp->value, 1, shrt));
-#else
 		sprintf(hlpstr, "L%s", name_of_key(keyp->value, 1, shrt));
-#endif
 		break;
 
 	    case SYMBOL: 
 		*hlpstr='S'; 
-#ifdef HAVE_SNPRINTF
-		snprintf(hlpstr, 30, "S%s", name_of_key(keyp->value, 0, shrt));
-#else
 		sprintf(hlpstr, "S%s", name_of_key(keyp->value, 0, shrt));
-#endif
 		break;
 
 	    case BUTTON:
 		if (shrt) {
-#ifdef HAVE_SNPRINTF
-			snprintf(hlpstr, 30, "B%d", keyp->value);
-#else
 			sprintf(hlpstr, "B%d", keyp->value);
-#endif
 		} else {
-#ifdef HAVE_SNPRINTF
-			snprintf(hlpstr, 30, "Button%d", keyp->value);
-#else
 			sprintf(hlpstr, "Button%d", keyp->value);
-#endif
 		}
 		break;
 
 	    default:
-	    	return GGI_ENOMATCH;
+	    	return -1;
 	}
 
 	strncpy(string, hlpstr, maxlen);
@@ -513,7 +475,7 @@ static int key_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
 static int key_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,
 				gic_recognizer **opposite)
 {
-	return GGI_ENOMATCH;	/* FIXME */
+	return -1;	/* FIXME */
 }
 
 
