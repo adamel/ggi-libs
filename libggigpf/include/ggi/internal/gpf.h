@@ -141,10 +141,6 @@ struct gpf_pipeline_item_t {
 	struct gpf_infolist_t *input_head;
 	struct gpf_infolist_t *output_head;
 
-	/* selected item for fast access */
-	struct gpf_infolist_t *input;
-	struct gpf_infolist_t *output;
-
 	GPFpipe_getinfolist     *getinfolist;
 	GPFpipe_TransferNextStreamBlock   *transfernextstreamblock;
 

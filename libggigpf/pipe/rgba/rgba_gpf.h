@@ -93,6 +93,9 @@ typedef struct {
 /* Structure holding private data.
  */
 struct rgbagpf_priv {
+	size_t input_data_size;
+	size_t output_data_size;
+
 	struct gpf_pixelformat_t pf_input;
 	struct gpf_pixelformat_t pf_output;
 

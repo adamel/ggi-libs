@@ -54,10 +54,10 @@ ssize_t GPF_RAW_transfernextstreamblock(gpf_handle_t handle,
 	LIB_ASSERT(data_size > 0);
 
 	/* The size to make the conversion possible */
-	if (curr_pipe->input->buf_size > curr_pipe->output->buf_size) {
-		pipeline->buf_conv_size = curr_pipe->input->buf_size;
+	if (priv->input_data_size > priv->output_data_size) {
+		pipeline->buf_conv_size = priv->input_data_size;
 	} else {
-		pipeline->buf_conv_size = curr_pipe->output->buf_size;
+		pipeline->buf_conv_size = priv->output_data_size;
 	}	/* if */
 
 
@@ -70,7 +70,7 @@ ssize_t GPF_RAW_transfernextstreamblock(gpf_handle_t handle,
 
 
 	LIB_ASSERT(pipeline->buf_size[pipeline->read_buf]
-			>= curr_pipe->input->buf_size);
+			>= priv->input_data_size);
 
 #warning Downsize the write buffer to data_size, if GPF_PIPE_OPT4MEMORY flag is set
 	if (pipeline->buf_size[pipeline->write_buf] < data_size) {
@@ -87,8 +87,8 @@ ssize_t GPF_RAW_transfernextstreamblock(gpf_handle_t handle,
 	GPFDPRINT_PIPE("%s:%s:%i: input/output buf-size (%i), "
 			"used buf_size (%i)\n",
 			DEBUG_INFO,
-			curr_pipe->input->buf_size,
-			curr_pipe->output->buf_size,
+			priv->input_data_size,
+			priv->output_data_size,
 			data_size);
 
 

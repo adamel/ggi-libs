@@ -57,8 +57,6 @@ struct gpf_infolist_t {
 
 	/* Buffer information, required for this format */
 	size_t buf_size;
-	int buf_flags;
-	int buf_align;
 
 	/* The runtime needed for this algorithm */
 	double runtime;

@@ -43,7 +43,8 @@ GPFpipe_TransferNextStreamBlock	GPF_RAW_transfernextstreamblock;
 /* Structure holding private data.
  */
 struct rawgpf_priv {
-	int dummy;
+	size_t input_data_size;
+	size_t output_data_size;
 };
 
 #define RAW_PRIV(pipe)		\

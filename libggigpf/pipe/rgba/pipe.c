@@ -57,6 +57,7 @@ static void _RGBA_fillinfo_input(struct gpf_infolist_t *item,
 		memset(&item->pf, 0,
 			sizeof(struct gpf_pixelformat_t));
 		item->pf.cf = GPF_CF_RGBA;
+		item->pf.flags = GPF_PIPE_DF_RGBA | GPF_PIPE_DF_ALLVARIANTS;
 		break;
 	default:
 		fprintf(stderr, "Unknown nr: %i\n", nr);
@@ -77,6 +78,7 @@ static void _RGBA_fillinfo_output(struct gpf_infolist_t *item,
 		memset(&item->pf, 0,
 			sizeof(struct gpf_pixelformat_t));
 		item->pf.cf = GPF_CF_RGBA;
+		item->pf.flags = GPF_PIPE_DF_RGBA | GPF_PIPE_DF_ALLVARIANTS;
 		break;
 	default:
 		fprintf(stderr, "Unknown nr: %i\n", nr);
@@ -120,7 +122,7 @@ static struct gpf_infolist_t *_RGBA_getInfolist(int chain)
 	if (!item) {
 		goto err0;
 	}	/* if */
-	_RGBA_fillinputinfo(item, 0);
+	_RGBA_fillinfo(item, 0, chain);
 	head = item;
 
 	for (i = 1; i < nr; i++) {

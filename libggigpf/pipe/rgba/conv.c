@@ -66,10 +66,10 @@ static int _gpfRGBA_conv_raw(struct gpf_pipeline_t *pipeline,
 
 
 static int _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
-                        struct gpf_pipeline_item_t *prev_pipe,
-                        struct gpf_pipeline_item_t *curr_pipe,
-                        struct gpf_pipeline_item_t *next_pipe,
-                        size_t buf_size)
+			struct gpf_pipeline_item_t *prev_pipe,
+			struct gpf_pipeline_item_t *curr_pipe,
+			struct gpf_pipeline_item_t *next_pipe,
+			size_t buf_size)
 {
 	struct rgbagpf_priv *priv;
 	size_t readbytes;
@@ -77,7 +77,7 @@ static int _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 
 	priv = RGBA_PRIV(curr_pipe);
 
-	LIB_ASSERT(pipeline->buf_conv_size == curr_pipe->input->buf_size);
+	LIB_ASSERT(pipeline->buf_conv_size == priv->input_data_size);
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 
@@ -86,11 +86,11 @@ static int _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 		LIB_ASSERT(readbytes == pipeline->buf_conv_size);
 
 		priv->dounmap(priv, pipeline->buf_conv,
-				curr_pipe->input->buf_size,
+				priv->input_data_size,
 				pipeline->buf_conv_size);
 		priv->domap(priv, pipeline->buf_conv,
 				pipeline->buf_conv_size,
-				curr_pipe->output->buf_size);
+				priv->output_data_size);
 
 		writebytes = pipeline->write(pipeline, 1 /* realloc */);
 	}	/* while */

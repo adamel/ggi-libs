@@ -57,6 +57,7 @@ static void _RAW_fillinfo_input(struct gpf_infolist_t *item,
 		memset(&item->pf, 0,
 			sizeof(struct gpf_pixelformat_t));
 		item->pf.cf = GPF_CF_RAW;
+		item->pf.flags = GPF_PIPE_DF_RAW | GPF_PIPE_DF_ALLVARIANTS;
 		break;
 	default:
 		fprintf(stderr, "Unknown nr: %i\n", nr);
@@ -77,6 +78,7 @@ static void _RAW_fillinfo_output(struct gpf_infolist_t *item,
 		memset(&item->pf, 0,
 			sizeof(struct gpf_pixelformat_t));
 		item->pf.cf = GPF_CF_RAW;
+		item->pf.flags = GPF_PIPE_DF_RAW | GPF_PIPE_DF_ALLVARIANTS;
 		break;
 	default:
 		fprintf(stderr, "Unknown nr: %i\n", nr);

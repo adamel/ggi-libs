@@ -35,43 +35,6 @@
 /* flags
  */
 
-/* flags to determine a probably working
- * buffer address
- */
-enum gpf_pipe_buf_t {
-
-	/* buffer address is ok */
-	GPF_PIPE_BUFADDR_OK		= 0x00000000,
-
-	/* wanna have external bufaddress */
-	GPF_PIPE_BUFADDR_EXTERN		= 0x00000001,
-
-	/* alignment is not correct */
-	GPF_PIPE_BUFADDR_ALIGN		= 0x00000002,
-
-	/* expect 2 byte alignment */
-	GPF_PIPE_BUFADDR_ALIGN_2	= 0x00000004,
-
-	/* expect 4 byte alignment */
-	GPF_PIPE_BUFADDR_ALIGN_4	= 0x00000008,
-
-	/* expect 8 byte alignment */
-	GPF_PIPE_BUFADDR_ALIGN_8	= 0x00000010,
-
-	/* bufsize too small */
-	GPF_PIPE_BUFSIZE_TOOSMALL	= 0x00000020,
-
-	/* bufsize too big */
-	GPF_PIPE_BUFSIZE_TOOBIG		= 0x00000040,
-
-	/* busize may be smaller */
-	GPF_PIPE_BUFSIZE_MAYSMALLER	= 0x00000080,
-
-	/* bufsize may be bigger */
-	GPF_PIPE_BUFSIZE_MAYBIGGER	= 0x00000100,
-};
-
-
 /* flags for communication between
  * pipe and targets sublibs
  */
@@ -88,6 +51,7 @@ enum gpf_pipe_dataformats_t {
 	/* special things */
 	GPF_PIPE_DF_GREYSCALE		= 0x00001000,
 	GPF_PIPE_DF_RAW			= 0x00002000,
+	GPF_PIPE_DF_ALLVARIANTS		= 0x00004000,
 
 
 	/* sound data */
