@@ -1035,8 +1035,17 @@ understanding how things work and why you should do what, when you write a
 target, protocol or pipe sublib.
 
 
-How does gpfOpen() work
------------------------
+How gpfOpen() works
+-------------------
+
+This function has actually nothing to do with the transfer itself, but
+nonetheless, it is the most complex one. It opens the two targets, the
+protocols and it sets up the <link to "The pipeline management
+section">pipeline</link>. Then the pipeline is prepared to perform the
+transfer. gpfOpen() fails, when opening any sublib fails or when no
+pipeline could be find.
+
+
 
 
 The pipeline management
@@ -1060,7 +1069,8 @@ things, they can't do at GGIopen time because of lack of information about
 the pipeline itself. After initizialization, all the pipeline
 administration information get destroyed, which is of no longer use to
 safe memory. _gpfPipelineSetup() fails, when _gpfPipelineFindOptimal()
-fail.
+fail. _gpfPipelineSetup() will return back to gpfOpen() and gpfOpen()
+finally exits.
 
 _gpfPipelineFindOptimal() searches for as many pipelines as possible at
 first. It uses the _gpfPipelineFind() function for this. The found
@@ -1108,6 +1118,10 @@ to _gpfPipelineFindOptimal().
 
 The transfer
 ------------
+
+
+The internal data structure
+---------------------------
 
 
 
