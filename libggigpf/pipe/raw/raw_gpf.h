@@ -37,6 +37,7 @@
 
 GPFpipe_startstream		GPF_RAW_startstream;
 GPFpipe_stopstream		GPF_RAW_stopstream;
+GPFpipe_feof			GPF_RAW_feof;
 
 GPFpipe_DoNextStreamDataBlock	GPF_RAW_donextstreamdatablock;
 

@@ -71,3 +71,8 @@ int gpfDoNextStreamDataBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
 	return handle->pipe->donextstreamdatablock(handle, cbI);
 }	/* gpfDoNextStreamDataBlock */
 
+
+int gpfIsEOF(gpf_handle_t handle)
+{
+	return handle->pipe->feof(handle);
+}	/* gpfIsEOF */

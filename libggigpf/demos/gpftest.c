@@ -58,8 +58,10 @@ static int do_demo(ggi_visual_t vis)
 	while (!gpfIsStopped(handle)) {
 		gpfDoNextStreamDataBlock(handle, NULL);
 
+#if 1
 		/* do nothing currently */
 		break;
+#endif
 	}	/* while */
 
 	ggiFlush(vis);

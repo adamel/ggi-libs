@@ -32,6 +32,7 @@
 #include <ggi/internal/gpf.h>
 #include <stdarg.h>
 
+
 /* Internal parsing functions
  */
 
@@ -44,7 +45,6 @@ int _gpfParseProtocol(const char *argf, va_list ap,
  * one in fmt.
  */
 int _gpfGetLastArg(char *fmt, va_list *ap);
-
 
 
 

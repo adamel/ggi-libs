@@ -35,9 +35,11 @@ int GPF_RAW_startstream(gpf_handle_t handle)
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = RAW_PRIV(handle);
 
-#if 0
-	handle->started = 1;
-#endif
+	if (gpfIsEOF(handle)) {
+		gpfStopStream(handle);
+	} else {
+		handle->started = 1;
+	}	/* if */
 
 	return GGI_OK;
 }	/* GPF_RAW_startstream */
@@ -50,33 +52,69 @@ int GPF_RAW_stopstream(gpf_handle_t handle)
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = RAW_PRIV(handle);
 
-#if 0
 	handle->started = 0;
-#endif
 
 	return GGI_OK;
 }	/* GPF_RAW_stopstream */
+
+
+int GPF_RAW_feof(gpf_handle_t handle)
+{
+	struct rawgpf_priv *priv;
+	int is_eof;
+
+	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
+	priv = RAW_PRIV(handle);
+
+	is_eof = handle->opio_input->opproto->feof(handle,
+					handle->opio_input);
+	if (is_eof) return is_eof;
+
+	is_eof = handle->opio_output->opproto->feof(handle,
+					handle->opio_output);
+	if (is_eof) return is_eof;
+
+	return 0;
+}	/* GPF_RAW_feof */
 
 
 int GPF_RAW_donextstreamdatablock(gpf_handle_t handle,
                                 gpfIndicatorCallback cbI)
 {
 	struct rawgpf_priv *priv;
+	size_t buf_size;
+	int rc;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = RAW_PRIV(handle);
 
+	if (gpfIsEOF(handle)) gpfStopStream(handle);
 	if (gpfIsStopped(handle)) return GGI_OK;
 
-#if 0
-	if (opio->type & GPF_DLTYPE_INPUT) {
-		return opio->opproto->read(handle, opio, priv->buf, priv->bufsize);
+	buf_size = handle->pipe->buf_input_size;
+	if (handle->pipe->buf_input_size > handle->pipe->buf_output_size) {
+		buf_size = handle->pipe->buf_output_size;
+	}	/* if */
+	if (handle->pipe->buf_input_size < handle->pipe->buf_output_size) {
+		buf_size = handle->pipe->buf_input_size;
 	}	/* if */
 
-	if (opio->type & GPF_DLTYPE_OUTPUT) {
-		return opio->opproto->write(handle, opio, priv->buf, priv->bufsize);
-	}	/* if */
-#endif
+	rc = handle->opio_input->read(handle, handle->opio_input,
+				handle->pipe->buf_input,
+				buf_size);
 
-	return GGI_OK;
+	if (rc != GGI_OK) {
+		return rc;
+	}	/* if */
+
+	if (handle->pipe->buf_input != handle->pipe->buf_output) {
+		memcpy(handle->pipe->buf_output,
+			handle->pipe->buf_input, buf_size);
+	}	/* if */
+
+	rc = handle->opio_output->write(handle, handle->opio_output,
+				handle->pipe->buf_output,
+				buf_size);
+
+	return rc;
 }	/* GPF_RAW_donextstreamdatablock */

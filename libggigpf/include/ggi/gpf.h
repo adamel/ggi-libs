@@ -195,10 +195,10 @@ typedef void (*gpfIndicatorCallback)(int current, int total);
 int gpfStartStream(gpf_handle_t handle);
 int gpfStopStream(gpf_handle_t handle);
 
-
 int gpfDoNextStreamDataBlock(gpf_handle_t handle, gpfIndicatorCallback cbI);
 
 int gpfIsStopped(gpf_handle_t handle);
+int gpfIsEOF(gpf_handle_t handle);
 
 
 #endif	/* _GPF_H */
