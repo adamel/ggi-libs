@@ -405,6 +405,12 @@ int gpfCloseInput(gpf_handle_t handle)
 {
 	int rc;
 
+	if (!gpfIsStopped(handle)) {
+		/* Don't close target, while transfering data */
+		rc = GGI_EBUSY;
+		goto exit;
+	}	/* if */
+
 	rc =_gpfCloseTarget(handle, GPF_DLTYPE_INPUT);
         LIB_ASSERT(rc == GGI_OK);
 
@@ -413,6 +419,7 @@ int gpfCloseInput(gpf_handle_t handle)
 		LIB_ASSERT(rc == GGI_OK);
 	}	/* if */
 
+exit:
 	return rc;
 }	/* gpfCloseInput */
 
@@ -420,6 +427,12 @@ int gpfCloseInput(gpf_handle_t handle)
 int gpfCloseOutput(gpf_handle_t handle)
 {
 	int rc;
+
+	if (!gpfIsStopped(handle)) {
+		/* Don't close target, while transfering data */
+		rc = GGI_EBUSY;
+		goto exit;
+	}	/* if */
 
         rc = _gpfCloseTarget(handle, GPF_DLTYPE_OUTPUT);
         LIB_ASSERT(rc == GGI_OK);
