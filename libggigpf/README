@@ -5,11 +5,11 @@
 Introduction
 ============
 
-LibGPF is a GGI library (no extension). It allows you to
-transfer data streams from anywhere convert the data from
-any to another format (if needed/required/necessary) and
+LibGPF is a GGI library (not an extension). It allows you to
+transfer data streams from anywhere, convert the data from
+any format to another (if needed/required/necessary) and
 transfer the data stream to anywhere else. The data stream
-might be a picture, sound or a video. In other words: You
+might be a picture, sound or a video. In other words: you
 can convert pictures and videos in a format you prefer. The
 only exception is sound, because GGI has nothing to do with
 sound. But sound is required to handle videos right and
