@@ -147,7 +147,6 @@ static int open4output(struct gpf_handle_opio_t *opio,
 		goto err0;
 	}	/* if */
 
-	LIB_ASSERT(rc == GGI_OK);
 	return GGI_OK;
 
 
