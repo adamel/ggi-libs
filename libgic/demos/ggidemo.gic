@@ -23,18 +23,12 @@ gic:      Feature "up" "up"
 gic:        Recognizer "Key"
 gic:          "L e032"
 gic:        Recognizer END
-gic:        Recognizer "RelMouse"
-gic:          "Y fffffff0"
-gic:        Recognizer END
 gic:        Action "turn_up"
 gic:        Action END
 gic:      Feature END
 gic:      Feature "down" "down"
 gic:        Recognizer "Key"
 gic:          "L e033"
-gic:        Recognizer END
-gic:        Recognizer "RelMouse"
-gic:          "Y 00000010"
 gic:        Recognizer END
 gic:        Action "turn_down"
 gic:        Action END
@@ -43,18 +37,12 @@ gic:      Feature "left" "left"
 gic:        Recognizer "Key"
 gic:          "L e034"
 gic:        Recognizer END
-gic:        Recognizer "RelMouse"
-gic:          "X ffffffd0"
-gic:        Recognizer END
 gic:        Action "turn_left"
 gic:        Action END
 gic:      Feature END
 gic:      Feature "right" "right"
 gic:        Recognizer "Key"
 gic:          "L e035"
-gic:        Recognizer END
-gic:        Recognizer "RelMouse"
-gic:          "X 00000030"
 gic:        Recognizer END
 gic:        Action "turn_right"
 gic:        Action END

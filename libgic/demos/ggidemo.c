@@ -153,7 +153,8 @@ void training(gic_context *context,char *Control,char *Feature)
 			sprintf(buffer,"Conflict is with feature %s(%p).",conffeat->name,conffeat);
 			ggiPuts(vis,10,70,buffer);
 			ggiFlush(vis);
-			goto retrain;
+			if (error>=GIC_C_ALWAYSATSAMETIME)
+				goto retrain;
 		}
 
 		trainremain=trainresult->next;
@@ -173,7 +174,7 @@ void training(gic_context *context,char *Control,char *Feature)
 	sleep(2);
 }
 
-void main_menu(gic_context *menu)
+void main_menu(gic_context *menu,gic_context *game)
 {
 	gii_event event;
 
@@ -183,9 +184,16 @@ void main_menu(gic_context *menu)
 	ggiPuts(vis,10,10,"Menu mode.");
 	ggiFlush(vis);
 
-	do {
-		ggiEventRead(vis,&event,emAll);
-	} while(event.any.type!=evKeyPress || event.key.sym!=GIIUC_Escape );
+	training(game,"Turning","up");
+	training(game,"Turning","down");
+	training(game,"Turning","left");
+	training(game,"Turning","right");
+
+	ggiSetGCForeground(vis,black);
+	ggiFillscreen(vis);
+	ggiSetGCForeground(vis,white);
+	ggiPuts(vis,10,10,"Training done. Now test them !");
+	ggiFlush(vis);
 }
 
 /* Now for the main routine, which just demonstrates how a LibGIC using
@@ -272,23 +280,12 @@ int main(void)
 	}
 
 
-	training(game,"Turning","up");
-	training(game,"Turning","down");
-	training(game,"Turning","left");
-	training(game,"Turning","right");
-	/* gicHeadWrite(head,stdout); */
-
-	ggiSetGCForeground(vis,black);
-	ggiFillscreen(vis);
-	ggiSetGCForeground(vis,white);
-	ggiPuts(vis,10,10,"Training done. Now test them !");
-	ggiFlush(vis);
 
 	while(1) {
 		ggiEventRead(vis,&event,emAll);
 		gicContextHandleEvent(game, &event);
 		if (globalstate.mainmenu>GIC_STATE_MIDDLE) {
-			main_menu(menu);
+			main_menu(menu,game);
 		}
 	}
 

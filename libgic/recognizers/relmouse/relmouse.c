@@ -58,30 +58,62 @@ static gic_state relmouse_check(gic_recognizer *ctrl,gii_event *event)
 	return GIC_NOACTION;
 }
 
-static int relmouse_register(gic_recognizer **ctrl,struct relmouse *kp,gic_state state)
+static struct trainingstate {
+	int maxx,maxy,maxz,maxw;
+	int minx,miny,minz,minw;
+} trainingstate;
+
+static int relmouse_register(gic_recognizer **ctrl)
 {
 	gic_recognizer *rl;
 	struct relmouse *mkp;
+	struct relmouse kp;
+	
+	kp.mode=MX;kp.max=trainingstate.maxx;
+	if (trainingstate.maxy>kp.max) {
+		kp.mode=MY;kp.max=trainingstate.maxy;
+	}
+	if (trainingstate.maxz>kp.max) {
+		kp.mode=MZ;kp.max=trainingstate.maxz;
+	}
+	if (trainingstate.maxw>kp.max) {
+		kp.mode=MWHEEL;kp.max=trainingstate.maxw;
+	}
+
+	if (-trainingstate.minx>abs(kp.max)) {
+		kp.mode=MX;kp.max=trainingstate.minx;
+	}
+	if (-trainingstate.miny>abs(kp.max)) {
+		kp.mode=MY;kp.max=trainingstate.miny;
+	}
+	if (-trainingstate.minz>abs(kp.max)) {
+		kp.mode=MZ;kp.max=trainingstate.minz;
+	}
+	if (-trainingstate.minw>abs(kp.max)) {
+		kp.mode=MWHEEL;kp.max=trainingstate.minw;
+	}
+
+	for(rl=*ctrl;rl!=NULL;rl=rl->next) {
+		if (rl->driver==&mycontrols) {	/* We always attach one control max */
+			/* Update, we _must_ be better. */
+			memcpy(rl->privdata,&kp,sizeof(kp));
+			return 0;
+		}
+	}
 	
 	if (NULL==(rl =malloc(sizeof(gic_recognizer )))) return -1;
 	if (NULL==(mkp=malloc(sizeof(struct relmouse)))) { free(rl); return -1;}
 	
-	memcpy(mkp,kp,sizeof(struct relmouse));
+	memcpy(mkp,&kp,sizeof(struct relmouse));
 	rl->driver=&mycontrols;
-	rl->confidence=state;
+	rl->confidence=GIC_STATE_MIDDLE;	/* FIXME ! */
 	rl->privdata=mkp;
 	gicRecognizerTrainAdd(ctrl,rl);
 	return 0;
 }
 
-static struct trainingstate {
-	int maxx,maxy,maxz,maxw;
-} trainingstate;
-
 static int    relmouse_train(gic_recognizer **ctrl,gii_event *event)
 {
-	struct relmouse kp;
-
 	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
 
 	if (event) {
@@ -95,14 +127,27 @@ static int    relmouse_train(gic_recognizer **ctrl,gii_event *event)
 				trainingstate.maxz =event->pmove.z;
 			if (trainingstate.maxw<event->pmove.wheel)
 				trainingstate.maxw =event->pmove.wheel;
+			if (trainingstate.minx>event->pmove.x)
+				trainingstate.minx =event->pmove.x;
+			if (trainingstate.miny>event->pmove.y)
+				trainingstate.miny =event->pmove.y;
+			if (trainingstate.minz>event->pmove.z)
+				trainingstate.minz =event->pmove.z;
+			if (trainingstate.minw>event->pmove.wheel)
+				trainingstate.minw =event->pmove.wheel;
 			DPRINT_LIBS("Keys: Remembering last pressed relmouse ...\n");
+			relmouse_register(ctrl);
 			return 0;
 		}
 	} else {
 		trainingstate.maxx=
 		trainingstate.maxy=
 		trainingstate.maxz=
-		trainingstate.maxw=0;
+		trainingstate.maxw=
+		trainingstate.minx=
+		trainingstate.miny=
+		trainingstate.minz=
+		trainingstate.minw=0;
 		DPRINT_LIBS("Keys: Initialized training state.\n");
 	}
 	return 0;
@@ -162,9 +207,9 @@ static int    relmouse_get_name(gic_recognizer *ctrl,char *string,int maxlen)
 
 	switch(relmousep->mode)
 	{ case MX:	sprintf(hlpstr,"MouseRelX");break;
-	  case MY:	sprintf(hlpstr,"MouseRelX");break;
-	  case MZ:	sprintf(hlpstr,"MouseRelX");break;
-	  case MWHEEL:	sprintf(hlpstr,"MouseRelX");break;
+	  case MY:	sprintf(hlpstr,"MouseRelY");break;
+	  case MZ:	sprintf(hlpstr,"MouseRelZ");break;
+	  case MWHEEL:	sprintf(hlpstr,"MouseRelWheel");break;
 	  default:	break;
 	}
 	strncpy(string,hlpstr,maxlen);
