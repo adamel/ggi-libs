@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.1 1999/02/22 00:16:14 becka Exp $
+/* $Id: valuator.c,v 1.2 1999/04/11 15:00:16 becka Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -116,19 +116,19 @@ static int valuator_register(gic_recognizer **ctrl,gii_event *event)
 			rl->driver=&mycontrols;
 			rl->confidence=GIC_STATE_MIDDLE;	/* FIXME ! */
 			rl->privdata=mkp;
-			mkp->min=mkp->max=0;	/* Fixme */
+			mkp->min=mkp->max=event->val.value[axisnum-event->val.first];	/* Fixme */
 			gicRecognizerTrainAdd(ctrl,rl);
 		}
 
 		mkp->device=event->any.origin;
 		mkp->axisnum=axisnum;
 		/* FIXME - derive order from movement ! */
-		if (event->val.value[axisnum-event->val.first] < mkp->min) {
-			mkp->min=event->val.value[axisnum-event->val.first];
-		}
-		if (event->val.value[axisnum-event->val.first] > mkp->max) {
+		if (abs(event->val.value[axisnum-event->val.first]-mkp->min) 
+		    > abs(mkp->max-mkp->min) ) {
 			mkp->max=event->val.value[axisnum-event->val.first];
 		}
+		rl->confidence=GIC_STATE_MIDDLE+abs(mkp->max-mkp->min);
+		gicRecognizerTrainMove(ctrl,rl);
 		rc++;
 	}
 	return 1;

@@ -1,4 +1,4 @@
-/* $Id$
+/* $Id: recognizer.c,v 1.6 1999/02/05 11:30:52 ajapted Exp $
 ******************************************************************************
 
    LibGIC - Recognizers
@@ -126,6 +126,21 @@ int	gicRecognizerTrainAdd(gic_recognizer **recognizerlist,gic_recognizer *newone
 	*last=newone;
 	newone->next=NULL;
 	return 0;
+}
+
+int	gicRecognizerTrainMove(gic_recognizer **recognizerlist,gic_recognizer *theone)
+{
+	gic_recognizer *listitem,**last;
+
+	for(listitem=*(last=recognizerlist);
+		listitem!=NULL;listitem=*(last=&listitem->next))
+	{
+		if (listitem==theone) {
+			*last=theone->next;
+			return gicRecognizerTrainAdd(recognizerlist,theone);
+		}
+	}
+	return -1;
 }
 
 int	gicRecognizerFindConflict(gic_recognizer *recognizer, gic_recognizer *compare_to)

@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.18 1999/02/19 07:06:12 ajapted Exp $
+/* $Id: gic.h,v 1.19 1999/04/11 15:00:16 becka Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -61,6 +61,7 @@ int    	gicRecognizerTrain	 (gic_recognizer **recognizerlist,gii_event *event);
 #define	gicRecognizerTrainStop(x)  gicRecognizerTrain(x,NULL)
 
 int	gicRecognizerTrainAdd	 (gic_recognizer **recognizerlist,gic_recognizer *newone);
+int	gicRecognizerTrainMove	 (gic_recognizer **recognizerlist,gic_recognizer *newone);
 int	gicRecognizerFindConflict(gic_recognizer *recognizer, gic_recognizer *compare_to);
 int	gicRecognizerGetName	 (gic_recognizer *recognizer, char *string, int maxlen);
 int	gicRecognizerGetOpposite (gic_recognizer *recognizer,gic_recognizer **opposite);
