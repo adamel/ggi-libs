@@ -59,6 +59,7 @@ static void _RGBA_fillinfo_input(struct gpf_pipeline_item_t *pipe,
 		item->pf.cf = GPF_CF_RGBA;
 		item->pf.flags = GPF_PIPE_DF_RGBA | GPF_PIPE_DF_ALLVARIANTS;
 
+		LIB_ASSERT(RGBA_PRIV(pipe)->input_data_size > 0);
 		item->memory_usage = RGBA_PRIV(pipe)->input_data_size;
 		item->runtime = item->memory_usage * 1.0;
 		break;
@@ -89,10 +90,9 @@ static void _RGBA_fillinfo_output(struct gpf_pipeline_item_t *pipe,
 
 #warning Calculate memory_usage and runtime correctly here
 
-		/* This is just a pseudo-soltuting for debugging issues... */
-                LIB_ASSERT(RGBA_PRIV(pipe)->output_data_size > 0);
-                item->memory_usage = RGBA_PRIV(pipe)->output_data_size;
-                item->runtime = item->memory_usage * 1.0;
+		LIB_ASSERT(RGBA_PRIV(pipe)->output_data_size > 0);
+		item->memory_usage = RGBA_PRIV(pipe)->output_data_size;
+		item->runtime = item->memory_usage * 2.0;
 
 		break;
 	default:

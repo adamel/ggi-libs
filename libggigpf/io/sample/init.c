@@ -137,6 +137,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 		opio->read = GPF_<sample>_read;
 		opio->write = GPF_<sample>_write;
 
+		opio->pipe->getformat = GPF_<sample>_getformat;
 		opio->pipe_getinfolist = GPF_<sample>_pipe_getinfolist;
 
 		if (opio->type & GPF_DLTYPE_INPUT) {

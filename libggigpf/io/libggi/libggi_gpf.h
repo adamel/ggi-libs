@@ -51,6 +51,7 @@ GPFpipe_setup			GPF_LIBGGI_setup_input;
 GPFpipe_setup			GPF_LIBGGI_setup_output;
 GPFpipe_TransferNextStreamBlock	GPF_LIBGGI_transfernextstreamblock_input;
 GPFpipe_TransferNextStreamBlock	GPF_LIBGGI_transfernextstreamblock_output;
+GPFpipe_getformat		GPF_LIBGGI_getformat;
 GPFio_pipe_getinfolist		GPF_LIBGGI_pipe_getinfolist;
 
 

@@ -185,6 +185,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 		opio->doio = GPF_LIBGGI_doio;
 
 		opio->pipe_getinfolist = GPF_LIBGGI_pipe_getinfolist;
+		opio->pipe->getformat = GPF_LIBGGI_getformat;
 
 		if (LIBGPF_IO_ISINPUT(opio)) {
 			opio->pipe->setup = GPF_LIBGGI_setup_input;

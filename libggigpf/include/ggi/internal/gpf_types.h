@@ -109,6 +109,7 @@ enum gpf_pipe_dataformats_t {
 #define PIPELINE_WRITEBUFSIZE(pipeline)	pipeline->buf_size[pipeline->write_buf]
 
 #define PIPELINEITEM_MARK(pipe, chain)	pipe->mark[PIPELINEITEM_FITS][chain]
+#define PIPELINEITEM_STRMARK(pipe, chain)	pipe->mark[PIPELINEITEM_FINDSTRING][chain]
 
 
 

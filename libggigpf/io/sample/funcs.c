@@ -373,3 +373,13 @@ int GPF_<sample>_setup_output(gpf_handle_t handle,
 
 	return GGI_OK;
 }	/* GPF_<sample>_setup_output */
+
+
+int GPF_<sample>_getformat(struct gpf_pipeline_item_t *pipe,
+			struct gpf_pipeline_item_t *from_pipe,
+			int chain)
+{
+
+	return GGI_OK;
+}	/* GPF_<sample>_getformat */
+

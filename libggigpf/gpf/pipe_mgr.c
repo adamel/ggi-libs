@@ -754,6 +754,7 @@ size_t _gpfPipelineItemGetMemoryUsage(struct gpf_pipeline_item_t *pipe)
 
 
 
+
 int  _gpfPipelineItemFits(struct gpf_pipeline_item_t *source,
 			struct gpf_pipeline_item_t *sink)
 {
@@ -949,10 +950,6 @@ int _gpfPipelineItemFindString(char *pipe_string,
 				sublibname[output_sublib]);
 #endif
 
-			fprintf(stderr,
-				"%s:%s:%i: found string for pipe_modul: %s\n",
-				DEBUG_INFO, pipe_string);
-
 			_gpfInfoListSetMarkPos(prev, prev_idx,
 					PIPELINEITEM_FINDSTRING,
 					INFOLIST_INPUT);
@@ -1007,6 +1004,11 @@ struct gpf_pipeline_item_t *_gpfPipelineItemClone(
 			/* no mem */
 			goto err0;
 		}	/* if */
+
+		LIB_ASSERT(pipe->prev != NULL);
+		LIB_ASSERT(pipe->next != NULL);
+		pipe_new->getformat(pipe_new, pipe->prev, INFOLIST_OUTPUT);
+		pipe_new->getformat(pipe_new, pipe->next, INFOLIST_INPUT);
 
 		rc = pipe_new->getinfolist(pipe_new);
 		if (rc != GGI_OK) {
@@ -1208,8 +1210,19 @@ int _gpfPipelineIsUnique(struct gpf_pipeline_t *pipeline_head,
 {
 	struct gpf_pipeline_t *index = NULL;
 
-	LIB_ASSERT(pipeline_head != NULL);
 	LIB_ASSERT(pipeline != NULL);
+
+	if (pipeline_head == NULL) {
+		/* It's assumed here, that pipeline
+		 * is the first pipeline being created.
+		 * So it's always unique.
+		 */
+		GPFDPRINT_CORE("%s:%s:%i: is unique\n",
+				DEBUG_INFO);
+		return 1;
+	}	/* if */
+
+	LIB_ASSERT(pipeline_head != NULL);
 
 	for_each_pipeline(pipeline_head, index) {
 
@@ -1460,6 +1473,54 @@ err0:
 
 
 
+
+int _gpfPipelineItemHasAllVariants(struct gpf_pipeline_item_t *pipe, int chain)
+{
+#warning Implement
+}	/* _gpfPipelineItemHasAllVariants */
+
+
+int _gpfPipelineMakesSense(struct gpf_pipeline_t *pipeline)
+{
+	int tmp1, tmp2;
+	struct gpf_pipeline_item_t *pipe_idx = NULL;
+
+#if 0
+	for_each_pipeline_c(pipeline, pipe_idx->next != NULL, pipe_idx) {
+		tmp1 = _gpfPipelineItemHasAllVariants(pipe_idx, INFOLIST_OUTPUT);
+		tmp2 = _gpfPipelineItemHasAllVariants(pipe_idx->next, INFOLIST_INPUT);
+
+		if (!(tmp1 && tmp2)) continue;
+
+		if (pipe_idx->prev != NULL) {
+			tmp1 = _gpfPipelineItemHasAllVariants(pipe_idx->prev,
+								INFOLIST_OUTPUT);
+			if (!tmp1) continue;
+
+			/* That equals to a raw transfer through
+			 * additional pipe sublib
+			 */
+			return 0;
+		}	/* if */
+		if (pipe_idx->next != NULL) {
+			tmp1 = _gpfPipelineItemHasAllVariants(pipe_idx->next,
+								INFOLIST_INTPUT);
+			if (!tmp1) continue;
+
+			/* That equals to a raw transfer through
+			 * additional pipe sublib
+			 */
+			return 0;
+		}	/* if */
+
+	}	/* for */
+#endif
+
+	return 1;
+}	/* _gpfPipelineMakesSense */
+
+
+
 struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 					struct gpf_pipeline_t *head)
 {
@@ -1578,6 +1639,26 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 		rc = _gpfPipelineItemInsert(item_idx, pipe);
 		LIB_ASSERT(rc == GGI_OK);
 
+		LIB_ASSERT(pipe->prev != NULL);
+		LIB_ASSERT(pipe->next != NULL);
+		pipe->getformat(pipe, pipe->prev, INFOLIST_OUTPUT);
+		pipe->getformat(pipe, pipe->next, INFOLIST_INPUT);
+
+		if (!_gpfPipelineMakesSense(pipeline)) {
+			_gpfPipelineItemRemove(item_idx, pipe);
+			GPFDPRINT_CORE("%s:%s:%i: nonsense pipeline - retry\n",
+					DEBUG_INFO);
+
+			_gpfPipelineItemDestroy(&pipe);
+
+			continue;
+		}	/* if */
+
+		/* Ok, here we can assume, that there are no nonsense
+		 * combinations.
+		 */
+		pipe->prev->getformat(pipe->prev, pipe,
+					INFOLIST_INPUT);
 		pipe->getinfolist(pipe);
 
 		if (!_gpfPipelineIsUnique(head, pipeline)) {
@@ -1608,7 +1689,7 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 	if (!found) goto err1;
 
 	GPFDPRINT_CORE("%s:%s:%i: pipeline found: %p\n",
-				DEBUG_INFO, pipeline);
+			DEBUG_INFO, pipeline);
 	LIB_ASSERT(found != 0);
 	return pipeline;
 

@@ -358,8 +358,6 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	struct gpf_pipeline_t *pipeline = NULL;
 
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
-
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(pipe != NULL);
 
@@ -392,6 +390,8 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	/* the amount of memory, that we have to transfer */
 	buf = calloc(1, data_size);
 	if (!buf) {
+		GPFDPRINT_TARGET("%s:%s:%i: memory allocation failed\n",
+				DEBUG_INFO);
 		goto err0;
 	}	/* if */
 
@@ -400,6 +400,8 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 
 	buf = calloc(1, data_size);
 	if (!buf) {
+		GPFDPRINT_TARGET("%s:%s:%i: memory allocation failed\n",
+				DEBUG_INFO);
 		goto err1;
 	}	/* if */
 
@@ -410,11 +412,15 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	LIB_ASSERT(pipeline->buf_conv_size == 0);
 
 	if (!GPF_PPM_perform_conversion(priv)) {
+		GPFDPRINT_TARGET("%s:%s:%i: perform no conversion\n",
+			DEBUG_INFO);
 		priv->doconv = 0;
 		priv->func_conv = NULL;
 		return GGI_OK;
 	}	/* if */
 
+	GPFDPRINT_TARGET("%s:%s:%i: conversion enabled\n",
+			DEBUG_INFO);
 	priv->doconv = 1;
 
 	switch (priv->bypp) {
@@ -444,8 +450,6 @@ int GPF_PPM_setup_output(gpf_handle_t handle,
 	struct ppmgpf_priv *priv = NULL;
 	struct gpf_pipeline_t *pipeline = NULL;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
-
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(pipe != NULL);
 
@@ -463,11 +467,32 @@ int GPF_PPM_setup_output(gpf_handle_t handle,
 
 
 	if (!GPF_PPM_perform_conversion(priv)) {
+		GPFDPRINT_TARGET("%s:%s:%i: perform no conversion\n",
+			DEBUG_INFO);
 		priv->doconv = 0;
 		return GGI_OK;
 	}	/* if */
 
+	GPFDPRINT_TARGET("%s:%s:%i: conversion enabled\n",
+			DEBUG_INFO);
 	priv->doconv = 1;
 
 	return GGI_OK;
 }	/* GPF_PPM_setup_output */
+
+
+int GPF_PPM_getformat(struct gpf_pipeline_item_t *pipe,
+			struct gpf_pipeline_item_t *from_pipe,
+			int chain)
+{
+	GPFDPRINT_TARGET("%s:%s:%i: no rely on \"foreign\" format descriptions\n",
+			DEBUG_INFO);
+
+	/* the libggi target is no GPF_PIPE_DF_ALLVARIANTS flag.
+	 * So we only implement this as a dummy function to avoid
+	 * a crash in the pipeline management.
+	 */
+
+	return GGI_OK;
+}	/* GPF_PPM_getformat */
+

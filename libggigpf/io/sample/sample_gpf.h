@@ -50,6 +50,7 @@ GPFpipe_setup			GPF_<sample>_setup_input;
 GPFpipe_setup			GPF_<sample>_setup_output;
 GPFpipe_TransferNextStreamBlock	GPF_<sample>_transfernextstreamblock_input;
 GPFpipe_TransferNextStreamBlock	GPF_<sample>_transfernextstreamblock_output;
+GPFpipe_getformat		GPF_<sample>_getformat;
 GPFio_pipe_getinfolist		GPF_<sample>_pipe_getinfolist;
 
 

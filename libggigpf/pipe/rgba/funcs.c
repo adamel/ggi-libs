@@ -99,3 +99,52 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 
 	return rc;
 }	/* GPF_RGBA_transfernextstreamnextblock */
+
+
+
+int GPF_RGBA_getformat(struct gpf_pipeline_item_t *pipe,
+			struct gpf_pipeline_item_t *from_pipe,
+			int chain)
+{
+	struct rgbagpf_priv *priv;
+
+	priv = RGBA_PRIV(pipe);
+
+	switch (chain) {
+	case INFOLIST_INPUT:
+		GPFDPRINT_PIPE("%s:%s:%i: get the format description for the output\n",
+				DEBUG_INFO);
+
+		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT) == NULL);
+		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT) != NULL);
+
+		memcpy(&priv->pf_output,
+			&(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT)->pf),
+			sizeof(struct gpf_pixelformat_t));
+
+		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT)->memory_usage > 0);
+		priv->output_data_size =
+			PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT)->memory_usage;
+		return GGI_OK;
+
+	case INFOLIST_OUTPUT:
+		GPFDPRINT_PIPE("%s:%s:%i: get the format description for the input\n",
+				DEBUG_INFO);
+
+		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT) != NULL);
+		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT) == NULL);
+
+		memcpy(&priv->pf_input,
+			&(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT)->pf),
+			sizeof(struct gpf_pixelformat_t));
+
+		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT)->memory_usage > 0);
+		priv->input_data_size =
+			PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT)->memory_usage;
+		return GGI_OK;
+
+	}	/* switch */
+
+	return GGI_ENODEVICE;
+}	/* GPF_RGBA_getformat */
+

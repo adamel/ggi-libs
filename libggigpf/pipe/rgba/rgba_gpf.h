@@ -35,8 +35,9 @@
  *      "exported" Function prototypes
  */
 
-GPFpipe_setup GPF_RGBA_setup;
-GPFpipe_getinfolist GPF_RGBA_getinfolist;
+GPFpipe_setup			GPF_RGBA_setup;
+GPFpipe_getformat		GPF_RGBA_getformat;
+GPFpipe_getinfolist		GPF_RGBA_getinfolist;
 GPFpipe_TransferNextStreamBlock	GPF_RGBA_transfernextstreamblock;
 
 

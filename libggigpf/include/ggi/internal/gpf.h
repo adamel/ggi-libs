@@ -3,7 +3,7 @@
 
  LIBGPF: library internals
 
- Copyright (C) 2000-2001 Christoph Egger	[Christoph_Egger@t-online.de]
+ Copyright (C) 2000-2002 Christoph Egger	[Christoph_Egger@t-online.de]
 
  Permission is hereby granted, free of charge, to any person obtaining a
  copy of this software and associated documentation files (the "Software"),
@@ -116,6 +116,9 @@ typedef ssize_t (GPFpipe_TransferNextStreamBlock)(gpf_handle_t handle,
 
 
 typedef int (GPFpipe_getinfolist)(struct gpf_pipeline_item_t *pipe);
+typedef int (GPFpipe_getformat)(struct gpf_pipeline_item_t *pipe,
+				struct gpf_pipeline_item_t *from_pipe,
+				int chain);
 typedef int (GPFpipe_setup)(gpf_handle_t handle,
 				struct gpf_pipeline_item_t *pipe);
 
@@ -145,6 +148,7 @@ struct gpf_pipeline_item_t {
 	struct gpf_infolist_t *mark[PIPELINEITEM_MAXELEMENTS][INFOLIST_MAXCHAINS];
 
 	GPFpipe_setup		*setup;
+	GPFpipe_getformat	*getformat;
 	GPFpipe_getinfolist     *getinfolist;
 	GPFpipe_TransferNextStreamBlock   *transfernextstreamblock;
 

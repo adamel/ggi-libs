@@ -50,6 +50,7 @@ GPFpipe_setup			GPF_PPM_setup_input;
 GPFpipe_setup			GPF_PPM_setup_output;
 GPFpipe_TransferNextStreamBlock	GPF_PPM_transfernextstreamblock_input;
 GPFpipe_TransferNextStreamBlock	GPF_PPM_transfernextstreamblock_output;
+GPFpipe_getformat		GPF_PPM_getformat;
 GPFio_pipe_getinfolist		GPF_PPM_pipe_getinfolist;
 
 

@@ -88,14 +88,15 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 	priv = RGBA_PRIV(pipe);
 	prev_priv = RGBA_PRIV(prev_pipe);
 
-
+#if 0
 	memcpy(&priv->pf_input,
 		&(prev_pipe->mark[PIPELINEITEM_FINDSTRING][INFOLIST_INPUT]->pf),
 		sizeof(struct gpf_pixelformat_t));
 
+	LIB_ASSERT(prev_pipe->mark[PIPELINEITEM_FINDSTRING][INFOLIST_INPUT]->memory_usage > 0);
 	priv->input_data_size =
 		prev_pipe->mark[PIPELINEITEM_FINDSTRING][INFOLIST_INPUT]->memory_usage;
-
+#endif
 
 	GPFDPRINT_PIPE("%s:%s:%i: leaving\n", DEBUG_INFO);
 
@@ -124,9 +125,9 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	memset(priv, 0, sizeof(struct rgbagpf_priv));
 
 	pipe->setup = GPF_RGBA_setup;
+	pipe->getformat = GPF_RGBA_getformat;
 	pipe->getinfolist = GPF_RGBA_getinfolist;
 	pipe->transfernextstreamblock = GPF_RGBA_transfernextstreamblock;
-
 
 	rc = GPFinit(pipe, args, ap);
 	if (rc != GGI_OK) goto exit;
