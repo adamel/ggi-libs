@@ -3,7 +3,7 @@
 
  LIBGPF: library internals
 
- Copyright (C) 2001 Christoph Egger	[Christoph_Egger@t-online.de]
+ Copyright (C) 2001-2002 Christoph Egger	[Christoph_Egger@t-online.de]
 
  Permission is hereby granted, free of charge, to any person obtaining a
  copy of this software and associated documentation files (the "Software"),
@@ -76,16 +76,6 @@ int _gpfClosePipe(struct gpf_pipeline_item_t **pipe);
 
 gpf_handle_t _gpfNewHandle(void);
 int _gpfDestroyHandle(gpf_handle_t hnd);
-
-
-
-/* helper functions
- */
-
-void _gpf_mem_error(void);
-void *_gpf_malloc(size_t siz);
-void *_gpf_calloc(size_t siz);
-void *_gpf_realloc(void *ptr, size_t siz);
 
 
 #endif	/* _GPF_INTERNAL_INTERNAL_H */

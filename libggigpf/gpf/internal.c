@@ -48,53 +48,6 @@ static int _default_error(void)
 
 /*
 ******************************************************************************
- Memory allocation
-******************************************************************************
-*/
-
-void _gpf_mem_error(void) {
-	ggiPanic("LibGPF is out of memory!\n");
-}	/* _gpf_mem_error */
-
-
-void *_gpf_malloc(size_t siz)
-{
-	void *mem = calloc(1, siz);
-
-	if (mem == NULL) {
-		_gpf_mem_error();
-	}	/* if */
-
-	return mem;
-}	/* _gpf_malloc */
-
-
-void *_gpf_calloc(size_t siz)
-{
-	void *mem = calloc(1, siz);
-
-	if (mem == NULL) {
-		_gpf_mem_error();
-	}	/* if */
-
-	return mem;
-}	/* _gpf_calloc */
-
-
-void *_gpf_realloc(void *ptr, size_t siz)
-{
-	void *mem = realloc(ptr, siz);
-
-	if (mem == NULL) {
-		_gpf_mem_error();
-	}	/* if */
-
-	return mem;
-}	/* _gpf_realloc */
-
-
-/*
-******************************************************************************
 	op-structs initialisation
 ******************************************************************************
 */

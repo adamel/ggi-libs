@@ -418,7 +418,7 @@ ssize_t GPF_PPM_read(struct gpf_handle_opio_t *opio,
 		rc = opio->opproto->read(opio, buf, size);
 
 		GPFDPRINT_TARGET("%s:%s:%i: read data: %i\n",
-			DEBUG_INFO, rc);
+				DEBUG_INFO, rc);
 		if (rc < 0) {
 			/* error occured */
 			goto exit;
@@ -503,7 +503,7 @@ static int GPF_PPM_perform_conversion(struct ppmgpf_priv *priv)
 int GPF_PPM_setup_input(gpf_handle_t handle,
 			struct gpf_pipeline_item_t *pipe)
 {
-	char *buf;
+	int rc;
 	size_t data_size;
 	struct ppmgpf_priv *priv = NULL;
 
@@ -534,32 +534,26 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	LIB_ASSERT(data_size > 0);
 
 	/* the amount of memory, that we have to transfer */
-	buf = calloc(1, data_size);
-	if (!buf) {
+	rc = _gpf_alloc_readbuf(pipe, data_size);
+	if (rc != GGI_OK) {
 		GPFDPRINT_TARGET("%s:%s:%i: memory allocation failed\n",
 				DEBUG_INFO);
 		goto err0;
 	}	/* if */
 
-	PIPE_READBUF(pipe) = buf;
-	PIPE_READBUFSIZE(pipe) = data_size;
-
-	buf = calloc(1, data_size);
-	if (!buf) {
+	rc = _gpf_alloc_writebuf(pipe, data_size);
+	if (rc != GGI_OK) {
 		GPFDPRINT_TARGET("%s:%s:%i: memory allocation failed\n",
 				DEBUG_INFO);
 		goto err1;
 	}	/* if */
-
-	PIPE_WRITEBUF(pipe) = buf;
-	PIPE_WRITEBUFSIZE(pipe) = data_size;
 
 	LIB_ASSERT(pipe->buf_conv == NULL);
 	LIB_ASSERT(pipe->buf_conv_size == 0);
 
 	if (!GPF_PPM_perform_conversion(priv)) {
 		GPFDPRINT_TARGET("%s:%s:%i: perform no conversion\n",
-			DEBUG_INFO);
+				DEBUG_INFO);
 		priv->doconv = 0;
 		priv->func_conv = NULL;
 		priv->buf = NULL;
@@ -594,13 +588,9 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	return GGI_OK;
 
 err2:
-	free(PIPE_WRITEBUF(pipe));
-	PIPE_WRITEBUF(pipe) = NULL;
-	PIPE_WRITEBUFSIZE(pipe) = 0;
+	_gpf_free_writebuf(pipe);
 err1:
-	free(PIPE_READBUF(pipe));
-	PIPE_READBUF(pipe) = NULL;
-	PIPE_READBUFSIZE(pipe) = 0;
+	_gpf_free_readbuf(pipe);
 err0:
 	return GGI_ENOMEM;
 }	/* GPF_PPM_setup_input */
