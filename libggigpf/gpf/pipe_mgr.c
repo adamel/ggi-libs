@@ -760,6 +760,86 @@ size_t _gpfPipelineItemGetMemoryUsage(struct gpf_pipeline_item_t *pipe)
 
 
 
+
+int _gpfPipelineItemHasAllVariants(struct gpf_pipeline_item_t *pipe, int chain)
+{
+	int flags = 0;
+
+	LIB_ASSERT(pipe != NULL);
+
+	switch (chain) {
+	case INFOLIST_INPUT:
+		if (PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT) == NULL) {
+			return 0;
+		}	/* if */
+
+		flags = PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT)->pf.flags;
+		break;
+
+	case INFOLIST_OUTPUT:
+		if (PIPELINEITEM_MARK(pipe, INFOLIST_INPUT) == NULL) {
+			return 0;
+		}	/* if */
+		flags = PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->pf.flags;
+		break;
+
+	default:
+		gpfPanic("%s:%s:%i: Unknown chain: %i\n",
+			DEBUG_INFO, chain);
+	}	/* switch */
+
+	if (flags & GPF_PIPE_DF_ALLVARIANTS) {
+		GPFDPRINT_CORE("%s:%s:%i: pipe: %p on chain %i has allvariants\n",
+				DEBUG_INFO, pipe, chain);
+		return 1;
+	}	/* if */
+
+	return 0;
+}	/* _gpfPipelineItemHasAllVariants */
+
+
+
+int _gpfPipelineItemMakesSense(struct gpf_pipeline_item_t *source,
+				struct gpf_pipeline_item_t *sink)
+{
+	int tmp1, tmp2;
+
+	tmp1 = _gpfPipelineItemHasAllVariants(source, INFOLIST_OUTPUT);
+	tmp2 = _gpfPipelineItemHasAllVariants(sink, INFOLIST_INPUT);
+
+	if (!(tmp1 && tmp2)) return 1;
+
+	if (source->prev != NULL) {
+		tmp1 = _gpfPipelineItemHasAllVariants(source->prev,
+							INFOLIST_OUTPUT);
+		if (!tmp1) return 1;
+
+		/* That equals to a raw transfer through
+		 * additional pipe sublib
+		 */
+		GPFDPRINT_CORE("%s:%s:%i: this pipe item makes no sense!\n",
+				DEBUG_INFO);
+		return 0;
+	}	/* if */
+	if (sink->next != NULL) {
+		tmp1 = _gpfPipelineItemHasAllVariants(sink->next,
+			INFOLIST_INPUT);
+		if (!tmp1) return 1;
+
+		/* That equals to a raw transfer through
+		 * additional pipe sublib
+		 */
+		GPFDPRINT_CORE("%s:%s:%i: this pipe item makes no sense!\n",
+				DEBUG_INFO);
+		return 0;
+	}	/* if */
+
+	return 1;
+}	/* _gpfPipelineItemMakesSense */
+
+
+
+
 int  _gpfPipelineItemFits(struct gpf_pipeline_item_t *source,
 			struct gpf_pipeline_item_t *sink)
 {
@@ -805,7 +885,12 @@ int  _gpfPipelineItemFits(struct gpf_pipeline_item_t *source,
 						INFOLIST_OUTPUT);
 				GPFDPRINT_CORE("%s:%s:%i: item fits\n",
 						DEBUG_INFO);
-				return 1;
+
+				if (_gpfPipelineItemMakesSense(source, sink)) {
+					return 1;
+				}	/* if */
+
+				return 0;
 			}	/* if */
 
 			index_sink = index_sink->next;
@@ -1477,55 +1562,6 @@ err0:
 }	/* _gpfPipelineClone */
 
 
-
-
-int _gpfPipelineItemHasAllVariants(struct gpf_pipeline_item_t *pipe, int chain)
-{
-#warning Implement
-}	/* _gpfPipelineItemHasAllVariants */
-
-
-int _gpfPipelineMakesSense(struct gpf_pipeline_t *pipeline)
-{
-	int tmp1, tmp2;
-	struct gpf_pipeline_item_t *pipe_idx = NULL;
-
-#if 0
-	for_each_pipeline_c(pipeline, pipe_idx->next != NULL, pipe_idx) {
-		tmp1 = _gpfPipelineItemHasAllVariants(pipe_idx, INFOLIST_OUTPUT);
-		tmp2 = _gpfPipelineItemHasAllVariants(pipe_idx->next, INFOLIST_INPUT);
-
-		if (!(tmp1 && tmp2)) continue;
-
-		if (pipe_idx->prev != NULL) {
-			tmp1 = _gpfPipelineItemHasAllVariants(pipe_idx->prev,
-								INFOLIST_OUTPUT);
-			if (!tmp1) continue;
-
-			/* That equals to a raw transfer through
-			 * additional pipe sublib
-			 */
-			return 0;
-		}	/* if */
-		if (pipe_idx->next != NULL) {
-			tmp1 = _gpfPipelineItemHasAllVariants(pipe_idx->next,
-								INFOLIST_INTPUT);
-			if (!tmp1) continue;
-
-			/* That equals to a raw transfer through
-			 * additional pipe sublib
-			 */
-			return 0;
-		}	/* if */
-
-	}	/* for */
-#endif
-
-	return 1;
-}	/* _gpfPipelineMakesSense */
-
-
-
 struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 					struct gpf_pipeline_t *head)
 {
@@ -1646,24 +1682,16 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 
 		LIB_ASSERT(pipe->prev != NULL);
 		LIB_ASSERT(pipe->next != NULL);
+
 		pipe->getformat(pipe, pipe->prev, INFOLIST_OUTPUT);
 		pipe->getformat(pipe, pipe->next, INFOLIST_INPUT);
-
-		if (!_gpfPipelineMakesSense(pipeline)) {
-			_gpfPipelineItemRemove(item_idx, pipe);
-			GPFDPRINT_CORE("%s:%s:%i: nonsense pipeline - retry\n",
-					DEBUG_INFO);
-
-			_gpfPipelineItemDestroy(&pipe);
-
-			continue;
-		}	/* if */
 
 		/* Ok, here we can assume, that there are no nonsense
 		 * combinations.
 		 */
 		pipe->prev->getformat(pipe->prev, pipe,
 					INFOLIST_INPUT);
+
 		pipe->getinfolist(pipe);
 
 		if (!_gpfPipelineIsUnique(head, pipeline)) {

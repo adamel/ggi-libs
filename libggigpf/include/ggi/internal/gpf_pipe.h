@@ -165,7 +165,7 @@ struct gpf_pipeline_item_t *_gpfPipelineItemClone(
 
 #define _gpfPipelineGotoLastOne(head, index)	\
 		if (head == NULL) {		\
-			 index = NULL;		\
+			index = NULL;		\
 		} else {			\
 			for_each_pipeline_c(head,		\
 				index->next != NULL, index);	\
@@ -179,7 +179,7 @@ int _gpfPipelineDestroy(struct gpf_pipeline_t **pipeline_head,
 
 
 struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
-                                        struct gpf_pipeline_t *head);
+					struct gpf_pipeline_t *head);
 struct gpf_pipeline_t *_gpfPipelineFindOptimal(gpf_handle_t handle);
 
 int _gpfPipelineIsEqual(struct gpf_pipeline_t *pipeline1,

@@ -95,7 +95,7 @@ ssize_t GPF_PPM_transfernextstreamblock_output(gpf_handle_t handle,
 	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) != NULL);
 	LIB_ASSERT(PIPELINE_WRITEBUFSIZE(pipeline) > 0);
 
-        if (pipeline->buf_conv != NULL) {
+	if (pipeline->buf_conv != NULL) {
 		/* happens, when it was used
 		 * by a pipe sublib
 		 */
