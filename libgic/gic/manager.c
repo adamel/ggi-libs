@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.9 1999/02/16 18:28:54 becka Exp $
+/* $Id: manager.c,v 1.10 1999/02/16 22:35:03 becka Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -27,11 +27,10 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
+#include <string.h>
 
 #include <ggi/gic.h>
 #include <ggi/gic_confmgr.h>
-#include <ggi/errors.h>
 
 
 #ifndef MAX

@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.2 1999/01/26 06:45:29 ajapted Exp $
+/* $Id: init.c,v 1.3 1999/01/30 18:32:18 becka Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -28,8 +28,13 @@
 #include <stdlib.h>
 
 #include <ggi/gic.h>
-#include <ggi/errors.h>
 
+/* Global variables */
+uint32                _gicDebugState = 0;
+int                   _gicDebugSync = 0;
+void                 *_gic_global_lock = NULL;
+
+/* Static variables */
 static int	 _gicLibIsUp = 0;
 
 int key_init(void);

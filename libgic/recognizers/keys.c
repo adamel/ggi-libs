@@ -1,9 +1,33 @@
-/*
- * (c) 1998 Andreas Beck for The GGI project
- * 
- * This LibGIC module is a very simple parser for KeyPress Events.
- *
- */
+/* $Id:$
+******************************************************************************
+
+   This LibGIC module is a very simple parser for KeyPress Events.
+
+   Copyright (C) 1999 Andreas Beck	[becka@ggi-project.org]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include <ggi/gic.h>
 #include <ggi/internal/gic_debug.h>
@@ -19,7 +43,7 @@ static gic_recognizerdriver mycontrols;
 
 static int chkkey(struct keypress *kp,gii_event *event)
 {
-	DPRINT_LIBS("Keys: keyEvent L%04x,B%04xS%04x [want %c,%04x].\n",
+	GICDPRINT_LIBS("Keys: keyEvent L%04x,B%04xS%04x [want %c,%04x].\n",
 		event->key.label,event->key.button,event->key.sym,
 		modemap[kp->mode],kp->value);
 	switch(kp->mode) {
@@ -37,7 +61,7 @@ static int chkkey(struct keypress *kp,gii_event *event)
 
 static int key_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature,int recnum)
 {
-	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
+	GICDPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 	switch(event->any.type) {
 		case evKeyPress:
 		case evKeyRepeat:
@@ -100,47 +124,47 @@ static int    key_train(gic_recognizer **ctrl,gii_event *event)
 	struct keypress kp;
 	int rc;
 
-	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
+	GICDPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
 
 	rc=0;
 	if (event) {
-		DPRINT_LIBS("Keys: Analyzing event ...\n");
+		GICDPRINT_LIBS("Keys: Analyzing event ...\n");
 		switch(event->any.type) {
 			case evKeyPress:	/* O.K. remember the press */
 				trainingstate.label =event->key.label;
 				trainingstate.button=event->key.button;
 				trainingstate.sym   =event->key.sym;
-				DPRINT_LIBS("Keys: Remembering last pressed key ...\n");
+				GICDPRINT_LIBS("Keys: Remembering last pressed key ...\n");
 				return 0;
 			case evKeyRelease:
-				DPRINT_LIBS("Keys: Checking released key ...\n");
+				GICDPRINT_LIBS("Keys: Checking released key ...\n");
 				if (trainingstate.label == event->key.label &&
 				    trainingstate.label != GIIK_VOID) {
 					kp.mode=LABEL;
 					kp.value=event->key.label;
 					rc+=keys_register(ctrl,&kp,CONFIDENCE(100));
-					DPRINT_LIBS("Keys: Would register label mode ...\n");
+					GICDPRINT_LIBS("Keys: Would register label mode ...\n");
 				}
 				if (trainingstate.sym == event->key.sym &&
 				    trainingstate.sym != GIIK_VOID) {
 					kp.mode=SYMBOL;
 					kp.value=event->key.sym;
 					rc+=keys_register(ctrl,&kp,CONFIDENCE(90));
-					DPRINT_LIBS("Keys: Would register symbol mode ...\n");
+					GICDPRINT_LIBS("Keys: Would register symbol mode ...\n");
 				}
 				if (trainingstate.button == event->key.button &&
 				    trainingstate.button != GIIK_VOID) {
 					kp.mode=BUTTON;
 					kp.value=event->key.button;
 					rc+=keys_register(ctrl,&kp,CONFIDENCE(80));
-					DPRINT_LIBS("Keys: Would register button mode ...\n");
+					GICDPRINT_LIBS("Keys: Would register button mode ...\n");
 				}
 		}
 	} else {
 		trainingstate.sym=
 		trainingstate.label=
 		trainingstate.button=GIIK_VOID;
-		DPRINT_LIBS("Keys: Initialized training state.\n");
+		GICDPRINT_LIBS("Keys: Initialized training state.\n");
 	}
 	return rc;
 }
@@ -226,7 +250,7 @@ static char *name_of_key(uint32 value, int is_label, int want_short)
 		sprintf(namebuf, "<F%d>", GII_KVAL(value));
 		return namebuf;
 	
-	} else if (GII_KTYP(value) == GII_KT_SHIFT) {
+	} else if (GII_KTYP(value) == GII_KT_MOD) {
 
 		if (is_label) switch (value) {
 			case GIIK_ShiftL: return "<ShiftLeft>";
@@ -241,10 +265,6 @@ static char *name_of_key(uint32 value, int is_label, int want_short)
 			case GIIK_SuperR: return "<SuperRight>";
 			case GIIK_HyperL: return "<HyperLeft>";
 			case GIIK_HyperR: return "<HyperRight>";
-			case GIIK_TopL:   return "<TopLeft>";
-			case GIIK_TopR:   return "<TopRight>";
-			case GIIK_FrontL: return "<FrontLeft>";
-			case GIIK_FrontR: return "<FrontRight>";
 			default: break;
 
 		} else switch (value) {
@@ -254,17 +274,28 @@ static char *name_of_key(uint32 value, int is_label, int want_short)
 			case GIIK_Meta:   return "<Meta>";
 			case GIIK_Super:  return "<Super>";
 			case GIIK_Hyper:  return "<Hyper>";
-			case GIIK_Top:    return "<Top>";
-			case GIIK_Front:  return "<Front>";
+			case GIIK_AltGr:  return "<AltGr>";
+			case GIIK_Caps:   return "<Caps>";
+			case GIIK_Num:    return "<Num>";
+			case GIIK_Scroll: return "<Scroll>";
 			default: break;
 		}
 
 	} else switch(value) {
 
 		case GIIUC_BackSpace: return "<BS>";
-		case GIIK_CapsLock:   return "<Caps>";
+
+		case GIIK_ShiftLock:  return "<ShiftLock>";
+		case GIIK_CtrlLock:   return "<CtrlLock>";
+		case GIIK_AltLock:    return "<AltLock>";
+		case GIIK_MetaLock:   return "<MetaLock>";
+		case GIIK_SuperLock:  return "<SuperLock>";
+		case GIIK_HyperLock:  return "<HyperLock>";
+		case GIIK_AltGrLock:  return "<AltGrLock>";
+		case GIIK_CapsLock:   return "<CapsLock>";
 		case GIIK_NumLock:    return "<NumLock>";
 		case GIIK_ScrollLock: return "<ScrLock>";
+
 		case GIIK_ScrollForw: return "<ScrForward>";
 		case GIIK_ScrollBack: return "<ScrBack>";
 
@@ -316,20 +347,16 @@ static char *name_of_key(uint32 value, int is_label, int want_short)
 		case GIIK_PStar:      return "<KP*>";
 		case GIIK_PSlash:     return "<KP/>";
 		case GIIK_PEnter:     return "<KP Enter>";
-		case GIIK_PComma:     return "<KP,>";
-		case GIIK_PDot:       return "<KP.>";
 		case GIIK_PPlusMinus: return "<KP+/->";
 		case GIIK_PParenLeft: return "<KP(>";
 		case GIIK_PParenRight: return "<KP)>";
 		case GIIK_PSpace:     return "<KP Space>";
 		case GIIK_PTab:       return "<KP Tab>";
 		case GIIK_PBegin:     return "<KP Begin>";
-		case GIIK_PInsert:    return "<KP Insert>";
 		case GIIK_PEqual:     return "<KP=>";
+		case GIIK_PDecimal:   return "<KP Dec>";
 		case GIIK_PSeparator: return "<KP Sep>";
-		case GIIK_PHash:      return "<KP#>";
 
-		case GIIK_PF0:        return "<KPF0>";
 		case GIIK_PF1:        return "<KPF1>";
 		case GIIK_PF2:        return "<KPF2>";
 		case GIIK_PF3:        return "<KPF3>";

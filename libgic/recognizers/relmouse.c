@@ -1,9 +1,33 @@
-/*
- * (c) 1998 Andreas Beck for The GGI project
- * 
- * This LibGIC module is a very simple parser for KeyPress Events.
- *
- */
+/* $Id:$
+******************************************************************************
+
+   This LibGIC module is a very simple parser for PtrRelative Events.
+
+   Copyright (C) 1999 Andreas Beck	[becka@ggi-project.org]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include <ggi/gic.h>
 #include <ggi/internal/gic_debug.h>
@@ -24,7 +48,7 @@ static int getrelmouse(struct relmouse *kp,gii_event *event,gic_feature *feature
 {
 	int myval;
 
-	DPRINT_LIBS("Relmouse: relmouseEvent x=%08x,y=%08x,z=%08x,wheel=%08x [want %c,%08x].\n",
+	GICDPRINT_LIBS("Relmouse: relmouseEvent x=%08x,y=%08x,z=%08x,wheel=%08x [want %c,%08x].\n",
 		event->pmove.x,event->pmove.y,event->pmove.z,event->pmove.wheel,
 		modemap[kp->mode],kp->max);
 
@@ -53,7 +77,7 @@ static int getrelmouse(struct relmouse *kp,gii_event *event,gic_feature *feature
 
 static int relmouse_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature,int recnum)
 {
-	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
+	GICDPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 
 	if (event->any.type==evPtrRelative) {
 		return getrelmouse(ctrl->privdata,event, feature, recnum);
@@ -119,11 +143,11 @@ static int relmouse_register(gic_recognizer **ctrl)
 static int    relmouse_train(gic_recognizer **ctrl,gii_event *event)
 {
 	int rc;
-	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
+	GICDPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
 
 	rc=0;
 	if (event) {
-		DPRINT_LIBS("Keys: Analyzing event ...\n");
+		GICDPRINT_LIBS("Keys: Analyzing event ...\n");
 		if (event->any.type==evPtrRelative) {	/* O.K. match. Remember the stats */
 			if (trainingstate.maxx<event->pmove.x)
 				trainingstate.maxx =event->pmove.x;
@@ -141,7 +165,7 @@ static int    relmouse_train(gic_recognizer **ctrl,gii_event *event)
 				trainingstate.minz =event->pmove.z;
 			if (trainingstate.minw>event->pmove.wheel)
 				trainingstate.minw =event->pmove.wheel;
-			DPRINT_LIBS("Keys: Remembering last pressed relmouse ...\n");
+			GICDPRINT_LIBS("Keys: Remembering last pressed relmouse ...\n");
 			rc+=relmouse_register(ctrl);
 			return rc;
 		}
@@ -154,7 +178,7 @@ static int    relmouse_train(gic_recognizer **ctrl,gii_event *event)
 		trainingstate.miny=
 		trainingstate.minz=
 		trainingstate.minw=0;
-		DPRINT_LIBS("Keys: Initialized training state.\n");
+		GICDPRINT_LIBS("Keys: Initialized training state.\n");
 	}
 	return rc;
 }

@@ -1,4 +1,4 @@
-/* $Id: feature.c,v 1.8 1999/02/13 20:29:10 becka Exp $
+/* $Id: feature.c,v 1.9 1999/02/16 18:28:54 becka Exp $
 ******************************************************************************
 
    LibGIC - Features
@@ -24,6 +24,10 @@
 
 ******************************************************************************
 */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include <ggi/gic.h>
 #include <ggi/internal/gic_debug.h>
@@ -243,7 +247,7 @@ int	gicFeatureWrite	(gic_feature *feature,FILE *where)
 
 static void default_action(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
-	DPRINT_CORE("Warning: default_action called for action %s on feature %s.\n",
+	GICDPRINT_CORE("Warning: default_action called for action %s on feature %s.\n",
 			action->name,feature->name);
 }
 
@@ -285,7 +289,7 @@ gic_feature	*gicFeatureRead(FILE *where)
 				     	gicFeatureAttachRecognizer(feature,reclist);
 			     	}
 			} else {
-				DPRINT_CORE("Warning: unknown recognizer %s. Discarded.\n",buffer+24);
+				GICDPRINT_CORE("Warning: unknown recognizer %s. Discarded.\n",buffer+24);
 			}
 			
 			fgets(buffer, sizeof(buffer), where);

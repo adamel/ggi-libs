@@ -1,4 +1,4 @@
-/* $Id$
+/* $Id: context.c,v 1.6 1999/02/05 11:30:52 ajapted Exp $
 ******************************************************************************
 
    LibGIC - Contexts
@@ -25,6 +25,8 @@
 ******************************************************************************
 */
 
+#include <stdlib.h>
+#include <string.h>
 #include <ggi/gic.h>
 
 gic_context    *gicContextAllocate	(char *name)

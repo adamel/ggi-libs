@@ -1,16 +1,36 @@
-/*
- *  Generic Input Configuration library for GII.
- *
- *  Copyright (C) 1999 Andreas Beck
- *
- */
+/* $Id:$
+******************************************************************************
 
-#ifndef _LIBGIC_H
-#define _LIBGIC_H
+   Generic Input Configuration library for GII.
+
+   Copyright (C) 1999 Andreas Beck	[becka@ggi-project.org]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
+
+#ifndef _GGI_GIC_H
+#define _GGI_GIC_H
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <ggi/errors.h>
 #include <ggi/gii.h>
 #include <ggi/gic_structs.h>
 
@@ -158,4 +178,4 @@ int		gicHeadMapActions	(gic_head *head,gic_actionlist *actions);
  */
 size_t gicWriteDefaultConfig(FILE *outfile);
 
-#endif /* _LIBGIC_H */
+#endif /* _GGI_GIC_H */

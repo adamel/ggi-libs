@@ -1,4 +1,4 @@
-/* $Id: gic_debug.h,v 1.3 1998/11/19 00:59:00 marcus Exp $
+/* $Id: gic_debug.h,v 1.1 1999/01/23 15:50:50 becka Exp $
 ******************************************************************************
 
    LibGIC debugging macros
@@ -31,7 +31,6 @@
 
 #include <stdio.h>
 #include <stdarg.h>
-#include <ggi/system.h>
 #include <ggi/gg.h>
 
 extern uint32 _gicDebugState;
@@ -47,35 +46,100 @@ extern int _gicDebugSync;
 
 #define GICDEBUG_ALL	0xffffffff
 
-#ifndef DPRINT_CORE
-#ifndef __GNUC__
-extern void DPRINT(const char *format,...);
-#define DPRINT_CORE	DPRINT
-#define DPRINT_MODE	DPRINT
-#define DPRINT_COLOR	DPRINT
-#define DPRINT_DRAW	DPRINT
-#define DPRINT_MISC	DPRINT
-#define DPRINT_LIBS	DPRINT
-#define DPRINT_EVENTS	DPRINT
-
-#else /* !__GNUC__ */
+#ifdef __GNUC__
 
 #ifdef DEBUG
-#define DPRINT(form,args...)	    if (_gicDebugState) { ggDPrintf(_gicDebugSync,__FILE__,__LINE__,form, ##args); }
-#define DPRINT_CORE(form,args...)   if (_gicDebugState & GICDEBUG_CORE) { ggDPrintf(_gicDebugSync,__FILE__,__LINE__,form, ##args); }
-#define DPRINT_MISC(form,args...)   if (_gicDebugState & GICDEBUG_MISC) { ggDPrintf(_gicDebugSync,__FILE__,__LINE__,form, ##args); }
-#define DPRINT_LIBS(form,args...)   if (_gicDebugState & GICDEBUG_LIBS) { ggDPrintf(_gicDebugSync,__FILE__,__LINE__,form, ##args); }
-#define DPRINT_EVENTS(form,args...) if (_gicDebugState & GICDEBUG_EVENTS) { ggDPrintf(_gicDebugSync,__FILE__,__LINE__,form, ##args); }
+#define GICDPRINT(form,args...)	    if (_gicDebugState) { ggDPrintf(_gicDebugSync,"LibGIC",form, ##args); }
+#define GICDPRINT_CORE(form,args...)   if (_gicDebugState & GICDEBUG_CORE) { ggDPrintf(_gicDebugSync,"LibGIC:",form, ##args); }
+#define GICDPRINT_MISC(form,args...)   if (_gicDebugState & GICDEBUG_MISC) { ggDPrintf(_gicDebugSync,"LibGIC:",form, ##args); }
+#define GICDPRINT_LIBS(form,args...)   if (_gicDebugState & GICDEBUG_LIBS) { ggDPrintf(_gicDebugSync,"LibGIC:",form, ##args); }
+#define GICDPRINT_EVENTS(form,args...) if (_gicDebugState & GICDEBUG_EVENTS) { ggDPrintf(_gicDebugSync,"LibGIC:",form, ##args); }
 #else /* DEBUG */
-#define DPRINT(form,args...)		do { } while (0)
-#define DPRINT_CORE(form,args...)	do { } while (0)
-#define DPRINT_MISC(form,args...)	do { } while (0)
-#define DPRINT_LIBS(form,args...)	do { } while (0)
-#define DPRINT_EVENTS(form,args...)	do { } while (0)
+#define GICDPRINT(form,args...)		do{}while(0)
+#define GICDPRINT_CORE(form,args...)	do{}while(0)
+#define GICDPRINT_MISC(form,args...)	do{}while(0)
+#define GICDPRINT_LIBS(form,args...)	do{}while(0)
+#define GICDPRINT_EVENTS(form,args...)	do{}while(0)
 #endif /* DEBUG */
-#endif /* !__GNUC__ */
-#define DPRINT_ALL			DPRINT
-#endif /* DPRINT_CORE */
+
+#else /* __GNUC__ */
+
+static inline void GICDPRINT(const char *form,...)
+{
+#ifdef DEBUG
+	if (_gicDebugState) {
+		va_list args;
+
+		fprintf(stderr, "LibGIC: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_gicDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+static inline void GICDPRINT_CORE(const char *form,...)
+{
+#ifdef DEBUG
+	if (_gicDebugState & GICDEBUG_CORE) {
+		va_list args;
+
+		fprintf(stderr, "LibGIC: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_gicDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+static inline void GICDPRINT_MISC(const char *form,...)
+{
+#ifdef DEBUG
+	if (_gicDebugState & GICDEBUG_MISC) {
+		va_list args;
+
+		fprintf(stderr, "LibGIC: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_gicDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+static inline void GICDPRINT_LIBS(const char *form,...)
+{
+#ifdef DEBUG
+	if (_gicDebugState & GICDEBUG_LIBS) {
+		va_list args;
+
+		fprintf(stderr, "LibGIC: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_gicDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+static inline void GICDPRINT_EVENTS(const char *form,...)
+{
+#ifdef DEBUG
+	if (_gicDebugState & GICDEBUG_EVENTS) {
+		va_list args;
+
+		fprintf(stderr, "LibGIC: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_gicDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+#endif /* __GNUC__ */
 
 #ifdef DEBUG
 #define LIBGIC_ASSERT(x,str) \
@@ -88,9 +152,9 @@ extern void DPRINT(const char *format,...);
 	fprintf(stderr,"LIBGIC:%s:%d: APPLICATION ERROR: %s\n",__FILE__,__LINE__,str); \
 	exit(1); \
 } }
-#else 
-#define LIBGIC_ASSERT(x,str)	do { } while (0)
-#define LIBGIC_APPASSERT(x,str)	do { } while (0)
+#else /* DEBUG */
+#define LIBGIC_ASSERT(x,str)	do{}while(0)
+#define LIBGIC_APPASSERT(x,str)	do{}while(0)
 #endif /* DEBUG */
 
 #endif /* _GGI_INTERNAL_GIC_DEBUG_H */

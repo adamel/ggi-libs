@@ -1,9 +1,33 @@
-/*
- * (c) 1998 Andreas Beck for The GGI project
- * 
- * This LibGIC module is a very simple parser keyboard cheats.
- *
- */
+/* $Id:$
+******************************************************************************
+
+   This LibGIC module is a very simple parser keyboard cheats.
+
+   Copyright (C) 1999 Andreas Beck	[becka@ggi-project.org]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include <ggi/gic.h>
 #include <ggi/internal/gic_debug.h>
@@ -48,9 +72,11 @@ static int chkcheat(struct cheatpress *kp,uint32 newlabel,gic_feature *feature,i
 	uint32 crc1,crc2;
 	int x;
 
-	DPRINT_LIBS("Cheat: cheatEvent L%04x,B%04xS%04x [want %c,%04x].\n",
+#if 0 /* Foo? */
+	GICDPRINT_LIBS("Cheat: cheatEvent L%04x,B%04xS%04x [want %c,%04x].\n",
 		event->cheat.label,event->cheat.button,event->cheat.sym,
 		modemap[kp->mode],kp->value);
+#endif
 
 	/* Copy up the key-remember array. 
 	 */
@@ -79,7 +105,7 @@ static int chkcheat(struct cheatpress *kp,uint32 newlabel,gic_feature *feature,i
 
 static int cheat_check(gic_recognizer *ctrl,gii_event *event,gic_feature *feature,int recnum)
 {
-	DPRINT_LIBS("Cheat: Check with %p,%p.\n",ctrl,event);
+	GICDPRINT_LIBS("Cheat: Check with %p,%p.\n",ctrl,event);
 	switch(event->any.type) {
 		case evKeyPress:
 			return chkcheat(ctrl->privdata,event->key.label,feature,recnum);
@@ -117,10 +143,10 @@ static int    cheat_train(gic_recognizer **ctrl,gii_event *event)
 {
 	int x;
 
-	DPRINT_LIBS("Cheat: Training with %p,%p.\n",ctrl,event);
+	GICDPRINT_LIBS("Cheat: Training with %p,%p.\n",ctrl,event);
 
 	if (event) {
-		DPRINT_LIBS("Cheat: Analyzing event ...\n");
+		GICDPRINT_LIBS("Cheat: Analyzing event ...\n");
 		if (event->any.type==evKeyPress) {	/* O.K. remember the press */
 			if (trainingstate.numkeys<MAXKEYS) {
 				trainingstate.keybuf[trainingstate.numkeys++]=
@@ -135,13 +161,13 @@ static int    cheat_train(gic_recognizer **ctrl,gii_event *event)
 					crc_add(trainingstate.check1,
 						trainingstate.seed,POLY1);
 			}
-			DPRINT_LIBS("Cheat: %2d %08x %08x\n",trainingstate.numkeys,
+			GICDPRINT_LIBS("Cheat: %2d %08x %08x\n",trainingstate.numkeys,
 				trainingstate.seed,trainingstate.check1);
 			return cheat_register(ctrl);
 		}
 	} else {
 		trainingstate.numkeys=0;
-		DPRINT_LIBS("Cheat: Initialized training state.\n");
+		GICDPRINT_LIBS("Cheat: Initialized training state.\n");
 	}
 	return 0;
 }

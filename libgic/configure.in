@@ -1,0 +1,124 @@
+dnl $Id: configure.in,v 1.58 1999/02/11 01:13:38 marcus Exp $
+dnl Process this file with autoconf to produce a configure script.
+
+AC_PREREQ(2.13)
+
+AC_INIT(gic/init.c)
+
+AM_INIT_AUTOMAKE(libgic,0.1,-)
+
+AM_MAINTAINER_MODE
+AM_DISABLE_STATIC
+
+
+dnl ========================================================================
+dnl Set some defaults
+
+use_debug="yes"
+
+
+dnl ========================================================================
+dnl Checks for programs.
+
+AC_PROG_CC
+AM_PROG_LIBTOOL
+
+
+dnl ========================================================================
+dnl User selectable options
+
+AC_ARG_ENABLE(debug,
+[  --disable-debug         don't build with run-time debugging (speed freaks)],
+use_debug=$enableval)
+
+AC_ARG_WITH(gii,
+[  --with-gii=DIR          use the LibGII installed with prefix DIR],
+CFLAGS="$CFLAGS -I$withval/include"
+CPPFLAGS="$CPPFLAGS -I$withval/include"
+LDFLAGS="$LDFLAGS -L$withval/lib")
+
+GGI_EXTRA_PATHS
+
+dnl Use the include paths we might have gotten from --with-extra-includes
+ORIGCPPFLAGS="$CPPFLAGS"
+CPPFLAGS="$CPPFLAGS $extra_includes"
+
+
+dnl ========================================================================
+dnl Checks for header files.
+
+AC_HEADER_STDC
+AC_CHECK_HEADERS(ggi/gg.h ggi/gii.h ggi/ggi.h)
+
+
+dnl ========================================================================
+dnl LibGII must be built
+
+gii_misssing_part=no
+
+AC_CHECK_LIB(gii,giiInit,foo=bar,
+  gii_misssing_part=yes
+)
+
+if test "$ac_cv_header_ggi_gii_h" != "yes"; then
+  gii_misssing_part=yes
+fi
+
+
+dnl ========================================================================
+dnl Checks for optional libraries and headers
+
+AC_CHECK_LIB(ggi,ggiInit,use_libggi=yes,use_libggi=no)
+AM_CONDITIONAL(USE_LIBGGI, test "$use_libggi" = "yes")
+
+
+dnl ========================================================================
+dnl Checks for typedefs, structures, and compiler characteristics.
+
+AC_C_CONST
+
+
+dnl ========================================================================
+dnl Checks for library functions.
+
+AC_CHECK_FUNCS(strdup)
+
+
+dnl ========================================================================
+dnl Finally add some flags
+
+dnl Reset CPPFLAGS
+CPPFLAGS="$ORIGCPPFLAGS"
+
+dnl _THREAD_SAFE is used instead of _REENTRANT on some systems
+CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
+
+if test "x$use_debug" = "xyes"; then
+  AC_DEFINE(DEBUG)
+  if test "$ac_cv_prog_gcc" = "yes"; then
+    CFLAGS="$CFLAGS -g -Wall -pedantic"
+  fi
+fi
+
+
+dnl ========================================================================
+dnl Write output
+
+AC_OUTPUT(
+Makefile
+include/Makefile
+include/ggi/Makefile
+include/ggi/internal/Makefile
+gic/Makefile
+recognizers/Makefile
+actionlib/Makefile
+programs/Makefile
+programs/demos/Makefile
+programs/utils/Makefile)
+
+if test "$gii_misssing_part" = "yes"; then 
+  AC_MSG_WARN([
+LibGII is not properly installed on the system. You need LibGII for
+building LibGIC. Please compile LibGII first.
+])
+fi
