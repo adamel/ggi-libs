@@ -149,7 +149,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 
 	if (options[OPT_FLUSH].result) {
 #if 0
-		_gpfParseArgs(options[OPT_NEWVIS].result, &ap, &str);
+		_gpfParseArgs(options[OPT_FLUSH].result, &ap, &str);
 #endif
 		priv->flush = 1;
 	}	/* if */

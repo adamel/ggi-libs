@@ -60,6 +60,15 @@ static int GPF_proto_open(struct gpf_handle_opio_t *opio,
 	priv->write_xoffset = priv->write_yoffset = 0;
 	ggiGetMode(priv->vis, &(priv->mode));
 
+	if ((priv->mode.graphtype == 0)
+	  || (priv->mode.visible.x == 0)
+	  || (priv->mode.visible.y == 0))
+	{
+		fprintf(stderr, "io-libggi: No proper mode set!\n");
+		rc = GGI_ENOMATCH;
+		goto err0;
+	}	/* if */
+
 
 	/* nothing more do here, because we can assume here
 	 * that we have a valid ggi visual given by
@@ -172,7 +181,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 
 		width = priv->mode.virt.x;
 		height = size_bypp / width;
-		if ((size_bypp % width) != 0) height--;
+
 		ggiGetBox(priv->vis, priv->read_xoffset, priv->read_yoffset,
 				width, height, read_buf);
 		((char *)read_buf) += stride * height;
@@ -243,7 +252,6 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 
 		width = priv->mode.virt.x;
 		height = size_bypp / width;
-		if ((size_bypp % width) != 0) height--;
 		while (height--) {
 			ggiGetHLine(priv->vis, priv->read_xoffset,
 					priv->read_yoffset, width, read_buf);
@@ -324,7 +332,6 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 
 		height = priv->mode.virt.y;
 		width = size_bypp / height;
-		if ((size_bypp % height) != 0) width--;
 		while (width--) {
 			ggiGetVLine(priv->vis,
 				priv->read_xoffset, priv->read_yoffset,
@@ -511,10 +518,8 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		width = opio->pipe->width;
 		height = size_bypp / width;
 
-		if ((size_bypp % width) != 0) height--;
 		if (width > priv->mode.virt.x) width = priv->mode.virt.x;
 		if (height > priv->mode.virt.y) height = priv->mode.virt.y;
-
 		if (height >= 1) {
 			ggiPutBox(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
@@ -548,7 +553,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 				DEBUG_INFO, priv->write_xoffset, priv->write_yoffset,
 				width, height, size_bypp);
 
-			LIB_ASSERT(size_bypp < opio->pipe->width);
+			LIB_ASSERT(size_bypp < maxwidth);
 			width = opio->pipe->width - priv->write_xoffset;
 			if (size_bypp < width) width = size_bypp;
 
@@ -642,10 +647,8 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		width = opio->pipe->width;
 		height = size_bypp / width;
 
-		if ((size_bypp % width) != 0) height--;
 		if (width > priv->mode.virt.x) width = priv->mode.virt.x;
 		if (height > priv->mode.virt.y) height = priv->mode.virt.y;
-
 		while (height--) {
 			ggiPutHLine(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
@@ -685,7 +688,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 				break;
 			}	/* if */
 
-			LIB_ASSERT(size_bypp < opio->pipe->width);
+			LIB_ASSERT(size_bypp < maxwidth);
 			width = opio->pipe->width - priv->write_xoffset;
 			if (size_bypp < width) width = size_bypp;
 
@@ -786,10 +789,9 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 		height = opio->pipe->height;
 		width = size_bypp / height;
-		if ((size_bypp % height) != 0) width--;
+
 		if (width > priv->mode.virt.x) width = priv->mode.virt.x;
 		if (height > priv->mode.virt.y) height = priv->mode.virt.y;
-
 		while (width--) {
 			ggiPutVLine(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
