@@ -508,6 +508,8 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		width = opio->pipe->width;
 		height = size_bypp / width;
 		if ((size_bypp % width) != 0) height--;
+		if (width > priv->mode.virt.x) width = priv->mode.virt.x;
+		if (height > priv->mode.virt.y) height = priv->mode.virt.y;
 		ggiPutBox(priv->vis,
 			priv->write_xoffset, priv->write_yoffset,
 			width, height, write_buf);
@@ -611,8 +613,8 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		width = opio->pipe->width;
 		height = size_bypp / width;
 		if ((size_bypp % width) != 0) height--;
-		if (skipx > 0) width = priv->mode.virt.x;
-		if (skipy > 0) height = priv->mode.virt.y;
+		if (width > priv->mode.virt.x) width = priv->mode.virt.x;
+		if (height > priv->mode.virt.y) height = priv->mode.virt.y;
 		while (height--) {
 			ggiPutHLine(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
@@ -725,8 +727,8 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		height = opio->pipe->height;
 		width = size_bypp / height;
 		if ((size_bypp % height) != 0) width--;
-		if (skipx > 0) width = priv->mode.virt.x;
-		if (skipy > 0) height = priv->mode.virt.y;
+		if (width > priv->mode.virt.x) width = priv->mode.virt.x;
+		if (height > priv->mode.virt.y) height = priv->mode.virt.y;
 		while (width--) {
 			ggiPutVLine(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
