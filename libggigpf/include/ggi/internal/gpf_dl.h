@@ -113,5 +113,10 @@ struct gpf_op_head {
 };
 
 
+int _gpfOpenDL(gpf_handle_t hnd, const char *name,
+		const char *args, void *argptr, int type);
+int _gpfCloseDL(gpf_handle_t hnd, int type);
+
+
 #endif	/* _GPF_INTERNAL_DL_H */
 

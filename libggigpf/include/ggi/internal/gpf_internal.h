@@ -38,17 +38,16 @@
 void *_gpfGetLastArg(char *fmt, ...);
 
 
-struct gpf_handle_opio_t *_gpfOpenTarget(const char *target,
-				const char *inputargf,
-				const char *inp_argptr, int type);
+int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
+		const char *argf, void *argptr, int type);
 
-int _gpfCloseTarget(void *target);
+int _gpfCloseTarget(gpf_handle_t hnd, int type);
 
 
 struct gpf_handle_opproto_t *_gpfOpenProtocol(const char *protocol,
 					const char *params);
 
-int *_gpfCloseProtocol(struct gpf_handle_opproto_t *proto);
+int _gpfCloseProtocol(struct gpf_handle_opproto_t *proto);
 
 
 gpf_handle_t _gpfNewHandle(void);
@@ -63,10 +62,9 @@ void *_gpf_realloc(void *ptr, size_t siz);
 
 
 
-
-
 #define LIBGPF_FLAGS(hnd)	((hnd)->flags)
-#define LIBGPF_DLHANDLE(hnd)	((hnd)->dlhandle)
+#define LIBGPF_DLH_INPUT(hnd)	((hnd)->dlh_input)
+#define LIBGPF_DLH_OUTPUT(hnd)	((hnd)->dlh_output)
 
 
 #endif	/* _GPF_INTERNAL_INTERNAL_H */

@@ -101,7 +101,7 @@ typedef int (GPFDoNextStreamDataBlock)(gpf_handle_t handle);
 struct gpf_handle_opio_t {
 	struct gpf_op_head head;
 
-	struct gpf_handle_opproto_t	opproto;
+	struct gpf_handle_opproto_t	*opproto;
 
 
 	/* open/close are called _after_ parsing is done
@@ -132,7 +132,8 @@ struct gpf_handle {
 	enum gpf_flags	flags;		/* Flags */
 
 
-	gpf_dlhandle_l	*dlhandle;
+	gpf_dlhandle_l	*dlh_input;
+	gpf_dlhandle_l	*dlh_output;
 
 
 	struct gpf_fileinfo_t fileinfo;

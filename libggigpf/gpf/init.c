@@ -192,7 +192,7 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 	va_list args;
 	gpf_handle_t hnd;
 	void *argptr;
-	void *ret_input = NULL, *ret_output = NULL;
+	int rc;
 
 
 	if (!_gpfLibIsUp) return NULL;
@@ -206,6 +206,11 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 	va_end(args);
 
 
+	if ((hnd = _gpfNewHandle()) == NULL) {
+		goto err0;
+	}	/* if */
+
+
 	/* input
 	 */
 
@@ -215,13 +220,14 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 	}	/* if */
 
 	/* Try the target.. */
-	ret_input = _gpfOpenTarget(input, inputargf, argptr,
+	rc = _gpfOpenTarget(hnd, input, inputargf, argptr,
 				GPF_DLTYPE_INPUT);
-	if (ret_input == NULL) {
-		goto err0;
+	if (rc != GGI_OK) {
+		goto err1;
 	}	/* if */
 
-	GPFDPRINT_CORE("input-target is %s (%p)\n", input, ret_input);
+	GPFDPRINT_CORE("input-target is %s (%p)\n",
+			input, hnd->opio_input);
 
 
 
@@ -235,22 +241,16 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 	argptr = _gpfGetLastArg(inputargf, argptr);
 
 	/* Try the target.. */
-	ret_output = _gpfOpenTarget(output, outputargf, argptr,
-					GPF_DLTYPE_OUTPUT);
-	if (ret_output == NULL) {
-		goto err1;
-	}	/* if */
-
-	GPFDPRINT_CORE("input-target is %s (%p)\n", output, ret_input);
-
-
-	if ((hnd = _gpfNewHandle()) == NULL) {
+	rc = _gpfOpenTarget(hnd, output, outputargf, argptr,
+				GPF_DLTYPE_OUTPUT);
+	if (rc != GGI_OK) {
 		goto err2;
 	}	/* if */
 
+	GPFDPRINT_CORE("output-target is %s (%p)\n",
+			output, hnd->opio_output);
 
-	hnd->opio_input = ret_input;
-	hnd->opio_output = ret_output;
+#warning Open suitable conversion sublib to be able to transfer data from input to output
 
 
 	ggLock(_gpfHandles.mutex);
@@ -263,9 +263,9 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 	return hnd;
 
 err2:
-	_gpfCloseTarget(ret_output);
+	_gpfCloseTarget(hnd, GPF_DLTYPE_INPUT);
 err1:
-	_gpfCloseTarget(ret_input);
+	_gpfDestroyHandle(hnd);
 err0:
 	GPFDPRINT_CORE("gpfOpen: failure\n");
 	return NULL;
