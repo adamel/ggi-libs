@@ -57,7 +57,7 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 
 #if 0
 	if (!args || !args[0]) {
-		fprintf(stderr, "pipe-<sample>: Missing argument.\n");
+		fprintf(stderr, "pipe-hsv: Missing argument.\n");
 		return GGI_EARGREQ;
 	}	/* if */
 #endif
@@ -65,7 +65,7 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 	memcpy(options, optlist, sizeof(options));
 	args = ggParseOptions(args, options, NUM_OPTS);
 	if (args == NULL) {
-		fprintf(stderr, "pipe-<sample>: error in arguments.\n");
+		fprintf(stderr, "pipe-hsv: error in arguments.\n");
 		return GGI_EARGINVAL;
 	}	/* if */
 
@@ -84,7 +84,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	int rc;
 	struct hsvgpf_priv *priv;
 
-	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for <sample> sublib\n",
+	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for hsv sublib\n",
 		opio, pipe, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIBGPF_PIPE_PRIVATE(pipe) = malloc(sizeof(struct hsvgpf_priv));
@@ -112,7 +112,7 @@ exit:
 static int GPFclose(struct gpf_pipeline_item_t *pipe,
 		    struct gpf_dlhandle *dlh)
 {
-	GPFDPRINT_LIBS("GPFclose(%p, %p) called for <sample> sublib\n",
+	GPFDPRINT_LIBS("GPFclose(%p, %p) called for hsv sublib\n",
 			pipe, dlh);
 
 	free(LIBGPF_PIPE_PRIVATE(pipe));
@@ -140,7 +140,7 @@ int GPFdl_hsv(int func, void **funcptr)
 	}	/* switch */
 
 	return GGI_ENOTFOUND;
-}	/* GPFdl_<sample> */
+}	/* GPFdl_hsv */
 
 
 /* This should be included by exactly _one_ file in each sublib. */

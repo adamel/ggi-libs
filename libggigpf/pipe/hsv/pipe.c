@@ -244,5 +244,5 @@ err1:
 	_gpfInfoListDestroy(&pipe->input_head);
 err0:
 	return rc;
-}	/* GPF_<sample>_getinfolist */
+}	/* GPF_HSV_getinfolist */
 
