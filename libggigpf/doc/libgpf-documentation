@@ -1363,27 +1363,11 @@ GPFopen() function. It is used to read a certain size of the data-stream.
 It also takes care about caching and such. This function pointer is called
 by its targets' read function.
 
-Field: read_str
-Description: This function pointer has to be initialized in the protocol's
-GPFopen() function. It is used to read a string from the data-stream, but
-no more than a certain size of data. This lets it act as the above read
-function, when no string (newline) can't be determined. This function
-pointer is called by its targets' read function, when it wants to read a
-string.
-
 Field: write
 Description: This function pointer has to be initialized in the protocol's
 GPFopen() function. It is used to write a certain size to the data-stream.
 It also takes care about caching and such. This function pointer is called
 by its targets' write function.
-
-Field: write_str
-Description: This function pointer has to be initialized in the protocol's
-GPFopen() function. It is used to write a string to the data-stream, but
-no more than a certain size of data. This lets it act as the above write
-function, when no string-terminator is available in the given data. This
-function pointer is called by its targets' write function, when it wants to
-write a string.
 
 Field: lseek
 Description: This function pointer has to be initialized in the protocol's
@@ -1449,6 +1433,17 @@ Description: This function pointer is unused on targets. On real pipe
 sublibs, it has to be initialized in the pipe's GPFopen() function. It
 creates a single linked list containing all formats the pipe sublib can
 handle. It is called by the pipeline management.
+
+Field: getformat
+Description: This function pointer has to be initialized in the sublibs'
+GPFopen() function (both target and pipe sublib). This function pointer
+is called by the pipeline management. At that time, the pipeline is under
+creation. When this sublib uses the GPF_PIPE_DF_ALLVARIANTS flag, then
+it has obviously to know, which formats it has to expect from the input
+and output. At the calling time, it has to copy all the information from
+the previous and next sublib in the pipeline. When this sublib don't use
+GPF_PIPE_DF_ALLVARIANTS at all, then this function should be empty, but
+returung GGI_OK.
 
 Field: transfernextstreamblock
 Description: This function pointer has to be initialized in the sublibs'
