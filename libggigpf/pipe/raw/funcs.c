@@ -107,7 +107,9 @@ ssize_t GPF_RAW_transfernextstreamblock(gpf_handle_t handle,
 }	/* GPF_RAW_transfernextstreamblock */
 
 
-int GPF_RAW_setup(struct gpf_pipeline_item_t *pipe)
+
+int GPF_RAW_setup(struct gpf_pipeline_t *pipeline,
+		struct gpf_pipeline_item_t *pipe)
 {
 
 	return GGI_OK;

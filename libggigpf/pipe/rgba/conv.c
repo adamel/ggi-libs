@@ -409,7 +409,8 @@ static int calc_nbits(ggi_pixel mask)
 
 
 
-int GPF_RGBA_setup(struct gpf_pipeline_item_t *pipe)
+int GPF_RGBA_setup(struct gpf_pipeline_t *pipeline,
+		struct gpf_pipeline_item_t *pipe)
 {
 	struct rgbagpf_priv *priv;
 	color_greypriv *col_greypriv;

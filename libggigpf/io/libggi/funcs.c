@@ -141,24 +141,68 @@ ssize_t GPF_LIBGGI_write(struct gpf_handle_opio_t *opio,
 
 
 
-
-
-ssize_t GPF_LIBGGI_transfernextstreamblock_input(gpf_handle_t handle,
-					struct gpf_pipeline_item_t *pipe)
+int GPF_LIBGGI_setup_input(struct gpf_pipeline_t *pipeline,
+			struct gpf_pipeline_item_t *pipe)
 {
-	LIB_ASSERT(handle != NULL);
+	char *buf;
+	size_t data_size;
+
+
+	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+	LIB_ASSERT(pipeline != NULL);
 	LIB_ASSERT(pipe != NULL);
 
-	return -1;
-}	/* GPF_LIBGGI_transfernextstreamblock_input */
+	LIB_ASSERT(PIPELINE_READBUF(pipeline) == NULL);
+	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) == NULL);
+
+	LIB_ASSERT(pipeline->width > 0);
+	LIB_ASSERT(pipeline->height > 0);
 
 
-ssize_t GPF_LIBGGI_transfernextstreamblock_output(gpf_handle_t handle,
-					struct gpf_pipeline_item_t *pipe)
+	data_size = pipeline->width * pipeline->height * sizeof(ggi_pixel);
+	LIB_ASSERT(data_size > 0);
+
+	/* the amount of memory, that we have to transfer */
+	buf = calloc(1, data_size);
+	if (!buf) {
+		goto err0;
+	}	/* if */
+
+	PIPELINE_READBUF(pipeline) = buf;
+	PIPELINE_READBUFSIZE(pipeline) = data_size;
+
+	buf = calloc(1, data_size);
+	if (!buf) {
+		goto err1;
+	}	/* if */
+
+	PIPELINE_WRITEBUF(pipeline) = buf;
+	PIPELINE_WRITEBUFSIZE(pipeline) = data_size;
+
+
+	return GGI_OK;
+
+err1:
+	free(PIPELINE_READBUF(pipeline));
+	PIPELINE_READBUF(pipeline) = NULL;
+	PIPELINE_READBUFSIZE(pipeline) = 0;
+err0:
+	return GGI_ENOMEM;
+}	/* GPF_LIBGGI_setup_input */
+
+
+int GPF_LIBGGI_setup_output(struct gpf_pipeline_t *pipeline,
+			struct gpf_pipeline_item_t *pipe)
 {
-	LIB_ASSERT(handle != NULL);
+	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+	LIB_ASSERT(pipeline != NULL);
 	LIB_ASSERT(pipe != NULL);
 
-	return -1;
-}	/* GPF_LIBGGI_transfernextstreamblock_output */
+
+	/* as output target is nothing to do here */
+
+	return GGI_OK;
+}	/* GPF_LIBGGI_setup_output */
 

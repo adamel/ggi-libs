@@ -398,10 +398,10 @@ ssize_t _gpfPipelineItemRead(struct gpf_pipeline_t *pipeline,
 
 	LIB_ASSERT(pipeline != NULL);
 
-	bufc = (char *)pipeline->buf[pipeline->read_buf];
+	bufc = (char *)PIPELINE_READBUF(pipeline);
 	bufc += pipeline->read_buf_pos;
 
-	read_buf_size = pipeline->buf_size[pipeline->read_buf];
+	read_buf_size = PIPELINE_READBUFSIZE(pipeline);
 
 	if ((pipeline->read_buf_pos + pipeline->buf_conv_size)
 		>= read_buf_size)
@@ -442,23 +442,23 @@ ssize_t _gpfPipelineItemWrite(struct gpf_pipeline_t *pipeline,
 
 	LIB_ASSERT(pipeline != NULL);
 
-	bufc = (char *)pipeline->buf[pipeline->write_buf];
+	bufc = (char *)PIPELINE_WRITEBUF(pipeline);
 	bufc += pipeline->write_buf_pos;
 
-	write_buf_size = pipeline->buf_size[pipeline->write_buf];
+	write_buf_size = PIPELINE_WRITEBUFSIZE(pipeline);
 
 	if ((pipeline->write_buf_pos + pipeline->buf_conv_size)
 		>= write_buf_size)
 	{
 		if (_realloc) {
-			bufc = realloc(pipeline->buf[pipeline->write_buf],
+			bufc = realloc(PIPELINE_WRITEBUF(pipeline),
 				write_buf_size + pipeline->buf_conv_size);
 			if (bufc == NULL) {
 				goto norealloc;
 			}	/* if */
 
-			pipeline->buf[pipeline->write_buf] = bufc;
-			pipeline->buf_size[pipeline->write_buf]
+			PIPELINE_WRITEBUF(pipeline) = bufc;
+			PIPELINE_WRITEBUFSIZE(pipeline)
 				+= pipeline->buf_conv_size;
 
 			writebytes = pipeline->buf_conv_size;
@@ -1607,12 +1607,19 @@ int _gpfPipelineSetup(gpf_handle_t handle)
 	pipeline->read = _gpfPipelineItemRead;
 	pipeline->write = _gpfPipelineItemWrite;
 
+	pipeline->read_buf = 0;
+	pipeline->write_buf = 1;
+	PIPELINE_READBUFSIZE(pipeline) = 0;
+	PIPELINE_WRITEBUFSIZE(pipeline) = 0;
+	PIPELINE_READBUF(pipeline) = NULL;
+	PIPELINE_WRITEBUF(pipeline) = NULL;
+
 	handle->pipeline = pipeline;
 	LIB_ASSERT(handle->pipeline->total_transfer > 0);
 	handle->pipe_index = handle->pipeline->item_head;
 
 	for_each_pipeline_item(pipeline, index) {
-		index->setup(index);
+		index->setup(pipeline, index);
 	}	/* for */
 
 exit:

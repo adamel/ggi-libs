@@ -1,0 +1,92 @@
+/*
+ ******************************************************************************
+
+ LIBGPF: libggi io target pre/post conversion functions
+
+ Copyright (C) 2001 Christoph Egger     [Christoph_Egger@t-online.de]
+
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom the
+ Software is furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+ THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+ ******************************************************************************
+ */
+
+#include "libggi_gpf.h"
+
+
+
+ssize_t GPF_LIBGGI_transfernextstreamblock_input(gpf_handle_t handle,
+					struct gpf_pipeline_item_t *pipe)
+{
+	ssize_t rc;
+	struct gpf_pipeline_t *pipeline = NULL;
+	struct gpf_handle_opio_t *opio = NULL;
+	struct libggigpf_priv *priv = NULL;
+
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(pipe != NULL);
+
+	GPFDPRINT_TARGET("%s:%s:%i: handle: %p, pipe: %p\n",
+			DEBUG_INFO, handle, pipe);
+
+	priv = LIBGGI_PRIV(opio);
+
+	pipeline = handle->pipeline;
+	opio = handle->opio_input;
+
+	fprintf(stderr, "read_buf: %i, write_buf: %i\n",
+		pipeline->read_buf, pipeline->write_buf);
+
+	LIB_ASSERT(pipeline->buf[pipeline->read_buf] != NULL);
+	LIB_ASSERT(pipeline->buf[pipeline->write_buf] != NULL);
+	LIB_ASSERT(pipeline->buf_size[pipeline->read_buf] > 0);
+	LIB_ASSERT(pipeline->buf_size[pipeline->write_buf] > 0);
+
+	rc = opio->read(opio,
+			pipeline->buf[pipeline->read_buf],
+			pipeline->buf_size[pipeline->read_buf]);
+	fprintf(stderr, "rc: %i\n", rc);
+
+
+	rc = pipeline->write(pipeline, 1 /* realloc */);
+
+	return rc;
+}	/* GPF_LIBGGI_transfernextstreamblock_input */
+
+
+
+ssize_t GPF_LIBGGI_transfernextstreamblock_output(gpf_handle_t handle,
+					struct gpf_pipeline_item_t *pipe)
+{
+	ssize_t rc;
+	struct gpf_pipeline_t *pipeline = NULL;
+
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(pipe != NULL);
+
+	GPFDPRINT_TARGET("%s:%s:%i: handle: %p, pipe: %p\n",
+			DEBUG_INFO, handle, pipe);
+
+	pipeline = handle->pipeline;
+
+	rc = pipeline->read(pipeline, 1 /* cache */);
+
+
+
+	return -1;
+}	/* GPF_LIBGGI_transfernextstreamblock_output */
+

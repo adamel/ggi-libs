@@ -276,11 +276,3 @@ int GPF_LIBGGI_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 err0:
 	return rc;
 }	/* GPF_LIBGGI_pipe_getinfolist */
-
-
-int GPF_LIBGGI_setup(struct gpf_pipeline_item_t *pipe)
-{
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
-
-	return GGI_OK;
-}	/* GPF_LIBGGI_setup */

@@ -102,6 +102,13 @@ enum gpf_pipe_dataformats_t {
 
 
 
+/* pipeline macros */
+#define PIPELINE_READBUF(pipeline)	pipeline->buf[pipeline->read_buf]
+#define PIPELINE_WRITEBUF(pipeline)	pipeline->buf[pipeline->write_buf]
+#define PIPELINE_READBUFSIZE(pipeline)	pipeline->buf_size[pipeline->read_buf]
+#define PIPELINE_WRITEBUFSIZE(pipeline)	pipeline->buf_size[pipeline->write_buf]
+
+
 /* handle macros */
 
 /* properties */

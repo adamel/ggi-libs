@@ -47,7 +47,8 @@ GPFio_write			GPF_LIBGGI_write;
 
 GPFio_doio			GPF_LIBGGI_doio;
 
-GPFpipe_setup			GPF_LIBGGI_setup;
+GPFpipe_setup			GPF_LIBGGI_setup_input;
+GPFpipe_setup			GPF_LIBGGI_setup_output;
 GPFpipe_TransferNextStreamBlock	GPF_LIBGGI_transfernextstreamblock_input;
 GPFpipe_TransferNextStreamBlock	GPF_LIBGGI_transfernextstreamblock_output;
 GPFio_pipe_getinfolist		GPF_LIBGGI_pipe_getinfolist;
