@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.12 1999/02/18 14:26:26 ajapted Exp $
+/* $Id: manager.c,v 1.13 1999/02/19 07:10:44 ajapted Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -552,11 +552,11 @@ static void draw_bindings(confmgr_info *info, gic_feature *f,
 		}
 
 		if (is_cur && (priv->train_rec != NULL)) {
-			gicRecognizerGetName(priv->train_rec, buf, 100);
+			gicRecognizerGetName(priv->train_rec, buf, info->binding_max);
 		} else if (cur == NULL) {
 			buf[0] = 0;
 		} else {
-			gicRecognizerGetName(cur, buf, 100);
+			gicRecognizerGetName(cur, buf, info->binding_max);
 		}
 		buf[99] = 0;
 
