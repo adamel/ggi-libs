@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.4 2002/12/17 23:45:13 cegger Exp $
+/* $Id: init.c,v 1.5 2002/12/18 00:16:06 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -171,7 +171,7 @@ gic_handle *gicOpen(const char *drivers,...)
 
 		while(*current) {
 			void *handle;
-			gic_recognizerdriver *(*init)();
+			gic_recognizerdriver *(*init)(void);
 			gic_recognizerdriver *driver;
 
 			if (*current==':') {current++;continue;}
