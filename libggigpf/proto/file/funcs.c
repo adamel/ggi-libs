@@ -216,7 +216,8 @@ ssize_t GPF_FILE_write(struct gpf_handle_opio_t *opio,
 
 	maxsize = size;
 	while (size--) {
-		rc = write_byte(opio, ((uint8 *)buf)[0]++);
+		rc = write_byte(opio, ((uint8 *)buf)[0]);
+		((uint8 *)buf)++;
 		if (rc < 0) {
 			/* error occured */
 			size--;
