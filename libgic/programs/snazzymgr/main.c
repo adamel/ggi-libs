@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.5 1999/04/24 15:04:47 becka Exp $
+/* $Id: main.c,v 1.6 1999/04/25 13:24:06 becka Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -27,6 +27,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <math.h>
 
 #include <ggi/gic.h>
@@ -520,7 +521,7 @@ static void setup_info(void)
 	}
 }
 
-int main(int argc, char **argv, char **envp)
+int main(int argc, char *argv[])
 {
 	FILE *fp;
 
