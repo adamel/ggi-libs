@@ -1,4 +1,4 @@
-/* $Id: head.c,v 1.6 1999/02/20 07:10:55 ajapted Exp $
+/* $Id: head.c,v 1.7 1999/04/11 15:00:16 becka Exp $
 ******************************************************************************
 
    LibGIC - Heads
@@ -52,14 +52,26 @@ void	  gicHeadFree		(gic_head *head)
 
 int	  gicHeadAttachContext	(gic_head *head,gic_context *context)
 {
-	gic_contextlist *listitem;
+	gic_contextlist *listitem,*cur;
 
-	if (NULL==(listitem=malloc(sizeof(gic_contextlist))))
+	if (NULL==(cur=malloc(sizeof(gic_contextlist)))) {
 		return -1;	/* NOMEM */
-	listitem->next=head->contexts;
-	listitem->context=context;
-	head->contexts=listitem;
+	}
 
+	cur->next = NULL;
+	cur->context = context;
+
+	if (head->contexts == NULL) {
+		head->contexts = cur;
+		return 0;
+	}
+
+        for (listitem = head->contexts;
+             listitem->next;
+             listitem = listitem->next) {
+        }
+
+	listitem->next = cur;
 	return 0;
 }
 

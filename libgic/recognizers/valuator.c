@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.3 1999/04/18 20:47:29 becka Exp $
+/* $Id: valuator.c,v 1.4 1999/04/21 20:39:12 becka Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -43,6 +43,30 @@ static gic_recognizerdriver mycontrols;
 
 #define sign(x) ( x > 0 ? 1 : -1 )
 #define abs(x)  ( x > 0 ? x : -x )
+
+enum rangeret {
+	DISJUNCT,
+	INTERSECT,
+	SUPERSET,
+	SUBSET,
+	EQUAL
+};
+
+static enum rangeret rangecomp(sint32 mi1,sint32 ma1,sint32 mi2,sint32 ma2)
+{
+	sint32 hlp;
+
+	/* first reorder all the stuff */
+	if (ma1<mi1) { hlp=mi1;mi1=ma1;ma1=hlp; }
+	if (ma2<mi2) { hlp=mi2;mi2=ma2;ma2=hlp; }
+
+	if ( ma1<mi2 || ma2<mi1 ) return DISJUNCT;	/* no common parts */
+	if ( mi1==mi2 && ma2==ma1 ) return EQUAL;	/* both ranges are equal   */
+	if ( mi1<=mi2 && ma2<=ma1 ) return SUPERSET;	/* 1 includes 2 completely */
+	if ( mi2<=mi1 && ma1<=ma2 ) return SUBSET;	/* 2 includes 1 completely */
+
+	return INTERSECT;
+}
 
 static int getvaluator(struct valuator *kp,gii_event *event,gic_feature *feature,int recnum)
 {
@@ -282,12 +306,17 @@ static int    valuator_check_conflict(gic_recognizer *ctrl,gic_recognizer *ctrl2
 	if (ctrl==ctrl2) return GIC_C_ISSAME;
 	if (ctrl->driver!=ctrl2->driver) return GIC_C_NOCONFLICT;
 
-	if ( valuatorp->device == valuatorp2->device )
+	if ( valuatorp->device  == valuatorp2->device &&
+	     valuatorp->axisnum == valuatorp2->axisnum )
 	{
-		if (1==1)
-			return GIC_C_ISSAME;
-		else
-			return GIC_C_NOTATSAMETIME;
+		switch(rangecomp(valuatorp->min,valuatorp->max,
+				valuatorp2->min,valuatorp2->max)) {
+			case DISJUNCT : return GIC_C_NOTATSAMETIME;
+			case SUPERSET :
+			case SUBSET   : return GIC_C_ALWAYSATSAMETIME;
+			case EQUAL    : return GIC_C_ISSAME;
+			case INTERSECT: return GIC_C_MAYBECONFLICT;
+		}
 	}
 	return GIC_C_NOCONFLICT;
 }

@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.3 1999/02/24 06:13:54 ajapted Exp $
+/* $Id: main.c,v 1.4 1999/04/11 15:00:16 becka Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -570,7 +570,7 @@ int main(int argc, char **argv, char **envp)
 	}
 	
 	gic_inp=ggiJoinInputs(vis,NULL);
-	printf("gic_inp is %p\n",gic_inp);
+//	printf("gic_inp is %p\n",gic_inp);
 
 	setup_colors();
 	setup_textures();
