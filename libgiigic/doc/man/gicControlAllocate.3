@@ -55,7 +55,7 @@ query for the number of controls.
 \fBgicControlGetName\fR can be used to query for the name of a control.
 
 \fBgicControlWrite\fR writes a description of the control given to the given
-\fIfile\fR. It can be read back with \fBgicContextAllocate(3)\fR which will allocate and
+\fIfile\fR. It can be read back with \fBgicContextRead(3)\fR which will allocate and
 return a control if successful. Afterwards \fBgicControlMapActions\fR should be
 called to reestablish the mapping between actions and callbacks.
 
@@ -63,7 +63,7 @@ In learning-mode, \fBgicControlFindConflict\fR is useful to check, if there are
 conflicting controls.
 
 You can feed events to \fBgicControlHandleEvent\fR to activate the relevant
-callbacks. However, usually one uses \fBgicContextAllocate(3)\fR.
+callbacks. However, usually one uses \fBgicContextHandleEvent(3)\fR.
 .SH RETURN VALUE
 \fBgicControlRead()\fR and \fBgicControlAllocate()\fR return the read/allocated 
 context on return or NULL on failure.
