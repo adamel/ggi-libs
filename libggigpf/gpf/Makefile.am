@@ -4,7 +4,7 @@ libgpf_la_LIBADD = -lggi -lgg -lm
 lib_LTLIBRARIES = libgpf.la
 
 libgpf_la_SOURCES = init.c stubs.c gpf.c dl.c internal.c parse.c \
-		pipe.c pipe_utils.c
+		pipe.c pipe_mgr.c
 
 libgpf_la_LDFLAGS = $(extra_libraries) -version-info 0:0:0 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS
