@@ -272,21 +272,20 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 
 	io->type = type;
 
+	LIB_ASSERT(io != NULL);
+	LIB_ASSERT(io->opproto != NULL);
+
+	rc = io->open(io);
+	if (rc != GGI_OK) {
+		goto err3;
+	}	/* if */
+
+
 	if (LIBGPF_IO_ISINPUT(io)) {
 		hnd->opio_input = io;
 	}	/* if */
 	if (LIBGPF_IO_ISOUTPUT(io)) {
 		hnd->opio_output = io;
-	}	/* if */
-
-
-	LIB_ASSERT(io != NULL);
-	LIB_ASSERT(io->opproto != NULL);
-
-
-	rc = io->open(io);
-	if (rc != GGI_OK) {
-		goto err2;
 	}	/* if */
 
 	GPFDPRINT_CORE("target %p\n", io);
@@ -360,6 +359,7 @@ int _gpfCloseTarget(gpf_handle_t hnd, int type)
 			break;
 		}	/* if */
 
+		_gpfPipelineItemDestroy(&(opio[0]->pipe));
 		free(opio[0]);
 		opio[0] = NULL;
 	} while (0);
@@ -462,6 +462,7 @@ int _gpfCloseProtocol(struct gpf_handle_opio_t *opio)
 			break;
 		}	/* if */
 
+		_gpfPipelineItemDestroy(&(opio->opproto->pipe));
 		free(opio->opproto);
 		opio->opproto = NULL;
 	} while (0);
