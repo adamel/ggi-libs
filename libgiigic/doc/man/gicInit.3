@@ -1,6 +1,6 @@
-.TH "gicInit" 3 "2004-11-28" "libgiigic-current" GGI
+.TH "gicInit" 3 "2004-10-18" "libgiigic-1.0.x" GGI
 .SH NAME
-\fBgicInit\fR, \fBgicExit\fR : Initialize and uninitialize LibGIIGIC
+\fBgicInit\fR, \fBgiiExit\fR : Initialize and uninitialize LibGIIGIC
 .SH SYNOPSIS
 .nb
 .nf
@@ -25,7 +25,7 @@ results will be undefined.
 maintained, and to completely uninitialize the library, \fBgicExit\fR must
 be called as many times as \fBgicInit\fR has been called beforehand.
 .SH RETURN VALUE
-\fBgicInit\fR returns \fB0\fR for OK, otherwise an \fBgii-error(3)\fR code.
+\fBgicInit\fR returns \fB0\fR for OK, otherwise an error code.
 
 \fBgicExit\fR returns:
 .TP
@@ -37,11 +37,11 @@ after successfully cleaning up,
 the number of 'open' \fBgicInit\fR calls, if there has been more than
 one call to \fBgicInit\fR.  As \fBgicInit\fR and \fBgicExit\fR must be used in
 properly nested pairs, e.g. the first \fBgicExit\fR after two
-\fBgicInit\fR's will return \fB1\fR.
+\fBgicInit`s will return `1\fR.
 
 .TP
 \fB<0\fR
-\fBgii-error(3)\fR, especially if more \fBgicExit\fR calls have been done than
+error, especially if more \fBggiExit\fR calls have been done than
 \fBgicInit\fR calls.
 
 .PP

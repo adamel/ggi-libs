@@ -1,6 +1,6 @@
-.TH "gicOpen" 3 "2004-11-28" "libgiigic-current" GGI
+.TH "gicOpen" 3 "2004-10-18" "libgiigic-1.0.x" GGI
 .SH NAME
-\fBgicOpen\fR, \fBgicClose\fR : Open and close a recognizer
+\fBgicOpen\fR, \fBgicClose\fR : Open and close a recogzizer
 .SH SYNOPSIS
 .nb
 .nf
@@ -17,13 +17,13 @@ recognizer target is opened.
 
 The optional arguments are a \fBNULL\fR-terminated list of pointers, which
 are used to give additional information to the targets.  Currently
-only the first pointer is specified: \fBvoid *\fR \fIargptr\fR, a pointer
+only the first pointer is specified: \fBvoid *\fR \fBargptr\fR, a pointer
 to a library-specific struct. It is used to pass parameters that are
 not easily transferable in textual form.
 
 Parameters which can be represented in text format are usually
-transfered in the \fIinput\fR parameter, in the format:
-\fB'library_name:arguments'\fR
+transfered in the \fBinput\fR parameter, in the format:
+\fBlibrary_name:arguments\fR
 
 \fBgicClose\fR releases and destroys an open recognizer and its associated
 internal control structures. This will put back input streams to their
@@ -33,6 +33,6 @@ default modes, etc.
 The \fBgic_input_t\fR type is opaque to the programmer and can
 only be used through GIC functions.
 
-\fBgicClose\fR returns \fBGGI_OK\fR (== 0) for OK, otherwise an \fBgii-error(3)\fR code.
+\fBgicClose\fR returns \fBGGI_OK\fR (== 0) for OK, otherwise an error code.
 .SH SEE ALSO
 \fBgicInit(3)\fR

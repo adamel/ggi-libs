@@ -1,4 +1,4 @@
-.TH "libgiigic" 7 "2004-11-17" "libgiigic-current" GGI
+.TH "libgiigic" 7 "2004-10-18" "libgiigic-1.0.x" GGI
 .SH NAME
 \fBlibgiigic\fR : A flexible library for action/event binding
 .SH DESCRIPTION
@@ -37,20 +37,10 @@ You may also bitwise 'or' any of the following together:
 
 .RE
 .TP
-\fBGIC_DEBUGSYNC\fR
+\fBGGI_DEBUGSYNC\fR
 Turn on synchronous debug output, flushing the output buffers
 before returning from \fBDPRINT\fR calls.
 
-.TP
-\fBGGI_CONFDIR\fR
-Override compiled-in path to global config files (Win32 only,
-but not Cygwin).
-
 .PP
-Note that the last environment variable really begin with \fBGGI\fR,
-and not \fBGIC\fR.
-
 Other environment variables specific to recognizers are
 documented in the corresponding manual page.
-.SH SEE ALSO
-\fBlibgiigic-usage(7)\fR
