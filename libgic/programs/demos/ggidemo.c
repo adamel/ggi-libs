@@ -382,6 +382,9 @@ void highlight_face(Polygon3D *poly)
 		lastx=x;
 	}
 }
+
+gicAclibLazyData menu_next,menu_prev,menu_activate,menu_break;
+
 /* The menu 
  */
 int main_menu(gic_handle_t hand, gic_context *menucon)
@@ -411,6 +414,10 @@ int main_menu(gic_handle_t hand, gic_context *menucon)
 	ggiSetGCForeground(vis,black);
 	ggiDrawBox(vis,xstart- 7,ystart-3,14*8+ 2*7,NUMMMENPT*10+2*3);
 	ggiFlush(vis);
+	gicAclibLazyReset(&menu_next);
+	gicAclibLazyReset(&menu_prev);
+	gicAclibLazyReset(&menu_activate);
+	gicAclibLazyReset(&menu_break);
 
 	curpos=0;rc=-1;
 	while(rc==-1) {
@@ -431,27 +438,27 @@ int main_menu(gic_handle_t hand, gic_context *menucon)
 			ggiEventRead(vis,&event,emAll);
 			gicContextHandleEvent(hand, menucon, &event);
 
-			if (event.any.type==evKeyPress)
-			{
-				switch(event.key.sym)
-				{
-					case GIIK_Right:
-					case GIIK_Down:
-						if (curpos<NUMMMENPT-1) curpos++;
-						break;
-					case GIIK_Left:
-					case GIIK_Up:
+			if (gicAclibLazyGetstate(&menu_next)>GIC_STATE_MIDDLE) {
+				if (curpos<NUMMMENPT-1) curpos++;
+			}
+
+			if (gicAclibLazyGetstate(&menu_prev)>GIC_STATE_MIDDLE) {
 						if (curpos) curpos--;
-						break;
-					case GIIK_Enter:
+			}
+			if (gicAclibLazyGetstate(&menu_activate)>GIC_STATE_MIDDLE) {
 						switch(curpos) {
 							case 0: /* trainme */
+								printf("Sorry - in-game training not implemented.\n"
+									"Please use the snazzy config manager for now.\n");
+								break;
 							case 1: rc=0;break;
 							case 2: rc=1;break;
 						}
-						break;
-				}
 			}
+			if (gicAclibLazyGetstate(&menu_break)>GIC_STATE_MIDDLE) {
+				rc=0;
+			}
+
 		}
 	}
 	return rc;
@@ -599,6 +606,7 @@ gicAclibLazyData strafe_left,strafe_right;
  */
 
 gic_actionlist actionmapping[]= {
+	/* The game context stuff */
 	{NULL,"boss",		boss_action,		NULL},
 	{NULL,"cheat",		cheat_action,		NULL},
 	{NULL,"strafe_left",	gicAclibLazyAction,	&strafe_left},
@@ -618,6 +626,11 @@ gic_actionlist actionmapping[]= {
 	{NULL,"transparency",	action_toggle,		&globalstate.transparency},
 	{NULL,"quit",		action_toggle,		&globalstate.quit},
 	{NULL,"menu",		action_toggle,		&globalstate.wantmenu},
+	/* The menu things */
+	{NULL,"menu_next",	gicAclibLazyAction,	&menu_next},
+	{NULL,"menu_prev",	gicAclibLazyAction,	&menu_prev},
+	{NULL,"menu_activate",	gicAclibLazyAction,	&menu_activate},
+	{NULL,"menu_break",	gicAclibLazyAction,	&menu_break},
 	{NULL,NULL,NULL,NULL}
 };
 
