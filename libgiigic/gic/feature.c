@@ -1,4 +1,4 @@
-/* $Id: feature.c,v 1.6 2004/11/14 22:30:27 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    LibGIC - Features
@@ -283,7 +283,7 @@ static void default_action(gic_handle_t hand, gic_actionlist * action,
 			   gic_feature * feature, int newstate,
 			   gic_flag flag, int recnum)
 {
-	DPRINT_CORE
+	GICDPRINT_CORE
 	    ("Warning: default_action called for action %s on feature %s.\n",
 	     action->name, feature->name);
 }
@@ -332,7 +332,7 @@ gic_feature *gicFeatureRead(gic_handle_t hand, FILE * where)
 								   reclist);
 				}
 			} else {
-				DPRINT_CORE
+				GICDPRINT_CORE
 				    ("Warning: unknown recognizer %s. Discarded.\n",
 				     buffer + 24);
 			}
