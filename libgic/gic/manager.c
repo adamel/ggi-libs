@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.3 1999/02/04 11:24:13 ajapted Exp $
+/* $Id: manager.c,v 1.4 1999/02/05 05:23:26 ajapted Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -53,11 +53,10 @@ typedef struct little_window
 	
 } LittleWin;
 
-#define SECTIONKIND_NR  4
+#define SECTIONKIND_NR  3
 
 typedef enum section_kind
 {
-	CM_MAINMENU, 
 	CM_CONTEXT, 
 	CM_CONTROL, 
 	CM_FEATURE
@@ -76,186 +75,30 @@ typedef struct manager_priv
 	gic_context *training;
 	gic_context *testing;
 
-	LittleWin mainmenu_w;
-	LittleWin context_w;  gic_contextlist *context_l;
-	LittleWin control_w;  gic_controllist *control_l;
-	LittleWin feature_w;  gic_featurelist *feature_l;
-	LittleWin binding_w;
-
 	SectionKind section;
 
-	int do_quit, do_select, do_cancel, do_delete;
+	LittleWin context_w;  gic_context    *context_p;
+	LittleWin control_w;  gic_control    *control_p;
+	LittleWin feature_w;  gic_feature    *feature_p;
+	LittleWin binding_w;  gic_recognizer *binding_p;
+
+	int do_quit, do_train, do_test, do_cancel, do_delete;
 	int move_up, move_down, move_left, move_right;
 	int next_section, prev_section;
 	
 } ManagerPriv;
 
-
-static void quit_action(gic_actionlist *action, 
-			gic_feature *feature, int newstate)
+static void CM_action(gic_actionlist *action,
+		      gic_feature *feature, int newstate)
 {
-	ManagerPriv *priv = (ManagerPriv *) action->privdata;
+	int *data = (int *) action->privdata;
 
-	priv->do_quit = (newstate >= GIC_STATE_MIDDLE);
+	*data = (newstate >= GIC_STATE_MIDDLE);
 }
-
-static void select_action(gic_actionlist *action, 
-			  gic_feature *feature, int newstate)
-{
-	ManagerPriv *priv = (ManagerPriv *) action->privdata;
-
-	priv->do_select = (newstate >= GIC_STATE_MIDDLE);
-}
-
-static void cancel_action(gic_actionlist *action, 
-			  gic_feature *feature, int newstate)
-{
-	ManagerPriv *priv = (ManagerPriv *) action->privdata;
-
-	priv->do_cancel = (newstate >= GIC_STATE_MIDDLE);
-}
-
-static void delete_action(gic_actionlist *action, 
-			  gic_feature *feature, int newstate)
-{
-	ManagerPriv *priv = (ManagerPriv *) action->privdata;
-
-	priv->do_delete = (newstate >= GIC_STATE_MIDDLE);
-}
-
-static void move_up_action(gic_actionlist *action, 
-			   gic_feature *feature, int newstate)
-{
-	ManagerPriv *priv = (ManagerPriv *) action->privdata;
-
-	priv->move_up = (newstate >= GIC_STATE_MIDDLE);
-}
-
-static void move_down_action(gic_actionlist *action, 
-			     gic_feature *feature, int newstate)
-{
-	ManagerPriv *priv = (ManagerPriv *) action->privdata;
-
-	priv->move_down = (newstate >= GIC_STATE_MIDDLE);
-}
-
-static void move_left_action(gic_actionlist *action, 
-			     gic_feature *feature, int newstate)
-{
-	ManagerPriv *priv = (ManagerPriv *) action->privdata;
-
-	priv->move_left = (newstate >= GIC_STATE_MIDDLE);
-}
-
-static void move_right_action(gic_actionlist *action, 
-			      gic_feature *feature, int newstate)
-{
-	ManagerPriv *priv = (ManagerPriv *) action->privdata;
-
-	priv->move_right = (newstate >= GIC_STATE_MIDDLE);
-}
-
-static void next_section_action(gic_actionlist *action, 
-				gic_feature *feature, int newstate)
-{
-	ManagerPriv *priv = (ManagerPriv *) action->privdata;
-
-	priv->next_section = (newstate >= GIC_STATE_MIDDLE);
-}
-
-static void prev_section_action(gic_actionlist *action, 
-				gic_feature *feature, int newstate)
-{
-	ManagerPriv *priv = (ManagerPriv *) action->privdata;
-
-	priv->prev_section = (newstate >= GIC_STATE_MIDDLE);
-}
-
-static gic_actionlist CM_actionmapping[] = 
-{
-	{ NULL, "quit",       quit_action,   NULL },
-	{ NULL, "select",     select_action, NULL },
-	{ NULL, "cancel",     cancel_action, NULL },
-	{ NULL, "delete",     delete_action, NULL },
-
-	{ NULL, "move_up",    move_up_action,    NULL },
-	{ NULL, "move_down",  move_down_action,  NULL },
-	{ NULL, "move_left",  move_left_action,  NULL },
-	{ NULL, "move_right", move_right_action, NULL },
-	
-	{ NULL, "next_section", next_section_action, NULL },
-	{ NULL, "prev_section", prev_section_action, NULL },
-	
-	{ NULL,NULL,NULL,NULL}
-};
 
 
 /* ---------------------------------------------------------------------- */
 
-
-#define MAINMENU_NR  3
-
-typedef enum mainmenu_item
-{
-	MAINMENU_TRAIN,
-	MAINMENU_TEST,
-	MAINMENU_QUIT
-	
-} MainMenuItem;
-
-static char *mainmenu_item_names[MAINMENU_NR] =
-{
-	"Train",
-	"Test",
-	"Quit"
-};
-
-
-/* ---------------------------------------------------------------------- */
-
-
-/* HACK: remove it when GIC has gicXXXcountYYY */
-static int count_things(void *first)
-{
-	int result = 0;
-
-	while (first != NULL) {
-		result++;
-		first = * ((void **) first);
-	}
-
-	return result;
-}
-
-/* HACK: remove it when GIC has gicXXXgetYYY */
-static void *find_things(void *first, int index /* from 0 */)
-{
-	while ((first != NULL) && (index > 0)) {
-		index--;
-		first = * ((void **) first);
-	}
-
-	return first;
-}
-
-/* HACK: remove it when GIC has gicFeatureCountRecognizers */
-static int count_recs(gic_feature *f)
-{
-	int result = 0;
-
-	while (gicFeatureLookupRecognizer(f, result)) {
-		result++;
-	}
-
-	return result;
-}
-
-
-static void clear_box(confmgr_info *info, LittleWin *lw)
-{
-	info->draw_box(info, CONFMGR_STYLE_SECTION_BACKGROUND,
-		       lw->x, lw->y, lw->w, lw->h);
-}
 
 static gic_state test_feature(gic_feature *f, gii_event *ev)
 {
@@ -279,6 +122,13 @@ static gic_state test_feature(gic_feature *f, gii_event *ev)
 	return cur;
 }
 
+static void clear_box(confmgr_info *info, LittleWin *lw, int cur)
+{
+	info->draw_box(info, cur ? CONFMGR_STYLE_SECTION_HIGHLIGHT :
+			CONFMGR_STYLE_SECTION_BACKGROUND,
+		       lw->x, lw->y, lw->w, lw->h);
+}
+
 static void flush_input(confmgr_info *info)
 {
 	for (;;) {
@@ -296,82 +146,66 @@ static void flush_input(confmgr_info *info)
 /* ---------------------------------------------------------------------- */
 
 
-static void initial_mainmenu(confmgr_info *info)
-{
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
-
-	priv->mainmenu_w.x = 0;
-	priv->mainmenu_w.y = 0;
-	priv->mainmenu_w.w = info->screen_size.x;
-	priv->mainmenu_w.h = info->char_size.y * 4;
-
-	priv->mainmenu_w.total = MAINMENU_NR;
-	priv->mainmenu_w.current = 0;
-	priv->mainmenu_w.start = 0;
-	priv->mainmenu_w.room  = priv->mainmenu_w.w / (info->char_size.x * 20);
-
-	clear_box(info, &priv->mainmenu_w);
-}
-
 static void initial_context(confmgr_info *info)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
-	priv->context_l = (priv->mainmenu_w.current <= MAINMENU_TEST) ?
-		info->head->contexts : NULL;
-
 	priv->context_w.x = 0;
-	priv->context_w.y = priv->mainmenu_w.y + priv->mainmenu_w.h;
+	priv->context_w.y = 0;
 	priv->context_w.w = info->screen_size.x;
 	priv->context_w.h = info->char_size.y * 4;
 
-	priv->context_w.total = count_things(priv->context_l);
+	priv->context_w.total = gicHeadNumContexts(info->head);
 	priv->context_w.current = 0;
 	priv->context_w.start = 0;
 	priv->context_w.room  = priv->context_w.w / (info->char_size.x * 20);
 
-	clear_box(info, &priv->context_w);
+	priv->context_p = gicHeadGetContext(info->head, 
+		priv->context_w.current);
+
+	clear_box(info, &priv->context_w, 0); // priv->section == CM_CONTEXT);
 }
 
 static void initial_control(confmgr_info *info)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
-	priv->control_l = priv->context_l ?
-		priv->context_l->context->controls : NULL;
-
 	priv->control_w.x = 0;
 	priv->control_w.y = priv->context_w.y + priv->context_w.h;
 	priv->control_w.w = info->screen_size.x;
 	priv->control_w.h = info->char_size.y * 4;
 
-	priv->control_w.total = count_things(priv->control_l);
+	priv->control_w.total = gicContextNumControls(priv->context_p);
 	priv->control_w.current = 0;
 	priv->control_w.start = 0;
 	priv->control_w.room  = priv->control_w.w / (info->char_size.x * 20);
 
-	clear_box(info, &priv->control_w);
+	priv->control_p = gicContextGetControl(priv->context_p,
+		priv->control_w.current);
+
+	clear_box(info, &priv->control_w, 0); // priv->section == CM_CONTROL);
 }
 
 static void initial_feature(confmgr_info *info)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
-	priv->feature_l = priv->control_l ?
-		priv->control_l->control->features : NULL;
-
 	priv->feature_w.x = 0;
 	priv->feature_w.y = priv->control_w.y + priv->control_w.h;
-	priv->feature_w.w = info->screen_size.x  - priv->feature_w.x;
+	priv->feature_w.w = info->screen_size.x - priv->feature_w.x;
 	priv->feature_w.h = info->screen_size.y - priv->feature_w.y;
 
-	priv->feature_w.total = count_things(priv->feature_l);
+	priv->feature_w.total = gicControlNumFeatures(priv->control_p);
 	priv->feature_w.current = 0;
 	priv->feature_w.start = 0;
 	priv->feature_w.room  = priv->feature_w.h / 
 		((info->char_size.y * 3 + 1) / 2);
 
-	clear_box(info, &priv->feature_w);
+	priv->feature_p = gicControlGetFeature(priv->control_p,
+		priv->feature_w.current);
+
+	
+	clear_box(info, &priv->feature_w, 0); // priv->section == CM_FEATURE);
 }
 
 static void initial_binding(confmgr_info *info)
@@ -379,44 +213,22 @@ static void initial_binding(confmgr_info *info)
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
 	priv->binding_w.x = info->char_size.x * 12;
-	priv->binding_w.y = priv->feature_w.y + info->char_size.y * 3/2;
-	priv->binding_w.w = info->screen_size.x  - priv->feature_w.x;
-	priv->binding_w.h = info->screen_size.y - priv->feature_w.y;
+	priv->binding_w.y = priv->feature_w.y;
+	priv->binding_w.w = info->screen_size.x - priv->binding_w.x;
+	priv->binding_w.h = priv->feature_w.h;
 
-	priv->binding_w.total = count_recs(priv->feature_l->feature) + 1;
+	priv->binding_w.total = gicFeatureNumRecognizers(priv->feature_p) + 1;
 	priv->binding_w.current = 0;
 	priv->binding_w.start = 0;
 	priv->binding_w.room  = priv->binding_w.w / (info->char_size.x * 12);
 
-	clear_box(info, &priv->binding_w);
+	priv->binding_p = gicFeatureGetRecognizer(priv->feature_p,
+		priv->binding_w.current);
 }
 
 
 /* ---------------------------------------------------------------------- */
 
-
-static void move_mainmenu(confmgr_info *info, int amount)
-{
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
-
-	int new_m = priv->mainmenu_w.current + amount;
-	
-	if ((new_m < 0) || (new_m >= priv->mainmenu_w.total)) {
-		return;
-	}
-	if (priv->mainmenu_w.current == new_m) {
-		return;
-	}
-
-	(* info->make_sound)(info, CONFMGR_SOUND_NEW_ITEM);
-	
-	priv->mainmenu_w.current = new_m;
-	
-	initial_context(info);
-	initial_control(info);
-	initial_feature(info);
-	initial_binding(info);
-}
 
 static void move_context(confmgr_info *info, int amount)
 {
@@ -424,9 +236,6 @@ static void move_context(confmgr_info *info, int amount)
 
 	int new_x;
 	
-	if (priv->context_l == NULL) {
-		return;
-	}
 	
 	new_x = priv->context_w.current + amount;
 
@@ -440,8 +249,7 @@ static void move_context(confmgr_info *info, int amount)
 	(* info->make_sound)(info, CONFMGR_SOUND_NEW_ITEM);
 	
 	priv->context_w.current = new_x;
-	priv->context_l = find_things(
-		info->head->contexts, new_x);
+	priv->context_p = gicHeadGetContext(info->head, new_x);
 	
 	initial_control(info);
 	initial_feature(info);
@@ -454,7 +262,7 @@ static void move_control(confmgr_info *info, int amount)
 
 	int new_c;
 
-	if (priv->control_l == NULL) {
+	if (priv->context_p == NULL) {
 		return;
 	}
 	
@@ -470,8 +278,7 @@ static void move_control(confmgr_info *info, int amount)
 	(* info->make_sound)(info, CONFMGR_SOUND_NEW_ITEM);
 
 	priv->control_w.current = new_c;
-	priv->control_l = find_things(
-		priv->context_l->context->controls, new_c);
+	priv->control_p = gicContextGetControl(priv->context_p, new_c);
 
 	initial_feature(info);
 	initial_binding(info);
@@ -483,30 +290,24 @@ static void move_section(confmgr_info *info, int amount)
 
 	int new_s = priv->section + amount;
 	
-	if ((new_s < CM_MAINMENU) || (new_s > CM_FEATURE)) {
+	if ((new_s < CM_CONTEXT) || (new_s > CM_FEATURE)) {
 		return;
 	}
 
 	switch (new_s) {
 	    
-	    case CM_MAINMENU:
-	    	break;
-
 	    case CM_CONTEXT:
-		if (priv->context_l == NULL) {
-			new_s = CM_MAINMENU;
-		}
 	    	break;
 
 	    case CM_CONTROL:
-		if (priv->control_l == NULL) {
-			new_s = CM_MAINMENU;
+		if (priv->context_p == NULL) {
+			new_s = CM_CONTEXT;
 		}
 	    	break;
 
 	    case CM_FEATURE:
-		if (priv->feature_l == NULL) {
-			new_s = CM_MAINMENU;
+		if (priv->control_p == NULL) {
+			new_s = CM_CONTEXT;
 		}
 	    	break;
 	}
@@ -526,7 +327,8 @@ static void move_feature(confmgr_info *info, int amount)
 
 	int new_f;
 
-	if (priv->feature_l == NULL) {
+
+	if (priv->control_p == NULL) {
 		return;
 	}
 	
@@ -547,8 +349,7 @@ static void move_feature(confmgr_info *info, int amount)
 	(* info->make_sound)(info, CONFMGR_SOUND_NEW_ITEM);
 
 	priv->feature_w.current = new_f;
-	priv->feature_l = find_things(
-		priv->control_l->control->features, new_f);
+	priv->feature_p = gicControlGetFeature(priv->control_p, new_f);
 
 	initial_binding(info);
 }
@@ -559,7 +360,8 @@ static void move_binding(confmgr_info *info, int amount)
 
 	int new_b;
 
-	if (priv->feature_l == NULL) {
+
+	if (priv->feature_p == NULL) {
 		return;
 	}
 	
@@ -576,47 +378,12 @@ static void move_binding(confmgr_info *info, int amount)
 	(* info->make_sound)(info, CONFMGR_SOUND_NEW_ITEM);
 
 	priv->binding_w.current = new_b;
+	priv->binding_p = gicFeatureGetRecognizer(priv->feature_p, new_b);
 }
 
 
 /* ---------------------------------------------------------------------- */
 
-
-static void draw_mainmenu(confmgr_info *info)
-{
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
-
-	int i;
-	int x = priv->mainmenu_w.x;
-	int y = priv->mainmenu_w.y;
-
-	info->draw_text(info, (priv->section == CM_MAINMENU) ?
-		CONFMGR_STYLE_HEADING_HIGHLIGHT :
-		CONFMGR_STYLE_HEADING_TEXT,
-		0, y, "MAIN MENU");
-
-	y += info->char_size.y * 3/2;
-
-	for (i=0; i < MAINMENU_NR; i++) {
-
-		char buf[20];
-
-		if ((i < priv->context_w.start) ||
-		    (i >= priv->context_w.start +
-			    priv->context_w.room)) {
-			continue;
-		}
-
-		strncpy(buf, mainmenu_item_names[i], 19);
-		buf[19] = 0;
-
-		info->draw_text(info, (i == priv->mainmenu_w.current) ?
-			CONFMGR_STYLE_ITEM_CURRENT :
-			CONFMGR_STYLE_ITEM_TEXT, x, y, buf);
-
-		x += 20 * info->char_size.x;
-	}
-}
 
 static void draw_contexts(confmgr_info *info)
 {
@@ -625,13 +392,12 @@ static void draw_contexts(confmgr_info *info)
 	int i;
 	int x = priv->context_w.x;
 	int y = priv->context_w.y;
+	int sect = (priv->section == CM_CONTEXT);
 
-	gic_contextlist *cur;
+	gic_context *cur;
 
 
-	if (priv->context_l == NULL) {
-		return;
-	}
+// clear_box(info, &priv->context_w, priv->section == CM_CONTEXT);
 
 	info->draw_text(info, (priv->section == CM_CONTEXT) ?
 		CONFMGR_STYLE_HEADING_HIGHLIGHT :
@@ -640,23 +406,24 @@ static void draw_contexts(confmgr_info *info)
 
 	y += info->char_size.y * 3/2;
 
-	for (cur = info->head->contexts, i=0;
-	     cur != NULL;
-	     cur = cur->next, i++) {
+	for (i=0; i < priv->context_w.total; i++) {
 
 		char buf[20];
 
+		cur = gicHeadGetContext(info->head, i);
+		
 		if ((i < priv->context_w.start) ||
 		    (i >= priv->context_w.start +
 			    priv->context_w.room)) {
 			continue;
 		}
 
-		strncpy(buf, cur->context->name, 19);
+		strncpy(buf, cur->name, 19);  //!!
 		buf[19] = 0;
 
 		info->draw_text(info, (i == priv->context_w.current) ?
-			CONFMGR_STYLE_ITEM_CURRENT :
+			(sect ? CONFMGR_STYLE_ITEM_HIGHLIGHT :
+			 CONFMGR_STYLE_ITEM_CURRENT) :
 			CONFMGR_STYLE_ITEM_TEXT, x, y, buf);
 
 		x += 20 * info->char_size.x;
@@ -670,13 +437,16 @@ static void draw_controls(confmgr_info *info)
 	int i;
 	int x = priv->control_w.x;
 	int y = priv->control_w.y;
+	int sect = (priv->section == CM_CONTROL);
 
-	gic_controllist *cur;
+	gic_control *cur;
 
 
-	if (priv->control_l == NULL) {
+	if (priv->context_p == NULL) {
 		return;
 	}
+
+// clear_box(info, &priv->control_w, priv->section == CM_CONTROL);
 
 	info->draw_text(info, (priv->section == CM_CONTROL) ?
 		CONFMGR_STYLE_HEADING_HIGHLIGHT :
@@ -685,11 +455,11 @@ static void draw_controls(confmgr_info *info)
 
 	y += info->char_size.y * 3/2;
 
-	for (cur = priv->context_l->context->controls, i=0;
-	     cur != NULL;
-	     cur = cur->next, i++) {
+	for (i=0; i < priv->control_w.total; i++) {
 
 		char buf[20];
+
+		cur = gicContextGetControl(priv->context_p, i);
 
 		if ((i < priv->control_w.start) ||
 		    (i >= priv->control_w.start +
@@ -697,45 +467,42 @@ static void draw_controls(confmgr_info *info)
 			continue;
 		}
 
-		strncpy(buf, cur->control->name, 19);
+		strncpy(buf, cur->name, 19);  //!!
 		buf[19] = 0;
 
 		info->draw_text(info, (i == priv->control_w.current) ?
-			CONFMGR_STYLE_ITEM_CURRENT :
+			(sect ? CONFMGR_STYLE_ITEM_HIGHLIGHT :
+			 CONFMGR_STYLE_ITEM_CURRENT) :
 			CONFMGR_STYLE_ITEM_TEXT, x, y, buf);
 
 		x += 20 * info->char_size.x;
 	}
 }
 
-static void draw_bindings(confmgr_info *info, int fnum, gic_feature *f)
+static void draw_bindings(confmgr_info *info, gic_feature *f, int fnum, int y)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
 	int x = priv->binding_w.x;
-	int y = priv->binding_w.y +
-		fnum * ((info->char_size.y*3 + 1)/2);
 
 	int i;
 	int max_i = (priv->binding_w.w - x) /
 		    (info->char_size.x * 12);
+
+	int total = gicFeatureNumRecognizers(f);
 
 	for (i=priv->binding_w.start; i < max_i; i++) {
 
 		char buf[20];
 		int len;
 
-		gic_recognizer *cur = 
-			gicFeatureLookupRecognizer(f, i);
+		gic_recognizer *cur = gicFeatureGetRecognizer(f, i);
 
-		if (i >= priv->binding_w.total) {
+		if (i > total) {
 			break;
 		}
 
 		if (cur == NULL) {
-//--			if (i >= 3) {
-//--				break;
-//--			}
 			buf[0] = 0;
 		} else {
 			gicRecognizerGetName(cur, buf, 11);
@@ -747,7 +514,7 @@ static void draw_bindings(confmgr_info *info, int fnum, gic_feature *f)
 		}
 		buf[len] = 0;
 
-		info->draw_text(info, ((priv->mainmenu_w.current == MAINMENU_TRAIN)
+		info->draw_text(info, (1
 			&& (priv->feature_w.current == fnum)
 		  	&& (priv->binding_w.current == i)) ?
 			CONFMGR_STYLE_BINDING_HIGHLIGHT :
@@ -766,13 +533,16 @@ static void draw_features(confmgr_info *info, gic_state *states)
 	int x  = priv->feature_w.x;
 	int y  = priv->feature_w.y;
 	int x2 = x + info->char_size.x * 12;
+	int sect = (priv->section == CM_FEATURE);
 
-	gic_featurelist *cur;
+	gic_feature *cur;
 
 
-	if (priv->feature_l == NULL) {
+	if (priv->feature_p == NULL) {
 		return;
 	}
+
+// clear_box(info, &priv->feature_w, priv->section == CM_FEATURE);
 
 	info->draw_text(info, (priv->section == CM_FEATURE) ?
 		CONFMGR_STYLE_HEADING_HIGHLIGHT :
@@ -781,11 +551,11 @@ static void draw_features(confmgr_info *info, gic_state *states)
 
 	y += info->char_size.y * 3/2;
 
-	for (cur = priv->control_l->control->features, i=0;
-	     cur != NULL;
-	     cur = cur->next, i++) {
+	for (i=0; i < priv->feature_w.total; i++) {
 
 		char buf[20];
+
+		cur = gicControlGetFeature(priv->control_p, i);
 
 		if ((i < priv->feature_w.start) ||
 		    (i >= priv->feature_w.start +
@@ -793,11 +563,12 @@ static void draw_features(confmgr_info *info, gic_state *states)
 			continue;
 		}
 
-		strncpy(buf, cur->feature->name, 11);
+		strncpy(buf, cur->name, 11);  //!!
 		buf[19] = 0;
 
 		info->draw_text(info, (i == priv->feature_w.current) ?
-			CONFMGR_STYLE_ITEM_CURRENT :
+			(sect ? CONFMGR_STYLE_ITEM_HIGHLIGHT : 
+			 CONFMGR_STYLE_ITEM_CURRENT) :
 			CONFMGR_STYLE_ITEM_TEXT, x, y, buf);
 
 		if (states) {
@@ -806,7 +577,7 @@ static void draw_features(confmgr_info *info, gic_state *states)
 					   info->char_size.x * 40),
 				info->char_size.y);
 		} else {
-			draw_bindings(info, i, cur->feature);
+			draw_bindings(info, cur, i, y);
 		}
 
 		y += (info->char_size.y * 3 + 1) / 2;
@@ -823,7 +594,7 @@ static void delete_binding(confmgr_info *info)
 
 	gic_recognizer *rec;
 	
-	if (priv->feature_l == NULL) {
+	if (priv->feature_p == NULL) {
 		(* info->make_sound)(info, CONFMGR_SOUND_INVALID);
 		return;
 	}
@@ -834,7 +605,7 @@ static void delete_binding(confmgr_info *info)
 		return;
 	}
 
-	rec = gicFeatureLookupRecognizer(priv->feature_l->feature,
+	rec = gicFeatureGetRecognizer(priv->feature_p,
 		priv->binding_w.current);
 
 	if (rec == NULL) {
@@ -842,7 +613,7 @@ static void delete_binding(confmgr_info *info)
 		return;
 	}
 
-	gicFeatureDetachRecognizer(priv->feature_l->feature, rec);
+	gicFeatureDetachRecognizer(priv->feature_p, rec);
 
 	(* info->make_sound)(info, CONFMGR_SOUND_DELETED);
 
@@ -853,6 +624,7 @@ static void delete_binding(confmgr_info *info)
 /* ---------------------------------------------------------------------- */
 
 
+#if 0
 static void draw_training(confmgr_info *info, gic_recognizer *T)
 {
 	int x = 0;
@@ -888,6 +660,7 @@ static void draw_training(confmgr_info *info, gic_recognizer *T)
 		x += info->char_size.x * 12;
 	}
 }
+#endif
 
 static void do_training(confmgr_info *info)
 {
@@ -896,12 +669,12 @@ static void do_training(confmgr_info *info)
 	gic_recognizer *trainresult = NULL;
 	gic_recognizer *rec, *next_r;
 
-	if (priv->feature_l == NULL) {
+	if (priv->feature_p == NULL) {
 		(* info->make_sound)(info, CONFMGR_SOUND_INVALID);
 		return;
 	}
 
-	rec = gicFeatureLookupRecognizer(priv->feature_l->feature,
+	rec = gicFeatureGetRecognizer(priv->feature_p,
 		priv->binding_w.current);
 
 	(* info->make_sound)(info, CONFMGR_SOUND_TRAIN_START);
@@ -933,14 +706,13 @@ static void do_training(confmgr_info *info)
 				next_r = trainresult->next;
 
 				gicFeatureAttachRecognizer(
-				priv->feature_l->feature, trainresult);
+					priv->feature_p, trainresult);
 
 				trainresult = next_r;
 
-				initial_binding(info);
+rec = gicFeatureGetRecognizer(priv->feature_p, priv->binding_w.current);
 
-// rec = gicFeatureLookupRecognizer(priv->feature_l->feature, 0);
-rec = priv->feature_l->feature->recognizers;
+//-- initial_binding(info);
 
 			} else {
 				/* Somebody kick me !!! */
@@ -976,10 +748,10 @@ static void do_testing(confmgr_info *info)
 	int i;
 
 	gic_state *states;
-	gic_featurelist *cur;
+	gic_feature *cur;
 
 
-	if (priv->feature_l == NULL) {
+	if (priv->feature_p == NULL) {
 		(* info->make_sound)(info, CONFMGR_SOUND_INVALID);
 		return;
 	}
@@ -1013,11 +785,11 @@ static void do_testing(confmgr_info *info)
 			continue;
 		}
 			
-		for (cur = priv->control_l->control->features, i=0;
-		     cur != NULL;
-		     cur = cur->next, i++) {
+		for (i = 0; i < priv->feature_w.total; i++) {
 
-			states[i] = test_feature(cur->feature, &ev);
+			cur = gicControlGetFeature(priv->control_p, i);
+
+			states[i] = test_feature(cur, &ev);
 		}
 		
 		/* This is such a hack... */
@@ -1039,6 +811,42 @@ static void do_testing(confmgr_info *info)
 /* ---------------------------------------------------------------------- */
 
 
+static void setup_action(gic_actionlist *cur, char *name, int *data)
+{
+	cur->next     = NULL;
+	cur->name     = name;
+	cur->action   = &CM_action;
+	cur->privdata = data;
+}
+
+static void setup_all_actions(confmgr_info *info)
+{
+	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+
+	gic_actionlist actionmap[12];
+
+	setup_action(actionmap+0, "quit",   &priv->do_quit);
+	setup_action(actionmap+1, "train",  &priv->do_train);
+	setup_action(actionmap+4, "test",   &priv->do_test);
+	setup_action(actionmap+2, "cancel", &priv->do_cancel);
+	setup_action(actionmap+3, "delete", &priv->do_delete);
+
+	setup_action(actionmap+5, "move_up",      &priv->move_up);
+	setup_action(actionmap+6, "move_down",    &priv->move_down);
+	setup_action(actionmap+7, "move_left",    &priv->move_left);
+	setup_action(actionmap+8, "move_right",   &priv->move_right);
+	setup_action(actionmap+9, "next_section", &priv->next_section);
+	setup_action(actionmap+10,"prev_section", &priv->prev_section);
+	
+	actionmap[11].name = NULL;  /* terminate list */
+
+	gicHeadMapActions(priv->head, actionmap);
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+
 int gicConfigManager(confmgr_info *info)
 {
 	ManagerPriv *priv;
@@ -1051,7 +859,7 @@ int gicConfigManager(confmgr_info *info)
 	priv = info->manager_priv = malloc(sizeof(ManagerPriv));
 
 	if (priv == NULL) {
-		return -770;
+		return CONFMGR_ENOMEM;
 	}
 
 	memset(priv, 0, sizeof(ManagerPriv));
@@ -1062,7 +870,7 @@ int gicConfigManager(confmgr_info *info)
 
 	if (fp == NULL) {
 		free(priv);
-		return -771;
+		return CONFMGR_ENOFILE;
 	}
 	
 	priv->head = gicHeadRead(fp);
@@ -1070,22 +878,12 @@ int gicConfigManager(confmgr_info *info)
 	
 	if (priv->head == NULL) {
 		free(priv);
-		return -772;
+		return CONFMGR_EBADFILE;
 	}
 	
 	/* Map names to actions */
 
-	CM_actionmapping[0].privdata = priv;  /* HACK !!! */
-	CM_actionmapping[1].privdata = priv;
-	CM_actionmapping[2].privdata = priv;
-	CM_actionmapping[3].privdata = priv;
-	CM_actionmapping[4].privdata = priv;
-	CM_actionmapping[5].privdata = priv;
-	CM_actionmapping[6].privdata = priv;
-	CM_actionmapping[7].privdata = priv;
-	CM_actionmapping[8].privdata = priv;
-
-	gicHeadMapActions(priv->head, CM_actionmapping);
+	setup_all_actions(info);
 
 	/* Lookup all the bits we need */
 
@@ -1097,12 +895,11 @@ int gicConfigManager(confmgr_info *info)
 	    (priv->testing  == NULL)) {
 		/* !!! gicWriteDefaultConfig() */
 		free(priv);
-		return -773;
+		return CONFMGR_EBADFILE;
 	}
 
 	/* Calculate stuff */
 
-	initial_mainmenu(info);
 	initial_context(info);
 	initial_control(info);
 	initial_feature(info);
@@ -1115,7 +912,6 @@ int gicConfigManager(confmgr_info *info)
 
 	(* info->make_sound)(info, CONFMGR_SOUND_START);
 
-	draw_mainmenu(info);
 	draw_contexts(info);
 	draw_controls(info);
 	draw_features(info, NULL);
@@ -1150,10 +946,6 @@ int gicConfigManager(confmgr_info *info)
 			
 			switch (priv->section) {
 
-			    case CM_MAINMENU:
-			    	move_mainmenu(info, amount);
-				break;
-				
 			    case CM_CONTEXT:
 			    	move_context(info, amount);
 				break;
@@ -1177,7 +969,6 @@ int gicConfigManager(confmgr_info *info)
 			
 			switch (priv->section) {
 
-			    case CM_MAINMENU:
 			    case CM_CONTEXT:
 			    case CM_CONTROL:
 			    	move_section(info, amount);
@@ -1191,37 +982,25 @@ int gicConfigManager(confmgr_info *info)
 			priv->move_up = priv->move_down = 0;
 		}
 
-		if (priv->do_select) {
+		if (priv->do_train) {
+			
+			do_training(info);
+			priv->do_train = 0;
+		}
+		
+		if (priv->do_test) {
 
-			switch (priv->mainmenu_w.current) {
-
-			    case MAINMENU_TRAIN:
-				do_training(info);
-				break;
-
-			    case MAINMENU_TEST:
-				do_testing(info);
-				break;
-
-			    case MAINMENU_QUIT:
-				priv->do_quit = 1;
-				break;
-			}
-
-			priv->do_select = 0;
+			do_testing(info);
+			priv->do_test = 0;
 		}
 		
 		if (priv->do_delete) {
 		
-			if (priv->mainmenu_w.current == MAINMENU_TRAIN) {
-				delete_binding(info);
-			}
-
+			delete_binding(info);
 			priv->do_delete = 0;
 		}
 		
 		/* This is such a hack... */
-		draw_mainmenu(info);
 		draw_contexts(info);
 		draw_controls(info);
 		draw_features(info, NULL);
