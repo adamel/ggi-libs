@@ -84,10 +84,10 @@ allocate a gic_handle_t using gicOpen(NULL). The parameter is reserved for
 future expansion. When you are done with it, free the allocated handle using
 gicClose(handle).
 
-If you have an existing configuration file, you just read it:
+If you have an existing configuration file, you just read it::
 
-        config=fopen("demo.gic","r");                                           
-        head=gicHeadRead(handle,config);                                        
+        config = fopen("demo.gic", "r");                                           
+        head = gicHeadRead(handle, config);                                        
         fclose(config);                                                         
 
 Simple - right?
@@ -105,9 +105,9 @@ Now what you got back is an object "head" which is of type gic_head.
 However, you will usually work with contexts, as the application will
 normally enter different states associated with gic_contexts.
 
-You can extract the contexts from the head like this:
+You can extract the contexts from the head like this::
 
-menu=gicHeadLookupContext(handle,head,"Menu context");                  
+	menu = gicHeadLookupContext(handle, head, "Menu context");                  
 
 
 Now we have one point at needs to be cleaned up: The file also stores
@@ -119,13 +119,13 @@ You don't. The next step is to reestablish the "action mapping" - a
 connection between a symbolic name of the action, and the actual callback
 function. This mapping is stored in a variable of type gic_actionlist.
 
-A sample list would be:
+A sample list would be::
 
-gic_actionlist actionmapping[]= {                                               
+  gic_actionlist actionmapping[]= {                                               
         {NULL,"mynextaction",   my_action,      NULL},                          
         {NULL,"myprevaction",   my_action2,     (void *)0x12345678},            
         {NULL,NULL,NULL,NULL}                                                   
-};                                                                              
+  };                                                                              
 
 The first element of each gic_actionlist-entry here is reserved for a
 chaining pointer and always NULL.
@@ -138,9 +138,9 @@ The fourth entry allows to reuse the same callback function for multiple
 purposes, which makes a lot of sense, as many callback functions are usually
 very similar.
 
-You can now re-map the actions using this call:
+You can now re-map the actions using this call::
 
-gicHeadMapActions(handle,head,actionmapping);
+  gicHeadMapActions(handle,head,actionmapping);
 
 This will cause LibGIIGIC to iterate through the head and its child objects
 and find any actions attached. If the action names match a name in the
@@ -150,9 +150,9 @@ From then on, LibGIIGIC is ready to receive events. You just receive a
 gii_event from LibGII (oder LibGGI which uses LibGII for input), or build
 one yourself, if you insist not to use LibGII.
 
-You can then feed the event to LibGIIGIC using
+You can then feed the event to LibGIIGIC using::
 
-gicContextHandleEvent(handle,menu, &event);
+  gicContextHandleEvent(handle,menu, &event);
 
 Note, that it does not make sense to send an event to a head, as the event
 might have different meanings depending on context. So you just feed it to
@@ -173,9 +173,9 @@ Callback functions (actions)
 If a recognizer triggers, it will activate the feature it is attached to,
 which will in turn call the actions bound to it.
 
-Action functions have the following prototype:
+Action functions have the following prototype::
 
-void my_action(gic_handle_t hand, gic_actionlist *action,
+  void my_action(gic_handle_t hand, gic_actionlist *action,
 	gic_feature *feature, gic_state newstate,gic_flag flag,
 	int recnum) 
 
@@ -237,11 +237,11 @@ handle yourself to gicActionLazyAction.
 
 The privdata field must point to a gicActionLazyData variable.
 
-When using the Lazy action helpers, you usually do something like this:
+When using the Lazy action helpers, you usually do something like this::
 
-ggiEventRead(vis,&event,emAll);		/* get an event. */
-/* Let LibGIC evaluate it for the menu context */
-gicContextHandleEvent(hand, menucon, &event);
+  ggiEventRead(vis,&event,emAll);		/* get an event. */
+  /* Let LibGIC evaluate it for the menu context */
+  gicContextHandleEvent(hand, menucon, &event);
 
 Now the gicActionLazyAction callbacks are run, and you can check how much
 the individual gicActionLazyData elements are active.
