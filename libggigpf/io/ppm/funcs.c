@@ -236,7 +236,7 @@ read:
 		GPFDPRINT_TARGET("%s:%s:%i: format: P3\n", DEBUG_INFO);
 		priv->format = PPM_FORMAT_P3;
 	} else {
-		GPFDPRINT_TARGET("io-ppm: Unknown file format\n");
+		fprintf(stderr, "io-ppm: Unknown file format!\n");
 		rc = GGI_ENOMATCH;
 		goto err1;
 	}	/* if */
@@ -292,10 +292,8 @@ exit:
 	return GGI_OK;
 
 err1:
-	fprintf(stderr, "%s:%s:%i: err1\n", DEBUG_INFO);
 	opio->opproto->close(opio);
 err0:
-	fprintf(stderr, "%s:%s:%i: err0\n", DEBUG_INFO);
 	GPFDPRINT_TARGET("%s:%s:%i: leave with rc: %i\n",
 			DEBUG_INFO, rc);
 	return rc;
