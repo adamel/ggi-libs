@@ -22,21 +22,38 @@
 static ggi_visual_t vis;
 static ggi_mode     mode;
 
-static ggi_color black     = { 0x0000, 0x0000, 0x0000 };
-static ggi_color dk_grey   = { 0x4444, 0x4444, 0x4444 };
-static ggi_color grey      = { 0x5555, 0x5555, 0x5555 };
-static ggi_color white     = { 0xaaaa, 0xaaaa, 0xaaaa };
-static ggi_color br_white  = { 0xffff, 0xffff, 0xffff };
-static ggi_color red       = { 0xaaaa, 0x0000, 0x0000 };
-static ggi_color br_red    = { 0xffff, 0x0000, 0x0000 };
-static ggi_color blue      = { 0x0000, 0x0000, 0xaaaa };
-static ggi_color br_blue   = { 0x0000, 0x0000, 0xffff };
-static ggi_color cyan      = { 0x0000, 0xaaaa, 0xaaaa };
-static ggi_color br_cyan   = { 0x0000, 0xffff, 0xffff };
-static ggi_color green     = { 0x0000, 0xaaaa, 0x0000 };
-static ggi_color br_green  = { 0x0000, 0xffff, 0x0000 };
-static ggi_color yellow    = { 0xaaaa, 0xaaaa, 0x0000 };
-static ggi_color br_yellow = { 0xffff, 0xffff, 0x0000 };
+static ggi_pixel black, grey, white, br_white,
+		 red, br_red, blue, br_blue,
+		 green, br_green, cyan, br_cyan,
+		 yellow, br_yellow;
+
+
+static ggi_pixel map_color(int r, int g, int b)
+{
+	ggi_color col;
+
+	col.r = r;  col.g = g;  col.b = b;
+
+	return ggiMapColor(vis, &col);
+}
+
+static void setup_colors(void)
+{
+	black     = map_color(0x0000, 0x0000, 0x0000);
+	grey      = map_color(0x5555, 0x5555, 0x5555);
+	white     = map_color(0xaaaa, 0xaaaa, 0xaaaa);
+	br_white  = map_color(0xffff, 0xffff, 0xffff);
+	red       = map_color(0xaaaa, 0x0000, 0x0000);
+	br_red    = map_color(0xffff, 0x0000, 0x0000);
+	blue      = map_color(0x0000, 0x0000, 0xaaaa);
+	br_blue   = map_color(0x0000, 0x0000, 0xffff);
+	cyan      = map_color(0x0000, 0xaaaa, 0xaaaa);
+	br_cyan   = map_color(0x0000, 0xffff, 0xffff);
+	green     = map_color(0x0000, 0xaaaa, 0x0000);
+	br_green  = map_color(0x0000, 0xffff, 0x0000);
+	yellow    = map_color(0xaaaa, 0xaaaa, 0x0000);
+	br_yellow = map_color(0xffff, 0xffff, 0x0000);
+}
 
 
 static int my_read_event(confmgr_info *info, gii_event *event, 
@@ -58,75 +75,38 @@ static void my_set_color(confmgr_style style, int is_box)
 	
 	    case CONFMGR_STYLE_BACKGROUND:
 	    case CONFMGR_STYLE_SECTION_BACKGROUND:
-	    	bg = ggiMapColor(vis, &black); 
-		fg = bg;
+	    	bg = fg = black;
 		break;
 
-	    case CONFMGR_STYLE_SECTION_HIGHLIGHT:
-	    	bg = ggiMapColor(vis, &dk_grey); 
-		fg = bg;
-		break;
-	        
 	    case CONFMGR_STYLE_HEADING_TEXT:
-	        bg = ggiMapColor(vis, &black);
-		fg = ggiMapColor(vis, &white);
+	        bg = black; fg = white;
 		break;
 
 	    case CONFMGR_STYLE_HEADING_HIGHLIGHT:
-	        bg = ggiMapColor(vis, &black);
-		fg = ggiMapColor(vis, &br_yellow);
+	        bg = black; fg = br_yellow;
 		break;
 
 	    case CONFMGR_STYLE_ITEM_CURRENT:
-	    	bg = ggiMapColor(vis, &red);
-		fg = ggiMapColor(vis, &br_white);
+	    	bg = red; fg = br_white;
 		break;
 
 	    case CONFMGR_STYLE_ITEM_HIGHLIGHT:
-	    	bg = ggiMapColor(vis, &green);
-		fg = ggiMapColor(vis, &br_white);
+	    	bg = green; fg = br_white;
 		break;
 
 	    case CONFMGR_STYLE_BINDING_TEXT:
-	    	bg = ggiMapColor(vis, &blue);
-		fg = ggiMapColor(vis, &white);
+	    	bg = blue; fg = white;
 		break;
 
 	    case CONFMGR_STYLE_BINDING_HIGHLIGHT:
-	    	bg = ggiMapColor(vis, &cyan);
-		fg = ggiMapColor(vis, &br_white);
+	    	bg = cyan; fg = br_white;
 		break;
 
-#if 0
-	    case CONFMGR_STYLE_MAINMENU_HIGHLIGHT:
-	    	bg = ggiMapColor(vis, &green);
-		fg = ggiMapColor(vis, &br_white);
-		break;
-
-	    case CONFMGR_STYLE_MESSAGE:
-	    case CONFMGR_STYLE_ERROR:
-
-	    case CONFMGR_STYLE_MAINMENU:
-	    case CONFMGR_STYLE_CONTEXT:
-	    case CONFMGR_STYLE_CONTROL:
-	    case CONFMGR_STYLE_FEATURE:
-#endif
-	    
 	    default:
-	        bg = ggiMapColor(vis, &grey);
-		fg = ggiMapColor(vis, &white);
+	        bg = grey; fg = white;
 		break;
 	}
 
-#if 0
-	if (fg == bg) {
-	        /* Generally undersirable, having background and
-		 * foreground the same.
-		 */
-		fg = ~fg;
-	}
-#endif
-	
 	if (is_box) {
 		ggiSetGCForeground(vis, bg);
 	} else {
@@ -146,6 +126,7 @@ static void my_draw_box(confmgr_info *info,
 
 static void my_draw_text(confmgr_info *info,
                          confmgr_style style,
+                         confmgr_font font,
 			 int x, int y, char *text)
 {
 	my_set_color(style, 0);
@@ -157,26 +138,27 @@ static void my_draw_bar(confmgr_info *info,
 			gic_state state,
 			int x, int y, int w, int h)
 {
+	float frac;
+	int part;
+
 	if (state == GIC_NOACTION) {
-		ggiSetGCForeground(vis, ggiMapColor(vis, &blue));
+		ggiSetGCForeground(vis, blue);
 		ggiDrawBox(vis, x, y, w, h);
 		return;
 	}
 
-    {
-	float frac = (float) (state - GIC_STATE_MIN) /
-	             (float) (GIC_STATE_MAX - GIC_STATE_MIN);
+	frac = (float) (state - GIC_STATE_MIN) /
+	       (float) (GIC_STATE_MAX - GIC_STATE_MIN);
 	
-	int part = (int) (frac * (float) w);
+	part = (int) (frac * (float) w);
 	
-	ggiSetGCForeground(vis, ggiMapColor(vis, &red));
+	ggiSetGCForeground(vis, red);
 	ggiDrawBox(vis, x, y, w, h);
 
 	if (part > 0) {
-		ggiSetGCForeground(vis, ggiMapColor(vis, &br_yellow));
+		ggiSetGCForeground(vis, br_yellow);
 		ggiDrawBox(vis, x, y, part, h);
 	}
-    }
 }
 
 static void my_flush(confmgr_info *info)
@@ -200,17 +182,25 @@ static void my_make_sound(confmgr_info *info,
 
 static confmgr_info my_info =
 {
-	NULL,    /* head: filled in later */
+	NULL,		/* head: filled in later */
 
-	NULL, NULL,  /* appl_priv & manager_priv */
+	NULL, NULL,	/* private stuff */
 
-	{ 0, 0 },    /* screen & char sizes: filled in later */
+	{ 0, 0 },	/* screen & char sizes: filled in later */
+	{ 0, 0 },
 	{ 0, 0 },
 
-	{ 0, 0 },    /* extra sizes */
-	{ 0, 0 },
-	{ 0, 0 },
-	{ 0, 0 },
+	{ -1, -1 },	/* gaps */
+	{ -1, -1 },
+	{ -1, -1 },
+
+	{ 0, 0, 0, 0 },  /* borders */
+	{ 0, 0, 0, 0 },
+	{ 0, 0, 0, 0 },
+
+	{ 0, 0, 0, 0 },  /* boxes */
+	{ 0, 0, 0, 0 },
+	{ 0, 0, 0, 0 },
 
 	0,	/* flags */
 
@@ -222,22 +212,6 @@ static confmgr_info my_info =
 	&my_make_sound
 };
 
-
-static void no_action(gic_actionlist *action, 
-		      gic_feature *feature, int newstate,gic_flag flag)
-{
-	/* do nothing */
-}
-
-gic_actionlist actionmapping[] = 
-{
-	{ NULL, "turn_up",    no_action, NULL },
-	{ NULL, "turn_down",  no_action, NULL },
-	{ NULL, "turn_left",  no_action, NULL },
-	{ NULL, "turn_right", no_action, NULL },
-	
-	{ NULL,NULL,NULL,NULL}
-};
 
 int main(int argc, char **argv, char **envp)
 {
@@ -263,6 +237,7 @@ int main(int argc, char **argv, char **envp)
 		ggiPanic("Couldn't init GGI\n");
 	}
 
+
 	/* read in config file */
 
 	fp = fopen(filename, "r");
@@ -278,8 +253,6 @@ int main(int argc, char **argv, char **envp)
 		ggiPanic("Error reading config file.\n");
 	}
 	
-	printf("(Re)mapping all events.\n");
-	gicHeadMapActions(my_info.head, actionmapping);
 
 	/* now open a LibGGI visual */
 
@@ -295,19 +268,27 @@ int main(int argc, char **argv, char **envp)
 	
 	ggiSetColorfulPalette(vis);
 
-	/* inoke the config manager */
-	
+	setup_colors();
+
 	my_info.screen_size.x = mode.virt.x;
 	my_info.screen_size.y = mode.virt.y;
 	
-	ggiGetCharSize(vis, &my_info.char_size.x,
-	                    &my_info.char_size.y);
+	ggiGetCharSize(vis, &my_info.small_size.x,
+	                    &my_info.small_size.y);
 
+	my_info.big_size = my_info.small_size;
+
+
+	/* Invoke the config manager */
+	
 	err = gicConfigManager(&my_info);
 
 	if (err) {
 		fprintf(stderr, "ERROR (%d) from config manager.\n", err);
 	}
+
+
+	/* clean up */
 
 	ggiClose(vis);
 

@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.5 1999/02/05 11:38:08 ajapted Exp $
+/* $Id: manager.c,v 1.6 1999/02/13 20:29:10 becka Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -51,6 +51,8 @@ typedef struct little_window
 	int start;	 /* first one currently on screen */
 	int room;	 /* how many will fit on screen */
 	
+	int refresh;	 /* need refresh ? */
+	
 } LittleWin;
 
 #define SECTIONKIND_NR  3
@@ -88,11 +90,23 @@ typedef struct manager_priv
 	
 } ManagerPriv;
 
-static void CM_action(gic_actionlist *action,
-		      gic_feature *feature, int newstate,gic_flag flag)
+static void CM_action(gic_actionlist *action, gic_feature *feature, 
+		      int newstate, gic_flag flag)
 {
 	int *data = (int *) action->privdata;
 
+	if (flag & GIC_FLAG_PULSE) {
+		if (newstate >= GIC_STATE_MIDDLE) {
+			/* ACTIVATE THINGY ! */
+		}
+		return;
+	}
+	
+	if (flag & GIC_FLAG_MUSTKNOWMASK) {
+		/* something we don't know how to handle... */
+		return;
+	}
+	
 	*data = (newstate >= GIC_STATE_MIDDLE);
 }
 
@@ -153,12 +167,12 @@ static void initial_context(confmgr_info *info)
 	priv->context_w.x = 0;
 	priv->context_w.y = 0;
 	priv->context_w.w = info->screen_size.x;
-	priv->context_w.h = info->char_size.y * 4;
+	priv->context_w.h = info->big_size.y * 4;
 
 	priv->context_w.total = gicHeadNumContexts(info->head);
 	priv->context_w.current = 0;
 	priv->context_w.start = 0;
-	priv->context_w.room  = priv->context_w.w / (info->char_size.x * 20);
+	priv->context_w.room  = priv->context_w.w / (info->big_size.x * 20);
 
 	priv->context_p = gicHeadGetContext(info->head, 
 		priv->context_w.current);
@@ -173,12 +187,12 @@ static void initial_control(confmgr_info *info)
 	priv->control_w.x = 0;
 	priv->control_w.y = priv->context_w.y + priv->context_w.h;
 	priv->control_w.w = info->screen_size.x;
-	priv->control_w.h = info->char_size.y * 4;
+	priv->control_w.h = info->big_size.y * 4;
 
 	priv->control_w.total = gicContextNumControls(priv->context_p);
 	priv->control_w.current = 0;
 	priv->control_w.start = 0;
-	priv->control_w.room  = priv->control_w.w / (info->char_size.x * 20);
+	priv->control_w.room  = priv->control_w.w / (info->big_size.x * 20);
 
 	priv->control_p = gicContextGetControl(priv->context_p,
 		priv->control_w.current);
@@ -199,7 +213,7 @@ static void initial_feature(confmgr_info *info)
 	priv->feature_w.current = 0;
 	priv->feature_w.start = 0;
 	priv->feature_w.room  = priv->feature_w.h / 
-		((info->char_size.y * 3 + 1) / 2);
+		((info->big_size.y * 3 + 1) / 2);
 
 	priv->feature_p = gicControlGetFeature(priv->control_p,
 		priv->feature_w.current);
@@ -212,7 +226,7 @@ static void initial_binding(confmgr_info *info)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
-	priv->binding_w.x = info->char_size.x * 12;
+	priv->binding_w.x = info->big_size.x * 12;
 	priv->binding_w.y = priv->feature_w.y;
 	priv->binding_w.w = info->screen_size.x - priv->binding_w.x;
 	priv->binding_w.h = priv->feature_w.h;
@@ -220,7 +234,7 @@ static void initial_binding(confmgr_info *info)
 	priv->binding_w.total = gicFeatureNumRecognizers(priv->feature_p) + 1;
 	priv->binding_w.current = 0;
 	priv->binding_w.start = 0;
-	priv->binding_w.room  = priv->binding_w.w / (info->char_size.x * 12);
+	priv->binding_w.room  = priv->binding_w.w / (info->big_size.x * 12);
 
 	priv->binding_p = gicFeatureGetRecognizer(priv->feature_p,
 		priv->binding_w.current);
@@ -402,9 +416,10 @@ static void draw_contexts(confmgr_info *info)
 	info->draw_text(info, (priv->section == CM_CONTEXT) ?
 		CONFMGR_STYLE_HEADING_HIGHLIGHT :
 		CONFMGR_STYLE_HEADING_TEXT,
+		CONFMGR_FONT_BIG,
 		0, y, "CONTEXTS");
 
-	y += info->char_size.y * 3/2;
+	y += info->big_size.y * 3/2;
 
 	for (i=0; i < priv->context_w.total; i++) {
 
@@ -424,9 +439,10 @@ static void draw_contexts(confmgr_info *info)
 		info->draw_text(info, (i == priv->context_w.current) ?
 			(sect ? CONFMGR_STYLE_ITEM_HIGHLIGHT :
 			 CONFMGR_STYLE_ITEM_CURRENT) :
-			CONFMGR_STYLE_ITEM_TEXT, x, y, buf);
+			CONFMGR_STYLE_ITEM_TEXT, 
+			CONFMGR_FONT_BIG, x, y, buf);
 
-		x += 20 * info->char_size.x;
+		x += 20 * info->big_size.x;
 	}
 }
 
@@ -451,9 +467,10 @@ static void draw_controls(confmgr_info *info)
 	info->draw_text(info, (priv->section == CM_CONTROL) ?
 		CONFMGR_STYLE_HEADING_HIGHLIGHT :
 		CONFMGR_STYLE_HEADING_TEXT,
+		CONFMGR_FONT_BIG,
 		0, y, "CONTROLS");
 
-	y += info->char_size.y * 3/2;
+	y += info->big_size.y * 3/2;
 
 	for (i=0; i < priv->control_w.total; i++) {
 
@@ -473,9 +490,10 @@ static void draw_controls(confmgr_info *info)
 		info->draw_text(info, (i == priv->control_w.current) ?
 			(sect ? CONFMGR_STYLE_ITEM_HIGHLIGHT :
 			 CONFMGR_STYLE_ITEM_CURRENT) :
-			CONFMGR_STYLE_ITEM_TEXT, x, y, buf);
+			CONFMGR_STYLE_ITEM_TEXT, 
+			CONFMGR_FONT_BIG, x, y, buf);
 
-		x += 20 * info->char_size.x;
+		x += 20 * info->big_size.x;
 	}
 }
 
@@ -487,7 +505,7 @@ static void draw_bindings(confmgr_info *info, gic_feature *f, int fnum, int y)
 
 	int i;
 	int max_i = (priv->binding_w.w - x) /
-		    (info->char_size.x * 12);
+		    (info->big_size.x * 12);
 
 	int total = gicFeatureNumRecognizers(f);
 
@@ -519,9 +537,10 @@ static void draw_bindings(confmgr_info *info, gic_feature *f, int fnum, int y)
 		  	&& (priv->binding_w.current == i)) ?
 			CONFMGR_STYLE_BINDING_HIGHLIGHT :
 			CONFMGR_STYLE_BINDING_TEXT,
+			CONFMGR_FONT_BIG,
 				x, y, buf);
 
-		x += info->char_size.x * 12;
+		x += info->big_size.x * 12;
 	}
 }
 
@@ -532,7 +551,7 @@ static void draw_features(confmgr_info *info, gic_state *states)
 	int i;
 	int x  = priv->feature_w.x;
 	int y  = priv->feature_w.y;
-	int x2 = x + info->char_size.x * 12;
+	int x2 = x + info->big_size.x * 12;
 	int sect = (priv->section == CM_FEATURE);
 
 	gic_feature *cur;
@@ -547,9 +566,10 @@ static void draw_features(confmgr_info *info, gic_state *states)
 	info->draw_text(info, (priv->section == CM_FEATURE) ?
 		CONFMGR_STYLE_HEADING_HIGHLIGHT :
 		CONFMGR_STYLE_HEADING_TEXT,
+		CONFMGR_FONT_BIG,
 		0, y, "FEATURES");
 
-	y += info->char_size.y * 3/2;
+	y += info->big_size.y * 3/2;
 
 	for (i=0; i < priv->feature_w.total; i++) {
 
@@ -569,18 +589,19 @@ static void draw_features(confmgr_info *info, gic_state *states)
 		info->draw_text(info, (i == priv->feature_w.current) ?
 			(sect ? CONFMGR_STYLE_ITEM_HIGHLIGHT : 
 			 CONFMGR_STYLE_ITEM_CURRENT) :
-			CONFMGR_STYLE_ITEM_TEXT, x, y, buf);
+			CONFMGR_STYLE_ITEM_TEXT,
+			CONFMGR_FONT_BIG, x, y, buf);
 
 		if (states) {
 			(* info->draw_bar)(info, states[i],
 				x2, y, MIN(priv->feature_w.w - x2,
-					   info->char_size.x * 40),
-				info->char_size.y);
+					   info->big_size.x * 40),
+				info->big_size.y);
 		} else {
 			draw_bindings(info, cur, i, y);
 		}
 
-		y += (info->char_size.y * 3 + 1) / 2;
+		y += (info->big_size.y * 3 + 1) / 2;
 	}
 }
 
@@ -628,10 +649,10 @@ static void delete_binding(confmgr_info *info)
 static void draw_training(confmgr_info *info, gic_recognizer *T)
 {
 	int x = 0;
-	int y = info->screen_size.y - info->char_size.y;
+	int y = info->screen_size.y - info->big_size.y;
 
 	(* info->draw_box)(info, CONFMGR_STYLE_BACKGROUND,
-			   x, y, info->screen_size.x, info->char_size.y);
+			   x, y, info->screen_size.x, info->big_size.y);
 
 	for (; T != NULL; T = T->next) {
 
@@ -643,7 +664,8 @@ static void draw_training(confmgr_info *info, gic_recognizer *T)
 
 		(* info->draw_text)(info,
 			CONFMGR_STYLE_MESSAGE_NORMAL,
-			x, y - info->char_size.y, buf);
+			CONFMGR_FONT_BIG,
+			x, y - info->big_size.y, buf);
 #endif
 		gicRecognizerGetName(T, buf, 11);
 		buf[11] = 0;
@@ -655,9 +677,10 @@ static void draw_training(confmgr_info *info, gic_recognizer *T)
 
 		(* info->draw_text)(info,
 			CONFMGR_STYLE_BINDING_TEXT,
+			CONFMGR_FONT_BIG,
 			x, y, buf);
 
-		x += info->char_size.x * 12;
+		x += info->big_size.x * 12;
 	}
 }
 #endif
@@ -680,7 +703,8 @@ static void do_training(confmgr_info *info)
 	(* info->make_sound)(info, CONFMGR_SOUND_TRAIN_START);
 
 	info->draw_text(info, CONFMGR_STYLE_HEADING_HIGHLIGHT,
-		info->char_size.x * 20, priv->feature_w.y, "TRAINING MODE");
+			CONFMGR_FONT_BIG,
+		info->big_size.x * 20, priv->feature_w.y, "TRAINING MODE");
 	
 	gicRecognizerTrainStart(&trainresult);
 
@@ -773,7 +797,8 @@ static void do_testing(confmgr_info *info)
 	(* info->make_sound)(info, CONFMGR_SOUND_TEST_START);
 
 	info->draw_text(info, CONFMGR_STYLE_HEADING_HIGHLIGHT,
-		info->char_size.x * 20, priv->feature_w.y, "TESTING MODE");
+			CONFMGR_FONT_BIG,
+		info->big_size.x * 20, priv->feature_w.y, "TESTING MODE");
 
 	while (! priv->do_cancel) {
 
