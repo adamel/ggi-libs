@@ -699,11 +699,11 @@ SYNOPSIS
     int gpfExit(void);
     
 DESCRIPTION
-    gpfInit  initalizes the library. This function must be
+    gpfInit  initializes the library. This function must be
     called before using other LibGPF functions; otherwise  the
     results will be undefined.
 
-    gpfExit  uninitializes the library (after being initalized
+    gpfExit  uninitializes the library (after being initialized
     by gpfInit) and automatically cleanup if necessary.  This
     should be called after an application is finished with the
     library. If any GPF functions are called after the library
@@ -732,7 +732,7 @@ RETURN VALUE
 EXAMPLE
    INITIALIZE AND UNINITIALIZE LIBGPF
     if (gpfInit() < 0) {
-        fprintf(stderr, "Cannot initalize LibGPF!\n");
+        fprintf(stderr, "Cannot initialize LibGPF!\n");
         exit(1);
     }    /* if */
 

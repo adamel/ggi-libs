@@ -1759,7 +1759,7 @@ int gpfPipelineSetup(gpf_handle_t handle)
 		hnd_pipeline->pipeline = pipeline;
 		hnd_pipeline->pipe_index = hnd_pipeline->pipeline->item_head;
 
-		GPFDPRINT_PIPEMGR("initalize pipeline\n");
+		GPFDPRINT_PIPEMGR("initialize pipeline\n");
 		for_each_pipeline_item(pipeline, _index) {
 			rc = _index->setup(handle, hnd_pipeline, _index, idx);
 			if (rc < 0) {
