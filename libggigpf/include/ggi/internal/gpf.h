@@ -199,6 +199,15 @@ struct gpf_handle_pipe_t {
 
 	gpf_dlhandle_l	*dlhandle;
 
+	void *buf_input;
+	size_t buf_input_size;
+	int input_flags;
+
+	void *buf_output;
+	size_t buf_output_size;
+	int output_flags;
+
+
 	GPFpipe_check			*pipe_check;
 	GPFpipe_create			*pipe_create;
 

@@ -95,7 +95,7 @@ void *_gpf_realloc(void *ptr, size_t siz)
 
 /*
 ******************************************************************************
- Creation and destruction of visuals
+	op-structs initialisation
 ******************************************************************************
 */
 
@@ -175,6 +175,12 @@ static void _gpf_init_allops(gpf_handle_t hnd, int initall)
 
 
 
+/*
+******************************************************************************
+	static functions
+******************************************************************************
+*/
+
 /* Make sure str contains a valid variable name. Kill everything but
  * [a-zA-Z0-9].
  */
@@ -188,6 +194,204 @@ static void mangle_variable(char *str)
         }       /* for */
 }       /* mangle_variable */
 
+
+static int _gpfEstablishPipe(gpf_handle_t handle)
+{
+	struct gpf_handle_pipe_t *pipe = NULL;
+	int rc = GGI_OK;
+	int i;
+
+	GPFDPRINT_CORE("%s:%s:%i: called\n", DEBUG_INFO);
+
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle->opio_input != NULL);
+	LIB_ASSERT(handle->opio_output != NULL);
+
+	pipe = handle->pipe;
+
+	pipe->buf_input = NULL;
+	pipe->buf_input_size = 0;
+	pipe->input_flags = 0;
+
+	pipe->buf_output = NULL;
+	pipe->buf_output_size = 0;
+	pipe->output_flags = 0;
+
+	/* Ask output target for a buffer address to write to.
+	 */
+	pipe->buf_output = handle->opio_output->pipe_query(handle,
+				handle->opio_output,
+				&pipe->buf_output_size,
+				&pipe->output_flags);
+
+	if (pipe->buf_output != NULL) {
+		/* we got a buffer address from the
+		 * output target
+		 *
+		 * So we check, if the input target accepts the address.
+		 */
+		rc = handle->opio_input->pipe_check(handle,
+				handle->opio_input,
+				&pipe->buf_output,
+				pipe->buf_output_size,
+				&pipe->input_flags);
+
+		if (rc == GGI_OK) {
+			/* Input accepts buffer address
+			 * This is the ideomatic way!
+			 */
+
+			pipe->buf_input = pipe->buf_output;
+			pipe->buf_input_size = pipe->buf_output_size;
+			pipe->input_flags = pipe->output_flags;
+
+			return GGI_OK;
+		} else {
+			goto alloc_input_buffer;
+		}	/* if */
+
+	} else {
+		/* Ask input target for a buffer address to read from.
+		 */
+		pipe->buf_input = handle->opio_input->pipe_query(handle,
+				handle->opio_input,
+				&pipe->buf_input_size,
+				&pipe->input_flags);
+
+		if (pipe->buf_input != NULL) {
+			/* we got a buffer address from the
+			 * output target
+			 *
+			 * So we check, if the output target
+			 * accepts the address.
+			 */
+			rc = handle->opio_output->pipe_check(handle,
+					handle->opio_output,
+					&pipe->buf_input,
+					pipe->buf_input_size,
+					&pipe->output_flags);
+			if (rc == GGI_OK) {
+				/* Input accepts buffer address
+				 */
+
+				pipe->buf_output = pipe->buf_input;
+				pipe->buf_output_size = pipe->buf_input_size;
+				pipe->output_flags = pipe->input_flags;
+
+				return GGI_OK;
+			} else {
+				goto alloc_output_buffer;
+			}	/* if */
+		} else {
+			goto alloc_input_buffer;
+		}	/* if */
+	}	/* if */
+
+
+alloc_input_buffer:
+
+	/* we make three attempts before failing
+	 */
+	for (i = 0; i < 3; i++) {
+		LIB_ASSERT(pipe->buf_input_size > 0);
+		pipe->buf_input = calloc(1, pipe->buf_input_size);
+		if (!pipe->buf_input) {
+			/* not enough memory */
+			if (pipe->input_flags & GPF_PIPE_BUFSIZE_MAYSMALLER) {
+				pipe->buf_input_size--;
+				continue;
+			} else {
+				/* fail */
+				return GGI_ENOMEM;
+			}	/* if */
+		}	/* if */
+
+		rc = handle->opio_input->pipe_check(handle,
+				handle->opio_input,
+				&pipe->buf_input,
+				pipe->buf_input_size,
+				&pipe->input_flags);
+
+		if (rc == GGI_OK) {
+			/* success */
+			break;
+		}	/* if */
+
+		rc = GGI_ENOMEM;
+	}	/* for */
+
+	if (rc != GGI_OK) {
+		return rc;
+	}	/* if */	
+
+	if (pipe->buf_output != NULL) {
+		return GGI_OK;
+	}	/* if */
+
+	rc = handle->opio_output->pipe_check(handle,
+			handle->opio_output,
+			&pipe->buf_input,
+			pipe->buf_input_size,
+			&pipe->output_flags);
+
+	if (rc == GGI_OK) {
+		pipe->buf_output = pipe->buf_input;
+		pipe->buf_output_size = pipe->buf_input_size;
+		return GGI_OK;
+	}	/* if */
+
+
+
+alloc_output_buffer:
+
+	/* we make three attempts before failing
+	 */
+	for (i = 0; i < 3; i++) {
+		LIB_ASSERT(pipe->buf_output_size > 0);
+		pipe->buf_output = calloc(1, pipe->buf_output_size);
+		if (!pipe->buf_output) {
+			/* not enough memory */
+			if (pipe->output_flags & GPF_PIPE_BUFSIZE_MAYSMALLER) {
+				pipe->buf_output_size--;
+				continue;
+			} else {
+				/* fail */
+				return GGI_ENOMEM;
+			}	/* if */
+		}	/* if */
+
+		rc = handle->opio_input->pipe_check(handle,
+				handle->opio_output,
+				&pipe->buf_output,
+				pipe->buf_output_size,
+				&pipe->output_flags);
+
+		if (rc == GGI_OK) {
+			/* success */
+			break;
+		}	/* if */
+
+		rc = GGI_ENOMEM;
+	}	/* for */
+
+	return rc;
+}	/* _gpfEstablishPipe */
+
+
+static int _gpfDestroyPipe(gpf_handle_t handle)
+{
+	return GGI_OK;
+}	/* _gpfDestroyPipe */
+
+
+
+
+
+/*
+******************************************************************************
+	Creation and destruction of handles
+******************************************************************************
+*/
 
 int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 		const char *argf, va_list ap, int type)
@@ -456,9 +660,17 @@ int _gpfOpenPipe(gpf_handle_t hnd)
 		goto err1;
 	}	/* if */
 
+	rc = _gpfEstablishPipe(hnd);
+	if (rc != GGI_OK) {
+		goto err2;
+	}	/* if */
+
+
 	LIB_ASSERT(hnd->pipe != NULL);
 	return GGI_OK;
 
+err2:
+	_gpfDestroyPipe(hnd);
 err1:
 	free(pipe);
 	hnd->pipe = NULL;
