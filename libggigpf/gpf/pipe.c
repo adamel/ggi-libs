@@ -67,7 +67,7 @@ struct gpf_pipeline_item_t *_gpfOpenPipe(const char *pipe_string,
 	rc = _gpfOpenDL(NULL, pipe, pipe_string, "-prev_pipe=%p",
 			ap, GPF_DLTYPE_LOCAL);
 	va_end(ap);
-	if (rc == GGI_OK) {
+	if (rc != GGI_OK) {
 		goto err1;
 	}	/* if */
 

@@ -719,8 +719,21 @@ int _gpfPipelineItemFindString(char *pipe_string,
 	next_idx = _gpfInfoListGetMarkPos(next,
 				PIPELINEITEM_FINDSTRING, INFOLIST_OUTPUT);
 
-	if (prev_idx == NULL) prev_idx = prev->output_head;
-	if (next_idx == NULL) next_idx = next->input_head;
+	if (next_idx == NULL) {
+		next_idx = next->input_head;
+	} else {
+		/* continue with next item */
+		next_idx = next_idx->next;
+	}	/* if */
+
+	if (prev_idx == NULL) {
+		prev_idx = prev->output_head;
+	} else {
+		/* continue with next item */
+		prev_idx = prev_idx->next;
+		if (next_idx == NULL) next_idx = next->input_head;
+	}	/* if */
+
 
 	while (prev_idx != NULL) {
 
