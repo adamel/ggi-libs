@@ -141,6 +141,30 @@ ssize_t GPF_LIBGGI_write(struct gpf_handle_opio_t *opio,
 
 
 
+
+
+
+static int GPF_LIBGGI_perform_conversion(struct libggigpf_priv *priv)
+{
+	LIB_ASSERT(priv != NULL);
+
+
+	switch (priv->nr) {
+	case 0:
+		/* no conversion */
+		return 0;
+	case 1:
+		/* perform conversion */
+		return 1;
+	}	/* switch */
+
+	LIB_ASSERT(priv->nr < 2);
+	return 0;
+}	/* GPF_LIBGGI_perform_conversion */
+
+
+
+
 int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 			struct gpf_pipeline_item_t *pipe)
 {
@@ -168,9 +192,17 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	pipeline->width = priv->mode.virt.x;
 	pipeline->height = priv->mode.virt.y;
 
-
 	LIB_ASSERT(pipeline->width > 0);
 	LIB_ASSERT(pipeline->height > 0);
+
+
+	LIB_ASSERT(pipe->mark[PIPELINEITEM_FITS][INFOLIST_INPUT] != NULL);
+	LIB_ASSERT(pipe->mark[PIPELINEITEM_FITS][INFOLIST_OUTPUT] == NULL);
+
+	memcpy(&priv->pf, &pipe->mark[PIPELINEITEM_FITS][INFOLIST_INPUT]->pf,
+		sizeof(struct gpf_pixelformat_t));
+	priv->nr = pipe->mark[PIPELINEITEM_FITS][INFOLIST_INPUT]->nr;
+
 
 	data_size = pipeline->width * pipeline->height * sizeof(ggi_pixel);
 	LIB_ASSERT(data_size > 0);
@@ -192,9 +224,27 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	PIPELINE_WRITEBUF(pipeline) = buf;
 	PIPELINE_WRITEBUFSIZE(pipeline) = data_size;
 
+	LIB_ASSERT(pipeline->buf_conv == NULL);
+	LIB_ASSERT(pipeline->buf_conv_size == 0);
+
+	if (GPF_LIBGGI_perform_conversion(priv)) {
+		pipeline->buf_conv = malloc(sizeof(ggi_color));
+		if (!pipeline->buf_conv) {
+			goto err2;
+		}	/* if */
+		pipeline->buf_conv_size = sizeof(ggi_color);
+
+		priv->doconv = GPF_LIBGGI_DoConv_input;
+	} else {
+		priv->doconv = GPF_LIBGGI_NoConv_input;
+	}	/* if */
 
 	return GGI_OK;
 
+err2:
+	free(PIPELINE_WRITEBUF(pipeline));
+	PIPELINE_WRITEBUF(pipeline) = NULL;
+	PIPELINE_WRITEBUFSIZE(pipeline) = 0;
 err1:
 	free(PIPELINE_READBUF(pipeline));
 	PIPELINE_READBUF(pipeline) = NULL;
@@ -204,16 +254,43 @@ err0:
 }	/* GPF_LIBGGI_setup_input */
 
 
+
+
+
 int GPF_LIBGGI_setup_output(gpf_handle_t handle,
 			struct gpf_pipeline_item_t *pipe)
 {
+	struct libggigpf_priv *priv = NULL;
+	struct gpf_pipeline_t *pipeline = NULL;
+
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(pipe != NULL);
 
+	pipeline = handle->pipeline;
+	priv = LIBGGI_PRIV(handle->opio_output);
 
-	/* as output target is nothing to do here */
+	LIB_ASSERT(pipe->mark[PIPELINEITEM_FITS][INFOLIST_INPUT] == NULL);
+	LIB_ASSERT(pipe->mark[PIPELINEITEM_FITS][INFOLIST_OUTPUT] != NULL);
+
+	memcpy(&priv->pf, &pipe->mark[PIPELINEITEM_FITS][INFOLIST_OUTPUT]->pf,
+		sizeof(struct gpf_pixelformat_t));
+	priv->nr = pipe->mark[PIPELINEITEM_FITS][INFOLIST_OUTPUT]->nr;
+
+
+
+	if (GPF_LIBGGI_perform_conversion(priv)) {
+		LIB_ASSERT(pipeline->buf_conv != NULL);
+		LIB_ASSERT(pipeline->buf_conv_size > 0);
+
+		priv->doconv = GPF_LIBGGI_DoConv_output;
+	} else {
+		LIB_ASSERT(pipeline->buf_conv == NULL);
+		LIB_ASSERT(pipeline->buf_conv_size == 0);
+
+		priv->doconv = GPF_LIBGGI_NoConv_output;
+	}	/* if */
 
 	return GGI_OK;
 }	/* GPF_LIBGGI_setup_output */

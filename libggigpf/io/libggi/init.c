@@ -169,6 +169,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	memset(priv, 0, sizeof(struct libggigpf_priv));
 	priv->opmode = OPMODE_FRAME;
 	memset(&(priv->mode), GGI_AUTO, sizeof(ggi_mode));
+	priv->doconv = NULL;
 
 	rc = GPFinit(opio, args, ap);
 

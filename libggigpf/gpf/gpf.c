@@ -249,7 +249,7 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
 				handle->pipeline->total_transfer);
 		}	/* if */
 
-		tmp = handle->pipeline->read_buf;
+		tmp = handle->pipeline->write_buf;
 		handle->pipeline->write_buf = handle->pipeline->read_buf;
 		handle->pipeline->read_buf = tmp;
 

@@ -54,6 +54,18 @@ GPFpipe_TransferNextStreamBlock	GPF_LIBGGI_transfernextstreamblock_output;
 GPFio_pipe_getinfolist		GPF_LIBGGI_pipe_getinfolist;
 
 
+typedef ssize_t (GPF_DoConv)(struct gpf_handle_opio_t *opio,
+			struct gpf_pipeline_t *pipeline,
+			struct gpf_pipeline_item_t *pipe);
+
+GPF_DoConv			GPF_LIBGGI_NoConv_input;
+GPF_DoConv			GPF_LIBGGI_NoConv_output;
+
+GPF_DoConv			GPF_LIBGGI_DoConv_input;
+GPF_DoConv			GPF_LIBGGI_DoConv_output;
+
+
+
 enum libggi_opmode_t {
 	OPMODE_FRAME =	1,
 	OPMODE_HLINE =	2,
@@ -69,6 +81,9 @@ struct libggigpf_priv {
 	ggi_mode mode;
 
 	struct gpf_pixelformat_t pf;
+
+	uint32 nr;
+	GPF_DoConv	*doconv;
 
 	int openvis;
 	char target[GPF_MAXPARAM_LEN];

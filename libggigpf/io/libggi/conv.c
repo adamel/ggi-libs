@@ -28,6 +28,28 @@
 #include "libggi_gpf.h"
 
 
+static ssize_t GPF_LIBGGI_DoTransfer(struct gpf_handle_opio_t *opio,
+				struct gpf_pipeline_t *pipeline,
+	                        struct gpf_pipeline_item_t *pipe)
+{
+	ssize_t rc;
+	struct libggigpf_priv *priv = NULL;
+
+	LIB_ASSERT(opio != NULL);
+	LIB_ASSERT(pipeline != NULL);
+	LIB_ASSERT(pipe != NULL);
+
+	priv = LIBGGI_PRIV(opio);
+
+	rc = priv->doconv(opio, pipeline, pipe);
+	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+
+	return rc;
+}	/* GPF_LIBGGI_DoTransfer */
+
+
+
+
 
 ssize_t GPF_LIBGGI_transfernextstreamblock_input(gpf_handle_t handle,
 					struct gpf_pipeline_item_t *pipe)
@@ -51,18 +73,17 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(gpf_handle_t handle,
 	fprintf(stderr, "read_buf: %i, write_buf: %i\n",
 		pipeline->read_buf, pipeline->write_buf);
 
-	LIB_ASSERT(pipeline->buf[pipeline->read_buf] != NULL);
-	LIB_ASSERT(pipeline->buf[pipeline->write_buf] != NULL);
-	LIB_ASSERT(pipeline->buf_size[pipeline->read_buf] > 0);
-	LIB_ASSERT(pipeline->buf_size[pipeline->write_buf] > 0);
+	LIB_ASSERT(PIPELINE_READBUF(pipeline) != NULL);
+	LIB_ASSERT(PIPELINE_READBUFSIZE(pipeline) > 0);
+	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) != NULL);
+	LIB_ASSERT(PIPELINE_WRITEBUFSIZE(pipeline) > 0);
 
 	rc = opio->read(opio,
 			PIPELINE_READBUF(pipeline),
 			PIPELINE_READBUFSIZE(pipeline));
 	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 
-
-	rc = pipeline->write(pipeline, 1 /* realloc */);
+	rc = GPF_LIBGGI_DoTransfer(opio, pipeline, pipe);
 	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 
 	return rc;
@@ -86,7 +107,15 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(gpf_handle_t handle,
 	pipeline = handle->pipeline;
 	opio = handle->opio_output;
 
-	rc = pipeline->read(pipeline, 1 /* cache */);
+	fprintf(stderr, "read_buf: %i, write_buf: %i\n",
+		pipeline->read_buf, pipeline->write_buf);
+
+	LIB_ASSERT(PIPELINE_READBUF(pipeline) != NULL);
+	LIB_ASSERT(PIPELINE_READBUFSIZE(pipeline) > 0);
+	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) != NULL);
+	LIB_ASSERT(PIPELINE_WRITEBUFSIZE(pipeline) > 0);
+
+	rc = GPF_LIBGGI_DoTransfer(opio, pipeline, pipe);
 	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 
 	rc = opio->write(opio,
@@ -96,4 +125,130 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(gpf_handle_t handle,
 
 	return rc;
 }	/* GPF_LIBGGI_transfernextstreamblock_output */
+
+
+
+
+ssize_t GPF_LIBGGI_NoConv_input(struct gpf_handle_opio_t *opio,
+			struct gpf_pipeline_t *pipeline,
+			struct gpf_pipeline_item_t *pipe)
+{
+	ssize_t rc;
+
+	LIB_ASSERT(opio != NULL);
+	LIB_ASSERT(pipeline != NULL);
+	LIB_ASSERT(pipe != NULL);
+
+	LIB_ASSERT(pipeline->buf_conv == NULL);
+	LIB_ASSERT(pipeline->buf_conv_size == 0);
+
+	pipeline->buf_conv = PIPELINE_READBUF(pipeline);
+	pipeline->buf_conv_size = PIPELINE_READBUFSIZE(pipeline);
+
+	rc = pipeline->write(pipeline, 1 /* realloc */);
+	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+
+	return rc;
+}	/* GPF_LIBGGI_NoConv_input */
+
+
+ssize_t GPF_LIBGGI_NoConv_output(struct gpf_handle_opio_t *opio,
+			struct gpf_pipeline_t *pipeline,
+			struct gpf_pipeline_item_t *pipe)
+{
+	ssize_t rc;
+
+	LIB_ASSERT(opio != NULL);
+	LIB_ASSERT(pipeline != NULL);
+	LIB_ASSERT(pipe != NULL);
+
+	LIB_ASSERT(pipeline->buf_conv == NULL);
+	LIB_ASSERT(pipeline->buf_conv_size == 0);
+
+	pipeline->buf_conv = PIPELINE_WRITEBUF(pipeline);
+	pipeline->buf_conv_size = PIPELINE_WRITEBUFSIZE(pipeline);
+
+	rc = pipeline->read(pipeline, 1 /* cache */);
+	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+
+	return rc;
+}	/* GPF_LIBGGI_NoConv_output */
+
+
+
+
+
+ssize_t GPF_LIBGGI_DoConv_input(struct gpf_handle_opio_t *opio,
+			struct gpf_pipeline_t *pipeline,
+			struct gpf_pipeline_item_t *pipe)
+{
+	struct libggigpf_priv *priv = NULL;
+	ssize_t readbytes;
+	ssize_t writebytes;
+	ssize_t conv_bytes;
+
+	LIB_ASSERT(pipeline != NULL);
+	LIB_ASSERT(pipe != NULL);
+
+	priv = LIBGGI_PRIV(opio);
+
+	LIB_ASSERT(pipeline->buf_conv != NULL);
+	LIB_ASSERT(pipeline->buf_conv_size > 0);
+
+	conv_bytes = 0;
+#if 0
+	while ((readbytes = pipeline->read(pipeline, 1 /* cache */)) > 0) {
+		LIB_ASSERT(readbytes == pipeline->buf_conv_size);
+
+		priv->dounmap(priv, pipeline->buf_conv,
+				priv->input_data_size,
+				pipeline->buf_conv_size);
+
+		writebytes = pipeline->write(pipeline, 1 /* realloc */);
+		LIB_ASSERT(writebytes == pipeline->buf_conv_size);
+
+		conv_bytes += writebytes;
+	}	/* while */
+#endif
+
+	return conv_bytes;
+}	/* GPF_LIBGGI_DoConv_input */
+
+
+
+ssize_t GPF_LIBGGI_DoConv_output(struct gpf_handle_opio_t *opio,
+			struct gpf_pipeline_t *pipeline,
+			struct gpf_pipeline_item_t *pipe)
+{
+	struct libggigpf_priv *priv = NULL;
+	ssize_t readbytes;
+	ssize_t writebytes;
+	ssize_t conv_bytes;
+
+	LIB_ASSERT(pipeline != NULL);
+	LIB_ASSERT(pipe != NULL);
+
+	priv = LIBGGI_PRIV(opio);
+
+	LIB_ASSERT(pipeline->buf_conv != NULL);
+	LIB_ASSERT(pipeline->buf_conv_size > 0);
+
+	conv_bytes = 0;
+#if 0
+	while ((readbytes = pipeline->read(pipeline, 1 /* cache */)) > 0) {
+		LIB_ASSERT(readbytes == pipeline->buf_conv_size);
+
+		priv->domap(priv, pipeline->buf_conv,
+				pipeline->buf_conv_size,
+				priv->output_data_size);
+
+		writebytes = pipeline->write(pipeline, 1 /* realloc */);
+		LIB_ASSERT(writebytes == pipeline->buf_conv_size);
+
+		conv_bytes += writebytes;
+	}	/* while */
+#endif
+
+	return conv_bytes;
+}	/* GPF_LIBGGI_DoConv_output */
 

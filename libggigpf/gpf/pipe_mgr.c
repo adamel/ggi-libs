@@ -334,11 +334,24 @@ static int _gpfInfoListSetMarkPos(struct gpf_pipeline_item_t *pipe,
 
 	pipe->mark[sortof][nr] = infolist;
 
+	if (_gpfPipelineItemIsTarget(pipe)) {
+		LIB_ASSERT(infolist->runtime > 0);
+		LIB_ASSERT(infolist->memory_usage > 0);
+
+		pipe->runtime = infolist->runtime;
+		pipe->memory_usage = infolist->memory_usage;
+		goto exit;
+	}	/* if */
+
 	if (sortof == PIPELINEITEM_FITS && nr == INFOLIST_OUTPUT) {
+		LIB_ASSERT(infolist->runtime > 0);
+		LIB_ASSERT(infolist->memory_usage > 0);
+
 		pipe->runtime = infolist->runtime;
 		pipe->memory_usage = infolist->memory_usage;
 	}	/* if */
 
+exit:
 	return GGI_OK;
 }	/* _gpfInfoListSetMarkPos */
 
@@ -397,6 +410,8 @@ ssize_t _gpfPipelineItemRead(struct gpf_pipeline_t *pipeline,
 	GPFDPRINT_CORE("%s:%s:%i: called\n", DEBUG_INFO);
 
 	LIB_ASSERT(pipeline != NULL);
+	LIB_ASSERT(pipeline->buf_conv != NULL);
+	LIB_ASSERT(pipeline->buf_conv_size > 0);
 
 	bufc = (char *)PIPELINE_READBUF(pipeline);
 	bufc += pipeline->read_buf_pos;
@@ -441,6 +456,8 @@ ssize_t _gpfPipelineItemWrite(struct gpf_pipeline_t *pipeline,
 	GPFDPRINT_CORE("%s:%s:%i: called\n", DEBUG_INFO);
 
 	LIB_ASSERT(pipeline != NULL);
+	LIB_ASSERT(pipeline->buf_conv != NULL);
+	LIB_ASSERT(pipeline->buf_conv_size > 0);
 
 	bufc = (char *)PIPELINE_WRITEBUF(pipeline);
 	bufc += pipeline->write_buf_pos;
@@ -1611,12 +1628,15 @@ int _gpfPipelineSetup(gpf_handle_t handle)
 	PIPELINE_WRITEBUF(pipeline) = NULL;
 
 	handle->pipeline = pipeline;
-	LIB_ASSERT(handle->pipeline->total_transfer > 0);
 	handle->pipe_index = handle->pipeline->item_head;
 
 	for_each_pipeline_item(pipeline, index) {
 		index->setup(handle, index);
+		_gpfInfoListDestroy(&index->input_head);
+		_gpfInfoListDestroy(&index->output_head);
 	}	/* for */
+
+	LIB_ASSERT(handle->pipeline->total_transfer != 0);
 
 exit:
 	return rc;
