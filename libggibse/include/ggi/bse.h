@@ -1,4 +1,4 @@
-/* $Id: wmh.h,v 1.3 1999/06/08 00:38:20 marcus Exp $
+/* $Id: bse.h,v 1.1.1.1 2001/05/01 18:46:59 cegger Exp $
 ******************************************************************************
 
    LibGGI BSE API header file
@@ -30,6 +30,7 @@
 #define _GGI_BSE_H
 
 #include <ggi/ggi.h>
+#include <ggi/bse-defs.h>
 
 #include <ggi/galloc.h>
 #include <ggi/ovl.h>
@@ -47,11 +48,11 @@ typedef struct ggiBse *ggiBse_t;
 __BEGIN_DECLS
 
 
-int ggiBseInit(void);
-int ggiBseExit(void);
+GGIBSEAPIFUNC int ggiBseInit(void);
+GGIBSEAPIFUNC int ggiBseExit(void);
 
-int ggiBseAttach(ggi_visual_t vis);
-int ggiBseDetach(ggi_visual_t vis);
+GGIBSEAPIFUNC int ggiBseAttach(ggi_visual_t vis);
+GGIBSEAPIFUNC int ggiBseDetach(ggi_visual_t vis);
 
 
 
@@ -59,52 +60,55 @@ int ggiBseDetach(ggi_visual_t vis);
 
 /* Creating a Sprite.
  */
-ggiBse_t ggiBseCreateSprite(ggi_visual_t vis, int width, int height,
-			    ggi_graphtype gt);
+GGIBSEAPIFUNC ggiBse_t ggiBseCreateSprite(ggi_visual_t vis,
+					int width, int height,
+					ggi_graphtype gt);
 
 /* Creating a Bob.
  */
-ggiBse_t ggiBseCreateBob(ggi_visual_t vis, int width, int height,
-			 ggi_graphtype gt);
+GGIBSEAPIFUNC ggiBse_t ggiBseCreateBob(ggi_visual_t vis,
+					int width, int height,
+					ggi_graphtype gt);
 
 /* Destroy Bob/Sprite
  */
-int ggiBseDestroy(ggiBse_t bse);
+GGIBSEAPIFUNC int ggiBseDestroy(ggiBse_t bse);
 
 
 /* BOB converting function
  * Allows you to use the libBlt API for BOBs.
  * Note, that the bse-structure is _not_ destroyed.
  */
-ggiBlt_t ggiBob2Blt(ggiBse_t bse);
+GGIBSEAPIFUNC ggiBlt_t ggiBob2Blt(ggiBse_t bse);
 
 
 
 
 /* Populate the sprite
  */
-int ggiBseSetImage(ggiBse_t bse, ggi_visual_t vis, int x,int y,
-		   unsigned char *alpha);
+GGIBSEAPIFUNC int ggiBseSetImage(ggiBse_t bse,
+				ggi_visual_t vis, int x,int y,
+				unsigned char *alpha);
 
 /* Move the sprite around.
  */
-int ggiBseMove(ggiBse_t bse,int x,int y);
+GGIBSEAPIFUNC int ggiBseMove(ggiBse_t bse,int x,int y);
 
 
 /* Hiding and showing
  */
-int ggiBseHide(ggiBse_t bse);
-int ggiBseShow(ggiBse_t bse);
+GGIBSEAPIFUNC int ggiBseHide(ggiBse_t bse);
+GGIBSEAPIFUNC int ggiBseShow(ggiBse_t bse);
 
 
-int ggiBseIsSpriteEmulated(ggiBse_t bse);
+GGIBSEAPIFUNC int ggiBseIsSpriteEmulated(ggiBse_t bse);
 
 
 /* Hiding and showing of _emulated_ Sprites.
  * Has no effect to Bob's and real Sprites.
  */
-int ggiBseHideIfEmulated(ggiBse_t bse);
-int ggiBseShowIfEmulated(ggiBse_t bse);
+GGIBSEAPIFUNC int ggiBseHideIfEmulated(ggiBse_t bse);
+GGIBSEAPIFUNC int ggiBseShowIfEmulated(ggiBse_t bse);
 
 
 
@@ -115,9 +119,9 @@ int ggiBseShowIfEmulated(ggiBse_t bse);
  * resulting array, so be sure to free() it again. The bob argument is used
  * to determine the size.
  */
-unsigned char *ggiBseMakeAlphaFromPixelkey(ggiBse_t bse,
+GGIBSEAPIFUNC unsigned char *ggiBseMakeAlphaFromPixelkey(ggiBse_t bse,
 			ggi_visual_t vis,int x,int y,ggi_pixel pix);
-unsigned char *ggiBseMakeAlphaFromColorkey(ggiBse_t bse,
+GGIBSEAPIFUNC unsigned char *ggiBseMakeAlphaFromColorkey(ggiBse_t bse,
 			ggi_visual_t vis,int x,int y,ggi_color *col);
 
 
@@ -127,21 +131,22 @@ unsigned char *ggiBseMakeAlphaFromColorkey(ggiBse_t bse,
 
 /* Arbitrary transforms :
  */
-unsigned char *ggiBseChangeAlphaByFunction(ggiBse_t bse, 
-		unsigned char *alpha,
-		unsigned char (*func)(unsigned char in,void *parms),
-		void *parms);
+GGIBSEAPIFUNC unsigned char *ggiBseChangeAlphaByFunction(ggiBse_t bse, 
+				unsigned char *alpha,
+				unsigned char (*func)(unsigned char in,void *parms),
+				void *parms);
 
 /* "harden" an alpha-channel. Especially useful for speeding things up.
  * A yes/no type alphachannel can be handled much more efficiently.
  */
-unsigned char *ggiBseChangeAlphaTreshold(ggiBse_t bse, 
-					unsigned char *alpha,
-					unsigned char treshold);
+GGIBSEAPIFUNC unsigned char *ggiBseChangeAlphaTreshold(ggiBse_t bse, 
+						unsigned char *alpha,
+						unsigned char treshold);
 
 /* Useful if you need the "negative" of an alpha channel.
  */
-unsigned char *ggiBseChangeAlphaInvert(ggiBse_t bob, unsigned char *alpha);
+GGIBSEAPIFUNC unsigned char *ggiBseChangeAlphaInvert(ggiBse_t bob,
+						unsigned char *alpha);
 
 
 __END_DECLS
