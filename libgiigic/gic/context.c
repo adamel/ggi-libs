@@ -1,4 +1,4 @@
-/* $Id: context.c,v 1.3 2003/08/03 22:31:46 cegger Exp $
+/* $Id: context.c,v 1.4 2004/10/16 21:16:39 cegger Exp $
 ******************************************************************************
 
    LibGIC - Contexts
@@ -87,7 +87,7 @@ int gicContextDetachControl(gic_handle_t hand, gic_context * context,
 			return 0;
 		}
 	}
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 gic_control *gicContextLookupControl(gic_handle_t hand,

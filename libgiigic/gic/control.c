@@ -1,4 +1,4 @@
-/* $Id: control.c,v 1.4 2004/10/16 17:58:47 cegger Exp $
+/* $Id: control.c,v 1.5 2004/10/16 21:16:39 cegger Exp $
 ******************************************************************************
 
    LibGIC - Controls
@@ -89,7 +89,7 @@ int gicControlDetachFeature(gic_handle_t hand, gic_control * control,
 			return 0;
 		}
 	}
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 gic_feature *gicControlLookupFeature(gic_handle_t hand,

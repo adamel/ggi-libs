@@ -1,4 +1,4 @@
-/* $Id: mousebutton.c,v 1.5 2004/10/16 21:25:11 cegger Exp $
+/* $Id: mousebutton.c,v 1.6 2004/11/03 18:53:39 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrButtonPress Events.
@@ -131,8 +131,13 @@ static int mbutton_register(gic_handle_t hand, gic_recognizer **ctrl,MouseButton
 		}
 	}
 
-	if (NULL==(new_rec=malloc(sizeof(gic_recognizer )))) return -1;
-	if (NULL==(new_but=malloc(sizeof(MouseButtonData)))) { free(new_rec); return -1;}
+	new_rec = malloc(sizeof(gic_recognizer));
+	if (new_rec == NULL) return GGI_ENOMEM;
+	new_but = malloc(sizeof(MouseButtonData));
+	if (new_but == NULL) {
+		free(new_rec);
+		return GGI_ENOMEM;
+	}
 	
 	memcpy(new_but, but, sizeof(MouseButtonData));
 
@@ -202,7 +207,7 @@ static int mbutton_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 
 	if (maxlen < 20) {
 		*string='\0';
-		return -1;
+		return GGI_ENOSPACE;
 	}
 
 	sprintf(string, "%d", but->button);
@@ -216,9 +221,8 @@ static int mbutton_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 	MouseButtonData *but;
 
 	but = ctrl->privdata = malloc(sizeof(MouseButtonData));
-
 	if (but == NULL) {
-		return -1;
+		return GGI_ENOMEM;
 	}
 	
 	sscanf(string, "%i", &but->button);
@@ -283,7 +287,7 @@ static int mbutton_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
 static int mbutton_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,
 			gic_recognizer **opposite)
 {
-	return -1;	/* FIXME */
+	return GGI_ENOMATCH;	/* FIXME */
 }
 
 

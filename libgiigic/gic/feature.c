@@ -1,4 +1,4 @@
-/* $Id: feature.c,v 1.4 2004/10/16 17:58:47 cegger Exp $
+/* $Id: feature.c,v 1.5 2004/10/16 21:16:39 cegger Exp $
 ******************************************************************************
 
    LibGIC - Features
@@ -105,7 +105,7 @@ static int gicFeatureDetachRecognizerdriver(gic_handle_t hand,
 			return 0;
 		}
 	}
-	return -1;
+	return GGI_ENOMATCH;
 }
 #endif
 
@@ -124,7 +124,7 @@ int gicFeatureDetachRecognizer(gic_handle_t hand, gic_feature * feature,
 			return 0;
 		}
 	}
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 gic_recognizer *gicFeatureGetRecognizer(gic_handle_t hand,
@@ -222,7 +222,7 @@ int gicFeatureDetachAction(gic_handle_t hand, gic_feature * feature,
 			return 0;
 		}
 	}
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 int gicFeatureActivate(gic_handle_t hand, gic_feature * feature,

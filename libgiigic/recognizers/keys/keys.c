@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.5 2004/10/16 21:25:11 cegger Exp $
+/* $Id: keys.c,v 1.6 2004/11/03 18:49:01 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -143,8 +143,13 @@ static int keys_register(gic_handle_t hand, gic_recognizer **ctrl,struct keypres
 		}
 	}
 
-	if (NULL==(rl =malloc(sizeof(gic_recognizer)))) return -1;
-	if (NULL==(mkp=malloc(sizeof(struct keypress   )))) { free(rl); return -1;}
+	rl = malloc(sizeof(gic_recognizer));
+	if (rl == NULL) return GGI_ENOMEM;
+	mkp = malloc(sizeof(struct keypress));
+	if (mkp == NULL) {
+		free(rl);
+		return GGI_ENOMEM;
+	}
 	
 	memcpy(mkp,kp,sizeof(struct keypress));
 	rl->driver=&mycontrols;
@@ -226,8 +231,9 @@ static int key_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 {
 	struct keypress *keyp=ctrl->privdata;
 
-	if (maxlen<7) {
-		*string='\0';return -1;
+	if (maxlen < 7) {
+		*string='\0';
+		return GGI_ENOSPACE;
 	}
 	sprintf(string,"%c %04x",modemap[keyp->mode],keyp->value);
 
@@ -450,7 +456,7 @@ static int key_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string,siz
 		break;
 
 	    default:
-	    	return -1;
+	    	return GGI_ENOMATCH;
 	}
 
 	strncpy(string, hlpstr, maxlen);
@@ -475,7 +481,7 @@ static int key_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
 static int key_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,
 				gic_recognizer **opposite)
 {
-	return -1;	/* FIXME */
+	return GGI_ENOMATCH;	/* FIXME */
 }
 
 

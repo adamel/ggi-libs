@@ -1,4 +1,4 @@
-/* $Id: head.c,v 1.2 2003/08/03 22:31:46 cegger Exp $
+/* $Id: head.c,v 1.3 2004/10/16 21:16:39 cegger Exp $
 ******************************************************************************
 
    LibGIC - Heads
@@ -88,7 +88,7 @@ int gicHeadDetachContext(gic_handle_t hand, gic_head * head,
 			return 0;
 		}
 	}
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 gic_context *gicHeadLookupContext(gic_handle_t hand, gic_head * head,

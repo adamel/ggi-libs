@@ -1,4 +1,4 @@
-/* $Id: action.c,v 1.3 2003/08/03 22:31:46 cegger Exp $
+/* $Id: action.c,v 1.4 2004/10/16 21:16:39 cegger Exp $
 ******************************************************************************
 
    LibGIC - Actions
@@ -48,5 +48,5 @@ int gicActionMapActions(gic_handle_t hand, gic_actionlist * myact,
 			return 0;
 		}
 	}
-	return -1;
+	return GGI_ENOMATCH;
 }

@@ -1,4 +1,4 @@
-/* $Id: recognizer.c,v 1.5 2004/10/16 17:58:47 cegger Exp $
+/* $Id: recognizer.c,v 1.6 2004/10/16 21:10:52 cegger Exp $
 ******************************************************************************
 
    LibGIC - Recognizers
@@ -68,7 +68,7 @@ int gicRecognizerDriverUnregister(gic_handle_t hand,
 			return 0;
 		}
 	}
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 gic_recognizerdriver *gicRecognizerDriverLookup(gic_handle_t hand,
@@ -163,7 +163,7 @@ int gicRecognizerTrainMove(gic_handle_t hand,
 						     theone);
 		}
 	}
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 int gicRecognizerFindConflict(gic_handle_t hand,
