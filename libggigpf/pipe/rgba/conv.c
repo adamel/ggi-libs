@@ -65,8 +65,8 @@ static int _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 				ByPP(priv->pf_output.size));
 
 		writebytes = pipeline->write(pipeline,
-					ByPP(priv->pf_output.size),
-					1 /* realloc */);
+				ByPP(priv->pf_output.size),
+				1 /* realloc */);
 		LIB_ASSERT(writebytes == ByPP(priv->pf_output.size));
 	}	/* while */
 
@@ -182,7 +182,7 @@ int GPF_color_TRUE_unmappixel_gte8(struct rgbagpf_priv *rgba, char *buf_unmap,
 	color_truepriv *priv = COLOR_TRUEPRIV(rgba);
 
 
-	LIB_ASSERT(input_size == sizeof(ggi_pixel));
+	LIB_ASSERT(input_size <= sizeof(ggi_pixel));
 	LIB_ASSERT(output_size == sizeof(ggi_color));
 
 	GPFDPRINT_PIPE("%s:%s:%i: input_size: %i, output_size: %i\n",
@@ -259,7 +259,7 @@ int GPF_color_TRUE_unmappixel_gte2(struct rgbagpf_priv *rgba, char *buf_unmap,
 	color_truepriv *priv = COLOR_TRUEPRIV(rgba);
 
 
-	LIB_ASSERT(input_size == sizeof(ggi_pixel));
+	LIB_ASSERT(input_size <= sizeof(ggi_pixel));
 	LIB_ASSERT(output_size == sizeof(ggi_color));
 
 	GPFDPRINT_PIPE("%s:%s:%i: input_size: %i, output_size: %i\n",
@@ -302,7 +302,7 @@ int GPF_color_TRUE_unmappixel_gte1(struct rgbagpf_priv *rgba, char *buf_unmap,
 	color_truepriv *priv = COLOR_TRUEPRIV(rgba);
 
 
-	LIB_ASSERT(input_size == sizeof(ggi_pixel));
+	LIB_ASSERT(input_size <= sizeof(ggi_pixel));
 	LIB_ASSERT(output_size == sizeof(ggi_color));
 
 	GPFDPRINT_PIPE("%s:%s:%i: input_size: %i, output_size: %i\n",
@@ -351,7 +351,7 @@ int GPF_color_GREY_unmappixel(struct rgbagpf_priv *rgba, char *buf_unmap,
 	ggi_pixel pixel = 0;
 
 
-	LIB_ASSERT(input_size == sizeof(ggi_pixel));
+	LIB_ASSERT(input_size <= sizeof(ggi_pixel));
 	LIB_ASSERT(output_size == sizeof(ggi_color));
 
 	GPFDPRINT_PIPE("%s:%s:%i: input_size: %i, output_size: %i\n",
