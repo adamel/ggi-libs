@@ -48,6 +48,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 
 	memset(priv, 0, sizeof(struct rawgpf_priv));
 
+	pipe->setup = GPF_RAW_setup;
 	pipe->getinfolist = GPF_RAW_getinfolist;
 	pipe->transfernextstreamblock = GPF_RAW_transfernextstreamblock;
 

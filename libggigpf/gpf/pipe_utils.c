@@ -647,7 +647,7 @@ int  _gpfPipelineItemFits(struct gpf_pipeline_item_t *source,
 			index_sink = index_sink->next;
 		}	/* while */
 
-		index_sink = sink->output_head;
+		index_sink = sink->input_head;
 		index_src = index_src->next;
 	}	/* while */
 
@@ -1210,8 +1210,11 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 	source = handle->opio_input->pipe;
 	sink = handle->opio_output->pipe;
 
+	pipeline->item_head = source;
 
-	if (source->output_head == NULL) {
+	if ((source->output_head == NULL)
+	   && (sink->input_head == NULL))
+	{
 		/* The input target sends data through the pipeline.
 		 * So the input target shows the pipeline, what
 		 * it can offer as its "output".
@@ -1223,9 +1226,7 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 		if (rc != GGI_OK) {
 			goto err1;
 		}	/* if */
-	}	/* if */
 
-	if (sink->input_head == NULL) {
 		/* The output target revieves data from a pipe.
 		 * So the output target shows the pipeline, what
 		 * it can handle as its "input".
@@ -1237,12 +1238,10 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 		if (rc != GGI_OK) {
 			goto err1;
 		}	/* if */
+
+		rc = _gpfPipelineItemAppend(pipeline, sink);
+		LIB_ASSERT(rc == GGI_OK);
 	}	/* if */
-
-	pipeline->item_head = source;
-
-	rc = _gpfPipelineItemAppend(pipeline, sink);
-	LIB_ASSERT(rc == GGI_OK);
 
 
 	found = 0;
@@ -1348,6 +1347,7 @@ int _gpfPipelineSetup(gpf_handle_t handle)
 {
 	int rc = GGI_OK;
 	struct gpf_pipeline_t *pipeline = NULL;
+	struct gpf_pipeline_item_t *index = NULL;
 
 	GPFDPRINT_CORE("%s:%s:%i: called\n", DEBUG_INFO);
 
@@ -1369,6 +1369,10 @@ int _gpfPipelineSetup(gpf_handle_t handle)
 
 	handle->pipeline = pipeline;
 	LIB_ASSERT(handle->pipeline->total_transfer > 0);
+
+	for_each_pipeline_item(pipeline, index) {
+		index->setup(index);
+	}	/* for */
 
 exit:
 	return rc;

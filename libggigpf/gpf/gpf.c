@@ -200,7 +200,6 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI
 	ssize_t rc = 0;
 	size_t tmp;
 	size_t bytes_transfered, sum_bytes_transfered;
-	struct gpf_pipeline_item_t *prev_pipe = NULL;
 
 	if (gpfIsStopped(handle)) {
 		/* stream is stopped/hasn't started */
@@ -209,9 +208,8 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI
 
 	sum_bytes_transfered = 0;
 	while (handle->pipe_index != NULL) {
-		bytes_transfered = handle->pipe_index->transfernextstreamblock(handle,
-						prev_pipe, handle->pipe_index,
-						handle->pipe_index->next);
+		bytes_transfered = handle->pipe_index->transfernextstreamblock(
+						handle, handle->pipe_index);
 		if (bytes_transfered < 0) {
 			/* error occured */
 			rc = bytes_transfered;
@@ -240,7 +238,6 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI
 		handle->pipeline->write_buf_pos = 0;
 
 		sum_bytes_transfered += bytes_transfered;
-		prev_pipe = handle->pipe_index;
 		handle->pipe_index = handle->pipe_index->next;
 	}	/* while */
 

@@ -36,6 +36,7 @@
  */
 
 
+GPFpipe_setup GPF_RAW_setup;
 GPFpipe_getinfolist GPF_RAW_getinfolist;
 GPFpipe_TransferNextStreamBlock	GPF_RAW_transfernextstreamblock;
 

@@ -35,6 +35,7 @@
  *      "exported" Function prototypes
  */
 
+GPFpipe_setup GPF_RGBA_setup;
 GPFpipe_getinfolist GPF_RGBA_getinfolist;
 GPFpipe_TransferNextStreamBlock	GPF_RGBA_transfernextstreamblock;
 
@@ -47,19 +48,13 @@ GPFpipe_TransferNextStreamBlock	GPF_RGBA_transfernextstreamblock;
 struct rgbagpf_priv;
 
 typedef int (DoConversion)(struct gpf_pipeline_t *pipeline,
-			struct gpf_pipeline_item_t *prev_pipe,
-			struct gpf_pipeline_item_t *curr_pipe,
-			struct gpf_pipeline_item_t *next_pipe,
-			size_t buf_size);
+				struct gpf_pipeline_item_t *pipe,
+				size_t buf_size);
 
 typedef int (GPF_map)(struct rgbagpf_priv *rgba, char *buf_map,
 			size_t input_size, size_t output_size);			
 typedef int (GPF_unmappixel)(struct rgbagpf_priv *rgba, char *buf_unmap,
 			size_t input_size, size_t output_size);
-
-
-
-int _gpfRGBA_do_setup_color_info(struct gpf_pipeline_item_t *curr_pipe);
 
 
 

@@ -112,12 +112,11 @@ struct gpf_handle_opproto_t {
 
 /* communication with the conversion module */
 typedef ssize_t (GPFpipe_TransferNextStreamBlock)(gpf_handle_t handle,
-				struct gpf_pipeline_item_t *prev_pipe,
-				struct gpf_pipeline_item_t *curr_pipe,
-				struct gpf_pipeline_item_t *next_pipe);
+					struct gpf_pipeline_item_t *pipe);
 
 
 typedef int (GPFpipe_getinfolist)(struct gpf_pipeline_item_t *pipe);
+typedef int (GPFpipe_setup)(struct gpf_pipeline_item_t *pipe);
 
 
 #define PIPELINEITEM_FITS		0
@@ -144,6 +143,7 @@ struct gpf_pipeline_item_t {
 
 	struct gpf_infolist_t *mark[PIPELINEITEM_MAXELEMENTS][INFOLIST_MAXCHAINS];
 
+	GPFpipe_setup		*setup;
 	GPFpipe_getinfolist     *getinfolist;
 	GPFpipe_TransferNextStreamBlock   *transfernextstreamblock;
 

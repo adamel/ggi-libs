@@ -29,9 +29,7 @@
 
 
 ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
-				struct gpf_pipeline_item_t *prev_pipe,
-				struct gpf_pipeline_item_t *curr_pipe,
-				struct gpf_pipeline_item_t *next_pipe)
+				struct gpf_pipeline_item_t *pipe)
 {
 	struct gpf_pipeline_t *pipeline;
 	struct rgbagpf_priv *priv;
@@ -43,7 +41,7 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 	pipeline = handle->pipeline;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = RGBA_PRIV(curr_pipe);
+	priv = RGBA_PRIV(pipe);
 
 	GPFDPRINT_PIPE("%s:%s:%i: ok, stream is not stopped, so proceed\n",
 			DEBUG_INFO);
@@ -92,9 +90,7 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 			data_size);
 
 
-	rc = priv->doconversion(pipeline,
-				prev_pipe, curr_pipe, next_pipe,
-				data_size);
+	rc = priv->doconversion(pipeline, pipe,	data_size);
 
 	if (rc != GGI_OK) {
 		GPFDPRINT_PIPE("%s:%s:%i: error after conversion - rc: %i\n",

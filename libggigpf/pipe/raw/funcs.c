@@ -29,9 +29,7 @@
 
 
 ssize_t GPF_RAW_transfernextstreamblock(gpf_handle_t handle,
-					struct gpf_pipeline_item_t *prev_pipe,
-					struct gpf_pipeline_item_t *curr_pipe,
-					struct gpf_pipeline_item_t *next_pipe)
+					struct gpf_pipeline_item_t *pipe)
 {
 	struct gpf_pipeline_t *pipeline = NULL;
 	struct rawgpf_priv *priv;
@@ -43,7 +41,7 @@ ssize_t GPF_RAW_transfernextstreamblock(gpf_handle_t handle,
 	pipeline = handle->pipeline;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = RAW_PRIV(curr_pipe);
+	priv = RAW_PRIV(pipe);
 
 	GPFDPRINT_PIPE("%s:%s:%i: ok, stream is not stopped, so proceed\n",
 			DEBUG_INFO);
@@ -107,3 +105,10 @@ ssize_t GPF_RAW_transfernextstreamblock(gpf_handle_t handle,
 
 	return rc;
 }	/* GPF_RAW_transfernextstreamblock */
+
+
+int GPF_RAW_setup(struct gpf_pipeline_item_t *pipe)
+{
+
+	return GGI_OK;
+}	/* GPF_RAW_setup */

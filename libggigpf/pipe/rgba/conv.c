@@ -33,10 +33,8 @@
 
 
 static int _gpfRGBA_conv_raw(struct gpf_pipeline_t *pipeline,
-                        struct gpf_pipeline_item_t *prev_pipe,
-                        struct gpf_pipeline_item_t *curr_pipe,
-                        struct gpf_pipeline_item_t *next_pipe,
-                        size_t buf_size)
+	                        struct gpf_pipeline_item_t *pipe,
+	                        size_t buf_size)
 {
 	int rc;
 	GPFDPRINT_PIPE("%s:%s:%i: called - do nothing\n", DEBUG_INFO);
@@ -66,16 +64,14 @@ static int _gpfRGBA_conv_raw(struct gpf_pipeline_t *pipeline,
 
 
 static int _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
-			struct gpf_pipeline_item_t *prev_pipe,
-			struct gpf_pipeline_item_t *curr_pipe,
-			struct gpf_pipeline_item_t *next_pipe,
-			size_t buf_size)
+				struct gpf_pipeline_item_t *pipe,
+				size_t buf_size)
 {
 	struct rgbagpf_priv *priv;
 	size_t readbytes;
 	size_t writebytes;
 
-	priv = RGBA_PRIV(curr_pipe);
+	priv = RGBA_PRIV(pipe);
 
 	LIB_ASSERT(pipeline->buf_conv_size == priv->input_data_size);
 
@@ -413,7 +409,7 @@ static int calc_nbits(ggi_pixel mask)
 
 
 
-int _gpfRGBA_do_setup_color_info(struct gpf_pipeline_item_t *curr_pipe)
+int GPF_RGBA_setup(struct gpf_pipeline_item_t *pipe)
 {
 	struct rgbagpf_priv *priv;
 	color_greypriv *col_greypriv;
@@ -428,7 +424,7 @@ int _gpfRGBA_do_setup_color_info(struct gpf_pipeline_item_t *curr_pipe)
 	int bluetot_output = 0;
 
 
-	priv = RGBA_PRIV(curr_pipe);
+	priv = RGBA_PRIV(pipe);
 	col_greypriv = COLOR_GREYPRIV(priv);
 	col_truepriv = COLOR_TRUEPRIV(priv);
 
@@ -587,4 +583,4 @@ int _gpfRGBA_do_setup_color_info(struct gpf_pipeline_item_t *curr_pipe)
 	priv->doconversion = _gpfRGBA_conv_rgba2rgba;
 
 	return GGI_OK;
-}	/* _gpfRGBA_conv_init */
+}	/* GPF_RGBA_setup */

@@ -125,16 +125,13 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 
 	memset(priv, 0, sizeof(struct rgbagpf_priv));
 
+	pipe->setup = GPF_RGBA_setup;
 	pipe->getinfolist = GPF_RGBA_getinfolist;
 	pipe->transfernextstreamblock = GPF_RGBA_transfernextstreamblock;
 
 
 	rc = GPFinit(pipe, args, ap);
 	if (rc != GGI_OK) goto exit;
-
-	rc = _gpfRGBA_do_setup_color_info(pipe);
-	if (rc != GGI_OK) goto exit;
-
 
 exit:
 	*dlret = (GPF_DL_OPPIPE);

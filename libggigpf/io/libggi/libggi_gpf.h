@@ -47,6 +47,7 @@ GPFio_write			GPF_LIBGGI_write;
 
 GPFio_doio			GPF_LIBGGI_doio;
 
+GPFpipe_setup			GPF_LIBGGI_setup;
 GPFio_pipe_getinfolist		GPF_LIBGGI_pipe_getinfolist;
 
 

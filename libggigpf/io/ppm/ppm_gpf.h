@@ -45,6 +45,7 @@ GPFio_getnumframes		GPF_PPM_getnumframes;
 GPFio_read			GPF_PPM_read;
 GPFio_write			GPF_PPM_write;
 
+GPFpipe_setup			GPF_PPM_setup;
 GPFio_pipe_getinfolist		GPF_PPM_pipe_getinfolist;
 
 
