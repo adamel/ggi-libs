@@ -1140,16 +1140,33 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 	source = handle->opio_input->pipe;
 	sink = handle->opio_output->pipe;
 
-	rc = handle->opio_input->pipe_getinfolist(handle->opio_input);
-	LIB_ASSERT(rc == GGI_OK);
-	if (rc != GGI_OK) {
-		goto err1;
+
+	if (source->output_head == NULL) {
+		/* The input target sends data through the pipeline.
+		 * So the input target shows the pipeline, what
+		 * it can offer as its "output".
+		 */
+
+		GPFDPRINT_CORE("%s:%s:%i: get input infolist\n", DEBUG_INFO);
+		rc = handle->opio_input->pipe_getinfolist(handle->opio_input);
+		LIB_ASSERT(rc == GGI_OK);
+		if (rc != GGI_OK) {
+			goto err1;
+		}	/* if */
 	}	/* if */
 
-	rc = handle->opio_output->pipe_getinfolist(handle->opio_output);
-	LIB_ASSERT(rc == GGI_OK);
-	if (rc != GGI_OK) {
-		goto err1;
+	if (sink->input_head == NULL) {
+		/* The output target revieves data from a pipe.
+		 * So the output target shows the pipeline, what
+		 * it can handle as its "input".
+		 */
+
+		GPFDPRINT_CORE("%s:%s:%i: get output infolist\n", DEBUG_INFO);
+		rc = handle->opio_output->pipe_getinfolist(handle->opio_output);
+		LIB_ASSERT(rc == GGI_OK);
+		if (rc != GGI_OK) {
+			goto err1;
+		}	/* if */
 	}	/* if */
 
 	pipeline->item_head = source;
@@ -1167,6 +1184,8 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 						item_idx, item_idx->next);
 		if (!pipe) {
 			/* no suitable pipe item found */
+			GPFDPRINT_CORE("%s:%s:%i: no suitable pipe item found\n",
+					DEBUG_INFO);
 			break;
 		}	/* if */
 
@@ -1175,6 +1194,8 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 
 		if (!_gpfPipelineIsUnique(head, pipeline)) {
 			_gpfPipelineItemRemove(item_idx, pipe);
+			GPFDPRINT_CORE("%s:%s:%i: no unique pipeline\n",
+					DEBUG_INFO);
 			break;
 		}	/* if */
 
@@ -1207,6 +1228,12 @@ struct gpf_pipeline_t *_gpfPipelineFindOptimal(gpf_handle_t handle)
 	LIB_ASSERT(handle != NULL);
 
 	head = _gpfPipelineFind(handle, NULL);
+	if (head == NULL) {
+		/* very bad: absolutely no pipeline found
+		 * => no transfer possible
+		 */
+		return NULL;
+	}	/* if */
 
 	do {
 		pipeline = _gpfPipelineFind(handle, head);

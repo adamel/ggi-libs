@@ -93,6 +93,8 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 		/* native RGB format
 		 */
 
+		GPFDPRINT_TARGET("%s:%s:%i: native format\n", DEBUG_INFO);
+
 		if (GT_SCHEME(priv->mode.graphtype) == GT_GREYSCALE) {
 			item->pf.flags |= GPF_PIPE_DF_GREYSCALE;
 		}	/* if */
@@ -116,6 +118,8 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 	case 1:
 		/* RGB: r16g16b16a16
 		 */
+
+		GPFDPRINT_TARGET("%s:%s:%i: unmapped format\n", DEBUG_INFO);
 
 		item->pf.size = sizeof(ggi_color);
 		item->pf.depth = sizeof(ggi_color);
@@ -160,6 +164,11 @@ static void _LIBGGI_fillinfo(struct gpf_handle_opio_t *opio,
 			struct gpf_infolist_t *item,
 			int nr, int chain)
 {
+	LIB_ASSERT(opio != NULL);
+	LIB_ASSERT(item != NULL);
+
+	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
 	switch (chain) {
 	case INPUT:
 		_LIBGGI_fillinfo_input(opio, item, nr);
@@ -184,6 +193,10 @@ static struct gpf_infolist_t *_LIBGGI_getInfolist(
 	struct gpf_infolist_t *head = NULL;
 	struct gpf_infolist_t *item = NULL;
 
+
+	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+	LIB_ASSERT(opio != NULL);
 
 	nr = _LIBGGI_getinfonr(chain);
 	item = _gpfInfoListCreate();
@@ -224,16 +237,16 @@ int GPF_LIBGGI_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 	int rc = GGI_OK;
 
 
+	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
 	pipe = opio->pipe;
 
 	LIB_ASSERT(pipe != NULL);
 
-	LIB_ASSERT(pipe->input_head == NULL);
-	LIB_ASSERT(pipe->output_head == NULL);
-
-
 	switch (opio->type) {
 	case GPF_DLTYPE_INPUT:
+		LIB_ASSERT(pipe->output_head == NULL);
+
 		/* This target interacts as an input, so we need the
 		 * information, what it offers...
 		 */
@@ -246,6 +259,8 @@ int GPF_LIBGGI_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 
 
 	case GPF_DLTYPE_OUTPUT:
+		LIB_ASSERT(pipe->input_head == NULL);
+
 		/* This target interacts as an output, so we need the
 		 * information, what it can handle from the input.
 		 */
