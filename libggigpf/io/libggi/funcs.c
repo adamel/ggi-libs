@@ -165,8 +165,8 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	 * which allows you to choose between the 
 	 * visible and the virtual visual size...
 	 */
-	pipeline->width = priv->mode.visible.x;
-	pipeline->height = priv->mode.visible.y;
+	pipeline->width = priv->mode.virt.x;
+	pipeline->height = priv->mode.virt.y;
 
 
 	LIB_ASSERT(pipeline->width > 0);

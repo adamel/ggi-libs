@@ -131,5 +131,8 @@ enum gpf_pipe_dataformats_t {
 #define LIBGPF_IO_PRIVATE(io)		(LIBGPF_PIPE_PRIVATE((io)->pipe))
 #define LIBGPF_IO_DLHANDLE(io)		(LIBGPF_PIPE_DLHANDLE((io)->pipe))
 
+#define LIBGPF_IO_MARK_EOS(io)		(io)->opproto->is_eos = 1
+#define LIBGPF_IO_UNMARK_EOS(io)	(io)->opproto->is_eos = 0
+#define LIBGPF_IO_IS_EOS(io)		(io)->opproto->is_eos
 
 #endif	/* _GPF_INTERNAL_TYPES_H */
