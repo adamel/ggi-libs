@@ -1241,23 +1241,256 @@ The internal data structure
 ---------------------------
 
 
+Structure: gpf_handle
 
-<!-- Ignore this stuff
+Field: props
+Description: Contains the properties of the pipeline
 
-Have a look at <link to
-"ftp://ftp.inria.fr/INRIA/Projects/algo/web/seminars/sem92-93/flajolet.ps">
-ftp://ftp.inria.fr/INRIA/Projects/algo/web/seminars/sem92-93/flajolet.ps
-</link> and <link to
-"http://mitpress.mit.edu/catalog/item/default.asp?ttype=2&tid=8570">
-http://mitpress.mit.edu/catalog/item/default.asp?ttype=2&tid=8570</link>
-for detailed information to get a feeling, how fast a algorithm might be.
+Field: opio_input
+Description: Pointer to the input target handle
+
+Field: opio_output
+Description: Pointer to the output target handle
+
+Field: pipeline
+Description: Pointer to a double linked list, which contains all pipeline
+elements.
+
+Field: pipe_index
+Description: Pointer to the pipeline element, that will be processed next
+time by transfernextstreamblock
 
 
-Pipeline:
-Yes, cpu/speed is tricky. The right way would be a way to autodetect the
-CPU at initialization time of libgpf using libgg.
 
--->
+
+Structure: gpf_handle_opio_t
+
+Field: head
+Description: Used by the dl handling. non-baselib hackers never will need
+it.
+
+Field: opproto
+Description: Pointer to the protocol handle.
+
+Field: pipe
+Description: Pointer to the pipe-element. It is used to abstract the
+target as a pipe element. This simplifies the pipeline management and the
+pipeline transfer a lot.
+
+Field: open
+Description: Used to tell the protocol to open the
+file/connection/whatever it is used for. Then the target can perform some
+preparations to read/write the data from/to the protocol in the right
+format later. Note, that it is not known, which format the next pipeline
+element expects at that time. This function pointer has to be initialized
+in the targets' GPFopen() function. It is called in the _gpfOpenTarget()
+function after the target and its protocol was opened.
+
+Field: close
+Description: Used to tell the protocol to close the
+file/connection/whatever it is used for. This function pointer has to be
+initialized in the target' GPFopen() function, too. It is called in the
+_gpfCloseTarget() function before closing the target and its protocol.
+This allows the target to shutdown cleanly.
+
+Field: setcurrframe
+Description: This function pointer has to be initizialized in the targets'
+GPFopen() function. It allows to handle multi-image formats (i.e. animated
+gif/jpeg or videos). If the target handles no multi-image format, then it
+should fail on any given value, but 1. This function pointer is used to
+give the information from the gpfSetCurrFrame() API function through to
+the target.
+
+Field: getcurrframe
+Description: This function pointer has to be initialized in the target's
+GPFopen() function. It always returns the current frame being worked on.
+On non-multi image formats, this is always 1.
+
+Field: getnumframes
+Description: This function pointer has to be initialized in the target's
+GPFopen() function. It returns the number of available frames. On
+non-multi image formats, this is always 1.
+
+Field: read
+Description: This function pointer has to be initialized in the target's
+GPFopen() function. It is used to read the data coming from the protocol.
+
+Field: write
+Description: This function pointer has to be initialized in the target's
+GPFopen() function. It is used to write the data to the protocol.
+
+Field: doio
+Description: If a target provides its own mechanism to read/write the data
+from/to the protocol, then it will use the so called target protocol. This
+is usually the case, when the target uses another lib. The target protocol
+calls the doio function pointer, where the open, close, setcurrframe,
+getcurrframe, getnumframes, read and write function pointers get
+initialized. If the target uses the target protocol, then this doio
+function pointer has to be initialized in the target's GPFopen() function.
+Otherwise, doio should be NULL.
+
+Field: pipe_getinfolist
+Description: This function pointer has to be initizalized in the target's
+GPFopen() function. It is used to create a one way linked list, which
+contains all information about the formats the target can handle. It is
+called by the pipeline management.
+
+
+
+
+Structure: gpf_handle_opproto_t
+
+Field: head
+Description: Used by the dl handling. non-baselib hackers never will need
+it.
+
+Field: pipe
+Description: Pointer to the pipe-structure. It is used to simplify the dl
+handling between the target and the protocol.
+
+Field: open
+Description: This function pointer has to be initialized in the protocol's
+GPFopen() function. It is used to open the file/connection/whatever the
+physical thing is. This function pointer is called by its targets' open
+function.
+
+Field: close
+Description: This function pointer has to be initialized in the protocol's
+GPFopen() function. It is used to close the file/connection/whatever the
+physical thing is. This function pointer is called by its targets' close
+function.
+
+Field: read
+Description: This function pointer has to be initialized in the protocol's
+GPFopen() function. It is used to read a certain size of the data-stream.
+It also takes care about caching and such. This function pointer is called
+by its targets' read function.
+
+Field: read_str
+Description: This function pointer has to be initialized in the protocol's
+GPFopen() function. It is used to read a string from the data-stream, but
+no more than a certain size of data. This lets it act as the above read
+function, when no string (newline) can't be determined. This function
+pointer is called by its targets' read function, when it wants to read a
+string.
+
+Field: write
+Description: This function pointer has to be initialized in the protocol's
+GPFopen() function. It is used to write a certain size to the data-stream.
+It also takes care about caching and such. This function pointer is called
+by its targets' write function.
+
+Field: write_str
+Description: This function pointer has to be initialized in the protocol's
+GPFopen() function. It is used to write a string to the data-stream, but
+no more than a certain size of data. This lets it act as the above write
+function, when no string-terminator is available in the given data. This
+function pointer is called by its targets' write function, when it wants to
+write a string.
+
+Field: lseek
+Description: This function pointer has to be initialized in the protocol's
+GPFopen() function. It is used for the same reason as libc's lseek()
+function. It has also the same behaviour and flags.
+
+Field: flush
+Description: This function pointer has to be initialized in the protocol's
+GPFopen() function. It is used to force a flush of the protocol's cached
+data.
+
+Field: eos
+Description: This function pointer has to be initialized in the protocol's
+GPFopen() function. It works similar to the feof() libc function. It
+returns true, if a End Of Stream (EOS) is determined. Note, that this
+function will always fail on endless data-streams (i.e. video-streaming).
+
+Field: protopriv
+Description: Used to store protocol specific data
+
+
+
+
+
+Structure: gpf_pipeline_item_t
+
+Field: head
+Description: Used by the dl handling. non-baselib hackers never will need
+it.
+
+Field: dlhandle
+Description: Used by the dl handling. non-baselib hackers never will need
+it.
+
+Field: prev
+Description: The previous pipe element
+
+Field: next
+Description: The next pipe element
+
+Field: input_head
+Description: single linked list containing the formats, that the pipe
+accepts from the previous pipe element.
+
+Field: output_head
+Description: single linked list containing the formats, that the pipe
+offers to the next pipeline.
+
+Field: mark
+Description: Used by the pipeline management to mark the last successful
+place. The pipe sublibs' uses it to read out the information of the
+selected format, which are stored in the infolists.
+
+Field: setup
+Description: This function pointer has to be initialized in the sublibs'
+GPFopen() function. This function pointer is called by the pipeline
+management. At that time, the sublib knows the previous/next pipe and
+therefore knows, which format it gets and how the conversion has to happen
+to get the right format for the next pipe.
+
+Field: getinfolist
+Description: This function pointer is unused on targets. On real pipe
+sublibs, it has to be initialized in the pipe's GPFopen() function. It
+creates a single linked list containing all formats the pipe sublib can
+handle. It is called by the pipeline management.
+
+Field: transfernextstreamblock
+Description: This function pointer has to be initialized in the sublibs'
+GPFopen() function. This function is called by
+gpfTransferNextStreamBlock().
+
+
+
+
+Structure: gpf_pipeline_t
+
+Field: head
+Description: Used by the dl handling. non-baselib hackers never will need
+it.
+
+Field: next
+Description: Pointer to the next pipeline.
+
+Field: item_head
+Description: Pointer to the first pipeline element. This has to be a
+target.
+
+Field: read
+Description: This function pointer points to a default function. It reads
+the data from buf[read_buf] and writes it to buf_conv. This function is
+used to simplify the transfer/conversion implementation in the sublibs.
+
+Field: write
+Description: This function pointer points to a default function. It reads
+the data from buf_conv and writes it to buf[write_buf]. This function is
+used to simplify the transfer/conversion implementation in the sublibs.
+
+Field: width
+Description: Width of the image in pixels. 
+
+Field: height
+Description: Height of the image in pixels.
+
+
 
 
 
@@ -1276,3 +1509,22 @@ Writing a protocol sublib
 
 Writing a pipe sublib
 ---------------------
+
+
+<!-- Ignore this stuff
+
+Have a look at <link to
+"ftp://ftp.inria.fr/INRIA/Projects/algo/web/seminars/sem92-93/flajolet.ps">
+ftp://ftp.inria.fr/INRIA/Projects/algo/web/seminars/sem92-93/flajolet.ps
+</link> and <link to
+"http://mitpress.mit.edu/catalog/item/default.asp?ttype=2&tid=8570">
+http://mitpress.mit.edu/catalog/item/default.asp?ttype=2&tid=8570</link>
+for detailed information to get a feeling, how fast a algorithm might be.
+
+
+Pipeline:
+Yes, cpu/speed is tricky. The right way would be a way to autodetect the
+CPU at initialization time of libgpf using libgg.
+
+-->
+
