@@ -465,6 +465,7 @@ gpf_handle_t _gpfNewHandle(void)
 	handle->opio_output = NULL;
 	handle->started = 0;
 	handle->mutex_valid = 0;
+	handle->cur_frame = 1;
 
 	LIBGPF_FLAGS(handle) = 0;
 

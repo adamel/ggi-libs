@@ -76,11 +76,11 @@ enum gpf_flags gpfSetFlags(gpf_handle_t handle, enum gpf_flags flags)
 {
 	enum gpf_flags tmp;
 
-	tmp = (handle->flags & GPF_RESPONSE_MASK);
+	tmp = (LIBGPF_FLAGS(handle) & GPF_RESPONSE_MASK);
 	flags &= GPF_REQUEST_MASK;
-	flags |= (handle->flags & ~GPF_REQUEST_MASK);
+	flags |= (LIBGPF_FLAGS(handle) & ~GPF_REQUEST_MASK);
 
-	handle->flags = flags;
+	LIBGPF_FLAGS(handle) = flags;
 
 	return tmp;
 }	/* gpfSetFlags */

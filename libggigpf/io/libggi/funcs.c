@@ -60,6 +60,7 @@ int GPF_LIBGGI_selectimage(gpf_handle_t handle,
 
 		rc = ggiSetReadFrame(priv->vis, num_image);
 		ggiSetDisplayFrame(priv->vis, num_image);
+		if (rc == GGI_OK) handle->cur_frame = num_image;
 		return rc;
 	}	/* if */
 
@@ -68,6 +69,7 @@ int GPF_LIBGGI_selectimage(gpf_handle_t handle,
 
 		rc = ggiSetWriteFrame(priv->vis, num_image);
 		ggiSetDisplayFrame(priv->vis, num_image);
+		if (rc == GGI_OK) handle->cur_frame = num_image;
 		return rc;
 	}	/* if */
 
@@ -86,11 +88,13 @@ int GPF_LIBGGI_getselectedimage(gpf_handle_t handle,
 
 	if (opio->type & GPF_DLTYPE_INPUT) {
 		*num_image = ggiGetReadFrame(priv->vis);
+		LIB_ASSERT(*num_image == handle->cur_frame);
 		return (*num_image > 0) ? GGI_OK : GGI_ENODEVICE;
 	}	/* if */
 
 	if (opio->type & GPF_DLTYPE_OUTPUT) {
 		*num_image = ggiGetWriteFrame(priv->vis);
+		LIB_ASSERT(*num_image == handle->cur_frame);
 		return (*num_image > 0) ? GGI_OK : GGI_ENODEVICE;
 	}	/* if */
 

@@ -179,13 +179,13 @@ int GPF_PPM_selectimage(gpf_handle_t handle,
 
 	if (opio->type & GPF_DLTYPE_INPUT) {
 		if (num_image != 1) return GGI_ENODEVICE;
-
+		handle->cur_frame = num_image;
 		return GGI_OK;
 	}	/* if */
 
 	if (opio->type & GPF_DLTYPE_OUTPUT) {
 		if (num_image != 1) return GGI_ENODEVICE;
-
+		handle->cur_frame = num_image;
 		return GGI_OK;
 	}	/* if */
 
@@ -204,11 +204,13 @@ int GPF_PPM_getselectedimage(gpf_handle_t handle,
 
 	if (opio->type & GPF_DLTYPE_INPUT) {
 		*num_image = 1;
+		LIB_ASSERT(*num_image == handle->cur_frame);
 		return (*num_image > 0) ? GGI_OK : GGI_ENODEVICE;
 	}	/* if */
 
 	if (opio->type & GPF_DLTYPE_OUTPUT) {
 		*num_image = 1;
+		LIB_ASSERT(*num_image == handle->cur_frame);
 		return (*num_image > 0) ? GGI_OK : GGI_ENODEVICE;
 	}	/* if */
 
