@@ -1,4 +1,4 @@
-/* $Id: bse.h,v 1.1.1.1 2001/05/01 18:46:59 cegger Exp $
+/* $Id: bse.h,v 1.2 2003/05/05 14:17:52 cegger Exp $
 ******************************************************************************
 
    LibGGI BSE internals
@@ -27,8 +27,8 @@
 ******************************************************************************
 */
 
-#ifndef _GGI_BSE_INT_H
-#define _GGI_BSE_INT_H
+#ifndef _GGI_INTERNAL_BSE_H
+#define _GGI_INTERNAL_BSE_H
 
 #include <ggi/internal/internal.h>
 
@@ -156,4 +156,4 @@ extern struct resourcelist_t *reslist;
 
 
 
-#endif /* _GGI_BSE_INT_H */
+#endif /* _GGI_INTERNAL_BSE_H */
