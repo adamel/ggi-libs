@@ -104,6 +104,7 @@ static int do_demo(ggi_visual_t vis, const char *filename)
 #else
 	while (!ggiKbhit(vis)) {
 		do_scroll(vis, &mode, &x, &y, &xstep, &ystep);
+		ggiFlush(vis);
 	}	/* while */
 #endif
 
