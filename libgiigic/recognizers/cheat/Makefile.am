@@ -1,4 +1,4 @@
-AM_CFLAGS = -DDEBUG_NAMESPACE='"libgiigic:recognizer:cheat"'
+AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgiigic.recognizer.cheat"'
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
 
 cheat_la_LIBADD = ${top_builddir}/gic/libgiigic.la -lgg

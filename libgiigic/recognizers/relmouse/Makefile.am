@@ -1,4 +1,4 @@
-AM_CFLAGS = -DDEBUG_NAMESPACE='"libgiigic:recognizer:relmouse"'
+AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgiigic.recognizer.relmouse"'
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
 
 relmouse_la_LIBADD = ${top_builddir}/gic/libgiigic.la -lgg

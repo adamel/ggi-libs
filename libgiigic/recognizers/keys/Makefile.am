@@ -1,4 +1,4 @@
-AM_CFLAGS = -DDEBUG_NAMESPACE='"libgiigic:recognizer:keys"'
+AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgiigic.recognizer.keys"'
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
 
 keys_la_LIBADD = ${top_builddir}/gic/libgiigic.la -lgg
