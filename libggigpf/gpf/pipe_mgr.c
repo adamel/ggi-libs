@@ -1043,7 +1043,7 @@ struct gpf_pipeline_item_t *_gpfPipelineItemClone(
 			goto err0;
 		}	/* if */
 
-		memcpy(pipe_new, pipe,
+		memcpy(pipe_new, pipeitem,
 			sizeof(struct gpf_pipeline_item_t));
 		pipe_new->next = pipe_new->prev = NULL;
 	} else {
