@@ -55,6 +55,23 @@ int		gicFeatureDetachRecognizerdriver(gic_feature *feature, gic_recognizerdriver
 	return -1;
 }
 
+int gicFeatureDetachRecognizer(gic_feature *feature, gic_recognizer *rec)
+{
+	gic_recognizer *listitem, **last = &feature->recognizers;
+
+	for (listitem = feature->recognizers;
+	     listitem != NULL;
+	     last = &listitem->next, listitem = listitem->next) {
+
+		if (listitem == rec) {
+			*last = listitem->next;
+			free(listitem);
+			return 0;
+		}
+	}
+	return -1;
+}
+
 gic_recognizer	*gicFeatureLookupRecognizer(gic_feature *feature, int number)
 {
 	gic_recognizer *listitem;
