@@ -140,6 +140,7 @@ static void _gpf_init_allops(gpf_handle_t hnd, int initall)
 ******************************************************************************
 */
 
+#if 0	/* Defined, but unused */
 /* Make sure str contains a valid variable name. Kill everything but
  * [a-zA-Z0-9].
  */
@@ -152,7 +153,7 @@ static void mangle_variable(char *str)
                 else *str='_';
         }       /* for */
 }       /* mangle_variable */
-
+#endif
 
 
 
