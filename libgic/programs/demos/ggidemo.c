@@ -13,6 +13,7 @@
  */
 
 #include <ggi/gic.h>
+#include <ggi/gic_aclib_lazy.h>
 #include <ggi/ggi.h>
 
 ggi_visual_t	vis;
@@ -99,6 +100,13 @@ void action_setstate(gic_actionlist *action,gic_feature *feature,int newstate,gi
 	*((gic_state *)action->privdata)=newstate;
 }
 
+/* Programming model 3: Use a predefined action handling system. The "lazy"
+ * handler is a relatively sophisticated default case handler for the
+ * average programmer (hence the name).
+ */
+
+gicAclibLazyData lazydata;
+
 /* As one cannot reliably save function mappings, you need a table for 
  * mapping between action-names (like "mynextaction") and the functions
  * (like my_action()) you want to be called and their "privdata" argument
@@ -109,11 +117,12 @@ void action_setstate(gic_actionlist *action,gic_feature *feature,int newstate,gi
 gic_actionlist actionmapping[]= {
 	{NULL,"boss",		boss_action,	NULL},
 	{NULL,"cheat",		cheat_action,	NULL},
-	{NULL,"turn_up",	turn_action,	&directions[UP]},
-	{NULL,"turn_down",	turn_action,	&directions[DOWN]},
-	{NULL,"turn_left",	turn_action,	&directions[LEFT]},
-	{NULL,"turn_right",	turn_action,	&directions[RIGHT]},
-	{NULL,"mainmenu",	action_setstate,&globalstate.mainmenu},
+	{NULL,"lazy",		gicAclibLazyAction,	&lazydata},
+	{NULL,"turn_up",	turn_action,		&directions[UP]},
+	{NULL,"turn_down",	turn_action,		&directions[DOWN]},
+	{NULL,"turn_left",	turn_action,		&directions[LEFT]},
+	{NULL,"turn_right",	turn_action,		&directions[RIGHT]},
+	{NULL,"mainmenu",	action_setstate,	&globalstate.mainmenu},
 	{NULL,NULL,NULL,NULL}
 };
 
@@ -199,7 +208,7 @@ void training(gic_context *context,char *Control,char *Feature)
 		ggiPuts(vis,10,70+10*numold,buffer);
 	}
 	ggiFlush(vis);
-	sleep(2);
+	sleep(1);
 }
 
 void main_menu(gic_context *menu,gic_context *game)
@@ -216,6 +225,7 @@ void main_menu(gic_context *menu,gic_context *game)
 	training(game,"Turning","down");
 	training(game,"Turning","left");
 	training(game,"Turning","right");
+	training(game,"Boss Key","lazy");
 
 	ggiSetGCForeground(vis,black);
 	ggiFillscreen(vis);
@@ -261,6 +271,7 @@ int main(void)
 	/* Initialize LibGIC
 	 */
 	gicInit();
+	gicAclibLazyReset(&lazydata);
 
 	/* Read in the config file. It it is not there, create it from the
 	 * compiled in default. Yes - it is that simple.
@@ -324,6 +335,11 @@ int main(void)
 		if (globalstate.mainmenu>GIC_STATE_MIDDLE) {
 			main_menu(menu,game);
 		}
+		ggiSetGCForeground(vis,black);
+		ggiDrawBox(vis,0,0,sx,20);
+		ggiSetGCForeground(vis,white);
+		ggiDrawBox(vis,0,0,sx*((double)gicAclibLazyGetstate(&lazydata)/GIC_STATE_MAX),20);
+		ggiFlush(vis);
 	}
 
 	gicExit();

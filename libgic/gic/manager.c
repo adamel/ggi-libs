@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.8 1999/02/16 11:41:02 ajapted Exp $
+/* $Id: manager.c,v 1.9 1999/02/16 18:28:54 becka Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -107,7 +107,6 @@ typedef struct manager_priv
 
 static void CM_action(gic_actionlist *action, gic_feature *feature, 
 		      gic_state newstate, gic_flag flag, int recnum)
-		      gic_state newstate, gic_flag flag)
 {
 	ActionInfo *info = (ActionInfo *) action->privdata;
 
