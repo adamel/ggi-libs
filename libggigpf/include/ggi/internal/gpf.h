@@ -64,7 +64,7 @@ enum gpf_protocol_type {
 
 typedef int (GPFproto_open)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
-			const char *pathname, int flags);
+			const char *location, int flags);
 typedef int (GPFproto_close)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio);
 

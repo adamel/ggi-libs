@@ -30,7 +30,7 @@
 
 static int GPF_proto_open(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
-			const char *location, const char *mode)
+			const char *location, int flags)
 {
 	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
 
@@ -49,7 +49,7 @@ static int GPF_proto_close(gpf_handle_t handle,
 
 static int GPF_proto_read(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
-			size_t size, size_t nmemb)
+			void *buf, size_t size)
 {
 	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
 
@@ -59,7 +59,7 @@ static int GPF_proto_read(gpf_handle_t handle,
 
 static int GPF_proto_write(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
-			size_t size, size_t nmemb)
+			const void *buf, size_t size)
 {
 	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
 

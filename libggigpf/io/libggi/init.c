@@ -30,7 +30,7 @@
 
 static const gg_option optlist[] =
 {
-	{ "vis", "%p" },
+	{ "vis", "" },
 };
 
 #define OPT_VIS		0

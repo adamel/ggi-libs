@@ -31,19 +31,19 @@
 
 int GPF_FILE_open(gpf_handle_t handle,
 		struct gpf_handle_opio_t *opio,
-		const char *pathname, int flags)
+		const char *location, int flags)
 {
 	int rc;
 	struct filegpf_priv *priv;
 
 	priv = FILE_PRIV(opio);
 
-	priv->fd = open(pathname, flags);
+	priv->fd = open(location, flags);
 	if (priv->fd == -1) {
 		rc = errno;		
 	}	/* if */
 
-	GPFDPRINT_LIBS("%s:%s:%i: opened file (%s, %i) - rc (%i)\n",
+	GPFDPRINT_PROTO("%s:%s:%i: opened file (%s, %i) - rc (%i)\n",
 			DEBUG_INFO, pathname, priv->fd, rc);
 
 	return rc;
@@ -61,7 +61,7 @@ int GPF_FILE_close(gpf_handle_t handle,
 	rc = close(priv->fd);
 	if (rc == -1) rc = errno;
 
-	GPFDPRINT_LIBS("%s:%s:%i: closed file (%i) - rc (%i)\n",
+	GPFDPRINT_PROTO("%s:%s:%i: closed file (%i) - rc (%i)\n",
 			DEBUG_INFO, priv->fd, rc);
 
 	return rc;
@@ -75,13 +75,13 @@ ssize_t GPF_FILE_read(gpf_handle_t handle,
 	ssize_t rc;
 	struct filegpf_priv *priv;
 
-	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = FILE_PRIV(opio);
 
 	rc = read(priv->fd, buf, size);
 	if (rc == -1) rc = errno;
 
-	GPFDPRINT_LIBS("%s:%s:%i: read data (%i, %p, %i) - rc (%i)\n",
+	GPFDPRINT_PROTO("%s:%s:%i: read data (%i, %p, %i) - rc (%i)\n",
 			DEBUG_INFO, priv->fd, buf, size, rc);
 
 	return rc;
@@ -95,13 +95,13 @@ ssize_t GPF_FILE_write(gpf_handle_t handle,
 	ssize_t rc;
 	struct filegpf_priv *priv;
 
-	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = FILE_PRIV(opio);
 
 	rc = write(priv->fd, buf, size);
 	if (rc == -1) rc = errno;
 
-	GPFDPRINT_LIBS("%s:%s:%i: wrote data (%i, %p, %i) - rc (%i)\n",
+	GPFDPRINT_PROTO("%s:%s:%i: wrote data (%i, %p, %i) - rc (%i)\n",
 			DEBUG_INFO, priv->fd, buf, size, rc);
 
 	return rc;
