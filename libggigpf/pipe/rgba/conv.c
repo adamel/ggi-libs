@@ -483,6 +483,22 @@ int _gpfRGBA_do_setup_color_info(gpf_handle_t handle)
 		col_truepriv->blue_mask_input	= priv->pf_input.type.rgba.blue_mask;
 		col_truepriv->blue_nbits_input	= calc_nbits(priv->pf_input.type.rgba.blue_mask);
 
+		fprintf(stderr, "%s:%s:%i: input: tot (r: 0x%X, g: 0x%X, b: 0x%X), unmap (r: 0x%X, g: 0x%X, b: 0x%X), "
+				"mask (r: 0x%X, g: 0x%X, b: 0x%X), nbits (r: 0x%X, g: 0x%X, b: 0x%X)\n",
+			DEBUG_INFO,
+			redtot_input, greentot_input, bluetot_input,
+
+			col_truepriv->red_unmap_input,
+			col_truepriv->green_unmap_input,
+			col_truepriv->blue_unmap_input,
+
+			col_truepriv->red_mask_input,
+			col_truepriv->green_mask_input,
+			col_truepriv->blue_mask_input,
+
+			col_truepriv->red_nbits_input,
+			col_truepriv->green_nbits_input,
+			col_truepriv->blue_nbits_input );
 
 		if (COLOR_TRUEPRIV(priv)->red_nbits_input >= 16 &&
 		    COLOR_TRUEPRIV(priv)->green_nbits_input >= 16 &&
@@ -522,14 +538,26 @@ int _gpfRGBA_do_setup_color_info(gpf_handle_t handle)
 		greentot_output = calc_total(priv->pf_output.type.rgba.green_mask);
 		bluetot_output  = calc_total(priv->pf_output.type.rgba.blue_mask);
 
-		col_truepriv->red_map_output	= redtot_input - 16;
+		col_truepriv->red_map_output	= redtot_output - 16;
 		col_truepriv->red_mask_output	= priv->pf_output.type.rgba.red_mask;
 
-		col_truepriv->green_map_output	= greentot_input - 16;
+		col_truepriv->green_map_output	= greentot_output - 16;
 		col_truepriv->green_mask_output	= priv->pf_output.type.rgba.green_mask;
 
-		col_truepriv->blue_map_output	= bluetot_input - 16;
+		col_truepriv->blue_map_output	= bluetot_output - 16;
 		col_truepriv->blue_mask_output	= priv->pf_output.type.rgba.blue_mask;
+
+		fprintf(stderr, "%s:%s:%i: output: tot (r: 0x%X, g: 0x%X, b: 0x%X), map (r: 0x%X, g: 0x%X, b: 0x%X), "
+				"mask (r: 0x%X, g: 0x%X, b: 0x%X)\n", DEBUG_INFO,
+			redtot_input, greentot_input, bluetot_input,
+
+			col_truepriv->red_map_output,
+			col_truepriv->green_map_output,
+			col_truepriv->blue_map_output,
+
+			col_truepriv->red_mask_output,
+			col_truepriv->green_mask_output,
+			col_truepriv->blue_mask_output);
 
 		priv->domap = GPF_color_TRUE_mapcolor;
 	}	/* if */
