@@ -1,0 +1,114 @@
+gic:Head "GIC Config Manager"
+gic:  Context "Browsing"
+gic:    Control "Quit" "quit"
+gic:      Feature "quit" "quit"
+gic:        Recognizer "Key"
+gic:          "L 0051"
+gic:        Recognizer END
+gic:        Recognizer "Key"
+gic:          "L 0058"
+gic:        Recognizer END
+gic:        Recognizer "Key"
+gic:          "L 001b"
+gic:        Recognizer END
+gic:        Action "quit"
+gic:        Action END
+gic:      Feature END
+gic:    Control END
+gic:    Control "Navigate" "navigate"
+gic:      Feature "up" "up"
+gic:        Recognizer "Key"
+gic:          "L e032"
+gic:        Recognizer END
+gic:        Action "move_up"
+gic:        Action END
+gic:      Feature END
+gic:      Feature "down" "down"
+gic:        Recognizer "Key"
+gic:          "L e033"
+gic:        Recognizer END
+gic:        Action "move_down"
+gic:        Action END
+gic:      Feature END
+gic:      Feature "left" "left"
+gic:        Recognizer "Key"
+gic:          "L e034"
+gic:        Recognizer END
+gic:        Action "move_left"
+gic:        Action END
+gic:      Feature END
+gic:      Feature "right" "right"
+gic:        Recognizer "Key"
+gic:          "L e035"
+gic:        Recognizer END
+gic:        Action "move_right"
+gic:        Action END
+gic:      Feature END
+gic:    Control END
+gic:    Control "Sections" "sections"
+gic:      Feature "next" "next"
+gic:        Recognizer "Key"
+gic:          "L 0009"
+gic:        Recognizer END
+gic:        Recognizer "Key"
+gic:          "L e037"
+gic:        Recognizer END
+gic:        Action "next_section"
+gic:        Action END
+gic:      Feature END
+gic:      Feature "previous" "previous"
+gic:        Recognizer "Key"
+gic:          "L e036"
+gic:        Recognizer END
+gic:        Recognizer "Key"
+gic:          "S 0008"
+gic:        Recognizer END
+gic:        Action "prev_section"
+gic:        Action END
+gic:      Feature END
+gic:    Control END
+gic:    Control "Select" "select"
+gic:      Feature "select" "select"
+gic:        Recognizer "Key"
+gic:          "L 000a"
+gic:        Recognizer END
+gic:        Recognizer "Key"
+gic:          "L 000d"
+gic:        Recognizer END
+gic:        Recognizer "Key"
+gic:          "L 001b"
+gic:        Recognizer END
+gic:        Action "select"
+gic:        Action END
+gic:      Feature END
+gic:    Control END
+gic:  Context END
+gic:  Context "Training"
+gic:    Control "Cancel" "cancel"
+gic:      Feature "cancel" "cancel"
+gic:        Recognizer "Key"
+gic:          "L 001b"
+gic:        Recognizer END
+gic:        Recognizer "Key"
+gic:          "S 0003"
+gic:        Recognizer END
+gic:        Action "cancel"
+gic:        Action END
+gic:      Feature END
+gic:    Control END
+gic:  Context END
+gic:  Context "Testing"
+gic:    Control "Cancel" "cancel"
+gic:      Feature "cancel" "cancel"
+gic:        Recognizer "Key"
+gic:          "L 001b"
+gic:        Recognizer END
+gic:        Recognizer "Key"
+gic:          "S 0003"
+gic:        Recognizer END
+gic:        Action "cancel"
+gic:        Action END
+gic:      Feature END
+gic:    Control END
+gic:  Context END
+gic:Head END
