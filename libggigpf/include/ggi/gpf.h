@@ -137,7 +137,8 @@ struct gpf_fileinfo_t {
  *
  * vis = ggiOpen("memory");
  * ...
- * handle = gpfOpen("gif","file:/usr/local/ftp/pub/picture-collection/GGI_logo.gif",
+ * handle = gpfOpen("gif",
+ *		"file:/usr/local/ftp/pub/picture-collection/GGI_logo.gif",
  *		"libggi", "%p", vis);
  *
  * 3. Example how to save a jpg-picture from GGI visual
@@ -148,7 +149,8 @@ struct gpf_fileinfo_t {
  *		vis);
  */
 
-gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputargf, ...);
+gpf_handle_t gpfOpen(char *input, char *inputargf,
+		     char *output, char *outputargf, ...);
  
 
 /* Close a given stream, flush buffers and free ressources.

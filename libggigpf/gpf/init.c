@@ -184,34 +184,18 @@ void gpfPanic(const char *format,...)
 }	/* gpfPanic */
 
 
-/* Make sure str contains a valid variable name. Kill everything but
- * [a-zA-Z0-9].
- */
-static void mangle_variable(char *str)
-{
-	for (;*str; str++) {
-		/**/ if ( ( *str>='A' && *str<='Z' ) ||
-			  ( *str>='0' && *str<='9' ) ) continue;
-		else if (   *str>='a' && *str<='z' ) *str+='A'-'a';
-		else *str='_';
-	}	/* for */
-}	/* mangle_variable */
-
-
 /* Opens a handle.
  */
-gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputargf, ...)
+gpf_handle_t gpfOpen(char *input, char *inputargf,
+			char *output, char *outputargf, ...)
 {
 	va_list args;
 	gpf_handle_t hnd;
-	char *inp_protolist, *outp_protolist;
-	char *cp, *inp, *outp;
-	char str[1024];
 	void *argptr;
-	char *target;
-	void *inp_argptr, *outp_argptr;
-	void *ret_input, *ret_output;
-	static int globalopencount = 0;
+	char target[1024];
+	void *inp_argptr = NULL, *outp_argptr = NULL;
+	void *ret_input = NULL, *ret_output = NULL;
+
 
 	if (!_gpfLibIsUp) return NULL;
 
@@ -224,8 +208,11 @@ gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputarg
 	va_end(args);
 
 
+	/* input
+	 */
 
 	if (input == NULL) {
+		GPFDPRINT_CORE("input-target autodetection\n");
 		input = "auto";
 	}	/* if */
 
@@ -234,14 +221,76 @@ gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputarg
 	{
 		/* Try the target.. */
 		ret_input = _gpfOpenTarget(target, inputargf, inp_argptr);
-		if (ret_input != NULL) break;		
+		if (ret_input != NULL) break;
 	}	/* while */
 
 	if (ret_input == NULL) {
 		goto err0;
 	}	/* if */
 
+	GPFDPRINT_CORE("input-target is %s (%p)\n", target, ret_input);
 
+
+#if 0
+	/* move into _gpfOpenTarget() */
+
+	GPFDPRINT_CORE("Loading protocols for %s\n", target);
+	inp_protolist = NULL;
+
+	sprintf(str,"GPF_PROTO_%s_%d", target, ++globalopencount);
+	mangle_variable(str);
+	if (!inp_protolist) {
+		inp_protolist = getenv(str);
+		GPFDPRINT_CORE("Checking %s : %s\n",
+				str,inp_protolist ? inp_protolist : "(nil)");
+	}	/* if */
+
+	sprintf(str,"GPF_PROTO_%s", target);
+	mangle_variable(str);
+	if (!inp_protolist) {
+		inp_protolist = getenv(str);
+		GPFDPRINT_CORE("Checking %s : %s\n",
+				str,inp_protolist ? inp_protolist : "(nil)");
+	}	/* if */
+
+	strcpy(str,"GPF_PROTO");
+	if (!inp_protolist) {
+		inp_protolist = getenv(str);
+		GPFDPRINT_CORE("Checking %s : %s\n",
+				str,inp_protolist ? inp_protolist : "(nil)");
+	}	/* if */
+
+	if (inp_protolist) {
+		struct gpf_protocol_t *in_proto;
+
+		in_proto = _gpfOpenProtocol(inp_protolist, NULL);
+
+		if (inp == NULL) {
+			fprintf(stderr, "LibGPF: failed to load input: %s\n",
+				inp_protolist);
+		} else {
+			hnd->proto = gpfJoinProto(hnd->proto, in_proto);
+		}	/* if */
+	}	/* if */
+
+	if (hnd->proto == NULL) {
+		/* Add dummy input source so we can use sendevent */
+		hnd->proto = _gpfOpenProtocol("null", NULL);
+		if (hnd->proto == NULL) {
+			/* Something is wrong here - bail out */
+			GPFDPRINT_CORE("Cannot open proto-null\n");
+			gpfClose(hnd);
+			return NULL;
+		}	/* if */
+	}	/* if */
+#endif
+
+
+
+
+
+	/* output
+	 */
 
 	if (output == NULL) {
 		output = "auto";
@@ -299,64 +348,12 @@ gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputarg
 	ggUnlock(_gpfHandles.mutex);
 	GPFDPRINT_CORE("gpfOpen: returning %p\n", hnd);
 
-
-
-	GPFDPRINT_CORE("Loading protocols for %s\n", input);
-
-	inp_protolist=NULL;
-
-	sprintf(str,"GPF_PROTO_%s_%d", target, ++globalopencount);
-	mangle_variable(str);
-	if (!inp_protolist) {
-		inp_protolist = getenv(str);
-		GPFDPRINT_CORE("Checking %s : %s\n",str,inp_protolist ? inp_protolist : "(nil)");
-	}	/* if */
-
-	sprintf(str,"GPF_PROTO_%s", target);
-	mangle_variable(str);
-	if (!inp_protolist) {
-		inp_protolist = getenv(str);
-		GPFDPRINT_CORE("Checking %s : %s\n",str,inp_protolist ? inp_protolist : "(nil)");
-	}	/* if */
-
-	strcpy(str,"GPF_PROTO");
-	if (!inp_protolist) {
-		inp_protolist = getenv(str);
-		GPFDPRINT_CORE("Checking %s : %s\n",str,inp_protolist ? inp_protolist : "(nil)");
-	}	/* if */
-
-	if (inp_protolist) {
-		struct gpf_protocol_t *in_proto;
-
-		in_proto = _gpfOpenProtocol(inp_protolist, NULL);
-
-		if (inp == NULL) {
-			fprintf(stderr, "LibGPF: failed to load input: %s\n",
-				inp_protolist);
-		} else {
-			hnd->proto = gpfJoinProto(hnd->proto, in_proto);
-		}	/* if */
-	}	/* if */
-
-	if (hnd->proto == NULL) {
-		/* Add dummy input source so we can use sendevent */
-		hnd->proto = _gpfOpenProtocol("null", NULL);
-		if (hnd->proto == NULL) {
-			/* Something is wrong here - bail out */
-			GPFDPRINT_CORE("Cannot open proto-null\n");
-			gpfClose(hnd);
-			return NULL;
-		}	/* if */
-	}	/* if */
-
 	return hnd;
 
-err3:
-	_gpfDestroyHandle(hnd);
 err2:
-	gpfCloseTarget(ret_output);
+	_gpfCloseTarget(ret_output);
 err1:
-	gpfCloseTarget(ret_input);
+	_gpfCloseTarget(ret_input);
 err0:
 	GPFDPRINT_CORE("gpfOpen: failure\n");
 	return NULL;

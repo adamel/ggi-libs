@@ -50,4 +50,15 @@ gpf_handle_t _gpfNewHandle(void);
 int _gpfDestroyHandle(gpf_handle_t hnd);
 
 
+
+void _gpf_mem_error(void);
+void *_gpf_malloc(size_t siz);
+void *_gpf_calloc(size_t siz);
+void *_gpf_realloc(void *ptr, size_t siz);
+
+
+
+#define LIBGPF_DLHANDLE(hnd)	((hnd)->dlhandle)
+
+
 #endif	/* _GPF_INTERNAL_INTERNAL_H */

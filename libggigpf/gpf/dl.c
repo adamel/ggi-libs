@@ -30,6 +30,7 @@
 #include <ggi/internal/gpf_dl.h>
 #include <ggi/internal/gpf_debug.h>
 
+#include <string.h>
 
 
 #define GPF_SYMNAME_MAX         255
@@ -39,12 +40,12 @@
 /* Open the dynamic libary requested
  */
 static int _gpfLoadDL(const char *filename, const char *symprefix,
-                                int type, gpf_dlhandle **dlh)
+			int type, gpf_dlhandle **dlh)
 {
 	gpf_dlhandle hand;
 	char symname[GPF_SYMNAME_MAX+1], *nameptr;
 
-	GPFDPRINT_LIBS("_gpfLoadDL(\"%s\", 0x%x) called \n", filename, type);
+	GPFDPRINT_LIBS("_gpfLoadDL(\"%s\", 0x%x) called \n", filename);
 
 	hand.name = NULL;
 	hand.usecnt = 0;
@@ -110,7 +111,7 @@ int _gpfAddDL(gpf_handle_t hnd, const char *name, const char *args,
 	int err;
 
 	GPFDPRINT_LIBS("_gpfAddDL(%p, \"%s\", \"%s\", 0x%x) called\n",
-			vis, name, args ? args : "(null)", type);
+			hnd, name, args ? args : "(null)", type);
 
 	if ((filename = ggMatchConfig(_gpfConfigHandle, name, NULL)) == NULL) {
 		GPFDPRINT_LIBS("LibGPF: no config entry for sublib: %s\n",
@@ -122,8 +123,7 @@ int _gpfAddDL(gpf_handle_t hnd, const char *name, const char *args,
 	GPFDPRINT_LIBS("_gpfLoadDL returned %d (%p)\n", err, dlh);
 	if (err) return err;
 
-	dlh->type = type;
-	dlh->visual = vis;
+	dlh->handle = hnd;
 
 	err = dlh->open(hnd, dlh, args, argptr, &dlret);
 	GPFDPRINT_LIBS("%d = dlh->open(%p, %p, \"%s\", %p, %d) - %s\n",
@@ -135,29 +135,20 @@ int _gpfAddDL(gpf_handle_t hnd, const char *name, const char *args,
 		return err;
 	}	/* if */
 
-	if (type == GPF_DLTYPE_INTERNAL) {
-		if (dlret & GPF_DL_OPIO) {
-			tmp = (gpf_dlhandle_l *)_gpf_malloc(sizeof(gpf_dlhandle_l));
-			tmp->handle = dlh;
-			tmp->next = hnd->opio->head.dlhandle;
-			vis->opdisplay->head.dlhandle = tmp;
-			dlh->usecnt++;
-		}	/* if */
+	if (dlret & GPF_DL_OPIO) {
+		tmp = (gpf_dlhandle_l *)_gpf_malloc(sizeof(gpf_dlhandle_l));
+		tmp->handle = dlh;
+		tmp->next = hnd->opio->head.dlhandle;
+		hnd->opio->head.dlhandle = tmp;
+		dlh->usecnt++;
+	}	/* if */
 
-		if (dlret & GPF_DL_OPPROTO) {
-			tmp = _gpf_malloc(sizeof(gpf_dlhandle_l));
-			tmp->handle = dlh;
-			tmp->next = hnd->opproto->head.dlhandle;
-			hnd->opproto->head.dlhandle = tmp;
-			dlh->usecnt++;
-		}	/* if */
-
-	} else {
-		dlh->usecnt = 1;
+	if (dlret & GPF_DL_OPPROTO) {
 		tmp = _gpf_malloc(sizeof(gpf_dlhandle_l));
 		tmp->handle = dlh;
-		tmp->next = hnd->extlib;
-		hnd->extlib = tmp;
+		tmp->next = hnd->opproto->head.dlhandle;
+		hnd->opproto->head.dlhandle = tmp;
+		dlh->usecnt++;
 	}	/* if */
 
 	if (dlh->usecnt == 0) {
@@ -170,8 +161,8 @@ int _gpfAddDL(gpf_handle_t hnd, const char *name, const char *args,
 	} else {
 		tmp = (gpf_dlhandle_l *)_gpf_malloc(sizeof(gpf_dlhandle_l));
 		tmp->handle = dlh;
-		tmp->next = LIBGPF_DLHANDLE(vis);
-		LIBGPF_DLHANDLE(vis) = tmp;
+		tmp->next = LIBGPF_DLHANDLE(hnd);
+		LIBGPF_DLHANDLE(hnd) = tmp;
 	}	/* if */
 
 	dlh->name = strdup(name);
@@ -181,10 +172,10 @@ int _gpfAddDL(gpf_handle_t hnd, const char *name, const char *args,
 
 
 
-int _gpfOpenDL(gpf_handle *hnd, const char *name,
-		const char *args, void *argptr)
+int _gpfOpenDL(gpf_handle_t hnd, const char *name,
+		const char *args, void *argptr, int type)
 {
-	return _gpfAddDL(hnd, name, args, argptr, GPF_DLTYPE_INTERNAL);
+	return _gpfAddDL(hnd, name, args, argptr, type);
 }	/* _gpfOpenDL */
 
 
@@ -195,7 +186,7 @@ int _gpfCloseDL(gpf_dlhandle *dlh)
 	LIB_ASSERT(dlh->handle != NULL);
 
 	ggFreeModule(dlh->handle);
-	free(hand);
+	free(dlh);
 
 	return 0;
 }	/* _gpfCloseDL */

@@ -5,7 +5,7 @@
 #define GPFCONFFILE     FIXME_DEFINE_THIS!
 
 /* Tag plus path to config dir */
-#define GGICONFDIR      FIXME_DEFINE_THIS!
+#define GPFCONFDIR      FIXME_DEFINE_THIS!
 
 /* The length of the tag */
 #define GPFTAGLEN       FIXME_DEFINE_THIS!
