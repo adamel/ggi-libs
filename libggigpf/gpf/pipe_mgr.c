@@ -1286,7 +1286,7 @@ size_t _gpfPipelineGetMemoryUsage(struct gpf_pipeline_t *pipeline)
 		memory_usage += _gpfPipelineItemGetMemoryUsage(index);
 	}	/* for */
 
-	GPFDPRINT_PIPEMGR("pipeline (%p) requires %lf bytes memory\n",
+	GPFDPRINT_PIPEMGR("pipeline (%p) requires %i bytes memory\n",
 			pipeline, memory_usage);
 
 	return memory_usage;
