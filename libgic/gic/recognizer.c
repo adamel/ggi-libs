@@ -31,6 +31,20 @@ int		gicRecognizerUnregister(gic_recognizer *recognizer)
 	return -1;
 }
 
+gic_recognizer	*gicRecognizerLookup(const char *name)
+{
+	gic_recognizerlist *listitem;
+
+	for(listitem=all_recognizers;
+		listitem!=NULL;listitem=listitem->next)
+	{
+		if (0==strcmp(listitem->recognizer->drivername,name)) {
+			return listitem->recognizer;
+		}
+	}
+	return NULL;
+}
+
 int	gicRecognizerWrite (gic_recognizerlist *recognizerlist,FILE *where)
 {
 	char buffer[1024];

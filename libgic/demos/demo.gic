@@ -1,0 +1,24 @@
+gic:Head "My first test application"
+gic:  Context "Game context"
+gic:  Context END
+gic:  Context "Menu context"
+gic:    Control "Boss Key" "boss"
+gic:    Control END
+gic:    Control "menu" "menu"
+gic:      Feature "prev" "prev"
+gic:        Recognizer "Key"
+gic:          "L 0040"
+gic:        Recognizer END
+gic:        Action "myprevaction"
+gic:        Action END
+gic:      Feature END
+gic:      Feature "next" "next"
+gic:        Recognizer "Key"
+gic:          "L 0041"
+gic:        Recognizer END
+gic:        Action "mynextaction"
+gic:        Action END
+gic:      Feature END
+gic:    Control END
+gic:  Context END
+gic:Head END

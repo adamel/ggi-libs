@@ -1,5 +1,6 @@
 
 #include <ggi/gic.h>
+#include <ggi/internal/gic_debug.h>
 
 gic_feature    *gicFeatureAllocate	  (char *name,char *shortname)
 {
@@ -19,18 +20,22 @@ void		gicFeatureFree		  (gic_feature *feature)
 	free(feature);
 }
 
+int		gicFeatureAttachRecognizerlist(gic_feature *feature, gic_recognizerlist *reclist)
+{
+	reclist->next=feature->recognizers;
+	feature->recognizers=reclist;
+	return 0;
+}
+
 int		gicFeatureAttachRecognizer(gic_feature *feature, gic_recognizer *recognizer,void *privdata)
 {
 	gic_recognizerlist *listitem;
 
 	if (NULL==(listitem=malloc(sizeof(gic_recognizerlist))))
 		return -1;	/* NOMEM */
-	listitem->next=feature->recognizers;
 	listitem->recognizer=recognizer;
 	listitem->privdata  =privdata;
-	feature->recognizers=listitem;
-
-	return 0;
+	return gicFeatureAttachRecognizerlist(feature,listitem);
 }
 
 int		gicFeatureDetachRecognizer(gic_feature *feature, gic_recognizer *recognizer,void *privdata)
@@ -139,7 +144,6 @@ int	gicFeatureWrite	(gic_feature *feature,FILE *where)
 
 gic_feature	*gicFeatureRead(FILE *where)
 {
-	gic_recognizerlist	*recognizerlist;
 	gic_feature		*feature;
 	char buffer[1024],*hlp,*hlp2;
 
@@ -161,8 +165,32 @@ gic_feature	*gicFeatureRead(FILE *where)
 		 * the end of the contexts.
 		 */
 		fgets(buffer, sizeof(buffer), where);
-		while(0==strncmp("gic:        Recognizer \"",buffer,24)) {
+		while(0==strncmp("gic:        Recognizer \"",buffer,24) &&
+		     ( hlp=strchr(buffer+24,'"')) ) {
+		     	gic_recognizerlist *reclist;
+		     	gic_recognizer	*rc;
+		     	*hlp='\0';
+
+		     	rc=gicRecognizerLookup(buffer+24);
+		     	reclist=NULL;
+		     	if (rc) {
+				if ((reclist=malloc(sizeof(gic_recognizerlist)))) {
+					reclist->recognizer=rc;
+					reclist->privdata  =NULL;
+				     	gicFeatureAttachRecognizerlist(feature,reclist);
+			     	}
+			} else {
+				DPRINT_CORE("Warning: unknown recognizer %s. Discarded.\n",buffer+24);
+			}
+			
 			fgets(buffer, sizeof(buffer), where);
+			if ( reclist &&
+			     0==strncmp("gic:          \"",buffer,15) && 
+	     		     (hlp=strchr(buffer+15,'"')) ) {
+				*hlp='\0';	/* Terminate string */
+				rc->read_pvtdata(reclist,buffer+15);
+			}
+
 			fgets(buffer, sizeof(buffer), where);	/* Skip Recognizer END */
 			fgets(buffer, sizeof(buffer), where);	/* Read next entry */
 		}

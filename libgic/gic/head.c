@@ -47,6 +47,20 @@ int	  gicHeadDetachContext	(gic_head *head,gic_context *context)
 	return -1;
 }
 
+gic_context  *gicHeadLookupContext	(gic_head *head,const char *name)
+{
+	gic_contextlist *listitem;
+
+	for(listitem=head->contexts;
+		listitem!=NULL;listitem=listitem->next)
+	{
+		if (0==strcmp(listitem->context->name,name)) {
+			return listitem->context;
+		}
+	}
+	return NULL;
+}
+
 int	gicHeadWrite	(gic_head *head,FILE *where)
 {
 	gic_contextlist *listitem;

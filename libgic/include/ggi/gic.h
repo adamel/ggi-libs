@@ -17,6 +17,7 @@
  */
 gic_recognizer *gicRecognizerRegister  (gic_recognizer *recognizer);
 int		gicRecognizerUnregister(gic_recognizer *recognizer);
+gic_recognizer *gicRecognizerLookup    (const char *name);
 int		gicRecognizerWrite     (gic_recognizerlist *reclist, FILE *file);
 int     	gicRecognizerTrain     (gic_recognizerlist **recognizerlist,gii_event *event);
 int		gicRecognizerTrainAdd  (gic_recognizerlist **recognizerlist,gic_recognizerlist *newone);
@@ -37,6 +38,7 @@ int	gicActionMapActions	(gic_actionlist *aclist, gic_actionlist *actions);
 gic_feature    *gicFeatureAllocate	  (char *name,char *shortname);
 void		gicFeatureFree		  (gic_feature *feature);
 int		gicFeatureAttachRecognizer(gic_feature *feature, gic_recognizer *recognizer,void *privdata);
+int		gicFeatureAttachRecognizerlist	(gic_feature *feature, gic_recognizerlist *recognizerlist);
 int		gicFeatureDetachRecognizer(gic_feature *feature, gic_recognizer *recognizer,void *privdata);
 int		gicFeatureAttachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate), void *privdata, char *name);
 int		gicFeatureDetachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate), void *privdata, char *name);
@@ -98,10 +100,11 @@ int		gicContextHandleEvent	  (gic_context *context, gii_event *event);
  * allowing to save configuration with a single call.
  */
 
-gic_head *gicHeadAllocate	(char *name);
-void	  gicHeadFree		(gic_head *head);
-int	  gicHeadAttachContext	(gic_head *head,gic_context *context);
-int	  gicHeadDetachContext	(gic_head *head,gic_context *context);
-int	  gicHeadWrite		(gic_head *head,FILE *file);
-gic_head *gicHeadRead		(FILE *file);
-int	  gicHeadMapActions	(gic_head *head,gic_actionlist *actions);
+gic_head       *gicHeadAllocate		(char *name);
+void		gicHeadFree		(gic_head *head);
+int		gicHeadAttachContext	(gic_head *head,gic_context *context);
+int		gicHeadDetachContext	(gic_head *head,gic_context *context);
+gic_context    *gicHeadLookupContext	(gic_head *head,const char *name);
+int		gicHeadWrite		(gic_head *head,FILE *file);
+gic_head       *gicHeadRead		(FILE *file);
+int		gicHeadMapActions	(gic_head *head,gic_actionlist *actions);
