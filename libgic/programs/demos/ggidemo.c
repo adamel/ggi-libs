@@ -82,15 +82,16 @@ typedef struct {
 	Point3D		*points;
 	Vector3D	normal,middle;
 	double		visible;
+	ggi_pixel	color;
 } Polygon3D;
 
 Polygon3D the_polys[6]={
-	{ 4, the_points+ 0, {0,0,0}, {0,0,0}, 0 },
-	{ 4, the_points+ 4, {0,0,0}, {0,0,0}, 0 },
-	{ 4, the_points+ 8, {0,0,0}, {0,0,0}, 0 },
-	{ 4, the_points+12, {0,0,0}, {0,0,0}, 0 },
-	{ 4, the_points+16, {0,0,0}, {0,0,0}, 0 },
-	{ 4, the_points+20, {0,0,0}, {0,0,0}, 0 },
+	{ 4, the_points+ 0, {0,0,0}, {0,0,0}, 0, 0 },
+	{ 4, the_points+ 4, {0,0,0}, {0,0,0}, 0, 0 },
+	{ 4, the_points+ 8, {0,0,0}, {0,0,0}, 0, 0 },
+	{ 4, the_points+12, {0,0,0}, {0,0,0}, 0, 0 },
+	{ 4, the_points+16, {0,0,0}, {0,0,0}, 0, 0 },
+	{ 4, the_points+20, {0,0,0}, {0,0,0}, 0, 0 },
 };
 
 typedef struct {
@@ -240,7 +241,8 @@ void doblit(Polygon3D *poly,int transp)
 		int xpos,patx,paty;
 	} min,max,hlp;
 	
-	miny=1e9;maxy=-1e9;
+	miny=1000000000;maxy=-1000000000;
+	pixel=poly->color;
 	
 	/* Calc min/max scanline */
 	x=poly->numedges;
@@ -292,13 +294,13 @@ void doblit(Polygon3D *poly,int transp)
 		if (min.xpos>=vissizex) continue;
 
 		if (min.xpos==max.xpos) {
-			if ((pixel=white) || !transp)
+			if ( pixel || !transp )
 				ggiPutPixel(vis,min.xpos,y,pixel);
 		} else {
 			for(x=min.xpos;x<=max.xpos;x++) {
 				if (x<0) continue;
 				if (x>vissizex) break;
-				if ((pixel=white)||!transp)
+				if ( pixel || !transp )
 					ggiPutPixel(vis,x,y,pixel);
 			}
 		}
@@ -682,6 +684,17 @@ int main(int argc, char **argv)
 	black= ggiMapColor(vis, &map);
 	map.g= map.b= 0x0; map.r= 0xFFFF;
 	red  = ggiMapColor(vis, &map);
+	the_polys[0].color=ggiMapColor(vis, &map);
+	map.r=0x0000; map.g=0xffff; map.b=0x0000;
+	the_polys[1].color=ggiMapColor(vis, &map);
+	map.r=0x0000; map.g=0x0000; map.b=0xffff;
+	the_polys[2].color=ggiMapColor(vis, &map);
+	map.r=0xffff; map.g=0x0000; map.b=0xffff;
+	the_polys[3].color=ggiMapColor(vis, &map);
+	map.r=0xffff; map.g=0xffff; map.b=0x0000;
+	the_polys[4].color=ggiMapColor(vis, &map);
+	map.r=0x0000; map.g=0xffff; map.b=0xffff;
+	the_polys[5].color=ggiMapColor(vis, &map);
 
 	ggiSetGCForeground(vis, black);
 	ggiFillscreen(vis);
