@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.1.1.1 2001/04/22 19:02:53 cegger Exp $
+/* $Id: init.c,v 1.2 2002/12/17 21:34:35 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -26,16 +26,16 @@
 */
 
 #include <stdlib.h>
+#include <string.h>
 
 #include <ggi/internal/gic.h>
 #include <ggi/gg.h>
 
 /* Global variables */
-uint32                _gicDebugState = 0;
-int                   _gicDebugSync = 0;
-void                 *_gic_global_lock = NULL;
-void                 *_gicconfhandle = NULL;
-
+uint32		_gicDebugState = 0;
+int		_gicDebugSync = 0;
+void		*_gic_global_lock = NULL;
+void		*_gicconfhandle = NULL;
 
 /* Static variables */
 static int	_gicLibIsUp = 0;
@@ -51,6 +51,11 @@ static char	*gicconfdir = gicconfstub + GICTAGLEN;
 
 const char *gicGetConfDir(void)
 {
+#ifdef __WIN32__
+	/* On Win32 we allow overriding of the compiled in path. */
+	const char *envdir = getenv("GICCONFDIR");
+	if (envdir) return envdir;
+#endif
 	return gicconfdir;
 }
 
@@ -64,31 +69,17 @@ int _gicRecognizerDriverRegister(gic_handle_t hand,
 
 int gicInit(void)
 {
-	char *str;
-	char conffile[1024];
-	int err;
+	int err = 0;
+	const char *str, *confdir;
+	char *conffile;
 
-	if (_gicLibIsUp > 0) {
-		/* Initialize only at first call. */
-		_gicLibIsUp++;
-		return 0;
-	}
 
+	_gicLibIsUp++;
+	if (_gicLibIsUp > 0) return 0; /* Initialize only at first call. */
 
 	err = ggInit();
 	if (err != GGI_OK) {
 		fprintf(stderr, "LibGIC: unable to initialize LibGG\n");
-		return err;
-	}
-
-	sprintf(conffile, "%s%c%s",
-		gicGetConfDir(), CHAR_DIRDELIM,	GICCONFFILE);
-
-	err = ggLoadConfig(conffile, &_gicconfhandle);
-	if (err != GGI_OK) {
-		ggExit();
-		fprintf(stderr, "LibGIC: fatal error - could not load %s\n",
-			conffile);
 		return err;
 	}
 
@@ -97,13 +88,39 @@ int gicInit(void)
 		_gicDebugState = atoi(str);
 		GICDPRINT_CORE("Debugging=%d\n", _gicDebugState);
 	}
+
 	str = getenv("GIC_DEBUGSYNC");
 	if (str != NULL) {
 		_gicDebugSync = 1;
 	}
 
-	_gicLibIsUp++;
-	return 0;
+
+
+	confdir = gicGetConfDir();
+	conffile = malloc(strlen(confdir) + 1 + strlen(GICCONFFILE)+1);
+	if (!conffile) {
+		fprintf(stderr, "LibGIC: unable to allocate memory for config filename.\n");
+	} else {
+#ifdef HAVE_SNPRINTF
+		snprintf(conffile, strlen(confdir) + strlen(GICCONFFILE) + 2,
+			"%s/%s", confdir, GICCONFFILE);
+#else
+		sprintf(conffile, "%s/%s", confdir, GICCONFFILE);
+#endif
+		err = ggLoadConfig(conffile, &_gicconfhandle);
+		if (err == GGI_OK) {
+			free(conffile);
+			return GGI_OK;
+		}
+
+		fprintf(stderr, "LibGIC: fatal error - could not load %s\n",
+			conffile);
+		free(conffile);
+	}
+
+	_gicLibIsUp--;
+	ggExit();
+	return err;
 }
 
 int gicExit(void)
