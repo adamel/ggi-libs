@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.18 2001/10/23 15:14:48 cegger Exp $
+dnl $Id: configure.in,v 1.19 2001/11/03 22:04:24 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -37,7 +37,8 @@ build_ftp_proto="no"
 
 dnl pipes
 build_raw_pipe="yes"
-build_vis2vis_pipe="no"
+build_rgba_pipe="auto"
+build_vis_pipe="no"
 
 
 
@@ -287,12 +288,21 @@ else
   AC_MSG_RESULT(yes)
 fi
 
-AC_MSG_CHECKING(if we should build vis2vis     pipe)
-if test "x$build_vis2vis_pipe" = "xno"; then
+AC_MSG_CHECKING(if we should build rgba        pipe)
+if test "x$build_rgba_pipe" = "xno"; then
   AC_MSG_RESULT(no)
 else
-  PIPESUBDIRS="$PIPESUBDIRS vis2vis"
-  build_vis2vis_pipe="yes"
+  PIPESUBDIRS="$PIPESUBDIRS rgba"
+  build_rgba_pipe="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+AC_MSG_CHECKING(if we should build vis         pipe)
+if test "x$build_vis_pipe" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  PIPESUBDIRS="$PIPESUBDIRS vis"
+  build_vis_pipe="yes"
   AC_MSG_RESULT(yes)
 fi
 
@@ -368,6 +378,7 @@ io/libggi/Makefile
 io/ppm/Makefile
 pipe/Makefile
 pipe/raw/Makefile
+pipe/rgba/Makefile
 demos/Makefile
 doc/Makefile
 m4/Makefile

@@ -1,0 +1,12 @@
+INCLUDES = -I$(top_srcdir)/include $(extra_includes)
+rgba_la_LIBADD = $(top_builddir)/gpf/libgpf.la
+rgba_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
+        -export-symbols $(srcdir)/EXPSYMS
+
+sublib_LTLIBRARIES = rgba.la
+
+rgba_la_SOURCES = init.c funcs.c conv.c
+
+sublibdir = $(libdir)/$(ggi_subdir)/gpf/pipe
+
+EXTRA_DIST = EXPSYMS rgba_gpf.h
