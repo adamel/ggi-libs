@@ -42,7 +42,19 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 
 	LIB_ASSERT(pipe != NULL);
 	LIB_ASSERT(opio->opproto != NULL);
-	LIB_ASSERT(opio->doio != NULL);
+
+	if (opio->doio == NULL) {
+		/* This happens, when a target is used, that has
+		 * no own methods to access the physical device and the
+		 * user forgot to specify a protocol.
+		 * So we just give a hint and abort.
+		 */
+
+		fprintf(stderr,
+			"You forgot to specify a protocol for the transfer\n");
+		return GGI_ENOMATCH;
+	}	/* if */
+
 
 	LIBGPF_PROTO_PRIVATE(opio) = malloc(sizeof(struct targetgpf_priv));
 	if (LIBGPF_PROTO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
