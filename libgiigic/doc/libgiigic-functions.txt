@@ -85,7 +85,7 @@ See Also
 
 
 
-Open and close a recogzizer
+Open and close a recognizer
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. manpage:: 3 gicOpen gicClose
