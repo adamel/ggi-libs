@@ -25,7 +25,7 @@
 #include <ggi/gpf.h>
 
 
-#if 0
+#if 1
 #define USE_PARAMS
 #endif
 
