@@ -186,27 +186,38 @@ void gpfPanic(const char *format,...)
 
 /* Opens a handle.
  */
-gpf_handle_t gpfOpen(char *input, char *inputargf,
-			char *output, char *outputargf, ...)
+int gpfOpenInput(gpf_handle_t *handle, char *input, char *argf, ...)
 {
 	va_list args;
 	gpf_handle_t hnd;
 	void *argptr;
-	int rc;
+	int rc = GGI_OK;
+	int inited = 0;
 
 
-	if (!_gpfLibIsUp) return NULL;
+	if (!_gpfLibIsUp) return -1;
 
-	GPFDPRINT_CORE("gpfOpen(\"%s -> %s\") called\n",
-			input, output);
+	GPFDPRINT_CORE("gpfOpenInput(\"%s\") called\n",
+			input);
 
-
-	va_start(args, outputargf);
+	va_start(args, argf);
 	argptr = va_arg(args,void *);
 	va_end(args);
 
+	if (handle[0] == NULL) {
+		if ((handle[0] = _gpfNewHandle()) == NULL) {
+			rc = GGI_ENOMEM;
+			goto err0;
+		}	/* if */
 
-	if ((hnd = _gpfNewHandle()) == NULL) {
+		inited = 1;
+	}	/* if */
+
+	hnd = handle[0];
+
+	if (hnd->opio_input != NULL) {
+		/* input already opened */
+		rc = GGI_EBUSY;
 		goto err0;
 	}	/* if */
 
@@ -220,7 +231,7 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 	}	/* if */
 
 	/* Try the target.. */
-	rc = _gpfOpenTarget(hnd, input, inputargf, argptr,
+	rc = _gpfOpenTarget(hnd, input, argf, argptr,
 				GPF_DLTYPE_INPUT);
 	if (rc != GGI_OK) {
 		GPFDPRINT_CORE("%s:%s:%i: _gpfOpenTarget (input) failed (%i)\n",
@@ -231,48 +242,211 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 	GPFDPRINT_CORE("input-target is %s (%p)\n",
 			input, hnd->opio_input);
 
+	if (inited) {
+		ggLock(_gpfHandles.mutex);
+		hnd->next = _gpfHandles.handle;
+		_gpfHandles.handle = hnd;
+		_gpfHandles.handles++;
+		ggUnlock(_gpfHandles.mutex);
+	}	/* if */
+
+	if (hnd->opio_output == NULL) {
+		goto exit;
+	}	/* if */
+
+
+#warning Open suitable conversion sublib to be able to transfer data from input to output
+
+
+exit:
+	GPFDPRINT_CORE("gpfOpenInput: returning %p\n", hnd);
+
+	LIB_ASSERT(rc == GGI_OK);
+	return GGI_OK;
+
+err1:
+	_gpfDestroyHandle(hnd);
+err0:
+	GPFDPRINT_CORE("gpfOpenInput: failure\n");
+	return rc;
+}	/* gpfOpenInput */
+
+
+int gpfOpenOutput(gpf_handle_t *handle, char *output, char *argf, ...)
+{
+	va_list args;
+	gpf_handle_t hnd;
+	void *argptr;
+	int rc = GGI_OK;
+	int inited = 0;
+
+	if (!_gpfLibIsUp) return -1;
+
+	GPFDPRINT_CORE("gpfOpenOutput(\"%s\") called\n",
+			output);
+
+	va_start(args, argf);
+	argptr = va_arg(args,void *);
+	va_end(args);
+
+	if (handle[0] == NULL) {
+		if ((handle[0] = _gpfNewHandle()) == NULL) {
+			rc = GGI_ENOMEM;
+			goto err0;
+		}	/* if */
+
+		inited = 1;
+	}	/* if */
+
+	hnd = handle[0];
+
+	if (hnd->opio_output != NULL) {
+		/* output already opened */
+		rc = GGI_EBUSY;
+		goto err0;
+	}	/* if */
+
 
 	/* output
 	 */
 
 	if (output == NULL) {
+		GPFDPRINT_CORE("output-target autodetection\n");
 		output = "auto";
 	}	/* if */
 
-	argptr = _gpfGetLastArg(inputargf, argptr);
-
 	/* Try the target.. */
-	rc = _gpfOpenTarget(hnd, output, outputargf, argptr,
+	rc = _gpfOpenTarget(hnd, output, argf, argptr,
 				GPF_DLTYPE_OUTPUT);
 	if (rc != GGI_OK) {
 		GPFDPRINT_CORE("%s:%s:%i: _gpfOpenTarget (output) failed (%i)\n",
 				DEBUG_INFO, rc);
-		goto err2;
+		goto err1;
 	}	/* if */
 
 	GPFDPRINT_CORE("output-target is %s (%p)\n",
 			output, hnd->opio_output);
 
+	if (inited) {
+		ggLock(_gpfHandles.mutex);
+		hnd->next = _gpfHandles.handle;
+		_gpfHandles.handle = hnd;
+		_gpfHandles.handles++;
+		ggUnlock(_gpfHandles.mutex);
+	}	/* if */
+
+	if (hnd->opio_output == NULL) {
+		goto exit;
+	}	/* if */
+
+
 #warning Open suitable conversion sublib to be able to transfer data from input to output
 
+exit:
+	GPFDPRINT_CORE("gpfOpenOutput: returning %p\n", hnd);
+	LIB_ASSERT(rc == GGI_OK);
+	return GGI_OK;
 
-	ggLock(_gpfHandles.mutex);
-	hnd->next = _gpfHandles.handle;
-	_gpfHandles.handle = hnd;
-	_gpfHandles.handles++;
-	ggUnlock(_gpfHandles.mutex);
+err1:
+	_gpfDestroyHandle(hnd);
+err0:
+	GPFDPRINT_CORE("gpfOpenOutput: failure\n");
+	return rc;
+}	/* gpfOpenOutput */
+
+
+
+gpf_handle_t gpfOpen(char *input, char *inputargf,
+			char *output, char *outputargf, ...)
+{
+	va_list args;
+	gpf_handle_t hnd = NULL;
+	void *argptr;
+	int rc;
+
+
+	va_start(args, outputargf);
+	argptr = va_arg(args,void *);
+	va_end(args);
+
+
+	rc = gpfOpenInput(&hnd, input, inputargf, argptr);
+	if (rc != GGI_OK) {
+		goto err0;
+	}	/* if */
+
+	argptr = _gpfGetLastArg(inputargf, argptr);
+
+	rc = gpfOpenOutput(&hnd, output, outputargf, argptr);
+	if (rc != GGI_OK) {
+		goto err1;
+	}	/* if */
+	
+
+
 	GPFDPRINT_CORE("gpfOpen: returning %p\n", hnd);
 
 	return hnd;
 
-err2:
-	_gpfCloseTarget(hnd, GPF_DLTYPE_INPUT);
 err1:
-	_gpfDestroyHandle(hnd);
+	rc = _gpfCloseTarget(hnd, GPF_DLTYPE_INPUT);
+	LIB_ASSERT(rc == GGI_OK);
+
 err0:
 	GPFDPRINT_CORE("gpfOpen: failure\n");
 	return NULL;
 }	/* gpfOpen */
+
+
+
+
+
+int gpfCloseInput(gpf_handle_t handle)
+{
+	int rc;
+
+	rc =_gpfCloseTarget(handle, GPF_DLTYPE_INPUT);
+        LIB_ASSERT(rc == GGI_OK);
+
+	if (!gpfIsOpened(handle, GPF_DLTYPE_OUTPUT)) {
+		rc = gpfClose(handle);
+		LIB_ASSERT(rc == GGI_OK);
+	}	/* if */
+
+	return rc;
+}	/* gpfCloseInput */
+
+
+int gpfCloseOutput(gpf_handle_t handle)
+{
+	int rc;
+
+        rc = _gpfCloseTarget(handle, GPF_DLTYPE_OUTPUT);
+        LIB_ASSERT(rc == GGI_OK);
+
+	if (!gpfIsOpened(handle, GPF_DLTYPE_INPUT)) {
+		rc = gpfClose(handle);
+		LIB_ASSERT(rc == GGI_OK);
+	}	/* if */
+
+	return rc;
+}	/* gpfCloseOutput */
+
+
+int gpfIsOpened(gpf_handle_t handle, int type)
+{
+	LIB_ASSERT(handle != NULL);
+
+	if (type & GPF_DLTYPE_INPUT) {
+		return (handle->opio_input != NULL) ? 1 : 0;
+	}	/* if */
+	if (type & GPF_DLTYPE_OUTPUT) {
+		return (handle->opio_output != NULL) ? 1 : 0;
+	}	/* if */
+
+	return 0;
+}	/* gpfIsOpened */
+
 
 
 

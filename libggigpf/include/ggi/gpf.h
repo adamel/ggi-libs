@@ -145,11 +145,21 @@ struct gpf_fileinfo_t {
 
 gpf_handle_t gpfOpen(char *input, char *inputargf,
 		     char *output, char *outputargf, ...);
- 
+
+int gpfOpenInput(gpf_handle_t *handle, char *input, char *argf, ...);
+int gpfOpenOutput(gpf_handle_t *handle, char *output, char *argf, ...);
+
 
 /* Close a given stream, flush buffers and free ressources.
  */
 int gpfClose (gpf_handle_t handle);
+
+int gpfCloseInput(gpf_handle_t handle);
+int gpfCloseOutput(gpf_handle_t handle);
+
+
+int gpfIsOpened(gpf_handle_t handle, int type);
+
 
 
 /* for multiimage Formats (animated gif, interlaced jpeg, video, ...)

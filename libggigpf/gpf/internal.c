@@ -442,14 +442,19 @@ gpf_handle_t _gpfNewHandle(void)
 
 int _gpfDestroyHandle(gpf_handle_t handle)
 {
-	_gpfCloseTarget(handle, GPF_DLTYPE_INPUT);
-	_gpfCloseTarget(handle, GPF_DLTYPE_OUTPUT);
-        free(handle->opio_input);
-        free(handle->opio_output);
+	int rc;
+
+	rc = _gpfCloseTarget(handle, GPF_DLTYPE_INPUT);
+	LIB_ASSERT(rc == GGI_OK);
+	rc = _gpfCloseTarget(handle, GPF_DLTYPE_OUTPUT);
+	LIB_ASSERT(rc == GGI_OK);
+
+	free(handle->opio_input);
+	free(handle->opio_output);
 #if 0
 	free(LIBGPF_PIXFMT(handle));
 #endif
-        ggLockDestroy(handle->mutex);
+	ggLockDestroy(handle->mutex);
 	free(handle);
 
 	return GGI_OK;
