@@ -46,9 +46,6 @@ ssize_t GPF_PPM_transfernextstreamblock_input(gpf_handle_t handle,
 	opio = handle->opio_input;
 	priv = PPM_PRIV(opio);
 
-	fprintf(stderr, "read_buf: %i, write_buf: %i\n",
-		pipeline->read_buf, pipeline->write_buf);
-
 	LIB_ASSERT(PIPELINE_READBUF(pipeline) != NULL);
 	LIB_ASSERT(PIPELINE_READBUFSIZE(pipeline) > 0);
 	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) != NULL);
@@ -66,6 +63,9 @@ ssize_t GPF_PPM_transfernextstreamblock_input(gpf_handle_t handle,
 
 	rc = pipeline->write(pipeline, rc, 1 /* realloc */);
 	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+
+	pipeline->buf_conv = NULL;
+	pipeline->buf_conv_size = 0;
 
 	return rc;
 }	/* GPF_PPM_transfernextstreamblock_input */
@@ -90,9 +90,6 @@ ssize_t GPF_PPM_transfernextstreamblock_output(gpf_handle_t handle,
 	opio = handle->opio_output;
 	priv = PPM_PRIV(opio);
 
-	fprintf(stderr, "read_buf: %i, write_buf: %i\n",
-		pipeline->read_buf, pipeline->write_buf);
-
 	LIB_ASSERT(PIPELINE_READBUF(pipeline) != NULL);
 	LIB_ASSERT(PIPELINE_READBUFSIZE(pipeline) > 0);
 	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) != NULL);
@@ -109,6 +106,9 @@ ssize_t GPF_PPM_transfernextstreamblock_output(gpf_handle_t handle,
 			PIPELINE_WRITEBUF(pipeline),
 			PIPELINE_WRITEBUFSIZE(pipeline));
 	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+
+	pipeline->buf_conv = NULL;
+	pipeline->buf_conv_size = 0;
 
 	return rc;
 }	/* GPF_PPM_transfernextstreamblock_output */
