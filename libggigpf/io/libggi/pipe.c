@@ -75,8 +75,8 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 
 		GPFDPRINT_TARGET("%s:%s:%i: native format\n", DEBUG_INFO);
 
-		item->pf.size = GT_SIZE(priv->mode.graphtype);
 		item->pf.depth = GT_DEPTH(priv->mode.graphtype);
+		item->pf.size = GT_SIZE(priv->mode.graphtype);
 
 		if (GT_SCHEME(priv->mode.graphtype) == GT_GREYSCALE) {
 			item->pf.flags |= GPF_PIPE_DF_GREYSCALE;
@@ -91,7 +91,7 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 		item->pf.type.rgba.alpha_mask = ggi_pf[0].alpha_mask;
 		item->pf.type.rgba.alpha_shift = ggi_pf[0].alpha_shift;
 
-		item->memory_usage = item->pf.size
+		item->memory_usage = ByPP(item->pf.size)
 					* priv->mode.virt.x
 					* priv->mode.virt.y;
 
@@ -105,10 +105,10 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 
 		GPFDPRINT_TARGET("%s:%s:%i: unmapped format\n", DEBUG_INFO);
 
-		item->pf.size = sizeof(ggi_color);
-		item->pf.depth = sizeof(ggi_color);
+		item->pf.depth = sizeof(ggi_color) * 8;
+		item->pf.size = sizeof(ggi_color) * 8;
 
-		item->memory_usage = item->pf.size
+		item->memory_usage = ByPP(item->pf.size)
 				* priv->mode.virt.x
 				* priv->mode.virt.y;
 

@@ -205,7 +205,7 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->nr;
 
 
-	data_size = pipeline->width * pipeline->height * sizeof(ggi_pixel);
+	data_size = pipeline->width * pipeline->height * ByPP(priv->pf.size);
 	LIB_ASSERT(data_size > 0);
 
 	/* the amount of memory, that we have to transfer */

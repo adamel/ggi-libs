@@ -86,7 +86,7 @@ static void _<sample>_fillinfo_input(struct gpf_handle_opio_t *opio,
 #warning Set the right mask values
 
 
-		item->memory_usage = item->pf.size
+		item->memory_usage = ByPP(item->pf.size)
 				* priv->width * priv->height;
 
 		/* Calculate the runtime here
@@ -105,7 +105,7 @@ static void _<sample>_fillinfo_input(struct gpf_handle_opio_t *opio,
 #warning Set the right mask values
 
 
-		item->memory_usage = item->pf.size
+		item->memory_usage = ByPP(item->pf.size)
 				* priv->width * priv->height;
 
 		/* Calculate the runtime here

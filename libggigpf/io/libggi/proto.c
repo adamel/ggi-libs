@@ -121,17 +121,20 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
-	size_bypp_total = size / GT_ByPP(priv->mode.graphtype);
-	size_bypp = size_bypp_total;
-
 	if (priv->doconv) {
 		read_buf = (char *)malloc(size);
 		if (!read_buf) return GGI_ENOMEM;
+
+		size /= sizeof(ggi_color);
 
 		base_buf = (char *)read_buf;
 	} else {
 		base_buf = read_buf = (char *)buf;
 	}	/* if */
+
+	size_bypp_total = size / GT_ByPP(priv->mode.graphtype);
+	size_bypp = size_bypp_total;
+
 
 	switch (priv->opmode) {
 	case OPMODE_FRAME:
@@ -459,6 +462,9 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 			((ggi_color *)buf)++;
 		}	/* while */
 
+		size /= sizeof(ggi_color);
+
+		size_bypp_total = size / GT_ByPP(priv->mode.graphtype);
 		size_bypp = size_bypp_total;
 		write_buf = base_buf;
 	} else {

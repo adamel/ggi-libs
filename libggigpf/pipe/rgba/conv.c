@@ -42,12 +42,6 @@ static int _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 
 	priv = RGBA_PRIV(pipe);
 
-	fprintf(stderr, "%s:%s:%i: PIPELINE_READBUF(pipeline): %p\n",
-		DEBUG_INFO, PIPELINE_READBUF(pipeline));
-	fprintf(stderr, "%s:%s:%i: PIPELINE_WRITEBUF(pipeline): %p\n",
-		DEBUG_INFO, PIPELINE_WRITEBUF(pipeline));
-
-
 	LIB_ASSERT(pipeline->buf_conv_size == sizeof(ggi_color));
 
 	while ((readbytes = pipeline->read(pipeline,
@@ -66,7 +60,7 @@ static int _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 
 		writebytes = pipeline->write(pipeline,
 				ByPP(priv->pf_output.size),
-				1 /* realloc */);
+				0 /* don't realloc */);
 		LIB_ASSERT(writebytes == ByPP(priv->pf_output.size));
 	}	/* while */
 
