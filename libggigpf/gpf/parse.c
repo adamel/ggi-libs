@@ -156,7 +156,7 @@ int _gpfParseProtocol(const char *argf, va_list argptr,
 
 		if (argf == NULL || str == NULL) {
 			/* default protocol */
-			strcpy(protocol, "target");
+			sprintf(protocol, "target");
 			break;
 		} 	/* if */
 
