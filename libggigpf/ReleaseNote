@@ -1,29 +1,30 @@
-version: pre-alpha
-date: ????-??-??
-http:
-ftp:
+version: alpha1
+date: 2002-03-29
+http://ggi.sourceforge.net/ftp-data/libs/libgpf-0.1.0.tar.bz2
+ftp://ftp.ggi-project.org/pub/ggi/libs/libgpf/libgpf-0.1.0.tar.bz2
 
-Current state:
-
-It pipeline management is almost done.
 
 The gpftest demo transfers for rectangles - red, green, blue and white in
 the given order with a yellow background - drawn onto a memory visual to a
-default visual. It has been tested successful under Linux/X with 16 and
-24bit modes (rgba ordered) and under WinNT/X with a 32bit mode
-(abgr-ordered). On 8bit modes only vertical lines appears (tested with the
-palemu-target under Linux/X with a 24bit mode and on a true 8bit Xserver
-on the Irix platform - both X-servers are rgba ordered).
+default visual.
 
 The image_viewer demo transfers the ggi_logo.ppm file onto a default
-visual. It has been tested under the same conditions as gpftest. On _all_
-modes, the picture appears wrapped. Except on the 8bit mode, the colors
-are correct. On the 8bit mode, vertical lines appears wrapped.
+visual.
 
-If you can consider here, what might be wrong, I'd be glad to get your
-help.
+Both demos has been tested successful under various environments:
+- Linux/X with 16 and 24bit (rgba ordered)
+- Linux/X with 24bit (palemu target and rgba ordered)
+- WinNT/X with 32bit (abgr ordered)
+- Irix/X with 8bit (rgba ordered)
+- Linux/aalib
+- Linux/fbdev with 16,24 and 32bit @ 640x480 resolution
+  Note: The fbdev tester changed image_viewer to use a 640x480 ppm file
 
-As soon as these two demos works correctly, the alpha1 release will come
-out.
+The documentation is included in the libgpf package.
 
-Currently, it is only in CVS available including its documentation.
+
+Knows-Issue:
+
+The resolution of the output must exactly equal with the source, otherwise
+the result appears wrapped. Removing this limitation is the main task for
+the alpha2 release.
