@@ -28,7 +28,9 @@
 #include <ggi/internal/gpf.h>
 #include <ggi/internal/gpf_internal.h>
 #include <ggi/internal/gpf_debug.h>
+
 #include <stdlib.h>
+#include <string.h>
 
 
 /*
@@ -209,6 +211,8 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 	GPFDPRINT_CORE("Loading target %s\n", target);
 
 	do {
+		char *tmp;
+
 #if 0
 		rc = _gpfParseProtocol(argf, argptr,
 				&protocol, &proto_args);
@@ -223,7 +227,20 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 			break;
 		}	/* if */
 
-		rc = _gpfOpenDL(hnd, io, target, argf, argptr, type);
+		tmp = malloc(strlen(target) + 3);
+		if (!tmp) {
+			rc = GGI_ENOMEM;
+			break;
+		}	/* if */
+
+		if (strncmp(target, "io-", 3) != 0) {
+			snprintf(tmp, strlen(target) + 4, "io-%s", target);
+		} else {
+			strncpy(tmp, target, strlen(target));
+		}	/* if */
+
+		rc = _gpfOpenDL(hnd, io, tmp, argf, argptr, type);
+		free(tmp);
 		if (rc != GGI_OK) {
 			goto err1;
 		}	/* if */
@@ -267,10 +284,20 @@ int _gpfCloseTarget(gpf_handle_t hnd, int type)
 	gpf_dlhandle_l *dlh = NULL;
 
 	if (type & GPF_DLTYPE_INPUT) {
+		if (hnd->opio_input == NULL) {
+			/* this happens, when opening a target failed */
+			return GGI_OK;
+		}	/* if */
+
 		dlh = LIBGPF_IO_DLHANDLE(hnd->opio_input);
 		target = &(hnd->opio_input);
 	}	/* if */
 	if (type & GPF_DLTYPE_OUTPUT) {
+		if (hnd->opio_output == NULL) {
+			/* this happens, when opening a target failed */
+			return GGI_OK;
+		}	/* if */
+
 		dlh = LIBGPF_IO_DLHANDLE(hnd->opio_output);
 		target = &(hnd->opio_output);
 	}	/* if */

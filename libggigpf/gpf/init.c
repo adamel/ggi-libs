@@ -223,12 +223,13 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 	rc = _gpfOpenTarget(hnd, input, inputargf, argptr,
 				GPF_DLTYPE_INPUT);
 	if (rc != GGI_OK) {
+		GPFDPRINT_CORE("%s:%s:%i: _gpfOpenTarget (input) failed (%i)\n",
+				DEBUG_INFO, rc);
 		goto err1;
 	}	/* if */
 
 	GPFDPRINT_CORE("input-target is %s (%p)\n",
 			input, hnd->opio_input);
-
 
 
 	/* output
@@ -244,6 +245,8 @@ gpf_handle_t gpfOpen(char *input, char *inputargf,
 	rc = _gpfOpenTarget(hnd, output, outputargf, argptr,
 				GPF_DLTYPE_OUTPUT);
 	if (rc != GGI_OK) {
+		GPFDPRINT_CORE("%s:%s:%i: _gpfOpenTarget (output) failed (%i)\n",
+				DEBUG_INFO, rc);
 		goto err2;
 	}	/* if */
 

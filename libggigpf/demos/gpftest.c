@@ -27,9 +27,8 @@
 
 static int do_demo(ggi_visual_t vis)
 {
-	int rc;
 	gpf_handle_t handle;
-	ggi_visual_t vis2;
+	ggi_visual_t vis2 = NULL;
 	ggi_mode mode;
 	ggi_color color = { 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF };
 
@@ -51,8 +50,9 @@ static int do_demo(ggi_visual_t vis)
 	gpfStartStream(handle);
 
 	while (!gpfIsStopped(handle)) {
-
-	}	/* while */	
+		/* do nothing currently */
+		break;
+	}	/* while */
 
 	ggiFlush(vis);
 

@@ -115,7 +115,7 @@ int _gpfAddDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 			hnd, name, args ? args : "(null)", type);
 
 	if ((filename = ggMatchConfig(_gpfConfigHandle, name, NULL)) == NULL) {
-		GPFDPRINT_LIBS("LibGPF: no config entry for sublib: %s\n",
+		GPFDPRINT_LIBS("no config entry for sublib: %s\n",
 				name);
 		return GGI_ENOMATCH;
 	}	/* if */
