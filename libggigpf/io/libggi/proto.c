@@ -57,12 +57,14 @@ static int GPF_proto_open(gpf_handle_t handle,
 		return GGI_OK;
 	}	/* if */
 
-	/* nothing to do here, because we can assume here
+	priv->read_xoffset = priv->read_yoffset = 0;
+	priv->write_xoffset = priv->write_yoffset = 0;
+	ggiGetMode(priv->vis, &(priv->mode));
+
+	/* nothing more do here, because we can assume here
 	 * that we have a valid ggi visual given by
 	 * params.
 	 */
-	ggiGetMode(priv->vis, &(priv->mode));
-
 	return GGI_OK;
 
 err1:
@@ -108,73 +110,80 @@ static ssize_t GPF_proto_read(gpf_handle_t handle,
 
 	switch (priv->opmode) {
 	case OPMODE_FRAME:
-
 		width = priv->mode.virt.x;
 		height = priv->mode.virt.y;
 
-		if (priv->xoffset > 0) {
+		if (priv->read_xoffset > 0) {
 			/* complete line */
-			width = priv->mode.virt.x - priv->xoffset;
+			width = priv->mode.virt.x - priv->read_xoffset;
 
 			if (size < width) width = size;
 
-			ggiGetBox(priv->vis, priv->xoffset, priv->yoffset,
+			ggiGetBox(priv->vis, priv->read_xoffset, priv->read_yoffset,
 					width, 1, buf);
 			buf += width * GT_ByPP(priv->mode.graphtype);
 			size -= width * GT_ByPP(priv->mode.graphtype);
-			priv->xoffset += width;
-			priv->yoffset++;
+			priv->read_xoffset += width;
 
-			if (priv->xoffset >= priv->mode.virt.x) {
-				priv->xoffset = 0;
+			if (priv->read_xoffset >= priv->mode.virt.x) {
+				priv->read_xoffset = 0;
+				priv->read_yoffset++;
 			}	/* if */
-			if (priv->yoffset >= priv->mode.virt.y) {
-				priv->yoffset = 0;
+			if (priv->read_yoffset >= priv->mode.virt.y) {
+				priv->read_xoffset = 0;
+				priv->read_yoffset = 0;
 			}	/* if */
 
-			LIB_ASSERT(priv->xoffset < priv->mode.virt.x);
-			LIB_ASSERT(priv->yoffset < priv->mode.virt.y);
+			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
+			LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
 		}	/* if */
 
 
-		height = size / priv->mode.virt.x;
-		ggiGetBox(priv->vis, priv->xoffset, priv->yoffset,
-				priv->mode.virt.x, height, buf);
+		width = priv->mode.virt.x;
+		height = size / width;
+		if (size % width != 0) height--;
+		ggiGetBox(priv->vis, priv->read_xoffset, priv->read_yoffset,
+				width, height, buf);
 		buf += width * GT_ByPP(priv->mode.graphtype);
 		size -= width * GT_ByPP(priv->mode.graphtype);
-		priv->xoffset += priv->mode.virt.x;
-		priv->yoffset += height;
+		priv->read_xoffset += width;
+		priv->read_yoffset += height;
 
-		if (priv->xoffset >= priv->mode.virt.x) {
-			priv->xoffset = 0;
+		if (priv->read_xoffset >= priv->mode.virt.x) {
+			priv->read_xoffset = 0;
 		}	/* if */
-		if (priv->yoffset >= priv->mode.virt.y) {
-			priv->yoffset = 0;
+		if (priv->read_yoffset >= priv->mode.virt.y) {
+			priv->read_yoffset = 0;
+			priv->read_xoffset = 0;
 		}	/* if */
-		LIB_ASSERT(priv->xoffset < priv->mode.virt.x);
-		LIB_ASSERT(priv->yoffset < priv->mode.virt.y);
+
+		LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
+		LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
 
 		if (size > 0) {
-			width = priv->mode.virt.x - priv->xoffset;
+			LIB_ASSERT(size < priv->mode.virt.x);
+			width = priv->mode.virt.x - priv->read_xoffset;
 
 			if (size < width) width = size;
 
-			ggiGetBox(priv->vis, priv->xoffset, priv->yoffset,
-					width, 1, buf);
+			ggiGetHLine(priv->vis,
+				priv->read_xoffset, priv->read_yoffset,
+				width, buf);
 			size -= width * GT_ByPP(priv->mode.graphtype);
 			LIB_ASSERT(size == 0);
 
-			priv->xoffset += width;
-			priv->yoffset++;
-			if (priv->xoffset >= priv->mode.virt.x) {
-				priv->xoffset = 0;
+			priv->read_xoffset += width;
+			if (priv->read_xoffset >= priv->mode.virt.x) {
+				priv->read_xoffset = 0;
+				priv->read_yoffset++;
 			}	/* if */
-			if (priv->yoffset >= priv->mode.virt.y) {
-				priv->yoffset = 0;
+			if (priv->read_yoffset >= priv->mode.virt.y) {
+				priv->read_yoffset = 0;
+				priv->read_xoffset = 0;
 			}	/* if */
 
-			LIB_ASSERT(priv->xoffset < priv->mode.virt.x);
-			LIB_ASSERT(priv->yoffset < priv->mode.virt.y);
+			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
+			LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
 		}	/* if */
 
 		LIB_ASSERT(size == 0);
@@ -182,9 +191,167 @@ static ssize_t GPF_proto_read(gpf_handle_t handle,
 
 
 	case OPMODE_HLINE:
+		width = priv->mode.virt.x;
+		height = priv->mode.virt.y;
+
+		if (priv->read_xoffset > 0) {
+			/* complete line */
+			width = priv->mode.virt.x - priv->read_xoffset;
+
+			if (size < width) width = size;
+
+			ggiGetHLine(priv->vis, priv->read_xoffset, priv->read_yoffset,
+					width, buf);
+			buf += width * GT_ByPP(priv->mode.graphtype);
+			size -= width * GT_ByPP(priv->mode.graphtype);
+			priv->read_xoffset += width;
+
+			if (priv->read_xoffset >= priv->mode.virt.x) {
+				priv->read_xoffset = 0;
+				priv->read_yoffset++;
+			}	/* if */
+			if (priv->read_yoffset >= priv->mode.virt.y) {
+				priv->read_xoffset = 0;
+				priv->read_yoffset = 0;
+			}	/* if */
+
+			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
+			LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
+		}	/* if */
+
+
+		width = priv->mode.virt.x;
+		height = size / width;
+		if (size % width != 0) height--;
+		while (height--) {
+			ggiGetHLine(priv->vis, priv->read_xoffset, priv->read_yoffset,
+					width, buf);					
+			buf += width * GT_ByPP(priv->mode.graphtype);
+			size -= width * GT_ByPP(priv->mode.graphtype);
+			priv->read_xoffset += width;
+			if (priv->read_xoffset >= priv->mode.virt.x) {
+				priv->read_xoffset = 0;
+				priv->read_yoffset++;
+			}	/* if */
+			if (priv->read_yoffset >= priv->mode.virt.y) {
+				priv->read_xoffset = 0;
+				priv->read_yoffset = 0;
+			}	/* if */
+			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
+			LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
+		}	/* while */
+
+
+		if (size > 0) {
+			LIB_ASSERT(size < priv->mode.virt.x);
+			width = priv->mode.virt.x - priv->read_xoffset;
+
+			if (size < width) width = size;
+
+			ggiGetHLine(priv->vis, priv->read_xoffset, priv->read_yoffset,
+					width, buf);
+			size -= width * GT_ByPP(priv->mode.graphtype);
+			LIB_ASSERT(size == 0);
+
+			priv->read_xoffset += width;
+			if (priv->read_xoffset >= priv->mode.virt.x) {
+				priv->read_xoffset = 0;
+				priv->read_yoffset++;
+			}	/* if */
+			if (priv->read_yoffset >= priv->mode.virt.y) {
+				priv->read_xoffset = 0;
+				priv->read_yoffset = 0;
+			}	/* if */
+
+			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
+			LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
+		}	/* if */
+
+		LIB_ASSERT(size == 0);
 		break;
 
 	case OPMODE_VLINE:
+		width = priv->mode.virt.x;
+		height = priv->mode.virt.y;
+
+		if (priv->read_yoffset > 0) {
+			/* complete line */
+			height = priv->mode.virt.y - priv->read_yoffset;
+
+			if (size < height) height = size;
+
+			ggiGetVLine(priv->vis,
+				priv->read_xoffset, priv->read_yoffset,
+				height, buf);
+			buf += height * GT_ByPP(priv->mode.graphtype);
+			size -= height * GT_ByPP(priv->mode.graphtype);
+			priv->read_yoffset += height;
+
+			if (priv->read_yoffset >= priv->mode.virt.y) {
+				priv->read_xoffset++;
+				priv->read_yoffset = 0;
+			}	/* if */
+			if (priv->read_xoffset >= priv->mode.virt.x) {
+				priv->read_xoffset = 0;
+				priv->read_yoffset = 0;
+			}	/* if */
+
+			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
+			LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
+		}	/* if */
+
+
+		height = priv->mode.virt.y;
+		width = size / height;
+		if (size % height != 0) width--;
+		while (width--) {
+			ggiGetVLine(priv->vis,
+				priv->read_xoffset, priv->read_yoffset,
+				height, buf);					
+			buf += height * GT_ByPP(priv->mode.graphtype);
+			size -= height * GT_ByPP(priv->mode.graphtype);
+			priv->read_yoffset += height;
+			if (priv->read_yoffset >= priv->mode.virt.y) {
+				priv->read_xoffset++;
+				priv->read_yoffset = 0;
+			}	/* if */
+			if (priv->read_xoffset >= priv->mode.virt.x) {
+				priv->read_xoffset = 0;
+				priv->read_yoffset = 0;
+			}	/* if */
+
+			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
+			LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
+		}	/* while */
+
+
+		if (size > 0) {
+			LIB_ASSERT(size < priv->mode.virt.y);
+			height = priv->mode.virt.y - priv->read_yoffset;
+
+			if (size < height) height = size;
+
+			ggiGetVLine(priv->vis,
+				priv->read_xoffset, priv->read_yoffset,
+				height, buf);
+			size -= height * GT_ByPP(priv->mode.graphtype);
+			LIB_ASSERT(size == 0);
+
+			priv->read_yoffset += height;
+			if (priv->read_yoffset >= priv->mode.virt.y) {
+				priv->read_xoffset++;
+				priv->read_yoffset = 0;
+			}	/* if */
+			if (priv->read_xoffset >= priv->mode.virt.x) {
+				priv->read_xoffset = 0;
+				priv->read_yoffset = 0;
+			}	/* if */
+
+			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
+			LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
+		}	/* if */
+
+		LIB_ASSERT(size == 0);
 		break;
 
 	}	/* switch */
@@ -206,82 +373,251 @@ static ssize_t GPF_proto_write(gpf_handle_t handle,
 
 	switch (priv->opmode) {
 	case OPMODE_FRAME:
-
 		width = priv->mode.virt.x;
 		height = priv->mode.virt.y;
 
-		if (priv->xoffset > 0) {
+		if (priv->write_xoffset > 0) {
 			/* complete line */
-			width = priv->mode.virt.x - priv->xoffset;
+			width = priv->mode.virt.x - priv->write_xoffset;
 
 			if (size < width) width = size;
 
-			ggiPutBox(priv->vis, priv->xoffset, priv->yoffset,
-					width, 1, buf);
+			ggiPutBox(priv->vis,
+				priv->write_xoffset, priv->write_yoffset,
+				width, 1, buf);
 			buf += width * GT_ByPP(priv->mode.graphtype);
 			size -= width * GT_ByPP(priv->mode.graphtype);
-			priv->xoffset += width;
-			priv->yoffset++;
+			priv->write_xoffset += width;
 
-			if (priv->xoffset >= priv->mode.virt.x) {
-				priv->xoffset = 0;
+			if (priv->write_xoffset >= priv->mode.virt.x) {
+				priv->write_xoffset = 0;
+				priv->write_yoffset++;
 			}	/* if */
-			if (priv->yoffset >= priv->mode.virt.y) {
-				priv->yoffset = 0;
+			if (priv->write_yoffset >= priv->mode.virt.y) {
+				priv->write_xoffset = 0;
+				priv->write_yoffset = 0;
 			}	/* if */
 
-			LIB_ASSERT(priv->xoffset < priv->mode.virt.x);
-			LIB_ASSERT(priv->yoffset < priv->mode.virt.y);
+			LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
+			LIB_ASSERT(priv->write_yoffset < priv->mode.virt.y);
 		}	/* if */
 
 
-		height = size / priv->mode.virt.x;
-		ggiPutBox(priv->vis, priv->xoffset, priv->yoffset,
-				priv->mode.virt.x, height, buf);
+		width = priv->mode.virt.x;
+		height = size / width;
+		if (size % width != 0) height--;
+		ggiPutBox(priv->vis,
+			priv->write_xoffset, priv->write_yoffset,
+			width, height, buf);
 		buf += width * GT_ByPP(priv->mode.graphtype);
 		size -= width * GT_ByPP(priv->mode.graphtype);
-		priv->xoffset += priv->mode.virt.x;
-		priv->yoffset += height;
+		priv->write_xoffset += width;
+		priv->write_yoffset += height;
 
-		if (priv->xoffset >= priv->mode.virt.x) {
-			priv->xoffset = 0;
+		if (priv->write_xoffset >= priv->mode.virt.x) {
+			priv->write_xoffset = 0;
 		}	/* if */
-		if (priv->yoffset >= priv->mode.virt.y) {
-			priv->yoffset = 0;
+		if (priv->write_yoffset >= priv->mode.virt.y) {
+			priv->write_yoffset = 0;
+			priv->write_xoffset = 0;
 		}	/* if */
-		LIB_ASSERT(priv->xoffset < priv->mode.virt.x);
-		LIB_ASSERT(priv->yoffset < priv->mode.virt.y);
+		LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
+		LIB_ASSERT(priv->write_yoffset < priv->mode.virt.y);
 
 		if (size > 0) {
-			width = priv->mode.virt.x - priv->xoffset;
+			LIB_ASSERT(size < priv->mode.virt.x);
+			width = priv->mode.virt.x - priv->write_xoffset;
 
 			if (size < width) width = size;
 
-			ggiPutBox(priv->vis, priv->xoffset, priv->yoffset,
-					width, 1, buf);
+			ggiPutHLine(priv->vis,
+				priv->write_xoffset, priv->write_yoffset,
+				width, buf);
 			size -= width * GT_ByPP(priv->mode.graphtype);
 			LIB_ASSERT(size == 0);
 
-			priv->xoffset += width;
-			priv->yoffset++;
-			if (priv->xoffset >= priv->mode.virt.x) {
-				priv->xoffset = 0;
+			priv->write_xoffset += width;
+			if (priv->write_xoffset >= priv->mode.virt.x) {
+				priv->write_xoffset = 0;
+				priv->write_yoffset++;
 			}	/* if */
-			if (priv->yoffset >= priv->mode.virt.y) {
-				priv->yoffset = 0;
+			if (priv->write_yoffset >= priv->mode.virt.y) {
+				priv->write_yoffset = 0;
+				priv->write_xoffset = 0;
 			}	/* if */
 
-			LIB_ASSERT(priv->xoffset < priv->mode.virt.x);
-			LIB_ASSERT(priv->yoffset < priv->mode.virt.y);
+			LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
+			LIB_ASSERT(priv->write_yoffset < priv->mode.virt.y);
 		}	/* if */
 
 		LIB_ASSERT(size == 0);
 		break;
 
 	case OPMODE_HLINE:
+		width = priv->mode.virt.x;
+		height = priv->mode.virt.y;
+
+		if (priv->write_xoffset > 0) {
+			/* complete line */
+			width = priv->mode.virt.x - priv->write_xoffset;
+
+			if (size < width) width = size;
+
+			ggiPutHLine(priv->vis,
+				priv->write_xoffset, priv->write_yoffset,
+				width, buf);
+			buf += width * GT_ByPP(priv->mode.graphtype);
+			size -= width * GT_ByPP(priv->mode.graphtype);
+			priv->write_xoffset += width;
+
+			if (priv->write_xoffset >= priv->mode.virt.x) {
+				priv->write_xoffset = 0;
+				priv->write_yoffset++;
+			}	/* if */
+			if (priv->write_yoffset >= priv->mode.virt.y) {
+				priv->write_xoffset = 0;
+				priv->write_yoffset = 0;
+			}	/* if */
+
+			LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
+			LIB_ASSERT(priv->write_yoffset < priv->mode.virt.y);
+		}	/* if */
+
+
+		width = priv->mode.virt.x;
+		height = size / width;
+		if (size % width != 0) height--;
+		while (height--) {
+			ggiPutHLine(priv->vis,
+				priv->write_xoffset, priv->write_yoffset,
+				width, buf);					
+			buf += width * GT_ByPP(priv->mode.graphtype);
+			size -= width * GT_ByPP(priv->mode.graphtype);
+			priv->write_xoffset += width;
+			if (priv->write_xoffset >= priv->mode.virt.x) {
+				priv->write_xoffset = 0;
+				priv->write_yoffset++;
+			}	/* if */
+			if (priv->write_yoffset >= priv->mode.virt.y) {
+				priv->write_xoffset = 0;
+				priv->write_yoffset = 0;
+			}	/* if */
+			LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
+			LIB_ASSERT(priv->write_yoffset < priv->mode.virt.y);
+		}	/* while */
+
+
+		if (size > 0) {
+			LIB_ASSERT(size < priv->mode.virt.x);
+			width = priv->mode.virt.x - priv->write_xoffset;
+
+			if (size < width) width = size;
+
+			ggiPutHLine(priv->vis,
+				priv->write_xoffset, priv->write_yoffset,
+				width, buf);
+			size -= width * GT_ByPP(priv->mode.graphtype);
+			LIB_ASSERT(size == 0);
+
+			priv->write_xoffset += width;
+			if (priv->write_xoffset >= priv->mode.virt.x) {
+				priv->write_xoffset = 0;
+				priv->write_yoffset++;
+			}	/* if */
+			if (priv->write_yoffset >= priv->mode.virt.y) {
+				priv->write_xoffset = 0;
+				priv->write_yoffset = 0;
+			}	/* if */
+
+			LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
+			LIB_ASSERT(priv->write_yoffset < priv->mode.virt.y);
+		}	/* if */
+
+		LIB_ASSERT(size == 0);
 		break;
 
 	case OPMODE_VLINE:
+		width = priv->mode.virt.x;
+		height = priv->mode.virt.y;
+
+		if (priv->write_yoffset > 0) {
+			/* complete line */
+			height = priv->mode.virt.y - priv->write_yoffset;
+
+			if (size < height) height = size;
+
+			ggiPutVLine(priv->vis,
+				priv->write_xoffset, priv->write_yoffset,
+				height, buf);
+			buf += height * GT_ByPP(priv->mode.graphtype);
+			size -= height * GT_ByPP(priv->mode.graphtype);
+			priv->write_yoffset += height;
+
+			if (priv->write_yoffset >= priv->mode.virt.y) {
+				priv->write_xoffset++;
+				priv->write_yoffset = 0;
+			}	/* if */
+			if (priv->write_xoffset >= priv->mode.virt.x) {
+				priv->write_xoffset = 0;
+				priv->write_yoffset = 0;
+			}	/* if */
+
+			LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
+			LIB_ASSERT(priv->write_yoffset < priv->mode.virt.y);
+		}	/* if */
+
+
+		height = priv->mode.virt.y;
+		width = size / height;
+		if (size % height != 0) width--;
+		while (width--) {
+			ggiPutVLine(priv->vis,
+				priv->write_xoffset, priv->write_yoffset,
+				height, buf);					
+			buf += height * GT_ByPP(priv->mode.graphtype);
+			size -= height * GT_ByPP(priv->mode.graphtype);
+			priv->write_yoffset += height;
+			if (priv->write_yoffset >= priv->mode.virt.y) {
+				priv->write_xoffset++;
+				priv->write_yoffset = 0;
+			}	/* if */
+			if (priv->write_xoffset >= priv->mode.virt.x) {
+				priv->write_xoffset = 0;
+				priv->write_yoffset = 0;
+			}	/* if */
+
+			LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
+			LIB_ASSERT(priv->write_yoffset < priv->mode.virt.y);
+		}	/* while */
+
+
+		if (size > 0) {
+			LIB_ASSERT(size < priv->mode.virt.y);
+			height = priv->mode.virt.y - priv->write_yoffset;
+
+			if (size < height) height = size;
+
+			ggiPutVLine(priv->vis,
+				priv->write_xoffset, priv->write_yoffset,
+				height, buf);
+			size -= height * GT_ByPP(priv->mode.graphtype);
+			LIB_ASSERT(size == 0);
+
+			priv->write_yoffset += height;
+			if (priv->write_yoffset >= priv->mode.virt.y) {
+				priv->write_xoffset++;
+				priv->write_yoffset = 0;
+			}	/* if */
+			if (priv->write_xoffset >= priv->mode.virt.x) {
+				priv->write_xoffset = 0;
+				priv->write_yoffset = 0;
+			}	/* if */
+
+			LIB_ASSERT(priv->write_xoffset < priv->mode.virt.x);
+			LIB_ASSERT(priv->write_yoffset < priv->mode.virt.y);
+		}	/* if */
+
+		LIB_ASSERT(size == 0);
 		break;
 
 	}	/* switch */

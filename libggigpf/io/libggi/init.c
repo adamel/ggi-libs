@@ -158,6 +158,8 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		   va_list ap, uint32 *dlret)
 {
 	int rc;
+	struct libggigpf_priv *priv;
+
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for libggi sublib\n",
 		hnd, dlh, args ? args : "(NULL)", ap, dlret);
 
@@ -165,11 +167,16 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	if (LIBGPF_IO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
 
 
-	LIBGGI_PRIV(opio)->vis = NULL;
-	LIBGGI_PRIV(opio)->opmode = OPMODE_FRAME;
-	LIBGGI_PRIV(opio)->openvis = 0;
-	LIBGGI_PRIV(opio)->target[0] = '\0';
-	memset(&(LIBGGI_PRIV(opio)->mode), GGI_AUTO, sizeof(ggi_mode));
+	priv = LIBGGI_PRIV(opio);
+
+	priv->vis = NULL;
+	priv->opmode = OPMODE_FRAME;
+	priv->openvis = 0;
+	priv->target[0] = '\0';
+	priv->read_xoffset = priv->read_yoffset = 0;
+	priv->write_xoffset = priv->write_yoffset = 0;
+
+	memset(&(priv->mode), GGI_AUTO, sizeof(ggi_mode));
 
 	rc = GPFinit(hnd, opio, args, ap);
 

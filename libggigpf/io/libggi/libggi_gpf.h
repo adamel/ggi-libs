@@ -68,7 +68,8 @@ struct libggigpf_priv {
 	int openvis;
 	char target[GPF_MAXPARAM_LEN];
 
-	int xoffset, yoffset;
+	int read_xoffset, read_yoffset;
+	int write_xoffset, write_yoffset;
 };
 
 #define LIBGGI_PRIV(io)		\
