@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.10 2004/10/14 15:00:51 cegger Exp $
+/* $Id: init.c,v 1.11 2004/10/16 21:10:11 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -55,9 +55,9 @@ static char *gicconfdir = gicconfstub + GICTAGLEN;
 
 static const char *gicGetConfDir(void)
 {
-#ifdef __WIN32__
+#if defined(__WIN32__) && !defined(__CYGWIN__)
 	/* On Win32 we allow overriding of the compiled in path. */
-	const char *envdir = getenv("GICCONFDIR");
+	const char *envdir = getenv("GGI_CONFDIR");
 	if (envdir)
 		return envdir;
 #endif
