@@ -1,4 +1,4 @@
-.TH "gicInit" 3 "2004-10-18" "libgiigic-1.0.x" GGI
+.TH "gicInit" 3 "2004-11-04" "libgiigic-1.0.x" GGI
 .SH NAME
 \fBgicInit\fR, \fBgiiExit\fR : Initialize and uninitialize LibGIIGIC
 .SH SYNOPSIS
@@ -37,11 +37,11 @@ after successfully cleaning up,
 the number of 'open' \fBgicInit\fR calls, if there has been more than
 one call to \fBgicInit\fR.  As \fBgicInit\fR and \fBgicExit\fR must be used in
 properly nested pairs, e.g. the first \fBgicExit\fR after two
-\fBgicInit`s will return `1\fR.
+\fBgicInit\fR's will return \fB1\fR.
 
 .TP
 \fB<0\fR
-error, especially if more \fBggiExit\fR calls have been done than
+error, especially if more \fBggiExit(3)\fR calls have been done than
 \fBgicInit\fR calls.
 
 .PP
