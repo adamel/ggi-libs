@@ -354,18 +354,16 @@ int GPF_<sample>_setup_input(gpf_handle_t handle,
 	struct <sample>gpf_priv *priv = NULL;
 	struct gpf_pipeline_t *pipeline = NULL;
 
-
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
-
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(pipe != NULL);
 
 	pipeline = handle->pipeline;
 	priv = <sample>_PRIV(handle->opio_input);
 
-
 	LIB_ASSERT(PIPE_READBUF(pipe) == NULL);
 	LIB_ASSERT(PIPE_WRITEBUF(pipe) == NULL);
+
+	GPFDPRINT("io-<sample> (input): setting it up to act as input target\n");
 
 #warning Tell the pipeline the resolution of the image here
 
@@ -390,15 +388,15 @@ int GPF_<sample>_setup_input(gpf_handle_t handle,
 	/* the amount of memory, that we have to transfer */
 	rc = _gpf_alloc_readbuf(pipe, data_size);
 	if (rc != GGI_OK) {
-		GPFDPRINT_TARGET("%s:%s:%i: memory allocation failed\n",
-				DEBUG_INFO);
+		GPFDPRINT("%s:%s:%i: io-<sample> (input): memory allocation failed\n",
+			DEBUG_INFO);
 		goto err0;
 	}	/* if */
 
 	rc = _gpf_alloc_writebuf(pipe, data_size);
 	if (rc != GGI_OK) {
-		GPFDPRINT_TARGET("%s:%s:%i: memory allocation failed\n",
-				DEBUG_INFO);
+		GPFDPRINT("%s:%s:%i: io-<sample> (input): memory allocation failed\n",
+			DEBUG_INFO);
 		goto err1;
 	}	/* if */
 
@@ -420,9 +418,7 @@ int GPF_<sample>_setup_input(gpf_handle_t handle,
 	return GGI_OK;
 
 err1:
-	free(PIPE_READBUF(pipe));
-	PIPE_READBUF(pipe) = NULL;
-	PIPE_READBUFSIZE(pipe) = 0;
+	_gpf_free_readbuf(pipe);
 err0:
 	return GGI_ENOMEM;
 }	/* GPF_<sample>_setup_input */
@@ -435,14 +431,13 @@ int GPF_<sample>_setup_output(gpf_handle_t handle,
 	struct <sample>gpf_priv *priv = NULL;
 	struct gpf_pipeline_t *pipeline = NULL;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
-
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(pipe != NULL);
 
 	pipeline = handle->pipeline;
 	priv = <sample>_PRIV(handle->opio_output);
 
+	GPFDPRINT("io-<sample> (output): setting it up to act as output target\n");
 
 	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_INPUT) == NULL);
 	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT) != NULL);
@@ -453,12 +448,13 @@ int GPF_<sample>_setup_output(gpf_handle_t handle,
 
 
 
-	if (!GPF_<sample>_perform_conversion(priv)) {
+	if (!GPF_PPM_perform_conversion(priv)) {
+		GPFDPRINT("io-<sample> (output): performs no conversion\n");
 		priv->doconv = 0;
-		return GGI_OK;
+	} else {
+		GPFDPRINT("io-<sample> (output): conversion enabled\n");
+		priv->doconv = 1;
 	}	/* if */
-
-	priv->doconv = 1;
 
 	return GGI_OK;
 }	/* GPF_<sample>_setup_output */
@@ -468,14 +464,7 @@ int GPF_<sample>_getformat(struct gpf_pipeline_item_t *pipe,
 			struct gpf_pipeline_item_t *from_pipe,
 			int chain)
 {
-
-	/* A target has always to descripe exactly the
-	 * formats it can handle. So a target should
-	 * never use the GPF_PIPE_DF_ALLVARIANTS flag.
-	 * This function is just there to simplify
-	 * the pipeline management implementation
-	 * and to not crash it. :P
-	 */
+	GPFDPRINT_PIPEMGR("io-<sample>: <replace me: Either it relies on foreign format descriptions or not>\n");
 
 	return GGI_OK;
 }	/* GPF_<sample>_getformat */

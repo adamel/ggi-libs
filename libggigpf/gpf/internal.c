@@ -173,7 +173,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 	}	/* if */
 
 
-	GPFDPRINT_CORE("Loading target %s\n",  target);
+	GPFDPRINT_CORE("_gpfOpenTarget: Loading target %s\n", target);
 
 	do {
 		char *tmp;
@@ -189,7 +189,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 
 
 		if (strlen(target) == 0) {
-			fprintf(stderr, "LIBGPF: Missing target descrptor !\n");
+			fprintf(stderr, "LIBGPF: Missing target descriptor!\n");
 			rc = GGI_ENOMATCH;
 			break;
 		}	/* if */
@@ -240,7 +240,6 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 		}	/* if */
 	}	/* if */
 
-
 	rc = io->open(io);
 	if (rc != GGI_OK) {
 		goto err3;
@@ -267,7 +266,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 		hnd->opio_output = io;
 	}	/* if */
 
-	GPFDPRINT_CORE("target %p\n", io);
+	GPFDPRINT_CORE("target %p successful loaded\n", io);
 	LIB_ASSERT(rc == GGI_OK);
 	return GGI_OK;
 
@@ -382,7 +381,7 @@ int _gpfOpenProtocol(struct gpf_handle_opio_t *opio,
 		char *tmp;
 
 		if (strlen(protocol) == 0) {
-			fprintf(stderr, "LIBGPF: Missing protocol descriptor !\n");
+			fprintf(stderr, "LIBGPF: Missing protocol descriptor!\n");
 			rc = GGI_ENOMATCH;
 			break;
 		}	/* if */
@@ -410,7 +409,7 @@ int _gpfOpenProtocol(struct gpf_handle_opio_t *opio,
 	} while (0);
 
 
-	GPFDPRINT_CORE("protocol %p\n", opio->opproto);
+	GPFDPRINT_CORE("protocol %p successful loaded\n", opio->opproto);
 
 	LIB_ASSERT(rc == GGI_OK);
 	return GGI_OK;

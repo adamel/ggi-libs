@@ -40,8 +40,8 @@ ssize_t GPF_PPM_transfernextstreamblock_input(gpf_handle_t handle,
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(pipe != NULL);
 
-	GPFDPRINT_TARGET("%s:%s:%i: handle: %p, pipe: %p\n",
-			DEBUG_INFO, handle, pipe);
+	GPFDPRINT_TRANSFER("io-ppm (input): used in handle %p, pipe: %p\n",
+			handle, pipe);
 
 	pipeline = handle->pipeline;
 	opio = handle->opio_input;
@@ -52,31 +52,56 @@ ssize_t GPF_PPM_transfernextstreamblock_input(gpf_handle_t handle,
 	LIB_ASSERT(PIPE_WRITEBUF(pipe) != NULL);
 	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipe) > 0);
 
+	LIMIT_TRANSFERSIZE;
+
 	LIB_ASSERT(pipe->buf_conv == NULL);
 	LIB_ASSERT(pipe->buf_conv_size == 0);
 	pipe->buf_conv = PIPE_READBUF(pipe);
 	pipe->buf_conv_size = PIPE_READBUFSIZE(pipe);
 
-	rc = opio->read(opio,
-			PIPE_READBUF(pipe),
-			PIPE_READBUFSIZE(pipe));
-	if (rc == 0) {
+	/* opio->read performs conversion if needed */
+	GPFDPRINT_TRANSFER("io-ppm (input): try to read %i bytes, %i bytes are cached\n",
+			transfer_size - PIPE_READCACHESIZE(pipe), PIPE_READCACHESIZE(pipe));
+	rc = opio->read(opio, (PIPE_READBUF(pipe) + PIPE_READCACHESIZE(pipe)),
+			transfer_size - PIPE_READCACHESIZE(pipe));
+	if ((rc == 0) && (PIPE_READCACHESIZE(pipe) == 0)) {
+		GPFDPRINT_TRANSFER("io-ppm (input): There's no more data to read\n");
 		handle->pipe_index = NULL;
-		pipe->buf_conv = NULL;
-		pipe->buf_conv_size = 0;
-		return rc;
+		goto exit;
 	}	/* if */
-	GPFDPRINT_TARGET("%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+	if (rc < 0) {
+		GPFDPRINT("io-ppm (input): error %i occured during reading\n", rc);
+		goto exit;
+	}	/* if */
 
-	rc = pipeline->write(pipe, rc, 1 /* realloc */);
-	GPFDPRINT_TARGET("%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+	pipe->readbytes = rc;
+	PIPE_WRITEBUFPOS(pipe) = PIPE_WRITECACHESIZE(pipe);
 
+	GPFDPRINT_TRANSFER("io-ppm (input): %i bytes read, %i bytes are cached, try %i bytes to write\n",
+			pipe->readbytes, PIPE_READCACHESIZE(pipe),
+			pipe->readbytes + PIPE_READCACHESIZE(pipe));
+	rc = pipeline->write(pipe,
+			pipe->readbytes + PIPE_READCACHESIZE(pipe),
+			PIPE_WRITEBUFSIZE(pipe));
+	if (rc < 0) {
+		GPFDPRINT("io-ppm (input): error %i occured during write\n", rc);
+		goto exit;
+	}	/* if */
+
+	pipe->writebytes = rc;
+	GPFDPRINT_TRANSFER("io-ppm (input): %i bytes finally written, %i bytes to cache\n",
+			pipe->writebytes, pipe->readbytes - pipe->writebytes);
+
+	if (pipe->readbytes > pipe->writebytes) {
+		PIPE_READCACHEDATA(pipe, pipe->readbytes - pipe->writebytes);
+	}	/* if */
+	PIPE_READBUFPOS(pipe) = 0;
+
+	handle->pipe_index = handle->pipe_index->next;
+
+exit:
 	pipe->buf_conv = NULL;
 	pipe->buf_conv_size = 0;
-	handle->pipe_index = handle->pipe_index->next;
-	LIB_ASSERT(pipe->next != NULL);
-	PIPE_READBUFPOS(pipe->next) = 0;
-	PIPE_WRITEBUFPOS(pipe) = 0;
 
 	return rc;
 }	/* GPF_PPM_transfernextstreamblock_input */
@@ -87,8 +112,8 @@ ssize_t GPF_PPM_transfernextstreamblock_output(gpf_handle_t handle,
 					struct gpf_pipeline_item_t *pipe,
 					size_t transfer_size)
 {
-	ssize_t sum;
 	ssize_t rc;
+	size_t tmp_size;
 	struct gpf_handle_opio_t *opio = NULL;
 	struct gpf_pipeline_t *pipeline = NULL;
 	struct ppmgpf_priv *priv = NULL;
@@ -96,8 +121,8 @@ ssize_t GPF_PPM_transfernextstreamblock_output(gpf_handle_t handle,
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(pipe != NULL);
 
-	GPFDPRINT_TARGET("%s:%s:%i: handle: %p, pipe: %p\n",
-			DEBUG_INFO, handle, pipe);
+	GPFDPRINT_TRANSFER("io-ppm (output): uses handle: %p, pipe: %p\n",
+			handle, pipe);
 
 	pipeline = handle->pipeline;
 	opio = handle->opio_output;
@@ -105,43 +130,72 @@ ssize_t GPF_PPM_transfernextstreamblock_output(gpf_handle_t handle,
 
 	LIB_ASSERT(PIPE_READBUF(pipe) != NULL);
 	LIB_ASSERT(PIPE_READBUFSIZE(pipe) > 0);
+	LIB_ASSERT(pipe->prev != NULL);
 
-	if (pipe->buf_conv_size != PIPE_READBUFSIZE(pipe)) {
-		void *buf_tmp;
+	opio->pipe->width = pipe->prev->width;
+	opio->pipe->height = pipe->prev->height;
 
-		buf_tmp = realloc(pipe->buf_conv,
-				PIPE_READBUFSIZE(pipe));
-		if (!buf_tmp) {
-			free(pipe->buf_conv);
-			pipe->buf_conv = NULL;
-			pipe->buf_conv_size = 0;
-			return GGI_ENOMEM;
+	GET_TARGET_TRANSFERSIZE;
+	LIMIT_TRANSFERSIZE;
+	REALLOC_BUFCONVSIZE(transfer_size);
+
+	GPFDPRINT_TRANSFER("io-ppm (output): try to transfer %i bytes, %i bytes are cached\n",
+			transfer_size, PIPE_READCACHESIZE(pipe));
+	GPFDPRINT_TRANSFER("io-ppm (output): %i bytes in read buffer (minus cached bytes)\n",
+			PIPE_WRITEBUFPOS(pipe->prev));
+
+	tmp_size = transfer_size;
+	PIPE_READBUFPOS(pipe) = 0;
+	while (tmp_size > 0) {
+		rc = pipeline->read(pipe, tmp_size, transfer_size);
+		if (rc < 0) {
+			fprintf(stderr, "io-ppm (output): error %i during reading occured\n",
+				rc);
+			return rc;
 		}	/* if */
-		pipe->buf_conv = buf_tmp;
-		pipe->buf_conv_size = PIPE_READBUFSIZE(pipe);
+		if (rc == 0) break;	/* ready? */
+
+		pipe->readbytes += rc;
+		GPFDPRINT_TRANSFER("io-ppm (output): %i bytes were read, now try to write them\n", rc);
+
+		/* performs conversion if needed */
+		rc = opio->write(opio, pipe->buf_conv, rc);
+		if (rc < 0) {
+			fprintf(stderr, "io-ppm (output): error %i during writing occured\n",
+				rc);
+			return rc;
+		}	/* if */
+
+		GPFDPRINT_TRANSFER("io-ppm (output): %i bytes written\n", rc);
+
+		pipe->writebytes += rc;
+		tmp_size -= rc;
+	}	/* while */
+
+	rc = pipe->writebytes;
+
+	GPFDPRINT_TRANSFER("io-ppm (output): %i bytes transfered, %i bytes must be cached\n",
+			pipe->writebytes, PIPE_WRITEBUFPOS(pipe->prev) - pipe->writebytes);
+
+	if (PIPE_WRITEBUFPOS(pipe->prev) < pipe->writebytes) {
+		PIPE_READCACHEDATA(pipe, pipe->writebytes -
+				PIPE_WRITEBUFPOS(pipe->prev) +
+				PIPE_READCACHESIZE(pipe));
+	} else {
+		PIPE_READCACHEDATA(pipe,
+				PIPE_WRITEBUFPOS(pipe->prev) -
+				pipe->writebytes);
 	}	/* if */
 
-	sum = 0;
-	do {
-		rc = pipeline->read(pipe, pipe->buf_conv_size, 1 /* cache */);
-		if (rc == 0) {
-			PIPE_READBUFPOS(pipe) = 0;
-			handle->pipe_index = handle->pipe_index->prev;
-			return sum;
-		}	/* if */
+	if (PIPE_WRITEBUFPOS(pipe->prev) <= pipe->writebytes) {
+		handle->pipe_index = handle->pipe_index->prev;
+		pipe->readbytes = pipe->writebytes = 0;
+	}	/* if */
 
-		GPFDPRINT_TARGET("%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+	GPFDPRINT_TRANSFER("io-ppm (output): %i bytes cached\n",
+			PIPE_READCACHESIZE(pipe));
 
-		rc = opio->write(opio,
-				pipe->buf_conv,
-				pipe->buf_conv_size);
-		GPFDPRINT_TARGET("%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
-		sum += rc;
-	} while (rc > 0);
-
-	PIPE_READBUFPOS(pipe) = 0;
-	handle->pipe_index = handle->pipe_index->next;
-	return sum;
+	return rc;
 }	/* GPF_PPM_transfernextstreamblock_output */
 
 
@@ -155,22 +209,32 @@ ssize_t GPF_PPM_conv_8to16(struct ppmgpf_priv *priv,
 {
 	ssize_t rc = 0;
 	size_t conv_bytes;
-	char *bufc_in;
-	short *bufc_out;
+	unsigned char *bufc_in;
+	unsigned short *bufc_out;
 
-	bufc_in = (char *)buf_in;
-	bufc_out = (short *)buf_out;
+	if (size_out < 2) return 0;
 
-	LIB_ASSERT(size_in == size_out * 2);
+	bufc_in = (unsigned char *)buf_in;
+	bufc_out = (unsigned short *)buf_out;
 
-	conv_bytes = size_out;
+	conv_bytes = size_in;
 	while (conv_bytes--) {
-		bufc_out[0] = bufc_in[0] << 8 | bufc_in[0];
+		bufc_out[0] = (unsigned short)(bufc_in[0] << 8 | bufc_in[0]);
 		bufc_in++;
 		bufc_out++;
+		size_out -= 2;
+
+		if ((size_out == 0) && (conv_bytes > 0)) {
+			rc = size_in - conv_bytes;
+
+			GPFDPRINT_TARGET("%s:%s:%i: output buffer not large"
+					" enough to complete conversion (%u,%i)\n",
+					DEBUG_INFO, size_in, rc);
+			return rc;
+		}	/* if */
 	}	/* while */
 
-	rc = size_out - conv_bytes;
+	rc = size_in - conv_bytes;
 	return rc;
 }	/* GPF_PPM_conv_8to16 */
 
@@ -182,21 +246,32 @@ ssize_t GPF_PPM_conv_16to8(struct ppmgpf_priv *priv,
 {
 	ssize_t rc = 0;
 	size_t conv_bytes;
-	short *bufc_in;
-	char *bufc_out;
+	unsigned short *bufc_in;
+	unsigned char *bufc_out;
 
-	bufc_in = (short *)buf_in;
-	bufc_out = (char *)buf_out;
+	if (size_out < 1) return 0;
 
-	LIB_ASSERT(size_in == size_out * 2);
+	bufc_in = (unsigned short *)buf_in;
+	bufc_out = (unsigned char *)buf_out;
 
-	conv_bytes = size_out;
-	while (conv_bytes--) {
-		bufc_out[0] = bufc_in[0] >> 8;
+	conv_bytes = size_in;
+	while (conv_bytes > 0) {
+		bufc_out[0] = (unsigned char)(bufc_in[0] >> 8);
 		bufc_in++;
 		bufc_out++;
+		size_out--;
+		conv_bytes -= 2;
+
+		if ((size_out == 0) && (conv_bytes > 0)) {
+			rc = size_in - conv_bytes;
+
+			GPFDPRINT_TARGET("%s:%s:%i: output buffer not large"
+					" enough to complete conversion (%u,%i)\n",
+					DEBUG_INFO, size_in, rc);
+			return rc;
+		}	/* if */
 	}	/* while */
 
-	rc = size_out - conv_bytes;
+	rc = size_in - conv_bytes;
 	return rc;
 }	/* GPF_PPM_conv_16to8 */

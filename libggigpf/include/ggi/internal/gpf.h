@@ -158,7 +158,9 @@ struct gpf_pipeline_item_t {
 	 */
 	void *buf;
 	size_t bufsize;
+	size_t cache_size;
 	size_t read_buf_pos, write_buf_pos;
+	size_t readbytes, writebytes;
 
 	/* one buffer for conversion purpose only
 	 * - only used by the sublibs themself
@@ -187,10 +189,10 @@ struct gpf_pipeline_item_t {
 
 
 typedef ssize_t (GPFpipe_read)(struct gpf_pipeline_item_t *pipe,
-				size_t readsize, int cache);
+				size_t size, size_t maxsize);
 
 typedef ssize_t (GPFpipe_write)(struct gpf_pipeline_item_t *pipe,
-				size_t writesize, int _realloc);
+				size_t size, size_t maxsize);
 
 
 #define GPF_VERSION_HANDLE_PIPELINE	GPF_VERSION_MK(1)
@@ -301,6 +303,7 @@ struct gpf_handle {
 
 	struct gpf_pipeline_t *pipeline;
 	struct gpf_pipeline_item_t *pipe_index;
+	struct gpf_pipeline_item_t *pipe_lasttransfer;
 };
 
 

@@ -93,6 +93,8 @@ int _gpfClosePipe(struct gpf_pipeline_item_t **pipe)
 	LIB_ASSERT(pipe != NULL);
 	LIB_ASSERT(pipe[0] != NULL);
 
+	GPFDPRINT_CORE("%s:%s:%i: close pipe\n", DEBUG_INFO);
+
 	do {
 		rc = _gpfCloseDL(pipe[0]);
 		if (rc != GGI_OK) {

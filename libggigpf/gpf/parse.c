@@ -43,7 +43,7 @@ int _gpfParseArgs(const char *args, va_list *argptr, ...)
 	int **integer, *argptr_int;
 	long **longint, *argptr_long;
 
-	GPFDPRINT_CORE("%s:%s:%i: entered\n", DEBUG_INFO);
+	GPFDPRINT_CORE("_gpfParseArgs(%s) called\n", args);
 
 	va_start(ap, argptr);
 
@@ -100,7 +100,7 @@ int _gpfParseArgs(const char *args, va_list *argptr, ...)
 
 	va_end(ap);
 
-	GPFDPRINT_CORE("%s:%s:%i: leave\n", DEBUG_INFO);
+	GPFDPRINT_CORE("_gpfParseArgs: leave\n");
 
 	return GGI_OK;
 }	/* _gpfParseArgs */
@@ -146,8 +146,8 @@ int _gpfParseProtocol(const char *argf, void *argptr,
 	LIB_ASSERT(proto_argptr != NULL);
 
 
-	GPFDPRINT_CORE("%s:%s:%i: Parse Protocol (argf: %s)\n",
-			DEBUG_INFO, argf);
+	GPFDPRINT_CORE("_gpfParseProtocol(%s, %p, %s, %s) called\n",
+			argf, argptr, protocol, proto_argf);
 
 	do {
 		if (argf != NULL) {

@@ -52,8 +52,7 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 	gg_option options[NUM_OPTS];
 	struct rgbagpf_priv *priv = NULL;
 
-	GPFDPRINT_PIPE("%s:%s:%i: entered\n", DEBUG_INFO);
-	GPFDPRINT_PIPE("%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
+	GPFDPRINT_LIBS("%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
 
 
 #if 0
@@ -71,8 +70,6 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 	}	/* if */
 
 	priv = RGBA_PRIV(pipe);
-
-	GPFDPRINT_PIPE("%s:%s:%i: leaving\n", DEBUG_INFO);
 
 	return GGI_OK;
 }	/* GPFinit */

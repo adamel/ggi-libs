@@ -202,8 +202,8 @@ static int vgpfOpenInput(gpf_handle_t *handle, const char *input,
 
 	if (!_gpfLibIsUp) return -1;
 
-	GPFDPRINT_CORE("gpfOpenInput(\"%s\") called\n",
-			input);
+	GPFDPRINT_CORE("vgpfOpenInput(%p, \"%s\", %s) called\n",
+			handle, input, argf);
 
 	if (handle[0] == NULL) {
 		if ((handle[0] = _gpfNewHandle()) == NULL) {
@@ -227,23 +227,26 @@ static int vgpfOpenInput(gpf_handle_t *handle, const char *input,
 	 */
 
 	if (input == NULL) {
-		GPFDPRINT_CORE("input-target autodetection\n");
+		GPFDPRINT_CORE("use auto-target to autodetect "
+				"the input-target\n");
 		input = "auto";
 	}	/* if */
 
 	/* Try the target.. */
-	rc = _gpfOpenTarget(hnd, input, argf, ap,
-				GPF_DLTYPE_INPUT);
+	rc = _gpfOpenTarget(hnd, input, argf, ap, GPF_DLTYPE_INPUT);
 	if (rc != GGI_OK) {
-		GPFDPRINT_CORE("%s:%s:%i: _gpfOpenTarget (input) failed (%i)\n",
+		GPFDPRINT_CORE("%s:%s:%i: _gpfOpenTarget failed opening "
+				" the input target (error code: %i)\n",
 				DEBUG_INFO, rc);
 		goto err1;
 	}	/* if */
 
-	GPFDPRINT_CORE("input-target is %s (%p)\n",
+	GPFDPRINT_CORE("input-target is %s at address (%p)\n",
 			input, hnd->opio_input);
 
 	if (inited && (!hnd->mutex_valid)) {
+		GPFDPRINT_CORE("setting up mutexes\n");
+
 		ggLock(_gpfHandles.mutex);
 		hnd->next = _gpfHandles.handle;
 		_gpfHandles.handle = hnd;
@@ -251,10 +254,12 @@ static int vgpfOpenInput(gpf_handle_t *handle, const char *input,
 		ggUnlock(_gpfHandles.mutex);
 
 		hnd->mutex_valid = 1;
+		GPFDPRINT_CORE("setting up mutexes done\n");
 	}	/* if */
 
 
-	GPFDPRINT_CORE("gpfOpenInput: returning %p\n", hnd);
+	GPFDPRINT_CORE("vgpfOpenInput returns successful (handle: %p)\n",
+			hnd);
 
 	LIB_ASSERT(rc == GGI_OK);
 	return GGI_OK;
@@ -265,12 +270,14 @@ err1:
 		_gpfHandles.handles--;
 		_gpfHandles.handle = hnd->next;
 		ggUnlock(_gpfHandles.mutex);
+		GPFDPRINT_CORE("mutexes destroyed\n");
 	}	/* if */
 
 	_gpfDestroyHandle(hnd);
 err0:
 
-	GPFDPRINT_CORE("gpfOpenInput: failure\n");
+	GPFDPRINT_CORE("vgpfOpenInput: return with failure (error: %i)\n",
+			rc);
 	return rc;
 }	/* vgpfOpenInput */
 
@@ -297,8 +304,8 @@ static int vgpfOpenOutput(gpf_handle_t *handle, const char *output,
 
 	if (!_gpfLibIsUp) return -1;
 
-	GPFDPRINT_CORE("gpfOpenOutput(\"%s\") called\n",
-			output);
+	GPFDPRINT_CORE("vgpfOpenInput(%p, \"%s\", %s) called\n",
+			handle, output, argf);
 
 	if (handle[0] == NULL) {
 		if ((handle[0] = _gpfNewHandle()) == NULL) {
@@ -322,23 +329,26 @@ static int vgpfOpenOutput(gpf_handle_t *handle, const char *output,
 	 */
 
 	if (output == NULL) {
-		GPFDPRINT_CORE("output-target autodetection\n");
+		GPFDPRINT_CORE("use auto-target to autodetect "
+				"the output-target\n");
 		output = "auto";
 	}	/* if */
 
 	/* Try the target.. */
-	rc = _gpfOpenTarget(hnd, output, argf, ap,
-				GPF_DLTYPE_OUTPUT);
+	rc = _gpfOpenTarget(hnd, output, argf, ap, GPF_DLTYPE_OUTPUT);
 	if (rc != GGI_OK) {
-		GPFDPRINT_CORE("%s:%s:%i: _gpfOpenTarget (output) failed (%i)\n",
+		GPFDPRINT_CORE("%s:%s:%i: _gpfOpenTarget failed opening "
+				" the output target (error code: %i)\n",
 				DEBUG_INFO, rc);
 		goto err1;
 	}	/* if */
 
-	GPFDPRINT_CORE("output-target is %s (%p)\n",
+	GPFDPRINT_CORE("output-target is %s at address (%p)\n",
 			output, hnd->opio_output);
 
 	if (inited && (!hnd->mutex_valid)) {
+		GPFDPRINT_CORE("setting up mutexes\n");
+
 		ggLock(_gpfHandles.mutex);
 		hnd->next = _gpfHandles.handle;
 		_gpfHandles.handle = hnd;
@@ -346,10 +356,12 @@ static int vgpfOpenOutput(gpf_handle_t *handle, const char *output,
 		ggUnlock(_gpfHandles.mutex);
 
 		hnd->mutex_valid = 1;
+		GPFDPRINT_CORE("setting up mutexes done\n");
 	}	/* if */
 
 
-	GPFDPRINT_CORE("gpfOpenOutput: returning %p\n", hnd);
+	GPFDPRINT_CORE("vgpfOpenOutput returns successful (handle: %p)\n",
+			hnd);
 	LIB_ASSERT(rc == GGI_OK);
 	return GGI_OK;
 
@@ -359,11 +371,13 @@ err1:
 		_gpfHandles.handles--;
 		_gpfHandles.handle = hnd->next;
 		ggUnlock(_gpfHandles.mutex);
+		GPFDPRINT_CORE("mutexes destroyed\n");
 	}	/* if */
 
 	_gpfDestroyHandle(hnd);
 err0:
-	GPFDPRINT_CORE("gpfOpenOutput: failure\n");
+	GPFDPRINT_CORE("vgpfOpenOutput: return with failure (error: %i)\n",
+			rc);
 	return rc;
 }	/* vgpfOpenOutput */
 
@@ -393,8 +407,10 @@ gpf_handle_t gpfOpen(const char *input, const char *inputargf,
 	int rc;
 
 
-	va_start(ap, outputargf);
+	GPFDPRINT_CORE("gpfOpen(%s, %s, %s, %s) called\n",
+			input, inputargf, output, outputargf);
 
+	va_start(ap, outputargf);
 
 	rc = vgpfOpenInput(&hnd, input, inputargf, ap);
 	if (rc != GGI_OK) {
@@ -510,8 +526,7 @@ int gpfClose(gpf_handle_t handle)
 
 	if (hnd == NULL) return GGI_EARGINVAL;
 
-	GPFDPRINT_CORE("%s:%s:%i: lock mutex (%p)\n",
-			DEBUG_INFO, _gpfHandles.mutex);
+	GPFDPRINT_CORE("lock mutex (%p)\n", _gpfHandles.mutex);
 	ggLock(_gpfHandles.mutex);
 
 	if (phnd == NULL) {
@@ -522,13 +537,11 @@ int gpfClose(gpf_handle_t handle)
 
 	_gpfHandles.handles--;
 
-	GPFDPRINT_CORE("%s:%s:%i: unlock mutex (%p)\n",
-			DEBUG_INFO, _gpfHandles.mutex);
+	GPFDPRINT_CORE("unlock mutex (%p)\n", _gpfHandles.mutex);
 	ggUnlock(_gpfHandles.mutex);
 
 
-	GPFDPRINT_CORE("%s:%s:%i: destroy handle (%p)\n",
-			DEBUG_INFO, hnd);
+	GPFDPRINT_CORE("destroy handle (%p)\n", hnd);
 	_gpfDestroyHandle(hnd);
 
 	GPFDPRINT_CORE("gpfClose: done!\n");

@@ -3,7 +3,7 @@
 
  LIBGPF: library flags and macros
 
- Copyright (C) 2001 Christoph Egger	[Christoph_Egger@t-online.de]
+ Copyright (C) 2001-2002 Christoph Egger	[Christoph_Egger@t-online.de]
 
  Permission is hereby granted, free of charge, to any person obtaining a
  copy of this software and associated documentation files (the "Software"),
@@ -106,11 +106,80 @@ enum gpf_pipe_dataformats_t {
 
 /* pipeline macros */
 #define PIPE_READBUF(pipe)		(pipe)->buf
-#define PIPE_WRITEBUF(pipe)		(pipe)->next->buf
 #define PIPE_READBUFSIZE(pipe)		(pipe)->bufsize
-#define PIPE_WRITEBUFSIZE(pipe)		(pipe)->next->bufsize
 #define PIPE_READBUFPOS(pipe)		(pipe)->read_buf_pos
+#define PIPE_WRITEBUF(pipe)		(pipe)->next->buf
+#define PIPE_WRITEBUFSIZE(pipe)		(pipe)->next->bufsize
 #define PIPE_WRITEBUFPOS(pipe)		(pipe)->write_buf_pos
+
+#define PIPE_READCACHESIZE(pipe)	(pipe)->cache_size
+#define PIPE_WRITECACHESIZE(pipe)	(pipe)->next->cache_size
+
+
+#define LIMIT_TRANSFERSIZE					\
+	if (transfer_size > PIPE_READBUFSIZE(pipe)) {		\
+		transfer_size = PIPE_READBUFSIZE(pipe);		\
+	}	/* if */
+
+
+#define GET_TARGET_TRANSFERSIZE					\
+	if (PIPE_ISLASTTRANSFER(handle, pipe)) {		\
+		transfer_size = PIPE_READCACHESIZE(pipe);	\
+	} else {						\
+		if (PIPE_WRITEBUFPOS(pipe->prev) >= transfer_size) {	\
+			transfer_size += PIPE_READCACHESIZE(pipe);	\
+		} else {					\
+			transfer_size = PIPE_WRITEBUFPOS(pipe->prev)	\
+				+ PIPE_READCACHESIZE(pipe);	\
+		}	/* if */				\
+	}	/* if */
+
+
+#define GET_PIPE_TRANSFERSIZE					\
+	if (PIPE_ISLASTTRANSFER(handle, pipe->prev)) {		\
+		transfer_size = pipe->prev->writebytes		\
+				+ PIPE_READCACHESIZE(pipe);	\
+	} else {						\
+		if (PIPE_READCACHESIZE(pipe) > 0) {		\
+			transfer_size = PIPE_READCACHESIZE(pipe);	\
+		} else {					\
+			handle->pipe_index = handle->pipe_index->prev;	\
+			return 0;				\
+		}	/* if */				\
+	}	/* if */
+
+
+#define REALLOC_BUFCONVSIZE(size)				\
+	if (pipe->buf_conv_size != size) {			\
+		void *buf_tmp;					\
+								\
+		buf_tmp = realloc(pipe->buf_conv, size);	\
+		if (!buf_tmp) {					\
+			free(pipe->buf_conv);			\
+			pipe->buf_conv = NULL;			\
+			pipe->buf_conv_size = 0;		\
+			return GGI_ENOMEM;			\
+		}	/* if */				\
+		pipe->buf_conv = buf_tmp;			\
+		pipe->buf_conv_size = size;			\
+	}	/* if */
+
+
+
+#define PIPE_READCACHEDATA(pipe, size)				\
+	memmove(PIPE_READBUF(pipe), PIPE_READBUF(pipe) +	\
+		(PIPE_READBUFPOS(pipe) - 			\
+		(pipe->readbytes - pipe->writebytes)), size);	\
+	PIPE_READCACHESIZE(pipe) = size;
+
+#define PIPE_WRITECACHEDATA(pipe, size)				\
+	memmove(PIPE_WRITEBUF(pipe), PIPE_WRITEBUF(pipe) +	\
+		(PIPE_WRITEBUFPOS(pipe) -			\
+		(pipe->readbytes - pipe->writebytes)), size);	\
+	PIPE_WRITECACHESIZE(pipe) = size;
+
+#define PIPE_ISLASTTRANSFER(handle, pipe)			\
+	((handle)->pipe_lasttransfer == (pipe))
 
 #define PIPELINEITEM_MARK(pipe, chain)	pipe->mark[PIPELINEITEM_FITS][chain]
 #define PIPELINEITEM_STRMARK(pipe, chain)	pipe->mark[PIPELINEITEM_FINDSTRING][chain]

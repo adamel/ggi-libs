@@ -236,7 +236,7 @@ read:
 		GPFDPRINT_TARGET("%s:%s:%i: format: P3\n", DEBUG_INFO);
 		priv->format = PPM_FORMAT_P3;
 	} else {
-		fprintf(stderr, "io-ppm: Unknown file format!\n");
+		fprintf(stderr, "io-ppm (output): Unknown file format!\n");
 		rc = GGI_ENOMATCH;
 		goto err1;
 	}	/* if */
@@ -513,10 +513,10 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 
 	priv = PPM_PRIV(handle->opio_input);
 
-
 	LIB_ASSERT(PIPE_READBUF(pipe) == NULL);
 	LIB_ASSERT(PIPE_WRITEBUF(pipe) == NULL);
 
+	GPFDPRINT("io-ppm (input): setting it up to act as input target\n");
 
 	LIB_ASSERT(pipe->width > 0);
 	LIB_ASSERT(pipe->height > 0);
@@ -536,15 +536,15 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	/* the amount of memory, that we have to transfer */
 	rc = _gpf_alloc_readbuf(pipe, data_size);
 	if (rc != GGI_OK) {
-		GPFDPRINT_TARGET("%s:%s:%i: memory allocation failed\n",
-				DEBUG_INFO);
+		GPFDPRINT("%s:%s:%i: io-ppm (input): memory allocation failed\n",
+			DEBUG_INFO);
 		goto err0;
 	}	/* if */
 
 	rc = _gpf_alloc_writebuf(pipe, data_size);
 	if (rc != GGI_OK) {
-		GPFDPRINT_TARGET("%s:%s:%i: memory allocation failed\n",
-				DEBUG_INFO);
+		GPFDPRINT("%s:%s:%i: io-ppm (input): memory allocation failed\n",
+			DEBUG_INFO);
 		goto err1;
 	}	/* if */
 
@@ -552,8 +552,7 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	LIB_ASSERT(pipe->buf_conv_size == 0);
 
 	if (!GPF_PPM_perform_conversion(priv)) {
-		GPFDPRINT_TARGET("%s:%s:%i: perform no conversion\n",
-				DEBUG_INFO);
+		GPFDPRINT("io-ppm (input): performs no conversion\n");
 		priv->doconv = 0;
 		priv->func_conv = NULL;
 		priv->buf = NULL;
@@ -561,8 +560,7 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 		return GGI_OK;
 	}	/* if */
 
-	GPFDPRINT_TARGET("%s:%s:%i: conversion enabled\n",
-			DEBUG_INFO);
+	GPFDPRINT("io-ppm (input): conversion enabled\n");
 	priv->doconv = 1;
 
 	LIB_ASSERT(priv->width > 0);
@@ -609,6 +607,7 @@ int GPF_PPM_setup_output(gpf_handle_t handle,
 
 	priv = PPM_PRIV(handle->opio_output);
 
+	GPFDPRINT("io-ppm (output): setting it up to act as output target\n");
 
 	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_INPUT) == NULL);
 	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT) != NULL);
@@ -619,12 +618,10 @@ int GPF_PPM_setup_output(gpf_handle_t handle,
 
 
 	if (!GPF_PPM_perform_conversion(priv)) {
-		GPFDPRINT_TARGET("%s:%s:%i: perform no conversion\n",
-			DEBUG_INFO);
+		GPFDPRINT("io-ppm (output): performs no conversion\n");
 		priv->doconv = 0;
 	} else {
-		GPFDPRINT_TARGET("%s:%s:%i: conversion enabled\n",
-				DEBUG_INFO);
+		GPFDPRINT("io-ppm (output): conversion enabled\n");
 		priv->doconv = 1;
 	}	/* if */
 
@@ -640,10 +637,9 @@ int GPF_PPM_getformat(struct gpf_pipeline_item_t *pipe,
 			struct gpf_pipeline_item_t *from_pipe,
 			int chain)
 {
-	GPFDPRINT_TARGET("%s:%s:%i: no rely on \"foreign\" format descriptions\n",
-			DEBUG_INFO);
+	GPFDPRINT_PIPEMGR("io-ppm: no rely on \"foreign\" format descriptions\n");
 
-	/* the libggi target is no GPF_PIPE_DF_ALLVARIANTS flag.
+	/* the ppm target has no GPF_PIPE_DF_ALLVARIANTS flag.
 	 * So we only implement this as a dummy function to avoid
 	 * a crash in the pipeline management.
 	 */
