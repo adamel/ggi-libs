@@ -1,4 +1,4 @@
-/* $Id: control.c,v 1.7 1999/02/17 00:21:01 marcus Exp $
+/* $Id: control.c,v 1.8 1999/02/19 07:06:12 ajapted Exp $
 ******************************************************************************
 
    LibGIC - Controls
@@ -35,8 +35,10 @@ gic_control    *gicControlAllocate	(char *name,char *shortname)
 	gic_control *ret;
 
 	if ((ret=malloc(sizeof(gic_control)))) {
-		strcpy(ret->name,name);
-		strcpy(ret->shortname,shortname);
+		strncpy(ret->name,name,65);
+		ret->name[65-1]=0;
+		strncpy(ret->shortname,shortname,5);
+		ret->shortname[5-1]=0;
 		ret->features=NULL;
 	}
 	return ret;

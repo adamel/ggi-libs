@@ -1,4 +1,4 @@
-/* $Id: head.c,v 1.4 1999/02/05 11:30:52 ajapted Exp $
+/* $Id: head.c,v 1.5 1999/02/17 00:21:01 marcus Exp $
 ******************************************************************************
 
    LibGIC - Heads
@@ -37,7 +37,8 @@ gic_head *gicHeadAllocate	(char *name)
 	gic_head *ret;
 	
 	if ((ret=malloc(sizeof(gic_head)))) {
-		strcpy(ret->name,name);
+		strncpy(ret->name,name,65);
+		ret->name[65-1]=0;
 		ret->contexts=NULL;
 	}
 	return ret;

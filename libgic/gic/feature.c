@@ -1,4 +1,4 @@
-/* $Id: feature.c,v 1.10 1999/02/17 00:21:01 marcus Exp $
+/* $Id: feature.c,v 1.11 1999/02/19 07:06:12 ajapted Exp $
 ******************************************************************************
 
    LibGIC - Features
@@ -37,8 +37,10 @@ gic_feature    *gicFeatureAllocate	  (char *name,char *shortname)
 	gic_feature *ret;
 
 	if ((ret=malloc(sizeof(gic_feature)))) {
-		strcpy(ret->name,name);
-		strcpy(ret->shortname,shortname);
+		strncpy(ret->name,name,65);
+		ret->name[65-1]=0;
+		strncpy(ret->shortname,shortname,5);
+		ret->shortname[5-1]=0;
 		ret->recognizers=NULL;
 		ret->actions=NULL;
 	}

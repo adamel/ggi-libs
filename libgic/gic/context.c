@@ -1,4 +1,4 @@
-/* $Id: context.c,v 1.7 1999/02/17 00:21:01 marcus Exp $
+/* $Id: context.c,v 1.8 1999/02/19 07:06:12 ajapted Exp $
 ******************************************************************************
 
    LibGIC - Contexts
@@ -34,7 +34,8 @@ gic_context    *gicContextAllocate	(char *name)
 	gic_context *ret;
 	
 	if ((ret=malloc(sizeof(gic_context)))) {
-		strcpy(ret->name,name);
+		strncpy(ret->name,name,65);
+		ret->name[65-1]=0;
 		ret->controls=NULL;
 	}
 	return ret;
