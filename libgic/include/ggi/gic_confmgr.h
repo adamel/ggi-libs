@@ -1,4 +1,4 @@
-/* $Id: gic_confmgr.h,v 1.5 1999/02/17 00:21:01 marcus Exp $
+/* $Id: gic_confmgr.h,v 1.6 1999/02/18 14:23:26 ajapted Exp $
 ******************************************************************************
 
    Config Manager for LibGIC.
@@ -320,9 +320,12 @@ typedef struct confmgr_info
 int gicConfigManager(confmgr_info *info);
 
 
-/* Error codes
+/* Return codes
  */
-#define CONFMGR_OK             0   /* All is well */
+#define CONFMGR_OK             0   /* Keep changes but don't save */
+#define CONFMGR_SAVE           1   /* Keep and save the changes */
+#define CONFMGR_CANCEL         2   /* Don't keep changes (i.e. reload) */
+
 #define CONFMGR_EUNKNOWN    -799   /* Unspecified error */
 
 #define CONFMGR_ENOMEM      -771   /* Out of memory */
@@ -330,5 +333,6 @@ int gicConfigManager(confmgr_info *info);
 #define CONFMGR_EBADFILE    -773   /* Error in config file */
 #define CONFMGR_EINVAL      -774   /* Invalid argument(s) */
 #define CONFMGR_ENOROOM     -775   /* The screen is too small */
+
 
 #endif /* _GGI_GIC_CONFMGR_H */
