@@ -1,14 +1,16 @@
-dnl $Id: configure.in,v 1.39 2004/10/23 14:25:20 cegger Exp $
+dnl $Id: configure.in,v 1.40 2004/10/23 14:32:29 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
-AC_PREREQ([2.59])
+AC_PREREQ(2.59)
 
-AC_INIT(gic/init.c)
+AC_INIT
+AC_CONFIG_SRCDIR([gic/init.c])
 
 AM_INIT_AUTOMAKE(libgiigic,1.1.0,-)
 
 AM_MAINTAINER_MODE
-AM_DISABLE_STATIC
+_LT_SET_OPTION([disable-static])
+
 
 
 dnl ========================================================================
@@ -33,7 +35,8 @@ AC_PROG_LN_S
 AC_PROG_MAKE_SET
 AC_PROG_RANLIB
 
-AM_PROG_LIBTOOL
+_LT_SET_OPTION([win32-dll])
+LT_INIT()
 
 dnl ========================================================================
 dnl Generate libtool
@@ -161,7 +164,7 @@ if test "x$use_debug" = "xyes"; then
   if test "x$ac_cv_prog_cc_g" = "xyes"; then
     CFLAGS="$CFLAGS -g"
   fi
-  if test "$ac_cv_prog_gcc" = "yes"; then
+  if test "$ac_cv_c_compiler_gnu" = "yes"; then
     # Common warning flags
     CFLAGS="$CFLAGS -Wall -Wpointer-arith -Wsign-compare"
     CFLAGS="$CFLAGS -Wstrict-prototypes -Wswitch"
@@ -230,10 +233,9 @@ AC_DEFINE_UNQUOTED([GICCONFFILE],"$gic_conffile", [Name of LibGIC master config 
 AC_DEFINE_UNQUOTED([GICCONFDIR],"$PATHTAG$static_sysconfdir/$ggi_subdir",
 		[Tag plus path to config dir])
 
-AM_CONFIG_HEADER(config.h)
+AC_CONFIG_HEADERS([config.h])
 
-AC_OUTPUT(
-Makefile
+AC_CONFIG_FILES([Makefile
 include/Makefile
 include/ggi/Makefile
 include/ggi/internal/Makefile
@@ -253,4 +255,5 @@ doc/Makefile
 doc/man/Makefile
 m4/Makefile
 libgiigic.conf
-)
+])
+AC_OUTPUT
