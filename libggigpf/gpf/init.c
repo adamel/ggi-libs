@@ -243,7 +243,6 @@ static int vgpfOpenInput(gpf_handle_t *handle, char *input,
 		 * so open a pipe
 		 */
 		rc = _gpfOpenPipe(hnd);
-		fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 		if (rc != GGI_OK) {
 			goto err2;
 		}	/* if */
@@ -350,7 +349,6 @@ static int vgpfOpenOutput(gpf_handle_t *handle, char *output,
 		 * so open a pipe
 		 */
 		rc = _gpfOpenPipe(hnd);
-		fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 		if (rc != GGI_OK) {
 			goto err2;
 		}	/* if */
