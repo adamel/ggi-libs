@@ -1,4 +1,4 @@
-/* $Id: feature.c,v 1.2 2003/07/14 19:14:07 cegger Exp $
+/* $Id: feature.c,v 1.3 2003/08/03 22:31:46 cegger Exp $
 ******************************************************************************
 
    LibGIC - Features
@@ -82,7 +82,7 @@ int gicFeatureAttachRecognizerDriver(gic_handle_t hand,
 	gic_recognizer *listitem;
 
 	if (NULL == (listitem = malloc(sizeof(gic_recognizer))))
-		return -1;	/* NOMEM */
+		return GGI_ENOMEM;
 	listitem->driver = driver;
 	listitem->privdata = privdata;
 	return gicFeatureAttachRecognizer(hand, feature, listitem);

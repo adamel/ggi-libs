@@ -1,4 +1,4 @@
-/* $Id: recognizer.c,v 1.3 2003/07/14 19:14:07 cegger Exp $
+/* $Id: recognizer.c,v 1.4 2003/08/03 22:31:46 cegger Exp $
 ******************************************************************************
 
    LibGIC - Recognizers
@@ -35,7 +35,7 @@ int _gicRecognizerDriverRegister(gic_handle_t hand,
 	gic_recognizerlist *listitem;
 
 	if (NULL == (listitem = malloc(sizeof(gic_recognizer))))
-		return -1;	/* NOMEM */
+		return GGI_ENOMEM;
 	listitem->next = hand->reclist;
 	listitem->handle = handle;
 	listitem->driver = driver;

@@ -1,4 +1,4 @@
-/* $Id: control.c,v 1.2 2003/07/14 19:14:07 cegger Exp $
+/* $Id: control.c,v 1.3 2003/08/03 22:31:46 cegger Exp $
 ******************************************************************************
 
    LibGIC - Controls
@@ -56,7 +56,7 @@ int gicControlAttachFeature(gic_handle_t hand, gic_control * control,
 	gic_featurelist *listitem, *cur;
 
 	if (NULL == (cur = malloc(sizeof(gic_featurelist)))) {
-		return -1;	/* NOMEM */
+		return GGI_ENOMEM;
 	}
 
 	cur->next = NULL;
