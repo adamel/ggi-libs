@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.6 1999/04/25 13:24:06 becka Exp $
+/* $Id: init.c,v 1.7 1999/05/13 19:20:42 becka Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -134,15 +134,23 @@ gic_handle	*gicOpen(const char *drivers,...)
 	
 	GICDPRINT_LIBS("_gicOpen(\"%s\",...) called \n", drivers ? drivers : "(null)" );
 
+	if (!drivers) drivers="default";
+
 	rc=malloc(sizeof(gic_handle));
 	if (rc) {
 		rc->input  =NULL;
 		rc->reclist=NULL;
+
+		GICDPRINT_LIBS("_gicOpen(\"%s\",...) called \n", drivers ? drivers : "(null)" );
+
 		for (x=0;recognizers[x];x++) {	/* walk the list */
 			void *handle;
 			gic_recognizerdriver *(*init)();
 			gic_recognizerdriver *driver;
 			
+			GICDPRINT_LIBS("match says: %s\n",
+				ggMatchConfig(_gicconfhandle, drivers, NULL));
+
 			handle=ggMLoadModule(_gicconfhandle, recognizers[x], NULL, 0);
 
 			GICDPRINT_LIBS("handle(%s)=%p\n", recognizers[x], handle);
