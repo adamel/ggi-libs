@@ -1,0 +1,202 @@
+/*
+ * (c) 1999 Andrew Apted.
+ * 
+ * This LibGIC module is a very simple parser for PtrButtonPress Events.
+ *
+ */
+
+#include <ggi/gic.h>
+#include <ggi/internal/gic_debug.h>
+
+typedef struct mousebutton_data
+{
+	int button;
+  
+} MouseButtonData;
+
+static gic_recognizerdriver mycontrols;
+
+
+static int getbutton(gic_recognizer *ctrl, gii_event *event)
+{
+	MouseButtonData *but = ctrl->privdata;
+
+	DPRINT_LIBS("MouseButton: Button%s %d [want %d].\n",
+		(event->any.type == evPtrButtonPress) :
+		"Press" : "Release", event->pbutton.button, but->button);
+
+	if (event->pbutton.button != but->button) {
+		return GIC_NOACTION;
+	}
+
+	return (event->any.type == evPtrButtonPress) ?
+		GIC_STATE_MAX : GIC_STATE_MIN;
+}
+
+static gic_state mbutton_check(gic_recognizer *ctrl,gii_event *event)
+{
+	DPRINT_LIBS("MouseButton: Check with %p,%p.\n",ctrl,event);
+
+	if ((event->any.type == evPtrButtonPress) ||
+	    (event->any.type == evPtrButtonRelease)) {
+		return getbutton(ctrl, event);
+	}
+
+	return GIC_NOACTION;
+}
+
+static int mbutton_register(gic_recognizer **ctrl,MouseButtonData *but,gic_state state)
+{
+	gic_recognizer *new_rec;
+	MouseButtonData *new_but;
+	
+	if (NULL==(new_rec=malloc(sizeof(gic_recognizer )))) return -1;
+	if (NULL==(new_but=malloc(sizeof(MouseButtonData)))) { free(new_rec); return -1;}
+	
+	memcpy(new_but, but, sizeof(MouseButtonData));
+
+	new_rec->driver     = &mycontrols;
+	new_rec->confidence = state;
+	new_rec->privdata   = new_but;
+	
+	gicRecognizerTrainAdd(ctrl,new_rec);
+	
+	return 0;
+}
+
+
+static struct trainingstate {
+	int got_button;  /* -1 when no current button */
+} trainingstate;
+
+static int mbutton_train(gic_recognizer **ctrl, gii_event *event)
+{
+	DPRINT_LIBS("MouseButton: Training with %p,%p.\n",ctrl,event);
+
+	if (event == NULL) {
+
+		trainingstate.got_button = -1;
+
+		DPRINT_LIBS("MouseButton: Initialized training state.\n");
+
+		return 0;
+	}
+
+	DPRINT_LIBS("MouseButton: Analyzing event ...\n");
+
+	if (event->any.type == evPtrButtonPress) {
+
+		trainingstate.got_button = event->pbutton.button;
+
+		DPRINT_LIBS("MouseButton: Remembered button %d ...\n",
+			    trainingstate.got_button);
+		
+		return 0;
+	}
+
+	if ((event->any.type == evPtrButtonRelease) &&
+	    (event->pbutton.button = trainingstate.got_button)) {
+
+		MouseButtonData but;
+
+		but.button = trainingstate.got_button;
+
+		mbutton_register(ctrl, &but, GIC_STATE_MAX);
+
+		DPRINT_LIBS("MouseButton: Registered button %d ...\n",
+			    trainingstate.got_button);
+		
+		return 0;
+	}
+
+	return 0;
+}
+ 
+static int mbutton_write_pvtdata(gic_recognizer *ctrl,char *string,int maxlen)
+{
+	MouseButtonData *but = ctrl->privdata;
+
+	if (maxlen < 20) {
+		*string='\0';
+		return -1;
+	}
+
+	sprintf(string, "%d", but->button);
+
+	return 0;
+}
+
+static int mbutton_read_pvtdata(gic_recognizer *ctrl,const char *string)
+{
+	MouseButtonData *but;
+
+	but = ctrl->privdata = malloc(sizeof(MouseButtonData));
+
+	if (but == NULL) {
+		return -1;
+	}
+	
+	sscanf(string, "%i", &but->button);
+
+	return 0;
+}
+
+static void mbutton_free_pvtdata(gic_recognizer *ctrl)
+{
+	MouseButtonData *but = ctrl->privdata;
+
+	free(but);
+	ctrl->privdata = NULL;
+	
+	return;
+}
+
+static int mbutton_get_name(gic_recognizer *ctrl,char *string,int maxlen)
+{
+	MouseButtonData *but = ctrl->privdata;
+
+	char namebuf[40];
+
+	sprintf(namebuf, "MouseBut%d", but->button);
+	
+	strncpy(string, namebuf, maxlen);
+
+	return 0;
+}
+
+static int mbutton_check_conflict(gic_recognizer *ctrl,gic_recognizer *ctrl2)
+{
+	MouseButtonData *but1 = ctrl ->privdata;
+	MouseButtonData *but2 = ctrl2->privdata;
+
+	if (ctrl == ctrl2) {
+		return GIC_C_ISSAME;
+	}
+
+	if (ctrl->driver != ctrl2->driver) {
+		return GIC_C_NOCONFLICT;
+	}
+
+	if (but1->button == but2->button) {
+		return GIC_C_ISSAME;
+	}
+
+	return GIC_C_NOCONFLICT;
+}
+
+static gic_recognizerdriver mycontrols =
+{
+	"MouseButton",
+	mbutton_check,
+	mbutton_get_name,
+	mbutton_write_pvtdata,
+	mbutton_read_pvtdata,
+	mbutton_free_pvtdata,
+	mbutton_train,
+	mbutton_check_conflict
+};
+
+int mousebutton_init(void)
+{
+	return gicRecognizerDriverRegister(&mycontrols);
+}
