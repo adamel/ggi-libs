@@ -1,0 +1,19 @@
+dnl $Id: genlibtool.in,v 1.36 2004/10/19 19:49:29 cegger Exp $
+dnl Process this file with autoconf to produce genlibtool script.
+
+AC_PREREQ(2.59)
+
+AC_INIT
+AC_CONFIG_SRCDIR([gic/init.c])
+
+AM_INIT_AUTOMAKE(libgiigic,1.1.0,-)
+
+AM_MAINTAINER_MODE
+_LT_SET_OPTION([disable-static])
+
+
+_LT_SET_OPTION([dlopen])
+_LT_SET_OPTION([win32-dll])
+LT_INIT()
+
+AC_OUTPUT
