@@ -20,10 +20,23 @@ Both demos has been tested successful under various environments:
 - Linux/fbdev with 16,24 and 32bit @ 640x480 resolution
   Note: The fbdev tester changed image_viewer to use a 640x480 ppm file
 
+Great thanks to all testers - Paul Redmond, Cruz Vincent, Bernhard
+Fischer, Eric Faurot and all others.
+
+
 The documentation is included in the libgpf package.
 
+The documentation includes:
 
-Knows-Issue:
+* Introduction - What is the intention behind/of libgpf
+* The big picture - Overview about libgpf
+* User-Docs and -API - How to do what?
+* Developer-Docs - Deep insight into the deep dark magics 8)
+* Developer Writing Guides - How to make libgpf more popular ;-)
+
+
+
+Known-Issue:
 
 The resolution of the output must exactly equal with the source, otherwise
 the result appears wrapped. Removing this limitation is the main task for
