@@ -428,11 +428,6 @@ int GPF_RGBA_setup(gpf_handle_t handle,
 	col_truepriv = COLOR_TRUEPRIV(priv);
 
 
-	fprintf(stderr, "%s:%s:%i: PIPELINE_READBUF(pipeline): %p\n",
-		DEBUG_INFO, PIPELINE_READBUF(handle->pipeline));
-	fprintf(stderr, "%s:%s:%i: PIPELINE_WRITEBUF(pipeline): %p\n",
-		DEBUG_INFO, PIPELINE_WRITEBUF(handle->pipeline));
-
 	GPFDPRINT_PIPE("%s:%s:%i: called (0x%X -> 0x%X)\n",
 			DEBUG_INFO,
 			priv->pf_input.flags,

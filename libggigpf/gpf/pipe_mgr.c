@@ -998,7 +998,7 @@ struct gpf_pipeline_item_t *_gpfPipelineItemClone(
 			sizeof(struct gpf_pipeline_item_t));
 		pipe_new->next = pipe_new->prev = NULL;
 	} else {
-		pipe_new = _gpfOpenPipe(pipe->pipe_string, pipe->prev);
+		pipe_new = _gpfOpenPipe(pipe->pipe_string);
 		if (!pipe_new) {
 			/* no mem */
 			goto err0;
@@ -1423,7 +1423,7 @@ struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(
 	GPFDPRINT_CORE("%s:%s:%i: open pipe: %s\n",
 			DEBUG_INFO, pipe_string);
 
-	pipe = _gpfOpenPipe(pipe_string, prev);
+	pipe = _gpfOpenPipe(pipe_string);
 	if (!pipe) {
 		goto err0;
 	}	/* if */

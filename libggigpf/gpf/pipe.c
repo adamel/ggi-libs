@@ -33,6 +33,11 @@
 #include <string.h>
 
 
+/* Currently, the pipe sublib currently don't need any args passed by the
+ * pipeline management. But I leave that code as a sort of dummy-code in
+ * order to readd it quickly, if it turns out, that it is needed later again.
+ */
+
 va_list _gpfArgs2valist(void *dummy, ...)
 {
 	va_list ap;
@@ -43,9 +48,7 @@ va_list _gpfArgs2valist(void *dummy, ...)
 }	/* _gpfArgs2valist */
 
 
-
-struct gpf_pipeline_item_t *_gpfOpenPipe(const char *pipe_string,
-				struct gpf_pipeline_item_t *prev_pipe)
+struct gpf_pipeline_item_t *_gpfOpenPipe(const char *pipe_string)
 {
 	struct gpf_pipeline_item_t *pipe = NULL;
 	va_list ap;
@@ -62,9 +65,9 @@ struct gpf_pipeline_item_t *_gpfOpenPipe(const char *pipe_string,
 		goto err0;
 	}	/* if */
 
-	ap = _gpfArgs2valist(NULL, prev_pipe);
+	ap = _gpfArgs2valist(NULL);
 
-	rc = _gpfOpenDL(NULL, pipe, pipe_string, "-prev_pipe=%p",
+	rc = _gpfOpenDL(NULL, pipe, pipe_string, "",
 			ap, GPF_DLTYPE_LOCAL);
 	va_end(ap);
 	if (rc != GGI_OK) {

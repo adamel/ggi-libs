@@ -64,8 +64,7 @@ int _gpfOpenProtocol(struct gpf_handle_opio_t *opio,
 int _gpfCloseProtocol(struct gpf_handle_opio_t *opio);
 
 
-struct gpf_pipeline_item_t *_gpfOpenPipe(const char *pipe_string,
-				struct gpf_pipeline_item_t *prev_pipe);
+struct gpf_pipeline_item_t *_gpfOpenPipe(const char *pipe_string);
 
 int _gpfClosePipe(struct gpf_pipeline_item_t **pipe);
 

@@ -29,12 +29,18 @@
 #include <ggi/internal/gpf_internal.h>
 
 
+/* Currently, the pipe sublib currently don't need any args passed by the
+ * pipeline management. But I leave that code as a sort of dummy-code in
+ * order to readd it quickly, if it turns out, that it is needed later again.
+ */
+
+
 static const gg_option optlist[] =
 {
-	{ "prev_pipe", "" },
+	{ "dummy", "" },
 };
 
-#define OPT_PREVPIPE	0
+#define OPT_DUMMY	0
 
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
@@ -45,17 +51,17 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 {
 	gg_option options[NUM_OPTS];
 	struct rgbagpf_priv *priv = NULL;
-	struct rgbagpf_priv *prev_priv = NULL;
-	struct gpf_pipeline_item_t *prev_pipe = NULL;
 
 	GPFDPRINT_PIPE("%s:%s:%i: entered\n", DEBUG_INFO);
 	GPFDPRINT_PIPE("%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
 
 
+#if 0
 	if (!args || !args[0]) {
 		fprintf(stderr, "pipe-rgba: Missing argument.\n");
 		return GGI_EARGREQ;
 	}	/* if */
+#endif
 
 	memcpy(options, optlist, sizeof(options));
 	args = ggParseOptions(args, options, NUM_OPTS);
@@ -64,39 +70,7 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 		return GGI_EARGINVAL;
 	}	/* if */
 
-	GPFDPRINT_PIPE("%s:%s:%i: pipe-rgba has args: "
-			"options[OPT_PREVPIPE].result (%s)\n",
-			DEBUG_INFO, options[OPT_PREVPIPE].result);
-
-	if (!options[OPT_PREVPIPE].result) {
-		fprintf(stderr, "pipe-rgba: Missing argument prevpipe\n");
-	}	/* if */
-
-	GPFDPRINT_PIPE("proto-rgba: prev_pipe=\"%s\"\n",
-			options[OPT_PREVPIPE].result);
-
-	_gpfParseArgs(options[OPT_PREVPIPE].result,
-			&ap, &prev_pipe);
-
-	LIB_ASSERT(prev_pipe != NULL);
-
-	LIB_ASSERT(prev_pipe->mark[PIPELINEITEM_FINDSTRING][INFOLIST_INPUT]
-		!= NULL);
-	LIB_ASSERT(prev_pipe->mark[PIPELINEITEM_FINDSTRING][INFOLIST_OUTPUT]
-		== NULL);
-
 	priv = RGBA_PRIV(pipe);
-	prev_priv = RGBA_PRIV(prev_pipe);
-
-#if 0
-	memcpy(&priv->pf_input,
-		&(prev_pipe->mark[PIPELINEITEM_FINDSTRING][INFOLIST_INPUT]->pf),
-		sizeof(struct gpf_pixelformat_t));
-
-	LIB_ASSERT(prev_pipe->mark[PIPELINEITEM_FINDSTRING][INFOLIST_INPUT]->memory_usage > 0);
-	priv->input_data_size =
-		prev_pipe->mark[PIPELINEITEM_FINDSTRING][INFOLIST_INPUT]->memory_usage;
-#endif
 
 	GPFDPRINT_PIPE("%s:%s:%i: leaving\n", DEBUG_INFO);
 

@@ -37,7 +37,8 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	int rc;
 
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for target sublib\n",
-		opio, pipe, dlh, args ? args : "(NULL)", ap, dlret);
+		opio, pipe, dlh, args ? (strlen(args) ? args : "\"\"") : "(NULL)",
+		ap, dlret);
 
 	LIB_ASSERT(pipe != NULL);
 	LIB_ASSERT(opio->opproto != NULL);
