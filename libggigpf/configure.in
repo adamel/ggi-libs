@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.45 2003/10/09 15:09:45 cegger Exp $
+dnl $Id: configure.in,v 1.46 2003/11/27 20:16:37 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -49,16 +49,16 @@ build_hsv_pipe="auto"
 dnl ========================================================================
 dnl Checks for programs.
 
-dnl Check for C compiler
+AC_PROG_AWK
 AC_PROG_CC
-dnl Tell the build system that this is a well-written extension from which
-dnl it is possible to build Win32 DLLs
-AC_LIBTOOL_WIN32_DLL
-dnl Configure libtool
-AM_PROG_LIBTOOL
-dnl Check for the 'install' program
+AC_PROG_CPP
 AC_PROG_INSTALL
+AC_PROG_LN_S
+AC_PROG_MAKE_SET
+AC_PROG_RANLIB
 
+AC_LIBTOOL_WIN32_DLL
+AM_PROG_LIBTOOL
 
 dnl ========================================================================
 dnl User selectable options
@@ -101,7 +101,6 @@ dnl Checks for header files.
 
 dnl Check for standard C headers
 AC_HEADER_STDC
-dnl Check for ggi/ggi.h 
 AC_CHECK_HEADERS(ggi/ggi.h sys/types.h sys/stat.h fcntl.h errno.h \
 	unistd.h ctype.h)
 
@@ -120,6 +119,8 @@ dnl Check for the extension of shared libraries (excluding the dot) and
 dnl put it in the @DLLEXT@ Makefile variable.
 GGI_DLLEXT
 
+dnl Thread autodetection. Sets $THREADLIBS
+GGI_THREADLIBS
 
 dnl ========================================================================
 dnl Checks for library functions.
@@ -129,9 +130,7 @@ AC_CHECK_FUNCS(snprintf strncpy strncat)
 dnl ========================================================================
 dnl LibGGI must be built
 
-ggi_missing_part=no
-
-AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
+GGI_CHECKLIB([libggigpf])
 
 if test "$ac_cv_header_ggi_ggi_h" != "yes"; then
   ggi_missing_part=yes
@@ -439,10 +438,3 @@ doc/docbook/Makefile
 m4/Makefile
 libggigpf.conf
 )
-
-if test "$ggi_missing_part" = "yes"; then 
-  AC_MSG_WARN([
-LibGGI is not properly installed on the system. You need LibGGI for
-building the libgpf library. Please compile LibGGI first.
-])
-fi
