@@ -1,4 +1,5 @@
-INCLUDES = -DBUILDING_LIBBSE  -I$(top_srcdir)/include $(extra_includes)
+AM_CFLAGS = -DDEBUG_NAMESPACE='"libggibse"' -DBUILDING_LIBBSE
+INCLUDES = -I$(top_srcdir)/include $(extra_includes)
 libggibse_la_LIBADD = -lggiblt -lggiovl -lggigalloc -lggi
 
 lib_LTLIBRARIES = libggibse.la
