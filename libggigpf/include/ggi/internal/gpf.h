@@ -99,7 +99,7 @@ typedef int (GPFio_open)(gpf_handle_t handle,
 typedef int (GPFio_close)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio);
 
-typedef int (GPFio_selectimage)(gpf_handle_t handle, 
+typedef int (GPFio_selectimage)(gpf_handle_t handle,
 				struct gpf_handle_opio_t *opio,
 				int num_image);
 typedef int (GPFio_getselectedimage)(gpf_handle_t handle,
@@ -143,7 +143,7 @@ struct gpf_handle_opio_t {
 };
 
 
-#define GPF_VERSION_HANDLE	GPF_VERSION_MK(1)
+#define GPF_VERSION_HANDLE		GPF_VERSION_MK(1)
 struct gpf_handle {
 	unsigned int	version;
 	void		*mutex;		/* Lock when changing.. */

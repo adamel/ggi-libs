@@ -27,3 +27,29 @@
 
 #include <ggi/internal/gpf.h>
 #include <ggi/internal/gpf_debug.h>
+
+
+/*
+ *      "exported" Function prototypes
+ */
+
+GPFio_open			GPF_LIBGGI_open;
+GPFio_close			GPF_LIBGGI_close;
+
+GPFio_selectimage		GPF_LIBGGI_selectimage;
+GPFio_getselectedimage		GPF_LIBGGI_getselectedimage;
+
+GPFio_startstream		GPF_LIBGGI_startstream;
+GPFio_stopstream		GPF_LIBGGI_stopstream;
+
+GPFio_DoNextStreamDataBlock	GPF_LIBGGI_donextstreamdatablock;
+
+
+/* Structure holding private data.
+ */
+struct libggigpf_priv {
+        void *dummy;
+};
+
+#define LIBGGI_PRIV(io)		\
+		((struct libggigpf_priv *)(LIBGPF_IO_PRIVATE(io)->iopriv))

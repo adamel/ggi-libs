@@ -35,31 +35,37 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for libggi sublib\n",
 		hnd, dlh, args ? args : "(NULL)", argptr, dlret);
 
-#if 0
-	LIBGPF_IO_PRIVATE(opio) = malloc(sizeof(struct libggi_priv));
+	LIBGPF_IO_PRIVATE(opio) = malloc(sizeof(struct libggigpf_priv));
 	if (LIBGPF_IO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
 
 
-	LIBGPF_IO_PRIVATE(opio)->function1 = GPF_LIBGGI_function1;
-	LIBGPF_IO_PRIVATE(opio)->function2 = GPF_LIBGGI_function2;
-#endif
+	opio->open = GPF_LIBGGI_open;
+	opio->close = GPF_LIBGGI_close;
 
-        *dlret = (GPF_DL_OPIO);
-        return 0;
+	opio->selectimage = GPF_LIBGGI_selectimage;
+	opio->getselectedimage = GPF_LIBGGI_getselectedimage;
+
+	opio->startstream = GPF_LIBGGI_startstream;
+	opio->stopstream = GPF_LIBGGI_stopstream;
+
+	opio->donextstreamdatablock = GPF_LIBGGI_donextstreamdatablock;
+
+
+	*dlret = (GPF_DL_OPIO);
+	return 0;
 }	/* GPFopen */
 
 
 static int GPFclose(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		    struct gpf_dlhandle *dlh)
 {
-	GPFDPRINT_LIBS("GPFclose(%p, %p) called for libggi sublib\n",
-			hnd, dlh);
+	GPFDPRINT_LIBS("GPFclose(%p, %p, %p) called for libggi sublib\n",
+			hnd, opio, dlh);
 
-#if 0
+
 	free(LIBGPF_IO_PRIVATE(opio));
 
 	LIBGPF_IO_PRIVATE(opio) = NULL;
-#endif
 
 	return 0;
 }	/* GPFclose */

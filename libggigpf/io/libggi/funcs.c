@@ -26,3 +26,71 @@
  */
 
 #include "libggi_gpf.h"
+
+
+int GPF_LIBGGI_open(gpf_handle_t handle, struct gpf_handle_opio_t *opio,
+		const char *args)
+{
+	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+
+	return GGI_OK;
+}	/* GPF_LIBGGI_open */
+
+
+int GPF_LIBGGI_close(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
+{
+	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+
+	return GGI_OK;
+}	/* GPF_LIBGGI_close */
+
+
+
+
+int GPF_LIBGGI_selectimage(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio, int num_image)
+{
+	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+
+	return GGI_OK;
+}	/* GPF_LIBGGI_selectimage */
+
+
+int GPF_LIBGGI_getselectedimage(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio, int *num_image)
+{
+	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+
+	return GGI_OK;
+}	/* GPF_LIBGGI_getselectedimage */
+
+
+
+
+int GPF_LIBGGI_startstream(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio)
+{
+	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+
+	return GGI_OK;
+}	/* GPF_LIBGGI_startstream */
+
+
+int GPF_LIBGGI_stopstream(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio)
+{
+	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+
+	return GGI_OK;
+}	/* GPF_LIBGGI_stopstream */
+
+
+
+
+int GPF_LIBGGI_donextstreamdatablock(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio)
+{
+	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+
+	return GGI_OK;
+}	/* GPF_LIBGGI_donextstreamdatablock */
