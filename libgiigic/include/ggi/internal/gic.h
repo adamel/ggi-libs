@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.1.1.1 2001/04/22 19:02:58 cegger Exp $
+/* $Id: gic.h,v 1.2 2003/07/14 19:14:07 cegger Exp $
 ******************************************************************************
 
    LibGII internals
@@ -33,7 +33,6 @@
 typedef struct gic_handle  *gic_handle_t;
 
 #include <ggi/gic.h>
-#include <ggi/internal/gic_debug.h>
 
 typedef struct gic_recognizerlist {
 	struct gic_recognizerlist	*next;
