@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.6 2004/11/03 19:01:53 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -178,8 +178,13 @@ static int valuator_register(gic_handle_t hand, gic_recognizer **ctrl,gii_event 
 		}
 	
 		if (!rl) {	/* Nothing found - attach a new one. */
-			if (NULL==(rl =malloc(sizeof(gic_recognizer )))) return -1;
-			if (NULL==(mkp=malloc(sizeof(struct valuator)))) { free(rl); return -1;}
+			rl = malloc(sizeof(gic_recognizer));
+			if (rl == NULL) return GGI_ENOMEM;
+			mkp = malloc(sizeof(struct valuator));
+			if (mkp == NULL) {
+				free(rl);
+				return GGI_ENOMEM;
+			}
 	
 			rl->driver=&mycontrols;
 			rl->confidence=GIC_STATE_MIDDLE;	/* FIXME ! */
@@ -244,8 +249,9 @@ static int valuator_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 		valinfo.shortname[0]='\0';
 	}
 
-	if (maxlen<40) {
-		*string='\0';return -1;
+	if (maxlen < 40) {
+		*string='\0';
+		return GGI_ENOSPACE;
 	}
 	sprintf(string,"%08x %08x (%s) (%s) %08x %08x",
 		valuatorp->min,
@@ -371,7 +377,7 @@ static int valuator_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gic_r
 static int valuator_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,
 			gic_recognizer **opposite)
 {
-	return -1;	/* FIXME */
+	return GGI_ENOMATCH;	/* FIXME */
 }
 
 
