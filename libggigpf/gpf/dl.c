@@ -46,12 +46,13 @@ int _gpfLoadDL(const char *filename, int type, struct _gpf_dlhandle **dlh)
 		hand.handle = ggMLoadModule(_gpfConfigHandle, filename, NULL, GG_MODULE_GLOBAL);
 	} else {
 		hand.handle = ggMLoadModule(_gpfConfigHandle, filename, NULL, 0);
-	}
+	}	/* if */
+
 	GPFDPRINT_LIBS("hand.handle=%p\n", hand.handle);
 	if (hand.handle == NULL) {
 		GPFDPRINT_LIBS("Error loading module %s\n", filename);
 		return GGI_ENOFILE;
-	}
+	}	/* if */
 
 
 	/* Get pointers */
