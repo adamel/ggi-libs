@@ -511,7 +511,7 @@ ssize_t _gpfPipelineItemWrite(struct gpf_pipeline_t *pipeline,
 		}	/* if */
 
 norealloc:
-		writebytes = write_buf_size - pipeline->write_buf_pos - 1;
+		writebytes = write_buf_size - pipeline->write_buf_pos;
 		LIB_ASSERT(writebytes >= 0);
 		LIB_ASSERT(writesize <= writebytes);
 
