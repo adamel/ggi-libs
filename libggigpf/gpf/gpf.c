@@ -223,6 +223,49 @@ int gpfGetProperties(gpf_handle_t handle, struct gpf_properties_t *props)
 
 
 
+
+/* The whence param requires one GPF_SEEK_OPMASK value and
+ * one GPF_SEEK_POSMASK.
+ */
+int gpfTimeStamp(gpf_handle_t handle, struct timeval *tv, int whence)
+{
+	int rc;
+
+	switch (whence & GPF_SEEK_OPMASK) {
+	case 0:
+	case GPF_SEEK_OPMASK:
+		return GGI_ENOMATCH;
+	}	/* switch */
+
+	switch (whence & GPF_SEEK_POSMASK) {
+	case 0:
+	case GPF_SEEK_POSMASK:
+		return GGI_ENOMATCH;
+	}	/* switch */
+
+#if 0
+	handle->opio_input->timestamp(handle->opio_input,
+			&old_tv, GPF_SEEK_GET | GPF_SEEK_ABS);
+
+	rc = handle->opio_input->timestamp(handle->opio_input,
+					tv, whence);
+	if (rc != GGI_OK) return rc;
+
+	rc = handle->opio_output->timestamp(handle->opio_output,
+					tv, whence);
+	if (rc != GGI_OK) {
+		rc = handle->opio_input->timestamp(handle->opio_input,
+				old_tv, GPF_SEEK_SET | GPF_SEEK_ABS);
+		return rc;
+	}	/* if */
+#endif
+
+	return GGI_OK;
+}	/* gpfTimeStamp */
+
+
+
+
 ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
 				gpfIndicatorCallback cbI)
 {
