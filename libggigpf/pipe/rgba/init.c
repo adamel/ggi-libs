@@ -154,6 +154,7 @@ static int GPFclose(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 			hnd, opio, dlh);
 
 
+	if (RGBA_PRIV(hnd)->buf_conv) free(RGBA_PRIV(hnd)->buf_conv);
 	free(LIBGPF_PIPE_PRIVATE(hnd));
 
 	LIBGPF_PIPE_PRIVATE(hnd) = NULL;

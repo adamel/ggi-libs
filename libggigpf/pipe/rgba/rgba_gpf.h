@@ -43,13 +43,17 @@ GPFpipe_DoNextStreamDataBlock	GPF_RGBA_donextstreamdatablock;
  */
 
 
+struct rgbagpf_priv;
+
 typedef int (DoConversion)(gpf_handle_t handle,
 			void *buf_input, void *buf_output,
 			size_t buf_size);
 
-typedef ggi_pixel (GPF_map)(gpf_handle_t handle, gpf_color *col);
-typedef int (GPF_unmappixel)(gpf_handle_t handle, ggi_pixel pixel,
-				gpf_color *col);
+typedef int (GPF_map)(struct rgbagpf_priv *rgba, char *buf_map,
+			const char *buf_in, size_t buf_size, size_t conv_size);
+typedef int (GPF_unmappixel)(struct rgbagpf_priv *rgba, char *buf,
+			char *buf_out, size_t buf_size, size_t conv_size);
+
 
 
 int _gpfRGBA_do_setup_color_info(gpf_handle_t handle);
@@ -88,6 +92,7 @@ typedef struct {
 struct rgbagpf_priv {
 	struct gpf_pixelformat_t pf_input;
 	struct gpf_pixelformat_t pf_output;
+	char *buf_conv;
 
 	GPF_map		*domap;
 	GPF_unmappixel	*dounmap;
@@ -103,5 +108,5 @@ struct rgbagpf_priv {
 #define RGBA_PRIV(hnd)		\
 		((struct rgbagpf_priv *)(LIBGPF_PIPE_PRIVATE(hnd)))
 
-#define COLOR_TRUEPRIV(hnd)	((color_truepriv*)(&(RGBA_PRIV(hnd))->colorpriv.truecol))
-#define COLOR_GREYPRIV(hnd)	((color_greypriv*)(&(RGBA_PRIV(hnd))->colorpriv.grey))
+#define COLOR_TRUEPRIV(rgba_priv)	((color_truepriv*)(&(rgba_priv)->colorpriv.truecol))
+#define COLOR_GREYPRIV(rgba_priv)	((color_greypriv*)(&(rgba_priv)->colorpriv.grey))

@@ -30,7 +30,7 @@ static int do_demo(ggi_visual_t vis)
 	gpf_handle_t handle;
 	ggi_visual_t vismem = NULL;
 	ggi_mode mode;
-	ggi_color color = { 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF };
+	ggi_color color = { 0x0000, 0x0000, 0xFFFF, 0xFFFF };
 
 
 	vismem = ggiOpen("memory");
