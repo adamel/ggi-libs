@@ -175,6 +175,12 @@ int	gicFeatureWrite	(gic_feature *feature,FILE *where)
 	return 0;
 }
 
+static void default_action(gic_actionlist *action,gic_feature *feature,int newstate)
+{
+	DPRINT_CORE("Warning: default_action called for action %s on feature %s.\n",
+			action->name,feature->name);
+}
+
 gic_feature	*gicFeatureRead(FILE *where)
 {
 	gic_feature		*feature;
@@ -230,7 +236,7 @@ gic_feature	*gicFeatureRead(FILE *where)
 		while(0==strncmp("gic:        Action \"",buffer,20) && 
 		     ( hlp=strchr(buffer+20,'"')) ) {
 			*hlp='\0';	/* Terminate string */
-			gicFeatureAttachAction(feature,NULL,NULL,strdup(buffer+20));
+			gicFeatureAttachAction(feature,default_action,NULL,strdup(buffer+20));
 
 			fgets(buffer, sizeof(buffer), where);	/* Skip Action END */
 			fgets(buffer, sizeof(buffer), where);	/* Read next entry */
