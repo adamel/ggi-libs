@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.2 2002/12/17 21:34:35 cegger Exp $
+/* $Id: init.c,v 1.3 2002/12/17 23:06:32 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -126,19 +126,20 @@ int gicInit(void)
 int gicExit(void)
 {
 	GICDPRINT_CORE("gicExit() called\n");
-	if (!_gicLibIsUp) 
-		return GGI_ENOTALLOC;
+	if (!_gicLibIsUp) return GGI_ENOTALLOC;
 
-	_gicLibIsUp--;
-	if (_gicLibIsUp > 0) {
+	if (_gicLibIsUp > 1) {
+		/* Exit only last call */
+		_gicLibIsUp--;
 		return _gicLibIsUp;
 	}
+
 
 	GICDPRINT_CORE("gicExit: really destroying.\n");
 
 	ggFreeConfig(_gicconfhandle);
 	ggExit();
-	_gicLibIsUp=0;
+	_gicLibIsUp = 0;
 
 	GICDPRINT_CORE("gicExit: done!\n");
 	return 0;
@@ -177,11 +178,12 @@ gic_handle *gicOpen(const char *drivers,...)
 			GICDPRINT_LIBS("match says: %s\n",
 				ggMatchConfig(_gicconfhandle, resbuf, NULL));
 
-			handle=ggMLoadModule(_gicconfhandle, resbuf, NULL, 0);
+			handle = ggMLoadModule(_gicconfhandle, resbuf, NULL, 0);
 
 			GICDPRINT_LIBS("handle(%s)=%p\n", resbuf, handle);
-			if (handle==NULL) 
+			if (handle == NULL) {
 				continue;
+			}
 
 			init = ggGetSymbolAddress(handle, GIC_DLINIT_SYM);
 
@@ -204,15 +206,17 @@ gic_handle *gicOpen(const char *drivers,...)
 	return rc;
 }
 
-int	gicClose(gic_handle_t hand)
+
+int gicClose(gic_handle_t hand)
 {
 	free(hand);
 	return 0;
 }
 
-int             gicInputRegister(gic_handle_t hand,gii_input_t inp)
+
+int gicInputRegister(gic_handle_t hand,gii_input_t inp)
 {
-	hand->input=inp;
+	hand->input = inp;
 	return 0;
 }
 
