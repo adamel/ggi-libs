@@ -1247,7 +1247,7 @@ echo $ac_n "checking whether the linker ($LD) supports shared libraries... $ac_c
 
 allow_undefined_flag=
 no_undefined_flag=
-need_lib_prefix=unknown
+need_lib_prefix=no
 need_version=unknown
 # when you set need_version to no, make sure it does not cause -set_version
 # flags to be left without arguments
