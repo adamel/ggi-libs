@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.11 2004/10/16 21:10:11 cegger Exp $
+/* $Id: init.c,v 1.12 2004/10/27 10:02:41 pekberg Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -35,8 +35,7 @@
 
 
 /* Exported variables */
-uint32 _gicDebugState = 0;
-int _gicDebugSync = 0;
+uint32 _gicDebug = 0;
 
 
 /* Global variables */
@@ -85,21 +84,20 @@ int gicInit(void)
 		fprintf(stderr, "LibGIC: unable to initialize LibGG\n");
 		return err;
 	}
-
+	
 	str = getenv("GIC_DEBUGSYNC");
 	if (str != NULL) {
-		_gicDebugSync = 1;
+		_gicDebug |= DEBUG_SYNC;
 	}
-
+	
 	str = getenv("GIC_DEBUG");
 	if (str != NULL) {
-		_gicDebugState = atoi(str);
-		GICDPRINT_CORE("%s Debugging=%d\n",
-				_gicDebugSync ? "sync" : "async",
-				_gicDebugState);
+		_gicDebug |= atoi(str) & DEBUG_ALL;
+		DPRINT_CORE("%s Debugging=%d\n",
+			    DEBUG_ISSYNC ? "sync" : "async",
+			    _gicDebug);
 	}
-
-
+	
 	confdir = gicGetConfDir();
 	conffile = malloc(strlen(confdir) + 1 + strlen(GICCONFFILE) + 1);
 	if (!conffile) {
@@ -132,7 +130,7 @@ int gicInit(void)
 
 int gicExit(void)
 {
-	GICDPRINT_CORE("gicExit() called\n");
+	DPRINT_CORE("gicExit() called\n");
 	if (!_gicLibIsUp)
 		return GGI_ENOTALLOC;
 
@@ -143,13 +141,13 @@ int gicExit(void)
 	}
 
 
-	GICDPRINT_CORE("gicExit: really destroying.\n");
+	DPRINT_CORE("gicExit: really destroying.\n");
 
 	ggFreeConfig(_gicconfhandle);
 	ggExit();
 	_gicLibIsUp = 0;
 
-	GICDPRINT_CORE("gicExit: done!\n");
+	DPRINT_CORE("gicExit: done!\n");
 	return 0;
 }
 
@@ -160,14 +158,14 @@ gic_handle *gicOpen(const char *drivers, ...)
 	gic_handle *rc;
 	char expbuf[1024], resbuf[1024], *current;
 
-	GICDPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
+	DPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
 		       drivers ? drivers : "(null)");
 
 	if (!drivers)
 		drivers = "default";
 	ggConfigExpandAlias(_gicconfhandle, drivers, expbuf,
 			    sizeof(expbuf));
-	GICDPRINT_LIBS("expn is: %s.\n", expbuf);
+	DPRINT_LIBS("expn is: %s.\n", expbuf);
 	current = expbuf;
 
 	rc = malloc(sizeof(gic_handle));
@@ -175,7 +173,7 @@ gic_handle *gicOpen(const char *drivers, ...)
 		rc->input = NULL;
 		rc->reclist = NULL;
 
-		GICDPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
+		DPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
 			       drivers ? drivers : "(null)");
 
 		while (*current) {
@@ -192,28 +190,28 @@ gic_handle *gicOpen(const char *drivers, ...)
 			if (!current)
 				break;
 
-			GICDPRINT_LIBS("match says: %s\n",
+			DPRINT_LIBS("match says: %s\n",
 				       ggMatchConfig(_gicconfhandle,
 						     resbuf, NULL));
 
 			handle =
 			    ggMLoadModule(_gicconfhandle, resbuf, NULL, 0);
 
-			GICDPRINT_LIBS("handle(%s)=%p\n", resbuf, handle);
+			DPRINT_LIBS("handle(%s)=%p\n", resbuf, handle);
 			if (handle == NULL) {
 				continue;
 			}
 
 			init = ggGetSymbolAddress(handle, GIC_DLINIT_SYM);
 
-			GICDPRINT_LIBS("init=%p\n", init);
+			DPRINT_LIBS("init=%p\n", init);
 
 			if (init == NULL) {
 				ggFreeModule(handle);
 				continue;
 			}
 			driver = init();
-			GICDPRINT_LIBS("driver=%p\n", driver);
+			DPRINT_LIBS("driver=%p\n", driver);
 			if (driver == NULL) {
 				ggFreeModule(handle);
 				continue;

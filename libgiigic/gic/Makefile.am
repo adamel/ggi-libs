@@ -1,5 +1,5 @@
-INCLUDES = -DBUILDING_LIBGIC -I$(top_srcdir)/include \
-		-I$(top_builddir)/include $(extra_includes)
+AM_CFLAGS = -DDEBUG_MANPAGE='"libgiigic"' -DBUILDING_LIBGIC -I$(top_srcdir)/include
+INCLUDES = -I$(top_srcdir)/include -I$(top_builddir)/include $(extra_includes)
 
 lib_LTLIBRARIES = libgiigic.la
 libgiigic_la_LIBADD = -lgg

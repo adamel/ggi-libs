@@ -1,4 +1,4 @@
-/* $Id: gic_debug.h,v 1.4 2004/05/07 11:49:23 pekberg Exp $
+/* $Id: gic_debug.h,v 1.5 2004/10/16 21:26:42 cegger Exp $
 ******************************************************************************
 
    LibGIC debugging macros
@@ -29,136 +29,26 @@
 #ifndef _GGI_INTERNAL_GIC_DEBUG_H
 #define _GGI_INTERNAL_GIC_DEBUG_H
 
-#include <stdio.h>
-#include <stdarg.h>
+#include <ggi/gic-defs.h>
+#include <ggi/internal/debug_macros.h>
 
+#define DEBUG_ISSYNC   (_gicDebug&DEBUG_SYNC)
+
+#define DEBUG_CORE     (1<<1)	/*   2 */
+#define DEBUG_MISC     (1<<5)	/*  32 */
+#define DEBUG_LIBS     (1<<6)	/*  64 */
+#define DEBUG_EVENTS   (1<<7)	/* 128 */
 
 __BEGIN_DECLS
 
-/* Exported variables */
-GGIGICAPIVAR uint32  _gicDebugState;
-GGIGICAPIVAR int     _gicDebugSync;
+GGIGICAPIVAR uint32   _gicDebug;
+
+static inline void DPRINT(const char *form,...)        { DPRINTIF(_gicDebug,DEBUG_ALL);    }
+static inline void DPRINT_CORE(const char *form,...)   { DPRINTIF(_gicDebug,DEBUG_CORE);   }
+static inline void DPRINT_MISC(const char *form,...)   { DPRINTIF(_gicDebug,DEBUG_MISC);   }
+static inline void DPRINT_LIBS(const char *form,...)   { DPRINTIF(_gicDebug,DEBUG_LIBS);   }
+static inline void DPRINT_EVENTS(const char *form,...) { DPRINTIF(_gicDebug,DEBUG_EVENTS); }
+
 __END_DECLS
-
-/* Debugging types
- * bit 0 is reserved! */
-
-#define GICDEBUG_CORE		(1<<1)	/*   2 */
-#define GICDEBUG_MISC		(1<<5)	/*  32 */
-#define GICDEBUG_LIBS		(1<<6)	/*  64 */
-#define GICDEBUG_EVENTS		(1<<7)	/* 128 */
-
-#define GICDEBUG_ALL	0xffffffff
-
-#ifdef __GNUC__
-
-#ifdef DEBUG
-#define GICDPRINT(args...)	  if (_gicDebugState) { ggDPrintf(_gicDebugSync,"LibGIC",args); }
-#define GICDPRINT_CORE(args...)   if (_gicDebugState & GICDEBUG_CORE) { ggDPrintf(_gicDebugSync,"LibGIC",args); }
-#define GICDPRINT_MISC(args...)   if (_gicDebugState & GICDEBUG_MISC) { ggDPrintf(_gicDebugSync,"LibGIC",args); }
-#define GICDPRINT_LIBS(args...)	  if (_gicDebugState & GICDEBUG_LIBS) { ggDPrintf(_gicDebugSync,"LibGIC",args); }
-#define GICDPRINT_EVENTS(args...) if (_gicDebugState & GICDEBUG_EVENTS) { ggDPrintf(_gicDebugSync,"LibGIC",args); }
-#else /* DEBUG */
-#define GICDPRINT(args...)		do{}while(0)
-#define GICDPRINT_CORE(args...)		do{}while(0)
-#define GICDPRINT_MISC(args...)		do{}while(0)
-#define GICDPRINT_LIBS(args...)		do{}while(0)
-#define GICDPRINT_EVENTS(args...)	do{}while(0)
-#endif /* DEBUG */
-
-#else /* __GNUC__ */
-
-static inline void GICDPRINT(const char *form,...)
-{
-#ifdef DEBUG
-	if (_gicDebugState) {
-		va_list args;
-
-		fprintf(stderr, "LibGIC: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_gicDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void GICDPRINT_CORE(const char *form,...)
-{
-#ifdef DEBUG
-	if (_gicDebugState & GICDEBUG_CORE) {
-		va_list args;
-
-		fprintf(stderr, "LibGIC: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_gicDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void GICDPRINT_MISC(const char *form,...)
-{
-#ifdef DEBUG
-	if (_gicDebugState & GICDEBUG_MISC) {
-		va_list args;
-
-		fprintf(stderr, "LibGIC: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_gicDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void GICDPRINT_LIBS(const char *form,...)
-{
-#ifdef DEBUG
-	if (_gicDebugState & GICDEBUG_LIBS) {
-		va_list args;
-
-		fprintf(stderr, "LibGIC: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_gicDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void GICDPRINT_EVENTS(const char *form,...)
-{
-#ifdef DEBUG
-	if (_gicDebugState & GICDEBUG_EVENTS) {
-		va_list args;
-
-		fprintf(stderr, "LibGIC: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_gicDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-#endif /* __GNUC__ */
-
-#ifdef DEBUG
-#define LIBGIC_ASSERT(x,str) \
-{ if (!(x)) { \
-	fprintf(stderr,"LIBGIC:%s:%d: INTERNAL ERROR: %s\n",__FILE__,__LINE__,str); \
-	exit(1); \
-} }
-#define LIBGIC_APPASSERT(x,str) \
-{ if (!(x)) { \
-	fprintf(stderr,"LIBGIC:%s:%d: APPLICATION ERROR: %s\n",__FILE__,__LINE__,str); \
-	exit(1); \
-} }
-#else /* DEBUG */
-#define LIBGIC_ASSERT(x,str)	do{}while(0)
-#define LIBGIC_APPASSERT(x,str)	do{}while(0)
-#endif /* DEBUG */
 
 #endif /* _GGI_INTERNAL_GIC_DEBUG_H */

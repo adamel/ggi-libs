@@ -1,3 +1,4 @@
+AM_CFLAGS = -DDEBUG_NAMESPACE='"libgiigic:recognizer:valuator"'
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
 
 valuator_la_LIBADD = ${top_builddir}/gic/libgiigic.la -lgii -lgg

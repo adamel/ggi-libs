@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.6 2004/11/03 18:44:12 cegger Exp $
+/* $Id: cheat.c,v 1.7 2004/11/14 22:30:27 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.
@@ -112,7 +112,7 @@ static int chkcheat(gic_handle_t hand, struct cheatpress *kp,
 	int x;
 
 #if 0 /* Foo? */
-	GICDPRINT_LIBS("Cheat: cheatEvent L%04x,B%04xS%04x [want %c,%04x].\n",
+	DPRINT_LIBS("Cheat: cheatEvent L%04x,B%04xS%04x [want %c,%04x].\n",
 		event->cheat.label,event->cheat.button,event->cheat.sym,
 		modemap[kp->mode],kp->value);
 #endif
@@ -145,7 +145,7 @@ static int chkcheat(gic_handle_t hand, struct cheatpress *kp,
 static int cheat_check(gic_handle_t hand, gic_recognizer *ctrl,
 		gii_event *event,gic_feature *feature,int recnum)
 {
-	GICDPRINT_LIBS("Cheat: Check with %p,%p.\n",ctrl,event);
+	DPRINT_LIBS("Cheat: Check with %p,%p.\n",ctrl,event);
 	switch(event->any.type) {
 	case evKeyPress:
 		return chkcheat(hand, ctrl->privdata,event->key.label,feature,recnum);
@@ -189,10 +189,10 @@ static int    cheat_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *ev
 {
 	int x;
 
-	GICDPRINT_LIBS("Cheat: Training with %p,%p.\n",ctrl,event);
+	DPRINT_LIBS("Cheat: Training with %p,%p.\n",ctrl,event);
 
 	if (event) {
-		GICDPRINT_LIBS("Cheat: Analyzing event ...\n");
+		DPRINT_LIBS("Cheat: Analyzing event ...\n");
 		if (event->any.type==evKeyPress) {	/* O.K. remember the press */
 			if (trainingstate.numkeys<MAXKEYS) {
 				trainingstate.keybuf[trainingstate.numkeys++]=
@@ -207,13 +207,13 @@ static int    cheat_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *ev
 					crc_add(trainingstate.check1,
 						trainingstate.seed,POLY1);
 			}
-			GICDPRINT_LIBS("Cheat: %2d %08x %08x\n",trainingstate.numkeys,
+			DPRINT_LIBS("Cheat: %2d %08x %08x\n",trainingstate.numkeys,
 				trainingstate.seed,trainingstate.check1);
 			return cheat_register(hand, ctrl);
 		}
 	} else {
 		trainingstate.numkeys=0;
-		GICDPRINT_LIBS("Cheat: Initialized training state.\n");
+		DPRINT_LIBS("Cheat: Initialized training state.\n");
 	}
 	return 0;
 }

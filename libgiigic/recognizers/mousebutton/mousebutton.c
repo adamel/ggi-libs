@@ -1,4 +1,4 @@
-/* $Id: mousebutton.c,v 1.7 2004/11/14 22:30:28 cegger Exp $
+/* $Id: mousebutton.c,v 1.8 2004/11/14 22:56:09 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrButtonPress Events.
@@ -82,7 +82,7 @@ static int getbutton(gic_handle_t hand, gic_recognizer *ctrl, gii_event *event,g
 {
 	MouseButtonData *but = ctrl->privdata;
 
-	GICDPRINT_LIBS("MouseButton: Button%s %d [want %d].\n",
+	DPRINT_LIBS("MouseButton: Button%s %d [want %d].\n",
 		(event->any.type == evPtrButtonPress) ?
 		"Press" : "Release", event->pbutton.button, but->button);
 
@@ -98,7 +98,7 @@ static int getbutton(gic_handle_t hand, gic_recognizer *ctrl, gii_event *event,g
 static int mbutton_check(gic_handle_t hand, gic_recognizer *ctrl,gii_event *event,
 			gic_feature *feature,int recnum)
 {
-	GICDPRINT_LIBS("MouseButton: Check with %p,%p.\n",ctrl,event);
+	DPRINT_LIBS("MouseButton: Check with %p,%p.\n",ctrl,event);
 
 	if ((event->any.type == evPtrButtonPress) ||
 	    (event->any.type == evPtrButtonRelease)) {
@@ -158,25 +158,25 @@ static struct trainingstate {
 static int mbutton_train(gic_handle_t hand, gic_recognizer **ctrl, gii_event *event)
 {
 	int rc;
-	GICDPRINT_LIBS("MouseButton: Training with %p,%p.\n",ctrl,event);
+	DPRINT_LIBS("MouseButton: Training with %p,%p.\n",ctrl,event);
 
 	rc=0;
 	if (event == NULL) {
 
 		trainingstate.got_button = -1;
 
-		GICDPRINT_LIBS("MouseButton: Initialized training state.\n");
+		DPRINT_LIBS("MouseButton: Initialized training state.\n");
 
 		return 0;
 	}
 
-	GICDPRINT_LIBS("MouseButton: Analyzing event ...\n");
+	DPRINT_LIBS("MouseButton: Analyzing event ...\n");
 
 	if (event->any.type == evPtrButtonPress) {
 
 		trainingstate.got_button = event->pbutton.button;
 
-		GICDPRINT_LIBS("MouseButton: Remembered button %d ...\n",
+		DPRINT_LIBS("MouseButton: Remembered button %d ...\n",
 			    trainingstate.got_button);
 		
 		return 0;
@@ -191,7 +191,7 @@ static int mbutton_train(gic_handle_t hand, gic_recognizer **ctrl, gii_event *ev
 
 		rc+=mbutton_register(hand, ctrl, &but, GIC_STATE_MAX);
 
-		GICDPRINT_LIBS("MouseButton: Registered button %d ...\n",
+		DPRINT_LIBS("MouseButton: Registered button %d ...\n",
 			    trainingstate.got_button);
 		
 		return rc;

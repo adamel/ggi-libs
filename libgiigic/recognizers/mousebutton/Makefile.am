@@ -1,3 +1,4 @@
+AM_CFLAGS = -DDEBUG_NAMESPACE='"libgiigic:recognizer:mousebutton"'
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
 
 mousebutton_la_LIBADD = ${top_builddir}/gic/libgiigic.la -lgg

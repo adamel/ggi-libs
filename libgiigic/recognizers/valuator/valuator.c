@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.8 2004/11/14 22:30:28 cegger Exp $
+/* $Id: valuator.c,v 1.9 2004/11/14 22:56:09 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -113,7 +113,7 @@ static int getvaluator(gic_handle_t hand, struct valuator *kp,gii_event *event,
 	sint32 myval;
 	gic_state state;
 
-	GICDPRINT_LIBS("Valuator: valuatorEvent dev=%08x,first=%08x,count=%08x",
+	DPRINT_LIBS("Valuator: valuatorEvent dev=%08x,first=%08x,count=%08x",
 		event->any.origin,event->val.first,event->val.count);
 
 	if ( kp->device != event->any.origin ||
@@ -143,7 +143,7 @@ static int getvaluator(gic_handle_t hand, struct valuator *kp,gii_event *event,
 static int valuator_check(gic_handle_t hand, gic_recognizer *ctrl,
 		gii_event *event,gic_feature *feature,int recnum)
 {
-	GICDPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
+	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 
 	/* FIXME ! Check ->origin ! */
 	if (event->any.type==evValRelative ||
@@ -210,20 +210,20 @@ static int valuator_register(gic_handle_t hand, gic_recognizer **ctrl,gii_event 
 static int valuator_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
 {
 	int rc;
-	GICDPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
+	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
 
 	rc=0;
 	if (event) {
-		GICDPRINT_LIBS("Keys: Analyzing event ...\n");
+		DPRINT_LIBS("Keys: Analyzing event ...\n");
 		if (event->any.type==evValRelative||
 		    event->any.type==evValAbsolute ) {	
 			/* O.K. match. Remember the stats */
-			GICDPRINT_LIBS("Keys: Remembering last valuator ...\n");
+			DPRINT_LIBS("Keys: Remembering last valuator ...\n");
 			rc+=valuator_register(hand, ctrl, event);
 			return rc;
 		}
 	} else {
-		GICDPRINT_LIBS("Keys: Initialized training state.\n");
+		DPRINT_LIBS("Keys: Initialized training state.\n");
 	}
 	return rc;
 }
@@ -293,19 +293,19 @@ static int valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 			if (giiQueryDeviceInfoByNumber(hand->input, x, &device, &devinfo )) 
 				break;
 			
-			GICDPRINT_LIBS("devinfo: %s (%s) %x look for %s\n",
+			DPRINT_LIBS("devinfo: %s (%s) %x look for %s\n",
 				devinfo.longname,devinfo.shortname,
 				device,_devname);
 			if (strcmp(devinfo.shortname,_devname)) continue;
-			GICDPRINT_LIBS("devinfo for %x found.\n",device);
+			DPRINT_LIBS("devinfo for %x found.\n",device);
 			for(y=0;y<0xffffffff;y++) {
 				if (giiQueryValInfo(hand->input, device, y, &valinfo))
 					break;
-				GICDPRINT_LIBS("valinfo: %s (%s) %d look for %s\n",
+				DPRINT_LIBS("valinfo: %s (%s) %d look for %s\n",
 					valinfo.longname,valinfo.shortname,
 					y,axisname);
 				if (strcmp(valinfo.shortname,axisname)) continue;
-				GICDPRINT_LIBS("valinfo found.\n");
+				DPRINT_LIBS("valinfo found.\n");
 				valuatorp->device =device;
 				valuatorp->axisnum=y;
 				break;

@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.7 2004/11/14 22:30:28 cegger Exp $
+/* $Id: keys.c,v 1.8 2004/11/14 22:56:09 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -83,7 +83,7 @@ static gic_recognizerdriver mycontrols= {
 
 static int chkkey(struct keypress *kp,gii_event *event)
 {
-	GICDPRINT_LIBS("Keys: keyEvent L%04x,B%04xS%04x [want %c,%04x].\n",
+	DPRINT_LIBS("Keys: keyEvent L%04x,B%04xS%04x [want %c,%04x].\n",
 		event->key.label,event->key.button,event->key.sym,
 		modemap[kp->mode],kp->value);
 
@@ -103,7 +103,7 @@ static int chkkey(struct keypress *kp,gii_event *event)
 static int key_check(gic_handle_t hand, gic_recognizer *ctrl,
 		gii_event *event,gic_feature *feature,int recnum)
 {
-	GICDPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
+	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 	switch(event->any.type) {
 	case evKeyPress:
 	case evKeyRepeat:
@@ -171,27 +171,27 @@ static int key_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
 	struct keypress kp;
 	int rc;
 
-	GICDPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
+	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
 
 	rc=0;
 	if (event) {
-		GICDPRINT_LIBS("Keys: Analyzing event ...\n");
+		DPRINT_LIBS("Keys: Analyzing event ...\n");
 		switch(event->any.type) {
 		case evKeyPress:	/* O.K. remember the press */
 			trainingstate.label =event->key.label;
 			trainingstate.button=event->key.button;
 			trainingstate.sym   =event->key.sym;
-			GICDPRINT_LIBS("Keys: Remembering last pressed key ...\n");
+			DPRINT_LIBS("Keys: Remembering last pressed key ...\n");
 			return 0;
 		case evKeyRelease:
-			GICDPRINT_LIBS("Keys: Checking released key ...\n");
+			DPRINT_LIBS("Keys: Checking released key ...\n");
 			if ((unsigned)trainingstate.label == event->key.label &&
 			    trainingstate.label != GIIK_VOID)
 			{
 				kp.mode=LABEL;
 				kp.value=event->key.label;
 				rc+=keys_register(hand, ctrl,&kp,CONFIDENCE(100));
-				GICDPRINT_LIBS("Keys: register label mode ...\n");
+				DPRINT_LIBS("Keys: register label mode ...\n");
 			}
 			if ((unsigned)trainingstate.sym == event->key.sym &&
 			    trainingstate.sym != GIIK_VOID)
@@ -199,7 +199,7 @@ static int key_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
 				kp.mode=SYMBOL;
 				kp.value=event->key.sym;
 				rc+=keys_register(hand, ctrl,&kp,CONFIDENCE(90));
-				GICDPRINT_LIBS("Keys: register symbol mode ...\n");
+				DPRINT_LIBS("Keys: register symbol mode ...\n");
 			}
 			if ((unsigned)trainingstate.button == event->key.button &&
 			    trainingstate.button != GIIK_VOID)
@@ -207,14 +207,14 @@ static int key_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
 				kp.mode=BUTTON;
 				kp.value=event->key.button;
 				rc+=keys_register(hand, ctrl,&kp,CONFIDENCE(80));
-				GICDPRINT_LIBS("Keys: register button mode ...\n");
+				DPRINT_LIBS("Keys: register button mode ...\n");
 			}
 		}
 	} else {
 		trainingstate.sym=
 		trainingstate.label=
 		trainingstate.button=GIIK_VOID;
-		GICDPRINT_LIBS("Keys: Initialized training state.\n");
+		DPRINT_LIBS("Keys: Initialized training state.\n");
 	}
 	return rc;
 }

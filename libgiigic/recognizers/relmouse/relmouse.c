@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.7 2004/11/14 22:30:28 cegger Exp $
+/* $Id: relmouse.c,v 1.8 2004/11/14 22:56:09 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -84,7 +84,7 @@ static int getrelmouse(gic_handle_t hand, struct relmouse *kp,gii_event *event,g
 {
 	int myval;
 
-	GICDPRINT_LIBS("Relmouse: relmouseEvent x=%08x,y=%08x,z=%08x,wheel=%08x [want %c,%08x].\n",
+	DPRINT_LIBS("Relmouse: relmouseEvent x=%08x,y=%08x,z=%08x,wheel=%08x [want %c,%08x].\n",
 		event->pmove.x,event->pmove.y,event->pmove.z,event->pmove.wheel,
 		modemap[kp->mode],kp->max);
 
@@ -114,7 +114,7 @@ static int getrelmouse(gic_handle_t hand, struct relmouse *kp,gii_event *event,g
 static int relmouse_check(gic_handle_t hand, gic_recognizer *ctrl,gii_event *event,
 			gic_feature *feature,int recnum)
 {
-	GICDPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
+	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 
 	if (event->any.type==evPtrRelative) {
 		return getrelmouse(hand, ctrl->privdata,event, feature, recnum);
@@ -185,11 +185,11 @@ static int relmouse_register(gic_handle_t hand, gic_recognizer **ctrl)
 static int relmouse_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
 {
 	int rc;
-	GICDPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
+	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
 
 	rc=0;
 	if (event) {
-		GICDPRINT_LIBS("Keys: Analyzing event ...\n");
+		DPRINT_LIBS("Keys: Analyzing event ...\n");
 		if (event->any.type==evPtrRelative) {	/* O.K. match. Remember the stats */
 			if (trainingstate.maxx<event->pmove.x)
 				trainingstate.maxx =event->pmove.x;
@@ -207,7 +207,7 @@ static int relmouse_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *ev
 				trainingstate.minz =event->pmove.z;
 			if (trainingstate.minw>event->pmove.wheel)
 				trainingstate.minw =event->pmove.wheel;
-			GICDPRINT_LIBS("Keys: Remembering last pressed relmouse ...\n");
+			DPRINT_LIBS("Keys: Remembering last pressed relmouse ...\n");
 			rc+=relmouse_register(hand, ctrl);
 			return rc;
 		}
@@ -220,7 +220,7 @@ static int relmouse_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *ev
 		trainingstate.miny=
 		trainingstate.minz=
 		trainingstate.minw=0;
-		GICDPRINT_LIBS("Keys: Initialized training state.\n");
+		DPRINT_LIBS("Keys: Initialized training state.\n");
 	}
 	return rc;
 }
