@@ -121,8 +121,7 @@ ssize_t GPF_LIBGGI_read(gpf_handle_t handle,
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
-
-	return GGI_OK;
+	return opio->opproto->read(handle, opio, buf, size);
 }	/* GPF_LIBGGI_read */
 
 
@@ -135,6 +134,5 @@ ssize_t GPF_LIBGGI_write(gpf_handle_t handle,
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
-
-	return GGI_OK;
+	return opio->opproto->write(handle, opio, buf, size);
 }	/* GPF_LIBGGI_write */

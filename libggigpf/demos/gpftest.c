@@ -38,12 +38,13 @@ static int do_demo(ggi_visual_t vis)
 	fprintf(stderr, "gpftest: vis, vismem (%p, %p)\n", vis, vismem);
 
 	ggiGetMode(vis, &mode);
+	ggiCheckMode(vismem, &mode);
 	ggiSetMode(vismem, &mode);
 
 
 
 	handle = gpfOpen("libggi","-vis=%p", 
-			"libggi", "-vis=%p", vis, vismem);
+			"libggi", "-vis=%p", vismem, vis);
 
 	if (!handle) gpfPanic("Couldn't create handle\n");
 
@@ -53,16 +54,20 @@ static int do_demo(ggi_visual_t vis)
 	ggiDrawBox(vismem, 0,0, 200,200);
 
 	gpfSetFlags(handle, GPF_FIRST_IMAGE);
+
+	printf("start data-transfer\n");
 	gpfStartStream(handle);
 
 	while (!gpfIsStopped(handle)) {
 		gpfDoNextStreamDataBlock(handle, NULL);
 
-#if 1
+#if 0
 		/* do nothing currently */
 		break;
 #endif
 	}	/* while */
+
+	printf("finished data-transfer\n");
 
 	ggiFlush(vis);
 
