@@ -55,14 +55,14 @@ turning a player.
 
 \fBgicContextLookupControl\fR and \fBgicContextGetControl\fR can be used to get 
 access to controls attached to a context. The former accesses the controls 
-by name, the latter by number. You can use \fBgicContextNumControls()\fR to 
+by name, the latter by number. You can use \fBgicContextNumControls\fR to 
 query for the number of controls.
 
 \fBgicContextGetName\fR can be used to query for the name of a context.
 
 \fBgicContextWrite\fR writes a description of the context given to the given
 file. It can be read back with \fBgicContextRead\fR which will allocate and
-return context if successful. Afterwards \fBgicContextMapActions()\fR should be
+return context if successful. Afterwards \fBgicContextMapActions\fR should be
 called to reestablish the mapping between actions and callbacks.
 
 In learning-mode, \fBgicContextFindConflict\fR is useful to check, if there are
@@ -76,17 +76,17 @@ When an application is in a context, you should feed the events to
 \fBgicContextHandleEvent\fR to activate the relevant
 callbacks.
 .SH RETURN VALUE
-\fBgicContextRead()\fR and \fBgicContextAllocate()\fR return the read/allocated 
+\fBgicContextRead\fR and \fBgicContextAllocate\fR return the read/allocated 
 context on return or NULL on failure.
 
-\fBgicContextAttachControl()\fR, \fBgicContextDetachControl()\fR, \fBgicContextWrite()\fR
-and \fBgicContextMapActions()\fR return 0 on success and an \fBgii-error(3)\fR
+\fBgicContextAttachControl\fR, \fBgicContextDetachControl\fR, \fBgicContextWrite\fR
+and \fBgicContextMapActions\fR return 0 on success and an \fBgii-error(3)\fR
 code on failure.
 
-\fBgicContextLookupControl()\fR and \fBgicContextGetControl()\fR return the requested 
+\fBgicContextLookupControl\fR and \fBgicContextGetControl\fR return the requested 
 control or NULL on failure.
 
-\fBgicContextNumControls()\fR return the number of controls attached to the 
+\fBgicContextNumControls\fR return the number of controls attached to the 
 context.
 .SH SEE ALSO
 \fBgicHeadRead(3)\fR, \fBgic_context(3)\fR
