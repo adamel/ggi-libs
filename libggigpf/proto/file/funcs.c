@@ -130,6 +130,7 @@ static int read_byte(struct filegpf_priv *priv, uint8 *val)
 
 		priv->read_buf_len = rc;
 		priv->read_buf_idx = 0;
+		if (rc == 0) return 0;
 	}	/* if */
 
 	val[0] = priv->read_buffer[priv->read_buf_idx];
@@ -159,7 +160,6 @@ ssize_t GPF_FILE_read(struct gpf_handle_opio_t *opio,
 			GPFDPRINT_PROTO("%s:%s:%i: end of stream\n",
 					DEBUG_INFO);
 			opio->opproto->is_eos = 1;
-			size--;
 			break;
 		}	/* if */
 
