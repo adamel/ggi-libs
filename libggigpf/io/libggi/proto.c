@@ -154,33 +154,44 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		height = priv->mode.virt.y;
 		stride = GT_ByPP(priv->mode.graphtype) * width;
 
-		if (priv->read_xoffset > 0) {
-			/* complete line */
-			width = priv->mode.virt.x - priv->read_xoffset;
+		if ((priv->read_xoffset > 0)
+		   || ((priv->read_xoffset >= 0)
+		   && (size_bypp_total < opio->pipe->width)))
+		{
+			do {
+				/* complete line */
+				width = priv->mode.virt.x - priv->read_xoffset;
+				if (size_bypp < width) width = size_bypp;
 
-			if (size_bypp < width) width = size_bypp;
-
-			ggiGetBox(priv->vis, priv->read_xoffset,
+				ggiGetBox(priv->vis, priv->read_xoffset,
 					priv->read_yoffset,
 					width, 1, read_buf);
 
-			/* be aware: that's != stride */
-			((char *)read_buf) += width * GT_ByPP(priv->mode.graphtype);
+				/* be aware: that's != stride */
+				((char *)read_buf) += width * GT_ByPP(priv->mode.graphtype);
 
-			size_bypp -= width;
-			priv->read_xoffset += width;
+				size_bypp -= width;
+				priv->read_xoffset += width;
 
-			LIMIT_X(priv->read_xoffset, priv->read_yoffset,
-				priv->mode.virt.x);
-			LIMIT_Y(priv->read_xoffset, priv->read_yoffset,
-				priv->mode.virt.y, opio);
-			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
-			LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
+				LIMIT_X(priv->read_xoffset, priv->read_yoffset,
+					priv->mode.virt.x);
+				LIMIT_Y(priv->read_xoffset, priv->read_yoffset,
+					priv->mode.virt.y, opio);
+				LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
+				LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
+
+				if (size_bypp == 0) break;
+			} while ((priv->write_xoffset + size_bypp) <= opio->pipe->width);
 		}	/* if */
 
 
 		width = priv->mode.virt.x;
 		height = size_bypp / width;
+		if (height > priv->mode.virt.y) height = priv->mode.virt.y;
+		if ((height + priv->read_yoffset) > priv->mode.virt.y) {
+			LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
+			height = priv->mode.virt.y - priv->read_yoffset;
+		}	/* if */
 
 		ggiGetBox(priv->vis, priv->read_xoffset, priv->read_yoffset,
 				width, height, read_buf);
@@ -227,31 +238,44 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		height = priv->mode.virt.y;
 		stride = GT_ByPP(priv->mode.graphtype) * width;
 
-		if (priv->read_xoffset > 0) {
-			/* complete line */
-			width = priv->mode.virt.x - priv->read_xoffset;
+		if ((priv->read_xoffset > 0)
+		   || ((priv->read_xoffset >= 0)
+		   && (size_bypp_total < opio->pipe->width)))
+		{
+			do {
+				/* complete line */
+				width = priv->mode.virt.x - priv->read_xoffset;
 
-			if (size_bypp < width) width = size_bypp;
+				if (size_bypp < width) width = size_bypp;
 
-			ggiGetHLine(priv->vis, priv->read_xoffset, priv->read_yoffset,
-					width, read_buf);
+				ggiGetHLine(priv->vis, priv->read_xoffset, priv->read_yoffset,
+						width, read_buf);
 
-			/* be aware: that's != stride */
-			read_buf += width * GT_ByPP(priv->mode.graphtype);
-			size_bypp -= width;
-			priv->read_xoffset += width;
+				/* be aware: that's != stride */
+				read_buf += width * GT_ByPP(priv->mode.graphtype);
+				size_bypp -= width;
+				priv->read_xoffset += width;
 
-			LIMIT_X(priv->read_xoffset, priv->read_yoffset,
-				priv->mode.virt.x);
-			LIMIT_Y(priv->read_xoffset, priv->read_yoffset,
-				priv->mode.virt.y, opio);
-			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
-			LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
+				LIMIT_X(priv->read_xoffset, priv->read_yoffset,
+					priv->mode.virt.x);
+				LIMIT_Y(priv->read_xoffset, priv->read_yoffset,
+					priv->mode.virt.y, opio);
+				LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
+				LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
+
+				if (size_bypp == 0) break;
+			} while ((priv->write_xoffset + size_bypp) <= opio->pipe->width);
 		}	/* if */
 
 
 		width = priv->mode.virt.x;
 		height = size_bypp / width;
+		if (height > priv->mode.virt.y) height = priv->mode.virt.y;
+		if ((height + priv->read_yoffset) > priv->mode.virt.y) {
+			LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
+			height = priv->mode.virt.y - priv->read_yoffset;
+		}	/* if */
+
 		while (height--) {
 			ggiGetHLine(priv->vis, priv->read_xoffset,
 					priv->read_yoffset, width, read_buf);
@@ -301,37 +325,50 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		 * It's wrong in this section
 		 */
 
-		if (priv->read_yoffset > 0) {
-			/* complete line */
-			height = priv->mode.virt.y - priv->read_yoffset;
+		if ((priv->read_yoffset > 0)
+		   || ((priv->read_yoffset >= 0)
+		   && (size_bypp_total < opio->pipe->height)))
+		{
+			do {
+				/* complete line */
+				height = priv->mode.virt.y - priv->read_yoffset;
 
-			if (size_bypp < height) height = size_bypp;
+				if (size_bypp < height) height = size_bypp;
 
-			ggiGetVLine(priv->vis,
-				priv->read_xoffset, priv->read_yoffset,
-				height, read_buf);
+				ggiGetVLine(priv->vis,
+					priv->read_xoffset, priv->read_yoffset,
+					height, read_buf);
 
-			/* be aware: that's != stride */
-			read_buf += height * GT_ByPP(priv->mode.graphtype);
-			size_bypp -= height;
-			priv->read_yoffset += height;
+				/* be aware: that's != stride */
+				read_buf += height * GT_ByPP(priv->mode.graphtype);
+				size_bypp -= height;
+				priv->read_yoffset += height;
 
-			if (priv->read_yoffset >= priv->mode.virt.y) {
-				priv->read_xoffset++;
-				priv->read_yoffset = 0;
-			}	/* if */
-			if (priv->read_xoffset >= priv->mode.virt.x) {
-				priv->read_xoffset = 0;
-				priv->read_yoffset = 0;
-				LIBGPF_IO_MARK_EOS(opio);
-			}	/* if */
-			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
-			LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
+				if (priv->read_yoffset >= priv->mode.virt.y) {
+					priv->read_xoffset++;
+					priv->read_yoffset = 0;
+				}	/* if */
+				if (priv->read_xoffset >= priv->mode.virt.x) {
+					priv->read_xoffset = 0;
+					priv->read_yoffset = 0;
+					LIBGPF_IO_MARK_EOS(opio);
+				}	/* if */
+				LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
+				LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
+
+				if (size_bypp == 0) break;			
+			} while ((priv->write_yoffset + size_bypp) < opio->pipe->height);
 		}	/* if */
 
 
 		height = priv->mode.virt.y;
 		width = size_bypp / height;
+		if (width > priv->mode.virt.x) height = priv->mode.virt.x;
+		if ((width + priv->read_xoffset) > priv->mode.virt.x) {
+			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
+			width = priv->mode.virt.x - priv->read_xoffset;
+		}	/* if */
+
 		while (width--) {
 			ggiGetVLine(priv->vis,
 				priv->read_xoffset, priv->read_yoffset,
