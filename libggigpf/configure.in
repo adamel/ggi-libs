@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.49 2004/09/10 06:12:47 cegger Exp $
+dnl $Id: configure.in,v 1.50 2004/10/18 21:14:54 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ([2.59])
@@ -404,10 +404,11 @@ done
 AC_SUBST(ggi_subdir)
 AC_SUBST(static_libdir)
 AC_SUBST(static_sysconfdir)
-AC_DEFINE_UNQUOTED(GPFTAGLEN,$TAGLEN)
-AC_DEFINE_UNQUOTED(GPFPATHTAG,"$PATHTAG")
-AC_DEFINE_UNQUOTED(GPFCONFFILE,"$gpf_conffile")
-AC_DEFINE_UNQUOTED(GPFCONFDIR,"$PATHTAG$static_sysconfdir/$ggi_subdir")
+AC_DEFINE_UNQUOTED([GPFTAGLEN],$TAGLEN, [1], [The length of the tag])
+AC_DEFINE_UNQUOTED([GPFPATHTAG],"$PATHTAG", [Tag to identify path to $gpf_conffile])
+AC_DEFINE_UNQUOTED([GPFCONFFILE],"$gpf_conffile", [Name of LibGPF master config file])
+AC_DEFINE_UNQUOTED([GPFCONFDIR],"$PATHTAG$static_sysconfdir/$ggi_subdir",
+		[Tag plus path to config dir])
 
 AM_CONFIG_HEADER(config.h)
 
