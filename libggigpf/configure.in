@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.25 2002/01/27 15:33:13 cegger Exp $
+dnl $Id: configure.in,v 1.26 2002/03/10 17:59:26 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -99,6 +99,14 @@ dnl TARGETS:
 AC_ARG_ENABLE(libggi,
 [  --disable-libggi             don't build the libggi target],
 build_libggi_target=$enableval)
+
+AC_ARG_ENABLE(ppm,
+[  --disable-ppm                don't build the ppm target],
+build_ppm_target=$enableval)
+
+dnl AC_ARG_ENABLE(sample,
+dnl [  --disable-sample             don't build the sample target],
+dnl build_sample_target=$enableval)
 
 dnl Support the --with-extra-libs and --with-extra-includes command line
 dnl options to 'configure'.
