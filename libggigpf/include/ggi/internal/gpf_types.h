@@ -94,7 +94,7 @@ enum gpf_pipe_dataformats_t {
 
 	/* means data contains non-graphic stuff like sound,
 	 * which is the case on videos, for example
-	 */	
+	 */
 	GPF_PIPE_DF_SOUND_MASK		= 0x00FF0000,
 
 	/* audio only formats */

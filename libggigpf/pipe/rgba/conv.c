@@ -456,6 +456,8 @@ int _gpfRGBA_do_setup_color_info(gpf_handle_t handle)
 
 	priv->buf_conv = malloc(priv->pf_input.size);
 	if (!priv->buf_conv) {
+		GPFDPRINT_PIPE("%s:%s:%i: not enough memory\n",
+				DEBUG_INFO);
 		return GGI_ENOMEM;
 	}	/* if */
 
@@ -465,6 +467,9 @@ int _gpfRGBA_do_setup_color_info(gpf_handle_t handle)
 	if (priv->pf_input.flags & GPF_PIPE_DF_GREYSCALE) {
 		col_greypriv->shift_input = 24 - priv->pf_input.depth;
 		priv->dounmap = GPF_color_GREY_unmappixel;
+
+		fprintf(stderr, "%s:%s:%i: input: shift_input: %i\n",
+			DEBUG_INFO, col_greypriv->shift_input);
 
 	} else {
 		redtot_input   = calc_total(priv->pf_input.type.rgba.red_mask);
@@ -533,6 +538,8 @@ int _gpfRGBA_do_setup_color_info(gpf_handle_t handle)
 		col_greypriv->shift_output = 24 - priv->pf_output.depth;
 		priv->domap = GPF_color_GREY_mapcolor;
 
+		fprintf(stderr, "%s:%s:%i: output: shift_output: %i\n",
+			DEBUG_INFO, col_greypriv->shift_output);
 	} else {
 		redtot_output   = calc_total(priv->pf_output.type.rgba.red_mask);
 		greentot_output = calc_total(priv->pf_output.type.rgba.green_mask);

@@ -38,6 +38,8 @@ static int do_demo(ggi_visual_t vis)
 	fprintf(stderr, "gpftest: vis, vismem (%p, %p)\n", vis, vismem);
 
 	ggiGetMode(vis, &mode);
+
+	mode.graphtype = GT_16BIT;
 	ggiCheckMode(vismem, &mode);
 	ggiSetMode(vismem, &mode);
 
@@ -60,11 +62,6 @@ static int do_demo(ggi_visual_t vis)
 
 	while (!gpfIsStopped(handle)) {
 		gpfDoNextStreamDataBlock(handle, NULL);
-
-#if 0
-		/* do nothing currently */
-		break;
-#endif
 	}	/* while */
 
 	printf("finished data-transfer\n");
