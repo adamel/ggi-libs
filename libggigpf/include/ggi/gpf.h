@@ -142,11 +142,18 @@ int gpfSetProperties(gpf_handle_t handle, const struct gpf_properties_t *props);
 int gpfGetProperties(gpf_handle_t handle, struct gpf_properties_t *props);
 
 
+#if 0
+/* This function isn't implemented well yet and doesn't work therefore.
+ * This function was intended used by libvideo to determine the sound format
+ * of a video. But because libvideo's design isn't done, it is of no use yet.
+ * Until libvideo's design is done, this function is disabled and should
+ * never be used.
+ */
 
 /* get the most important file data
  */
 int gpfGetFileInfo(gpf_handle_t handle, struct gpf_fileinfo_t **info);
-
+#endif
 
 
 typedef void (*gpfIndicatorCallback)(size_t current, size_t total);
