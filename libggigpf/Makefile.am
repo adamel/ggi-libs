@@ -7,4 +7,4 @@ ggiconfdata_DATA = libggigpf.conf
 
 DISTCLEANFILES = libggigpf.conf
 
-EXTRA_DIST = autogen.sh
+EXTRA_DIST = autogen.sh checkversion.sh
