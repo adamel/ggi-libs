@@ -1,7 +1,7 @@
 /*
- * demo.c - (c) 1999 Andreas Beck   becka@ggi-project.org
+ * ggidemo.c - written in 1999 by Andreas Beck   becka@ggi-project.org
  *
- * This is a demonstration of LibGII's functions and can be used as a
+ * This is a demonstration of LibGIC's functions and can be used as a
  * reference programming example.
  *
  *   This software is placed in the public domain and can be used freely
@@ -15,11 +15,376 @@
 #include <ggi/gic.h>
 #include <ggi/gic_aclib_lazy.h>
 #include <ggi/ggi.h>
+#include <math.h>
+#include <string.h>
+#include <stdio.h>
+
+#define inline __inline
 
 ggi_visual_t	vis;
+int vissizex,vissizey;
 ggi_pixel	white,black,red;
 int sx,sy;
 
+
+/* O.K. - let's steal some data and functions from the cube3d demo 
+ * Ignore all that stuff, if you want to learn about LibGIC.
+ */
+
+typedef double Matrix3D[3][3];
+typedef double Vector3D[3];
+typedef double Vector2D[2];
+
+typedef struct {
+	Vector3D	origin;
+	Vector2D	projected;
+} Point3D;
+
+Point3D   the_points[24];
+
+Point3D   the_original_points[24]={
+	{ {-100, -75,-130},{0,0} },
+	{ { 100, -75,-130},{0,0} },
+	{ { 100, +75,-130},{0,0} },
+	{ {-100, +75,-130},{0,0} },
+	
+	{ {-130, -75, 100},{0,0} },
+	{ {-130, -75,-100},{0,0} },
+	{ {-130, +75,-100},{0,0} },
+	{ {-130, +75, 100},{0,0} },
+	
+	{ { 100, -75, 130},{0,0} },
+	{ {-100, -75, 130},{0,0} },
+	{ {-100, +75, 130},{0,0} },
+	{ { 100, +75, 130},{0,0} },
+	
+	{ { 130, -75,-100},{0,0} },
+	{ { 130, -75, 100},{0,0} },
+	{ { 130, +75, 100},{0,0} },
+	{ { 130, +75,-100},{0,0} },
+	
+	{ {-100,-105, +75},{0,0} },
+	{ { 100,-105, +75},{0,0} },
+	{ { 100,-105, -75},{0,0} },
+	{ {-100,-105, -75},{0,0} },
+	
+	
+	{ {-100, 105, -75},{0,0} },
+	{ { 100, 105, -75},{0,0} },
+	{ { 100, 105, +75},{0,0} },
+	{ {-100, 105, +75},{0,0} }
+};
+
+int numpoints=24;
+
+typedef struct {
+	int numedges;
+	Point3D		*points;
+	Vector3D	normal,middle;
+	double		visible;
+} Polygon3D;
+
+Polygon3D the_polys[6]={
+	{ 4, the_points+ 0, {0,0,0}, {0,0,0}, 0 },
+	{ 4, the_points+ 4, {0,0,0}, {0,0,0}, 0 },
+	{ 4, the_points+ 8, {0,0,0}, {0,0,0}, 0 },
+	{ 4, the_points+12, {0,0,0}, {0,0,0}, 0 },
+	{ 4, the_points+16, {0,0,0}, {0,0,0}, 0 },
+	{ 4, the_points+20, {0,0,0}, {0,0,0}, 0 },
+};
+
+typedef struct {
+	int polynum;
+	double zmiddle;
+} zorder3D;
+
+typedef struct {
+	int 		numpolys;
+	Polygon3D	*polys;
+} Scene3D;
+
+Scene3D	the_scene={
+	6,
+	the_polys
+};
+
+Vector3D eyepos={0,0,-1000};
+
+void inline Matrix_times_Vector(double *mat, double *vec, double *result)
+{
+	int x,y;
+	for(x=0;x<3;x++) {
+		result[x]=0.0;
+		for(y=0;y<3;y++) {
+			result[x]+=mat[x*3+y]*vec[y];
+		}
+	}
+}
+
+void inline Matrix_times_Matrix(double *mat, double *mat2)
+{
+	int x,y,z;
+	double result[9];
+	for(x=0;x<3;x++) {
+		for(y=0;y<3;y++) {
+			result[x+3*y]=0.0;
+			for(z=0;z<3;z++)
+				result[x+3*y]+=mat2[z+3*y]*mat[x+3*z];
+		}
+	}
+	memcpy(mat,result,sizeof(result));
+}
+
+double inline Matrix_Deter(double *mat)
+{
+	return  mat[0+3*0]*mat[1+3*1]*mat[2+3*2]
+	+	mat[1+3*0]*mat[2+3*1]*mat[0+3*2]
+	+	mat[2+3*0]*mat[0+3*1]*mat[1+3*2]
+	-	mat[2+3*0]*mat[1+3*1]*mat[0+3*2]
+	-	mat[1+3*0]*mat[0+3*1]*mat[2+3*2]
+	-	mat[0+3*0]*mat[2+3*1]*mat[1+3*2]
+	;
+}
+
+double inline Vector_Length(double *vec)
+{
+	return  sqrt(vec[0]*vec[0]+vec[1]*vec[1]+vec[2]*vec[2]);
+}
+
+void inline Vector_VecProd(double *in1,double *in2,double *out)
+{
+	out[0]= in1[1]*in2[2]-in1[2]*in2[1];
+	out[1]= in1[2]*in2[0]-in1[0]*in2[2];
+	out[2]= in1[0]*in2[1]-in1[1]*in2[0];
+}
+
+double inline Vector_ScalarProd(double *in1,double *in2)
+{
+	return in1[0]*in2[0]+in1[1]*in2[1]+in1[2]*in2[2];
+}
+
+void inline Vector_Subtract(double *in1,double *in2,double *out)
+{
+	out[0]= in1[0]-in2[0];
+	out[1]= in1[1]-in2[1];
+	out[2]= in1[2]-in2[2];
+}
+
+void inline Vector_Add(double *in1,double *in2,double *out)
+{
+	out[0]= in1[0]+in2[0];
+	out[1]= in1[1]+in2[1];
+	out[2]= in1[2]+in2[2];
+}
+
+void inline Vector_Scale(double scale,double *in1,double *out)
+{
+	out[0]= in1[0]*scale;
+	out[1]= in1[1]*scale;
+	out[2]= in1[2]*scale;
+}
+
+void inline transform_point(double *mat,Point3D *in,Point3D *out)
+{
+	Matrix_times_Vector(mat,in->origin,out->origin);
+	out->projected[0]=out->origin[0]*(out->origin[2]+eyepos[2])/eyepos[2]+vissizex/2;	/* Fixme - perspective */
+	out->projected[1]=out->origin[1]*(out->origin[2]+eyepos[2])/eyepos[2]+vissizey/2;
+}
+
+void inline normvec_poly(Polygon3D *poly)
+{
+	Vector3D v1,v2;
+	Vector_Subtract(poly->points[1].origin,poly->points[0].origin,v1);
+	Vector_Subtract(poly->points[2].origin,poly->points[1].origin,v2);
+	Vector_VecProd (v1,v2,poly->normal);
+}
+
+void inline visible_poly(Polygon3D *poly)
+{
+	Vector3D view;
+	Vector_Subtract(poly->middle,eyepos,view);
+	poly->visible=Vector_ScalarProd(view,poly->normal);
+}
+
+void inline midvec_poly(Polygon3D *poly)
+{
+	int x;
+	poly->middle[0]=poly->middle[1]=poly->middle[2]=0.0;
+	x=poly->numedges;
+	while(x--) {
+		Vector_Add(poly->middle,poly->points[x].origin,poly->middle);
+	}
+	Vector_Scale(1.0/poly->numedges,poly->middle,poly->middle);
+}
+
+Matrix3D	current={
+	{1.0,0.0,0.0},
+	{0.0,1.0,0.0},
+	{0.0,0.0,1.0}
+};
+
+Matrix3D	speed={
+	{1.0,0.0,0.0},
+	{0.0,1.0,0.0},
+	{0.0,0.0,1.0}
+};
+
+/* Blit out a polygon.
+ */
+void doblit(Polygon3D *poly,int transp)
+{
+	int miny,maxy,x,lastx,y;
+	ggi_pixel pixel;
+	
+	struct {
+		int xpos,patx,paty;
+	} min,max,hlp;
+	
+	miny=1e9;maxy=-1e9;
+	
+	/* Calc min/max scanline */
+	x=poly->numedges;
+	while(x--) {
+		if (poly->points[x].projected[1]<miny) 
+			miny=poly->points[x].projected[1];
+		if (poly->points[x].projected[1]>maxy) 
+			maxy=poly->points[x].projected[1];
+	}
+	if (miny<0) miny=0;
+	if (maxy>=vissizey) maxy=vissizey-1;
+
+       	ggiSetGCForeground(vis, white);
+	for(y=miny;y<=maxy;y++)
+	{
+		double dy1,dy2;
+		min.xpos= 1000000000;
+		max.xpos=-1000000000;
+		
+		x=poly->numedges;lastx=0;
+		while(x--) {
+
+			/* Check if we intersect an edge with that scanline 
+			 */
+			dy1=poly->points[    x].projected[1]-y;
+			dy2=poly->points[lastx].projected[1]-y;
+			if ( ( dy1 > 0.0 && dy2 <= 0.0 ) ||
+			     ( dy1 < 0.0 && dy2 >= 0.0 ) ) {
+
+#define MKXPOS \
+	hlp.xpos=((int)((poly->points[    x].projected[0]*dy2-	\
+			 poly->points[lastx].projected[0]*dy1)/	\
+			(dy2-dy1)))
+
+				MKXPOS;
+				if (hlp.xpos<min.xpos) {
+					min=hlp;
+					/* Avoid double calculation: */
+					if (hlp.xpos>max.xpos) max=hlp;
+				} else	if (hlp.xpos>max.xpos) {
+					max=hlp;
+				}
+			}
+			lastx=x;
+		}
+#undef MKXPOS
+
+		if (max.xpos< 0       ) continue;
+		if (min.xpos>=vissizex) continue;
+
+		if (min.xpos==max.xpos) {
+			if ((pixel=white) || !transp)
+				ggiPutPixel(vis,min.xpos,y,pixel);
+		} else {
+			for(x=min.xpos;x<=max.xpos;x++) {
+				if (x<0) continue;
+				if (x>vissizex) break;
+				if ((pixel=white)||!transp)
+					ggiPutPixel(vis,x,y,pixel);
+			}
+		}
+	}
+}
+
+void inline turn_add(int ax1,int ax2,double degree)
+{
+	Matrix3D turnit;
+	memset(turnit,0,sizeof(turnit));
+
+	turnit[0]  [0]  =  turnit[1]  [1]  =turnit[2][2]=1.0;
+	turnit[ax1][ax1]=  turnit[ax2][ax2]=cos(degree);
+	turnit[ax1][ax2]=-(turnit[ax2][ax1]=sin(degree));
+	
+	Matrix_times_Matrix((double *)speed,(double *)turnit);
+}
+
+void inline scale(double fac)
+{
+	int x;
+	for(x=0;x<9;x++) ((double *)speed)[x]*=fac;
+}
+
+void inline stop_speed(void)
+{
+	memset(speed,0,sizeof(speed));
+	speed[0][0]=speed[1][1]=speed[2][2]=1.0;
+}
+
+int align(Polygon3D *poly)
+{
+	double biggest;
+	int rc;
+	Vector3D help;
+	
+	stop_speed();rc=1;
+	
+	biggest=Vector_Length(poly->normal);
+	if (biggest<=1e-3) biggest=1e-3;
+	Vector_Scale(1.0/biggest,poly->normal,help);
+	
+	if (fabs(help[1])>1e-3) {
+		turn_add(1,2,0.5*help[1]);
+		rc=0;
+	}
+	if (fabs(help[0])>1e-3) {
+		turn_add(0,2,0.5*help[0]);
+		rc=0;
+	}
+	if (rc && help[2]<0) { 
+		turn_add(1,2,M_PI/90);
+		rc=0; 
+	}
+
+	Vector_Subtract(poly->points[1].origin,poly->points[0].origin,help);
+	biggest=Vector_Length(help);
+	if (biggest<=1e-3) biggest=1e-3;
+	Vector_Scale(1.0/biggest,help,help);
+	if (fabs(help[1])>1e-3) {
+		turn_add(1,0,0.5*help[1]);
+		rc=0;
+	} else if (help[0]<0) {
+		turn_add(1,0,M_PI/90);
+		rc=0; 
+	}
+	return rc;
+}
+
+void highlight_face(Polygon3D *poly)
+{
+	int x,lastx;
+	x=poly->numedges;lastx=0;
+	while(x--) {
+		ggiDrawLine(vis,poly->points[    x].projected[0],
+				poly->points[    x].projected[1],
+				poly->points[lastx].projected[0],
+				poly->points[lastx].projected[1]);
+		lastx=x;
+	}
+}
+
+
+/*
+ * O.K. - here we go for LibGIC again ...
+ */
 
 /* First we define some "actions". Actions are called, whenever a LibGIC
  * "feature" (that is something you want to control) changes state.
@@ -33,6 +398,11 @@ int sx,sy;
 /* Programming model 1: Directly executing the requested action. 
  * Very simple, but not always easily doable, as you might want to 
  * interrupt running loops and such.
+ *
+ * Some cases where this is pretty effective are:
+ */
+
+/* Emergency exits that shut down everything anyway :
  */
 void boss_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
@@ -40,42 +410,54 @@ void boss_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,
 	gicExit();
 	ggiClose(vis);
 	ggiExit();
+	printf("Hello Boss !\n");
 	exit(999);
 }
 
-enum directions {UP,DOWN,LEFT,RIGHT};
-int directions[RIGHT+1]={UP,DOWN,LEFT,RIGHT};
+/* Stuff that just fiddles with some kind of global state, like the current
+ * motion or does something that instantaneously affects the program:
+ */
+
+enum directions {XPLUS,XMINUS,YPLUS,YMINUS,ZPLUS,ZMINUS,ZOOMIN,ZOOMOUT,STOP,LAST};
+int directions[LAST]={XPLUS,XMINUS,YPLUS,YMINUS,ZPLUS,ZMINUS,ZOOMIN,ZOOMOUT,STOP};
 
 void turn_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
 	switch(*((int *)action->privdata)) {
-		case UP:
-			ggiSetGCForeground(vis,black);
-			ggiDrawBox(vis,sx/2-10,0,20,sy/2);
-			ggiSetGCForeground(vis,(flag & GIC_FLAG_PULSE) ? red : white);
-			ggiDrawBox(vis,sx/2-10,sy/2-newstate/(GIC_STATE_MAX/(sy/2.2)),20,newstate/(GIC_STATE_MAX/(sy/2.2)));
+		case XPLUS:
+			turn_add(1,2,-M_PI/180.0*newstate/GIC_STATE_MAX);
 			break;
-		case DOWN:
-			ggiSetGCForeground(vis,black);
-			ggiDrawBox(vis,sx/2-10,sy/2,20,sy-1);
-			ggiSetGCForeground(vis,(flag & GIC_FLAG_PULSE) ? red : white);
-			ggiDrawBox(vis,sx/2-10,sy/2,20,newstate/(GIC_STATE_MAX/(sy/2.2)));
+		case XMINUS:
+			turn_add(1,2, M_PI/180.0*newstate/GIC_STATE_MAX);
 			break;
-		case LEFT:
-			ggiSetGCForeground(vis,black);
-			ggiDrawBox(vis,0,sy/2-10,sx/2,20);
-			ggiSetGCForeground(vis,(flag & GIC_FLAG_PULSE) ? red : white);
-			ggiDrawBox(vis,sx/2-newstate/(GIC_STATE_MAX/(sx/2.2)),sy/2-10,newstate/(GIC_STATE_MAX/(sx/2.2)),20);
+		case YPLUS:
+			turn_add(0,2,-M_PI/180.0*newstate/GIC_STATE_MAX);
 			break;
-		case RIGHT:
-			ggiSetGCForeground(vis,black);
-			ggiDrawBox(vis,sx/2,sy/2-10,sx-1,20);
-			ggiSetGCForeground(vis,(flag & GIC_FLAG_PULSE) ? red : white);
-			ggiDrawBox(vis,sx/2,sy/2-10,newstate/(GIC_STATE_MAX/(sx/2.2)),20);
+		case YMINUS:
+			turn_add(0,2, M_PI/180.0*newstate/GIC_STATE_MAX);
+			break;
+		case ZPLUS:
+			turn_add(0,1,-M_PI/180.0*newstate/GIC_STATE_MAX);
+			break;
+		case ZMINUS:
+			turn_add(0,1, M_PI/180.0*newstate/GIC_STATE_MAX);
+			break;
+		case ZOOMIN:
+			scale(1.01);
+			break;
+		case ZOOMOUT:
+			scale(1.0/1.01);
+			break;
+		case STOP:
+			stop_speed();
 			break;
 	}
-	ggiFlush(vis);
 }
+
+/* Note, that you can pretty safely have cheatcodes in your LibGIC 
+ * configuration. I hope that breaking this is about as hard/easy as
+ * just debug-tracing the program.
+ */
 
 #define CHEATCOOKIE 0x68b9d7f0
 
@@ -86,22 +468,29 @@ void cheat_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature
 #endif
 	if (newstate!=CHEATCOOKIE) return;
 
-	ggiSetGCBackground(vis,black);
-	ggiSetGCForeground(vis,white);
-	ggiPuts(vis,rand()%(sx-80),rand()%(sy-10),"Cheater !");
-	ggiFlush(vis);
+	printf("Yes - you cheated right !\n");
 }
 
 /* Programming model 2: Changing some global state variables.
- * This is not too nice, but simple and effective.
+ * This is not too nice, but simple and effective and you can use a very simple
+ * and generic action handler.
  */
 struct globalstate {
-	gic_state	mainmenu;
-} globalstate;
+	int autoactive;		/* automatic activation of "frontmost" face */
+	int doalign;		/* autoalignment in progress */
+	int backfaces;		/* show back faces */
+	int transparency;	/* make color 0 transparent */
+	int quit;		/* get me out of here */
+	int wantmenu;		/* give me a menu */
+} globalstate= {
+	0,0,1,1,0,0
+};
 
-void action_setstate(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
+void action_toggle(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
 {
-	*((gic_state *)action->privdata)=newstate;
+//	printf("toggle for %p %p %p : %x\n",hand,action,feature,newstate);
+	if (newstate>GIC_STATE_MIDDLE)
+		*((int *)action->privdata)=!*((int *)action->privdata);
 }
 
 /* Programming model 3: Use a predefined action handling system. The "lazy"
@@ -109,7 +498,7 @@ void action_setstate(gic_handle_t hand, gic_actionlist *action,gic_feature *feat
  * average programmer (hence the name).
  */
 
-gicAclibLazyData lazydata;
+gicAclibLazyData strafe_left,strafe_right;
 
 /* As one cannot reliably save function mappings, you need a table for 
  * mapping between action-names (like "mynextaction") and the functions
@@ -119,16 +508,393 @@ gicAclibLazyData lazydata;
  */
 
 gic_actionlist actionmapping[]= {
-	{NULL,"boss",		boss_action,	NULL},
-	{NULL,"cheat",		cheat_action,	NULL},
-	{NULL,"lazy",		gicAclibLazyAction,	&lazydata},
-	{NULL,"turn_up",	turn_action,		&directions[UP]},
-	{NULL,"turn_down",	turn_action,		&directions[DOWN]},
-	{NULL,"turn_left",	turn_action,		&directions[LEFT]},
-	{NULL,"turn_right",	turn_action,		&directions[RIGHT]},
-	{NULL,"mainmenu",	action_setstate,	&globalstate.mainmenu},
+	{NULL,"boss",		boss_action,		NULL},
+	{NULL,"cheat",		cheat_action,		NULL},
+	{NULL,"strafe_left",	gicAclibLazyAction,	&strafe_left},
+	{NULL,"strafe_right",	gicAclibLazyAction,	&strafe_right},
+	{NULL,"turn_up",	turn_action,		&directions[XPLUS]},
+	{NULL,"turn_down",	turn_action,		&directions[XMINUS]},
+	{NULL,"turn_left",	turn_action,		&directions[YPLUS]},
+	{NULL,"turn_right",	turn_action,		&directions[YMINUS]},
+	{NULL,"tilt_left",	turn_action,		&directions[ZPLUS]},
+	{NULL,"tilt_right",	turn_action,		&directions[ZMINUS]},
+	{NULL,"zoom_in",	turn_action,		&directions[ZOOMIN]},
+	{NULL,"zoom_out",	turn_action,		&directions[ZOOMOUT]},
+	{NULL,"stop",		turn_action,		&directions[STOP]},
+	{NULL,"autoactive",	action_toggle,		&globalstate.autoactive},
+	{NULL,"doalign",	action_toggle,		&globalstate.doalign},
+	{NULL,"backfaces",	action_toggle,		&globalstate.backfaces},
+	{NULL,"transparency",	action_toggle,		&globalstate.transparency},
+	{NULL,"quit",		action_toggle,		&globalstate.quit},
+	{NULL,"menu",		action_toggle,		&globalstate.wantmenu},
 	{NULL,NULL,NULL,NULL}
 };
+
+
+/* Now for the main routine, which rotates a 3d cube and while doing so 
+ * demonstrates how a LibGIC using program looks like.
+ */
+int main(int argc, char **argv)
+{
+	/* First we define a bunch of variables we will access throughout the
+	 * main() function. Most of them are pretty meaningless loop-counters
+	 * and helper-variables.
+	 */
+
+	const char *prog;	/* Make an alias for the program name */
+	ggi_color map;		/* Helper for color mapping */
+
+	ggi_graphtype type;	/* graphics type */
+	int depth;		/* bit depth */
+	
+	int err,x;		/* counters and other helpers. */
+
+	int frame=-1;		/* The frame we are drawing on. */
+	int frcnt=0;		/* framecounter for profiling performace */
+	clock_t clk;		/* clock helper for profiling */
+
+	struct timeval tv;	/* timeout for polling the keyboard */
+
+	int active_face=0;	/* program state. Active face of the cube */
+	int blink=0;		/* make the active frame blink */
+	int progarg=0;
+	zorder3D *zorder;
+	
+	/* The mode we want. 2 frames for doublebuffering */
+	ggi_mode mode = { /* This will cause the default mode to be set */
+		2,                      /* 2 frames */
+		{GGI_AUTO,GGI_AUTO},    /* Default size */
+		{GGI_AUTO,GGI_AUTO},    /* Virtual */
+		{0,0},                  /* size in mm don't care */
+		GT_AUTO,               /* Mode */
+		{GGI_AUTO,GGI_AUTO}     /* Font size */
+	};
+
+	/* gic_handle_t is an opaque handle to any instance of LibGIC running.
+	 */
+	gic_handle_t	handle;
+
+	/* gic_head is a type that stores a collection of different
+	 * "contexts". A typical application will have several contexts,
+	 * as you will want different actions to be invoked, when you
+	 * are using the cursors inside say the game engine or in a
+	 * configuration menu.
+	 */
+	gic_head	*head;
+
+	/* This demo features two such contexts:
+	 */
+	gic_context	*menu,*game;
+
+	/* The "real" LibGIC configuration info is read from a file.
+	 * Note, that LIbGIC configuration info is human-readable, line
+	 * oriented, and you can detect LibGIC generated lines by the
+	 * "gic:" prefix. This should allow you to insert LibGIC data
+	 * in about any style configuration file. Remember, that LibGIC
+	 * configuration data size is variable, as you can add/delete
+	 * bindings.
+	 */
+	FILE		*config;
+	
+	/* Get the arguments from the command line. 
+	 * Set defaults for optional arguments.
+	 */
+
+	prog=*argv; argv++; argc--;
+	if (strrchr(prog, '/') != NULL) prog=strrchr(prog, '/')+1;
+
+	/* Allocate Z order array.
+	 */
+	if (NULL==(zorder=malloc(sizeof(zorder3D)*the_scene.numpolys))) {
+		fprintf(stderr, "unable to allocate zorder buffer.\n");
+		exit(1);
+	}
+
+	/* Initialize LibGIC
+	 */
+	if (gicInit()) {
+		fprintf(stderr, "Unable to initialize LibGIC, exiting.\n");
+		exit(1);
+	}
+	if (NULL==(handle=gicOpen(NULL))) {
+		fprintf(stderr, "Unable to open LibGIC handle, exiting.\n");
+		gicExit();
+		exit(1);
+	}
+
+	gicAclibLazyReset(&strafe_left);
+	gicAclibLazyReset(&strafe_right);
+
+	/* Open up GGI and a visual.
+	 */
+	if (ggiInit() != 0) {
+		fprintf(stderr, "unable to initialize libggi, exiting.\n");
+		gicClose(handle);
+		gicExit();
+		exit(1);
+	}
+
+	vis=ggiOpen(NULL);
+
+	if (vis == NULL) {
+		fprintf(stderr,
+			"unable to open default visual, exiting.\n");
+		ggiExit();
+		gicClose(handle);
+		gicExit();
+		exit(1);
+	}
+
+	/* Go to async-mode.
+	 */
+        ggiSetFlags(vis, GGIFLAG_ASYNC);
+
+	/* Check and set the mode ...
+	 */
+	ggiCheckMode(vis,&mode);
+	fprintf(stderr,"Suggested mode ");
+	ggiFPrintMode(stderr,&mode);
+	fprintf(stderr,"\n");
+	err=ggiSetMode(vis,&mode);   /* now try it. it *should* work! */
+
+	if (err) {
+		fprintf(stderr,"Can't set mode\n");
+		ggiClose(vis);
+		ggiExit();
+		gicClose(handle);
+		gicExit();
+		return 2;
+	}
+	if (mode.frames>1) frame=0;	/* We can frameflip. */
+
+	type=mode.graphtype;
+	vissizex=mode.visible.x;
+	vissizey=mode.visible.y;
+	depth=GT_DEPTH(mode.graphtype);
+
+	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
+		ggiSetColorfulPalette(vis);
+	}
+	
+	map.r= map.g= map.b= 0xFFFF;
+	white= ggiMapColor(vis, &map);
+	map.r= map.g= map.b= 0x0;
+	black= ggiMapColor(vis, &map);
+	map.g= map.b= 0x0; map.r= 0xFFFF;
+	red  = ggiMapColor(vis, &map);
+
+	ggiSetGCForeground(vis, black);
+	ggiFillscreen(vis);
+	ggiSetGCForeground(vis, white);
+	ggiSetGCBackground(vis, black);
+	ggiPuts(vis,0,0,"Hold on - creating faces.");
+	ggiFlush(vis);
+	
+	/* O.K. - we are up and running. Register the LibGGI input.
+	 */
+        gicInputRegister(handle, ggiJoinInputs(vis,NULL));
+
+	/* Read in the config file. It it is not there, create it from the
+	 * compiled in default. Yes - it _is_ that simple.
+	 */
+	config=fopen("ggidemo.gic","r");
+	if (!config) {
+		config=fopen("ggidemo.gic","w");
+		gicWriteDefaultConfig(config);
+		fclose(config);
+		config=fopen("ggidemo.gic","r");
+	}
+	head=gicHeadRead(handle,config);
+	fclose(config);
+
+	/* Now look up the contexts in the head. You could as well store 
+	 * individual contexts, but this is much more convenient.
+	 */
+	menu=gicHeadLookupContext(handle, head,"Menu context");
+	game=gicHeadLookupContext(handle, head,"Game context");
+	printf("Looked up contexts game=%p menu=%p.\n",game,menu);
+
+	/* We have the structure, but actions are not completely mapped yet,
+	 * as there is no way to portably store function addresses and contents
+	 * of "void *privdata". Use the mapping table shown above to re-
+	 * establish those.
+	 */
+	printf("(Re)mapping all events.\n");
+	gicHeadMapActions(handle, head,actionmapping);
+
+	clk=clock();
+	stop_speed();
+	scale(vissizey/150.0/1.10*0.5);	/* Scale to 50% of screen */
+	Matrix_times_Matrix((double *)current,(double *)speed);
+	stop_speed();
+
+	while(!globalstate.quit) {
+		
+		/* Take care for the blinking border */
+		blink=!blink;
+
+		/* Calculate the new turn Matrix */
+		Matrix_times_Matrix((double *)current,(double *)speed);
+
+		/* Now transform _all_ points. */
+		for(x=0;x<numpoints;x++) {
+			transform_point((double *)current,&the_original_points[x],&the_points[x]);
+		}
+
+		/* Calculate the new normals. */
+		for(x=0;x<the_scene.numpolys;x++) {
+			int y,z;
+			
+			normvec_poly(the_scene.polys+x);
+			midvec_poly(the_scene.polys+x);
+			visible_poly(the_scene.polys+x);
+			
+			for(y=0;y<x;y++) 
+				if (the_scene.polys[x].middle[2]>zorder[y].zmiddle)
+					break;
+			for(z=x;z>y;z--) 
+				zorder[z]=zorder[z-1];
+			zorder[y].zmiddle=the_scene.polys[x].middle[2];
+			zorder[y].polynum=x;
+		}
+
+		if (globalstate.autoactive)
+		{
+			double best=0.0;
+			for(x=0;x<the_scene.numpolys;x++) {
+				if (the_scene.polys[x].visible>best ) {
+					best=the_scene.polys[x].visible;
+					active_face=x;
+				}
+			}
+		}
+
+		if (globalstate.backfaces) {
+			for(x=0;x<the_scene.numpolys;x++) {
+				int y=zorder[x].polynum;
+				if (0.0>the_scene.polys[y].visible) {
+					doblit(	&the_scene.polys[y], globalstate.transparency);
+					if (y==active_face) {
+						ggiSetGCForeground(vis, blink ? black : red );
+						highlight_face(&the_scene.polys[y]);
+					}
+				}
+			}
+		} else {
+			for(x=0;x<6;x++) {
+				int y=zorder[x].polynum;
+				if (0.0>the_scene.polys[y].visible && y==active_face) {
+					ggiSetGCForeground(vis, blink ? black : red );
+					highlight_face(&the_scene.polys[y]);
+				}
+			}
+		}
+
+		for(x=0;x<6;x++)
+		{
+			int y=zorder[x].polynum;
+			if (0.0<=the_scene.polys[y].visible)
+			{
+				doblit(	&the_scene.polys[y], globalstate.transparency);
+				if (y==active_face) {
+					ggiSetGCForeground(vis, blink ? black : red );
+					highlight_face(&the_scene.polys[y]);
+				}
+			}
+		}
+
+		if (globalstate.doalign) 
+			if (align(&the_scene.polys[active_face])) 
+				globalstate.doalign=0;
+
+		tv.tv_sec=tv.tv_usec=0;
+
+		while(ggiEventPoll(vis,emAll,&tv))
+		{
+			/* LibGIC is designed to get input from gii_events. In case you 
+			 * are not using LibGII for input (why ?), you'll need to convert
+			 * to LibGII event format. The recognizers need to understand
+			 * the shall parse ...
+			 */
+			ggi_event event;
+			ggiEventRead(vis,&event,emAll);
+			gicContextHandleEvent(handle, game, &event);
+			
+			if (gicAclibLazyGetstate(&strafe_left)>GIC_STATE_MIDDLE) {
+				printf("Strafing left !\n");
+			}
+			if (gicAclibLazyGetstate(&strafe_right)>GIC_STATE_MIDDLE) {
+				printf("Strafing right !\n");
+			}
+
+			if (globalstate.wantmenu) {
+				globalstate.wantmenu=0;
+				printf("You would see a menu now, if I implemented it yet.\n"
+				       "Enter 'gabbagabbahey', please.\n");
+//				main_menu(handle, menu,game);
+			}
+
+			/* O.K. - nothing we want to handle with LibGIC. Maybe
+			 * we parse a few events ourselves. No need for
+			 * overkill - right ?
+			 */
+			if (event.any.type==evKeyPress)
+			{
+				switch(event.key.sym)
+				{
+					case '0':
+						globalstate.autoactive=0;
+						active_face=0;
+						break;
+					case '1':
+						globalstate.autoactive=0;
+						active_face=1;
+						break;
+					case '2':
+						globalstate.autoactive=0;
+						active_face=2;
+						break;
+					case '3':
+						globalstate.autoactive=0;
+						active_face=3;
+						break;
+					case '4':
+						globalstate.autoactive=0;
+						active_face=4;
+						break;
+					case '5':
+						globalstate.autoactive=0;
+						active_face=5;
+						break;
+					case 'f':
+					case 'F':
+						printf("FPS:%f\n",(double)frcnt/(clock()-clk+1.0)*CLOCKS_PER_SEC);
+						clk=clock();frcnt=0;
+						break;
+					default:
+						// printf("Unknown command key 0x%x\n",event.key.sym);
+						break;
+				}
+			} 
+		}
+		if (frame>=0)
+			ggiSetDisplayFrame(vis,frame);
+		ggiFlush(vis);
+		frcnt++;
+		if (frame>=0)
+			ggiSetWriteFrame(vis,frame=!frame);
+        	ggiSetGCForeground(vis, black);
+        	ggiFillscreen(vis);
+	}
+
+	ggiClose(vis);
+	ggiExit();	
+	gicClose(handle);
+	gicExit();
+	return 0;
+}
+
+#if 0
 
 void training(gic_handle_t hand, gic_context *context,char *Control,char *Feature)
 {
@@ -237,124 +1003,4 @@ void main_menu(gic_handle_t hand, gic_context *menu,gic_context *game)
 	ggiPuts(vis,10,10,"Training done. Now test them !");
 	ggiFlush(vis);
 }
-
-/* Now for the main routine, which just demonstrates how a LibGIC using
- * program looks like.
- */
-int main(void)
-{
-	/* gic_handle_t is an opaque handle to any instance of LibGIC running.
-	 */
-	gic_handle_t	handle;
-
-	/* gic_head is a type that stores a collection of different
-	 * "contexts". A typical application will have several contexts,
-	 * as you will want different actions to be invoked, when you
-	 * are using the cursors inside say the game engine or in a
-	 * configuration menu.
-	 */
-	gic_head	*head;
-
-	/* This demo features two such contexts:
-	 */
-	gic_context	*menu,*game;
-
-	/* The "real" LibGIC configuration info is read from a file.
-	 * Note, that LIbGIC configuration info is human-readable, line
-	 * oriented, and you can detected LibGIC generated lines by the
-	 * "gic:" prefix. This should allow you to insert LibGIC data
-	 * in about any style configuration file. Remember, that LibGIC
-	 * configuration data size is variable, as you can add/delete
-	 * bindings.
-	 */
-	FILE		*config;
-	
-	/* LibGIC is designed to get input from gii_events. In case you 
-	 * are not using LibGII for input (why ?), you'll need to convert
-	 * to LibGII event format. The recognizers need to understand
-	 * the shall parse ...
-	 */
-	gii_event	event;
-
-	/* Initialize LibGIC
-	 */
-	gicInit();
-	handle=gicOpen(NULL);
-
-	gicAclibLazyReset(&lazydata);
-
-	/* Read in the config file. It it is not there, create it from the
-	 * compiled in default. Yes - it is that simple.
-	 */
-	config=fopen("ggidemo.gic","r");
-	if (!config) {
-		config=fopen("ggidemo.gic","w");
-		gicWriteDefaultConfig(config);
-		fclose(config);
-		config=fopen("ggidemo.gic","r");
-	}
-	head=gicHeadRead(handle,config);
-	fclose(config);
-
-	/* Now look up the contexts in the head. You could as well store 
-	 * individual contexts, but this is much more convenient.
-	 */
-	menu=gicHeadLookupContext(handle, head,"Menu context");
-	game=gicHeadLookupContext(handle, head,"Game context");
-	printf("Looked up contexts game=%p menu=%p.\n",game,menu);
-
-	/* We have the structure, but actions are not completely mapped yet,
-	 * as there is no way to portably store function addresses and contents
-	 * of "void *privdata". Use the mapping table shown above to re-
-	 * establish those.
-	 */
-	printf("(Re)mapping all events.\n");
-	gicHeadMapActions(handle, head,actionmapping);
-
-	/* Now we are set. We now use LibGGI to get events and send 
-	 * them to LibGIC. 
-	 */
-
-	ggiInit();		/* Initialize LibGGI */
-	vis=ggiOpen(NULL);	/* Open a visual */
-	ggiSetFlags(vis,GGIFLAG_ASYNC);	/* Go to async Mode */
-	ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_AUTO);	/* Set any mode the target likes */
-	ggiSetColorfulPalette(vis);
-
-	{
-		ggi_mode	mode;
-		ggi_color	color;
-
-		ggiGetMode(vis,&mode);	/* read back the mode and */
-		sx=mode.visible.x;	/* remember the geometry  */
-		sy=mode.visible.y;
-
-		color.r=color.g=color.b=0;	/* get us black and white */
-		black=ggiMapColor(vis,&color);	/* pixelvalues to work with. */
-		color.r=color.g=color.b=0xffff;
-		white=ggiMapColor(vis,&color);
-		color.r=0xffff;color.g=color.b=0;
-		red=ggiMapColor(vis,&color);
-	}
-
-
-
-	while(1) {
-		ggiEventRead(vis,&event,emAll);
-		gicContextHandleEvent(handle, game, &event);
-		if (globalstate.mainmenu>GIC_STATE_MIDDLE) {
-			main_menu(handle, menu,game);
-		}
-		ggiSetGCForeground(vis,black);
-		ggiDrawBox(vis,0,0,sx,20);
-		ggiSetGCForeground(vis,white);
-		ggiDrawBox(vis,0,0,sx*((double)gicAclibLazyGetstate(&lazydata)/GIC_STATE_MAX),20);
-		ggiFlush(vis);
-	}
-
-	gicClose(handle);
-	gicExit();
-	ggiClose(vis);
-	ggiExit();
-	return 0;
-}
+#endif
