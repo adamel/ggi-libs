@@ -94,8 +94,7 @@ struct gpf_handle_opproto_t {
 
 
 typedef int (GPFio_open)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
-			const char *args);
+			struct gpf_handle_opio_t *opio);
 typedef int (GPFio_close)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio);
 

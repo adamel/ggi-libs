@@ -28,12 +28,11 @@
 #include "libggi_gpf.h"
 
 
-int GPF_LIBGGI_open(gpf_handle_t handle, struct gpf_handle_opio_t *opio,
-		const char *args)
+int GPF_LIBGGI_open(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
 {
 	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
 
-	return GGI_OK;
+	return opio->opproto->open(handle, opio, NULL, 0);
 }	/* GPF_LIBGGI_open */
 
 
@@ -41,7 +40,7 @@ int GPF_LIBGGI_close(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
 {
 	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
 
-	return GGI_OK;
+	return opio->opproto->close(handle, opio);
 }	/* GPF_LIBGGI_close */
 
 
@@ -50,7 +49,11 @@ int GPF_LIBGGI_close(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
 int GPF_LIBGGI_selectimage(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio, int num_image)
 {
+	struct libggigpf_priv *priv;
+
 	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	priv = LIBGGI_PRIV(opio);
+
 
 	return GGI_OK;
 }	/* GPF_LIBGGI_selectimage */
@@ -59,7 +62,11 @@ int GPF_LIBGGI_selectimage(gpf_handle_t handle,
 int GPF_LIBGGI_getselectedimage(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio, int *num_image)
 {
+	struct libggigpf_priv *priv;
+
 	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	priv = LIBGGI_PRIV(opio);
+
 
 	return GGI_OK;
 }	/* GPF_LIBGGI_getselectedimage */
@@ -68,7 +75,11 @@ int GPF_LIBGGI_getselectedimage(gpf_handle_t handle,
 int GPF_LIBGGI_getnumimages(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio, int *num_images)
 {
+	struct libggigpf_priv *priv;
+
 	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	priv = LIBGGI_PRIV(opio);
+
 
 	return GGI_OK;
 }	/* GPF_LIBGGI_getnumimages */
@@ -79,7 +90,11 @@ int GPF_LIBGGI_getnumimages(gpf_handle_t handle,
 int GPF_LIBGGI_startstream(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio)
 {
+	struct libggigpf_priv *priv;
+
 	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	priv = LIBGGI_PRIV(opio);
+
 
 	return GGI_OK;
 }	/* GPF_LIBGGI_startstream */
@@ -88,7 +103,11 @@ int GPF_LIBGGI_startstream(gpf_handle_t handle,
 int GPF_LIBGGI_stopstream(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio)
 {
+	struct libggigpf_priv *priv;
+
 	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	priv = LIBGGI_PRIV(opio);
+
 
 	return GGI_OK;
 }	/* GPF_LIBGGI_stopstream */
@@ -99,7 +118,11 @@ int GPF_LIBGGI_stopstream(gpf_handle_t handle,
 int GPF_LIBGGI_donextstreamdatablock(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio)
 {
+	struct libggigpf_priv *priv;
+
 	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	priv = LIBGGI_PRIV(opio);
+
 
 	return GGI_OK;
 }	/* GPF_LIBGGI_donextstreamdatablock */

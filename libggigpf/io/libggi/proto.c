@@ -32,38 +32,191 @@ static int GPF_proto_open(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
 			const char *location, int flags)
 {
+	int rc = GGI_OK;
+	struct libggigpf_priv *priv;
+
 	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	priv = LIBGGI_PRIV(opio);
+
+	LIB_ASSERT(priv->vis != NULL);
+
+	if (priv->openvis) {
+		priv->vis = ggiOpen( (priv->target[0] == '\0') ?
+				NULL : priv->target );
+		if (!priv->vis) {
+			rc = GGI_ENOMEM;
+			goto err0;
+		}	/* if */
+
+		ggiCheckMode(priv->vis, &(priv->mode));
+		rc = ggiSetMode(priv->vis, &(priv->mode));
+		if (rc != GGI_OK) {
+			goto err1;
+		}	/* if */
+
+		return GGI_OK;
+	}	/* if */
+
+	/* nothing to do here, because we can assume here
+	 * that we have a valid ggi visual given by
+	 * params.
+	 */
+	ggiGetMode(priv->vis, &(priv->mode));
 
 	return GGI_OK;
+
+err1:
+	ggiClose(priv->vis);
+err0:
+	return rc;
 }	/* GPF_proto_open */
 
 
 static int GPF_proto_close(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio)
 {
-	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	struct libggigpf_priv *priv;
 
+	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	priv = LIBGGI_PRIV(opio);
+
+	LIB_ASSERT(priv->vis != NULL);
+
+	if (priv->openvis) {
+		ggiClose(priv->vis);
+	}	/* if */
+
+	/* The visual given by a parameter must be
+	 * closed external.
+	 */
 	return GGI_OK;
 }	/* GPF_proto_close */
 
 
-static int GPF_proto_read(gpf_handle_t handle,
+
+
+static ssize_t GPF_proto_read(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
 			void *buf, size_t size)
 {
-	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	int rc = GGI_OK;
+	size_t framesize, linesize;
+	struct libggigpf_priv *priv;
 
-	return GGI_OK;
+	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	priv = LIBGGI_PRIV(opio);
+
+	switch (priv->opmode) {
+	case OPMODE_FRAME:
+
+		linesize = GT_ByPP(priv->mode.graphtype) * priv->mode.virt.x;
+		framesize = linesize * priv->mode.virt.y;
+
+		ggiGetBox(priv->vis, 0, 0,
+			priv->mode.virt.x, priv->mode.virt.y, buf);
+
+#if 0
+		/* FIXME: Handle size parameter appropriately */
+		if (priv->xoffset > 0) {
+			size_t line;
+
+			line = priv->mode.virt.x - priv->xoffset;
+
+			/* complete line */
+			ggiGetBox(priv->vis, priv->xoffset, priv->yoffset,
+				line, 1, buf);
+			buf += line * GT_ByPP(priv->mode.graphtype);
+			priv->yoffset++;
+		}	/* if */
+
+		ggiGetBox(priv->vis, 0, priv->yoffset, 
+#if 0
+		ggiGetBox(priv->vis, priv->xoffset, priv->yoffset,
+			priv->mode.virt.x - xoffset, );
+#endif
+#endif
+		break;
+
+	case OPMODE_HLINE:
+		linesize = GT_ByPP(priv->mode.graphtype) * priv->mode.virt.x;
+
+
+		/* FIXME: Handle case, where linesize > size
+		 */
+		ggiGetHLine(priv->vis, priv->xoffset, priv->yoffset,
+				priv->mode.virt.x - priv->xoffset, buf);
+		size -= (priv->mode.virt.x - priv->xoffset)
+			* GT_ByPP(priv->mode.graphtype);
+		buf += (priv->mode.virt.x - priv->xoffset)
+			* GT_ByPP(priv->mode.graphtype);
+		priv->yoffset++;
+		if (priv->yoffset >= priv->mode.virt.y) priv->yoffset = 0;
+		priv->xoffset = 0;
+
+		while (size > 0) {
+			size_t line;
+			line = priv->mode.virt.x - priv->xoffset;
+
+			ggiGetHLine(priv->vis, 0, priv->yoffset,
+				line, buf);
+			size -= linesize;
+		}	/* while */
+		break;
+
+	case OPMODE_VLINE:
+		linesize = GT_ByPP(priv->mode.graphtype) * priv->mode.virt.y;
+
+		/* FIXME: Handle case, where linesize > size
+		 */
+		ggiGetVLine(priv->vis, priv->xoffset, priv->yoffset,
+				priv->mode.virt.y - priv->yoffset, buf);
+		size -= (priv->mode.virt.y - priv->yoffset)
+			* GT_ByPP(priv->mode.graphtype);
+		buf += (priv->mode.virt.y - priv->yoffset)
+			* GT_ByPP(priv->mode.graphtype);
+		priv->yoffset++;
+		if (priv->yoffset >= priv->mode.virt.y) priv->yoffset = 0;
+		priv->yoffset = 0;
+
+		while (size > 0) {
+			size_t line;
+			line = priv->mode.virt.y - priv->yoffset;
+
+			ggiGetHLine(priv->vis, priv->xoffset, priv->yoffset,
+				line, buf);
+			size -= linesize;
+		}	/* while */
+		break;
+
+	}	/* switch */
+
+	return rc;
 }	/* GPF_proto_read */
 
 
-static int GPF_proto_write(gpf_handle_t handle,
+static ssize_t GPF_proto_write(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
 			const void *buf, size_t size)
 {
-	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	int rc = GGI_OK;
+	struct libggigpf_priv *priv;
 
-	return GGI_OK;
+	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+	priv = LIBGGI_PRIV(opio);
+
+	switch (priv->opmode) {
+	case OPMODE_FRAME:
+		break;
+
+	case OPMODE_HLINE:
+		break;
+
+	case OPMODE_VLINE:
+		break;
+
+	}	/* switch */
+
+	return rc;
 }	/* GPF_proto_write */
 
 

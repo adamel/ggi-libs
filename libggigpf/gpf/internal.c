@@ -228,6 +228,8 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 		goto err2;
 	}	/* if */
 
+	io->type = type;
+
 	if (type & GPF_DLTYPE_INPUT) {
 		hnd->opio_input = io;
 	}	/* if */
@@ -238,6 +240,10 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 
 	LIB_ASSERT(io != NULL);
 	LIB_ASSERT(io->opproto != NULL);
+
+
+	io->open(hnd, io);
+
 
 	GPFDPRINT_CORE("target %p\n", io);
 	return GGI_OK;
@@ -280,6 +286,8 @@ int _gpfCloseTarget(gpf_handle_t hnd, int type)
 	if (dlh == NULL) return GGI_EARGINVAL;
 
 	LIB_ASSERT(target[0] != NULL);
+
+	target[0]->close(hnd, target[0]);
 
 
 	GPFDPRINT_CORE("Close target %p\n", target);

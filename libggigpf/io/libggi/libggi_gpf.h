@@ -51,10 +51,24 @@ GPFio_init			GPF_LIBGGI_init;
 
 
 
+enum libggi_opmode_t {
+	OPMODE_FRAME =	1,
+	OPMODE_HLINE =	2,
+	OPMODE_VLINE =	3,
+};
+
+
 /* Structure holding private data.
  */
 struct libggigpf_priv {
 	ggi_visual_t vis;
+	enum libggi_opmode_t opmode;	
+	ggi_mode mode;
+
+	int openvis;
+	char target[GPF_MAXPARAM_LEN];
+
+	int xoffset, yoffset;
 };
 
 #define LIBGGI_PRIV(io)		\

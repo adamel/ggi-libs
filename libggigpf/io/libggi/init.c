@@ -31,9 +31,15 @@
 static const gg_option optlist[] =
 {
 	{ "vis", "" },
+	{ "opmode", "frame" },
+	{ "newvis", "" },
+	{ "mode", "" },
 };
 
 #define OPT_VIS		0
+#define OPT_OPMODE	1
+#define OPT_NEWVIS	2
+#define OPT_MODE	3
 
 #define NUM_OPTS        (sizeof(optlist)/sizeof(gg_option))
 
@@ -44,6 +50,8 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 {
 	gg_option options[NUM_OPTS];
 	ggi_visual_t vis = NULL;
+	char str[GPF_MAXPARAM_LEN];
+	enum libggi_opmode_t opmode;
 
 	GPFDPRINT_TARGET("%s:%s:%i: entered\n", DEBUG_INFO);
 	fprintf(stderr, "%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
@@ -72,9 +80,69 @@ static int GPFinit(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 				options[OPT_VIS].result);
 
 		_gpfParseArgs(options[OPT_VIS].result, &ap, &vis);
+
+		LIBGGI_PRIV(opio)->vis = vis;
 	}	/* if */
 
-	LIBGGI_PRIV(opio)->vis = vis;
+	if (options[OPT_OPMODE].result) {
+		GPFDPRINT_TARGET("io-libggi: opmode=\"%s\"\n",
+				options[OPT_OPMODE].result);
+
+#if 0
+		_gpfParseArgs(options[OPT_OPMODE].result, &ap, &str);
+#endif
+		strncpy(str, options[OPT_OPMODE].result,
+			strlen(options[OPT_OPMODE].result)+1);
+
+		opmode = OPMODE_FRAME;
+		if (strncmp(str, "frame", 6) == 0) {
+			opmode = OPMODE_FRAME;
+		}	/* if */
+		if (strncmp(str, "hline", 6) == 0) {
+			opmode = OPMODE_HLINE;
+		}	/* if */
+		if (strncmp(str, "vline", 6) == 0) {
+			opmode = OPMODE_VLINE;
+		}	/* if */
+
+		LIBGGI_PRIV(opio)->opmode = opmode;
+	}	/* if */
+
+	if (options[OPT_NEWVIS].result) {
+		GPFDPRINT_TARGET("io-libggi: newvis=\"%s\"\n",
+				options[OPT_NEWVIS].result);
+
+#if 0
+		_gpfParseArgs(options[OPT_NEWVIS].result, &ap, &str);
+#endif
+		strncpy(str, options[OPT_NEWVIS].result,
+			strlen(options[OPT_NEWVIS].result)+1);
+
+		if (vis == NULL) {
+			LIBGGI_PRIV(opio)->openvis = 1;
+
+			if (strncmp(str, "NULL", 4) == 0) {
+				LIBGGI_PRIV(opio)->target[0] = '\0';
+			} else {
+				strncpy(LIBGGI_PRIV(opio)->target,
+					str, strlen(str) + 1);
+			}	/* if */
+		}	/* if */
+	}	/* if */
+
+	if (options[OPT_MODE].result) {
+		GPFDPRINT_TARGET("io-libggi: newvis=\"%s\"\n",
+				options[OPT_MODE].result);
+
+#if 0
+		_gpfParseArgs(options[OPT_NEWVIS].result, &ap, &str);
+#endif
+
+		if (LIBGGI_PRIV(opio)->openvis) {
+			ggiParseMode(options[OPT_MODE].result,
+					&LIBGGI_PRIV(opio)->mode);
+		}	/* if */
+	}	/* if */
 
 	fprintf(stderr, "%s:%s:%i: visual (%p)\n", DEBUG_INFO, vis);
 
@@ -97,7 +165,13 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	if (LIBGPF_IO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
 
 
-	rc = GPFinit(hnd, opio, args, ap);	
+	LIBGGI_PRIV(opio)->vis = NULL;
+	LIBGGI_PRIV(opio)->opmode = OPMODE_FRAME;
+	LIBGGI_PRIV(opio)->openvis = 0;
+	LIBGGI_PRIV(opio)->target[0] = '\0';
+	memset(&(LIBGGI_PRIV(opio)->mode), GGI_AUTO, sizeof(ggi_mode));
+
+	rc = GPFinit(hnd, opio, args, ap);
 
 	opio->open = GPF_LIBGGI_open;
 	opio->close = GPF_LIBGGI_close;
