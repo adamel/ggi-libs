@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.2 1999/02/02 12:40:18 ajapted Exp $
+/* $Id: manager.c,v 1.3 1999/02/04 11:24:13 ajapted Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -30,7 +30,7 @@
 #include <unistd.h>
 
 #include <ggi/gic.h>
-#include <ggi/gic_configmanager.h>
+#include <ggi/gic_confmgr.h>
 #include <ggi/errors.h>
 
 
@@ -84,7 +84,7 @@ typedef struct manager_priv
 
 	SectionKind section;
 
-	int do_quit, do_select, do_cancel;
+	int do_quit, do_select, do_cancel, do_delete;
 	int move_up, move_down, move_left, move_right;
 	int next_section, prev_section;
 	
@@ -113,6 +113,14 @@ static void cancel_action(gic_actionlist *action,
 	ManagerPriv *priv = (ManagerPriv *) action->privdata;
 
 	priv->do_cancel = (newstate >= GIC_STATE_MIDDLE);
+}
+
+static void delete_action(gic_actionlist *action, 
+			  gic_feature *feature, int newstate)
+{
+	ManagerPriv *priv = (ManagerPriv *) action->privdata;
+
+	priv->do_delete = (newstate >= GIC_STATE_MIDDLE);
 }
 
 static void move_up_action(gic_actionlist *action, 
@@ -168,6 +176,7 @@ static gic_actionlist CM_actionmapping[] =
 	{ NULL, "quit",       quit_action,   NULL },
 	{ NULL, "select",     select_action, NULL },
 	{ NULL, "cancel",     cancel_action, NULL },
+	{ NULL, "delete",     delete_action, NULL },
 
 	{ NULL, "move_up",    move_up_action,    NULL },
 	{ NULL, "move_down",  move_down_action,  NULL },
@@ -229,9 +238,22 @@ static void *find_things(void *first, int index /* from 0 */)
 	return first;
 }
 
-static void clear_box(configmanager_info *info, LittleWin *lw)
+/* HACK: remove it when GIC has gicFeatureCountRecognizers */
+static int count_recs(gic_feature *f)
 {
-	info->draw_box(info, CONFIGMANAGER_STYLE_BACKGROUND,
+	int result = 0;
+
+	while (gicFeatureLookupRecognizer(f, result)) {
+		result++;
+	}
+
+	return result;
+}
+
+
+static void clear_box(confmgr_info *info, LittleWin *lw)
+{
+	info->draw_box(info, CONFMGR_STYLE_SECTION_BACKGROUND,
 		       lw->x, lw->y, lw->w, lw->h);
 }
 
@@ -257,28 +279,41 @@ static gic_state test_feature(gic_feature *f, gii_event *ev)
 	return cur;
 }
 
+static void flush_input(confmgr_info *info)
+{
+	for (;;) {
+		gii_event ev;
+
+		struct timeval t = { 0, 0 };
+	
+		if ((* info->read_event)(info, &ev, &t) == 0) {
+			return;
+		}
+	}
+}
+
 
 /* ---------------------------------------------------------------------- */
 
 
-static void initial_mainmenu(configmanager_info *info)
+static void initial_mainmenu(confmgr_info *info)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
 	priv->mainmenu_w.x = 0;
 	priv->mainmenu_w.y = 0;
-	priv->mainmenu_w.w = info->screen_width;
-	priv->mainmenu_w.h = info->char_height * 4;
+	priv->mainmenu_w.w = info->screen_size.x;
+	priv->mainmenu_w.h = info->char_size.y * 4;
 
 	priv->mainmenu_w.total = MAINMENU_NR;
 	priv->mainmenu_w.current = 0;
 	priv->mainmenu_w.start = 0;
-	priv->mainmenu_w.room  = priv->mainmenu_w.w / (info->char_width * 20);
+	priv->mainmenu_w.room  = priv->mainmenu_w.w / (info->char_size.x * 20);
 
 	clear_box(info, &priv->mainmenu_w);
 }
 
-static void initial_context(configmanager_info *info)
+static void initial_context(confmgr_info *info)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
@@ -287,18 +322,18 @@ static void initial_context(configmanager_info *info)
 
 	priv->context_w.x = 0;
 	priv->context_w.y = priv->mainmenu_w.y + priv->mainmenu_w.h;
-	priv->context_w.w = info->screen_width;
-	priv->context_w.h = info->char_height * 4;
+	priv->context_w.w = info->screen_size.x;
+	priv->context_w.h = info->char_size.y * 4;
 
 	priv->context_w.total = count_things(priv->context_l);
 	priv->context_w.current = 0;
 	priv->context_w.start = 0;
-	priv->context_w.room  = priv->context_w.w / (info->char_width * 20);
+	priv->context_w.room  = priv->context_w.w / (info->char_size.x * 20);
 
 	clear_box(info, &priv->context_w);
 }
 
-static void initial_control(configmanager_info *info)
+static void initial_control(confmgr_info *info)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
@@ -307,18 +342,18 @@ static void initial_control(configmanager_info *info)
 
 	priv->control_w.x = 0;
 	priv->control_w.y = priv->context_w.y + priv->context_w.h;
-	priv->control_w.w = info->screen_width;
-	priv->control_w.h = info->char_height * 4;
+	priv->control_w.w = info->screen_size.x;
+	priv->control_w.h = info->char_size.y * 4;
 
 	priv->control_w.total = count_things(priv->control_l);
 	priv->control_w.current = 0;
 	priv->control_w.start = 0;
-	priv->control_w.room  = priv->control_w.w / (info->char_width * 20);
+	priv->control_w.room  = priv->control_w.w / (info->char_size.x * 20);
 
 	clear_box(info, &priv->control_w);
 }
 
-static void initial_feature(configmanager_info *info)
+static void initial_feature(confmgr_info *info)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
@@ -327,23 +362,40 @@ static void initial_feature(configmanager_info *info)
 
 	priv->feature_w.x = 0;
 	priv->feature_w.y = priv->control_w.y + priv->control_w.h;
-	priv->feature_w.w = info->screen_width;
-	priv->feature_w.h = info->screen_height - priv->feature_w.y;
+	priv->feature_w.w = info->screen_size.x  - priv->feature_w.x;
+	priv->feature_w.h = info->screen_size.y - priv->feature_w.y;
 
 	priv->feature_w.total = count_things(priv->feature_l);
 	priv->feature_w.current = 0;
 	priv->feature_w.start = 0;
 	priv->feature_w.room  = priv->feature_w.h / 
-		((info->char_height * 3 + 1) / 2);
+		((info->char_size.y * 3 + 1) / 2);
 
 	clear_box(info, &priv->feature_w);
+}
+
+static void initial_binding(confmgr_info *info)
+{
+	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+
+	priv->binding_w.x = info->char_size.x * 12;
+	priv->binding_w.y = priv->feature_w.y + info->char_size.y * 3/2;
+	priv->binding_w.w = info->screen_size.x  - priv->feature_w.x;
+	priv->binding_w.h = info->screen_size.y - priv->feature_w.y;
+
+	priv->binding_w.total = count_recs(priv->feature_l->feature) + 1;
+	priv->binding_w.current = 0;
+	priv->binding_w.start = 0;
+	priv->binding_w.room  = priv->binding_w.w / (info->char_size.x * 12);
+
+	clear_box(info, &priv->binding_w);
 }
 
 
 /* ---------------------------------------------------------------------- */
 
 
-static void move_mainmenu(configmanager_info *info, int amount)
+static void move_mainmenu(confmgr_info *info, int amount)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
@@ -356,16 +408,17 @@ static void move_mainmenu(configmanager_info *info, int amount)
 		return;
 	}
 
-	(* info->make_sound)(info, CONFIGMANAGER_SOUND_NEW_ITEM);
+	(* info->make_sound)(info, CONFMGR_SOUND_NEW_ITEM);
 	
 	priv->mainmenu_w.current = new_m;
 	
 	initial_context(info);
 	initial_control(info);
 	initial_feature(info);
+	initial_binding(info);
 }
 
-static void move_context(configmanager_info *info, int amount)
+static void move_context(confmgr_info *info, int amount)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
@@ -384,7 +437,7 @@ static void move_context(configmanager_info *info, int amount)
 		return;
 	}
 
-	(* info->make_sound)(info, CONFIGMANAGER_SOUND_NEW_ITEM);
+	(* info->make_sound)(info, CONFMGR_SOUND_NEW_ITEM);
 	
 	priv->context_w.current = new_x;
 	priv->context_l = find_things(
@@ -392,9 +445,10 @@ static void move_context(configmanager_info *info, int amount)
 	
 	initial_control(info);
 	initial_feature(info);
+	initial_binding(info);
 }
 
-static void move_control(configmanager_info *info, int amount)
+static void move_control(confmgr_info *info, int amount)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
@@ -413,16 +467,17 @@ static void move_control(configmanager_info *info, int amount)
 		return;
 	}
 
-	(* info->make_sound)(info, CONFIGMANAGER_SOUND_NEW_ITEM);
+	(* info->make_sound)(info, CONFMGR_SOUND_NEW_ITEM);
 
 	priv->control_w.current = new_c;
 	priv->control_l = find_things(
 		priv->context_l->context->controls, new_c);
 
 	initial_feature(info);
+	initial_binding(info);
 }
 
-static void move_section(configmanager_info *info, int amount)
+static void move_section(confmgr_info *info, int amount)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
@@ -460,12 +515,12 @@ static void move_section(configmanager_info *info, int amount)
 		return;
 	}
 
-	(* info->make_sound)(info, CONFIGMANAGER_SOUND_NEW_SECTION);
+	(* info->make_sound)(info, CONFMGR_SOUND_NEW_SECTION);
 
 	priv->section = new_s;
 }
 
-static void move_feature(configmanager_info *info, int amount)
+static void move_feature(confmgr_info *info, int amount)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
@@ -489,18 +544,45 @@ static void move_feature(configmanager_info *info, int amount)
 		return;
 	}
 
-	(* info->make_sound)(info, CONFIGMANAGER_SOUND_NEW_ITEM);
+	(* info->make_sound)(info, CONFMGR_SOUND_NEW_ITEM);
 
 	priv->feature_w.current = new_f;
 	priv->feature_l = find_things(
 		priv->control_l->control->features, new_f);
+
+	initial_binding(info);
+}
+
+static void move_binding(confmgr_info *info, int amount)
+{
+	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+
+	int new_b;
+
+	if (priv->feature_l == NULL) {
+		return;
+	}
+	
+	new_b = priv->binding_w.current + amount;
+
+	if ((new_b < 0) || (new_b >= priv->binding_w.total)) {
+		return;
+	}
+	
+	if (priv->binding_w.current == new_b) {
+		return;
+	}
+
+	(* info->make_sound)(info, CONFMGR_SOUND_NEW_ITEM);
+
+	priv->binding_w.current = new_b;
 }
 
 
 /* ---------------------------------------------------------------------- */
 
 
-static void draw_mainmenu(configmanager_info *info)
+static void draw_mainmenu(confmgr_info *info)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
@@ -509,11 +591,11 @@ static void draw_mainmenu(configmanager_info *info)
 	int y = priv->mainmenu_w.y;
 
 	info->draw_text(info, (priv->section == CM_MAINMENU) ?
-		CONFIGMANAGER_STYLE_HEADING_HIGHLIGHT :
-		CONFIGMANAGER_STYLE_HEADING,
+		CONFMGR_STYLE_HEADING_HIGHLIGHT :
+		CONFMGR_STYLE_HEADING_TEXT,
 		0, y, "MAIN MENU");
 
-	y += info->char_height * 3/2;
+	y += info->char_size.y * 3/2;
 
 	for (i=0; i < MAINMENU_NR; i++) {
 
@@ -529,14 +611,14 @@ static void draw_mainmenu(configmanager_info *info)
 		buf[19] = 0;
 
 		info->draw_text(info, (i == priv->mainmenu_w.current) ?
-			CONFIGMANAGER_STYLE_MAINMENU_HIGHLIGHT :
-			CONFIGMANAGER_STYLE_MAINMENU, x, y, buf);
+			CONFMGR_STYLE_ITEM_CURRENT :
+			CONFMGR_STYLE_ITEM_TEXT, x, y, buf);
 
-		x += 20 * info->char_width;
+		x += 20 * info->char_size.x;
 	}
 }
 
-static void draw_contexts(configmanager_info *info)
+static void draw_contexts(confmgr_info *info)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
@@ -552,11 +634,11 @@ static void draw_contexts(configmanager_info *info)
 	}
 
 	info->draw_text(info, (priv->section == CM_CONTEXT) ?
-		CONFIGMANAGER_STYLE_HEADING_HIGHLIGHT :
-		CONFIGMANAGER_STYLE_HEADING,
+		CONFMGR_STYLE_HEADING_HIGHLIGHT :
+		CONFMGR_STYLE_HEADING_TEXT,
 		0, y, "CONTEXTS");
 
-	y += info->char_height * 3/2;
+	y += info->char_size.y * 3/2;
 
 	for (cur = info->head->contexts, i=0;
 	     cur != NULL;
@@ -574,14 +656,14 @@ static void draw_contexts(configmanager_info *info)
 		buf[19] = 0;
 
 		info->draw_text(info, (i == priv->context_w.current) ?
-			CONFIGMANAGER_STYLE_CONTEXT_HIGHLIGHT :
-			CONFIGMANAGER_STYLE_CONTEXT, x, y, buf);
+			CONFMGR_STYLE_ITEM_CURRENT :
+			CONFMGR_STYLE_ITEM_TEXT, x, y, buf);
 
-		x += 20 * info->char_width;
+		x += 20 * info->char_size.x;
 	}
 }
 
-static void draw_controls(configmanager_info *info)
+static void draw_controls(confmgr_info *info)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
@@ -597,11 +679,11 @@ static void draw_controls(configmanager_info *info)
 	}
 
 	info->draw_text(info, (priv->section == CM_CONTROL) ?
-		CONFIGMANAGER_STYLE_HEADING_HIGHLIGHT :
-		CONFIGMANAGER_STYLE_HEADING,
+		CONFMGR_STYLE_HEADING_HIGHLIGHT :
+		CONFMGR_STYLE_HEADING_TEXT,
 		0, y, "CONTROLS");
 
-	y += info->char_height * 3/2;
+	y += info->char_size.y * 3/2;
 
 	for (cur = priv->context_l->context->controls, i=0;
 	     cur != NULL;
@@ -619,23 +701,26 @@ static void draw_controls(configmanager_info *info)
 		buf[19] = 0;
 
 		info->draw_text(info, (i == priv->control_w.current) ?
-			CONFIGMANAGER_STYLE_CONTROL_HIGHLIGHT :
-			CONFIGMANAGER_STYLE_CONTROL, x, y, buf);
+			CONFMGR_STYLE_ITEM_CURRENT :
+			CONFMGR_STYLE_ITEM_TEXT, x, y, buf);
 
-		x += 20 * info->char_width;
+		x += 20 * info->char_size.x;
 	}
 }
 
-static void draw_bindings(configmanager_info *info, gic_feature *f,
-			  int x, int y)
+static void draw_bindings(confmgr_info *info, int fnum, gic_feature *f)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
-	int i;
-	int max_i = (priv->feature_w.w - x) /
-		    (info->char_width * 12);
+	int x = priv->binding_w.x;
+	int y = priv->binding_w.y +
+		fnum * ((info->char_size.y*3 + 1)/2);
 
-	for (i=0; i < max_i; i++) {
+	int i;
+	int max_i = (priv->binding_w.w - x) /
+		    (info->char_size.x * 12);
+
+	for (i=priv->binding_w.start; i < max_i; i++) {
 
 		char buf[20];
 		int len;
@@ -643,10 +728,14 @@ static void draw_bindings(configmanager_info *info, gic_feature *f,
 		gic_recognizer *cur = 
 			gicFeatureLookupRecognizer(f, i);
 
+		if (i >= priv->binding_w.total) {
+			break;
+		}
+
 		if (cur == NULL) {
-			if (i >= 3) {
-				break;
-			}
+//--			if (i >= 3) {
+//--				break;
+//--			}
 			buf[0] = 0;
 		} else {
 			gicRecognizerGetName(cur, buf, 11);
@@ -658,21 +747,25 @@ static void draw_bindings(configmanager_info *info, gic_feature *f,
 		}
 		buf[len] = 0;
 
-		info->draw_text(info, CONFIGMANAGER_STYLE_BINDING,
+		info->draw_text(info, ((priv->mainmenu_w.current == MAINMENU_TRAIN)
+			&& (priv->feature_w.current == fnum)
+		  	&& (priv->binding_w.current == i)) ?
+			CONFMGR_STYLE_BINDING_HIGHLIGHT :
+			CONFMGR_STYLE_BINDING_TEXT,
 				x, y, buf);
 
-		x += info->char_width * 12;
+		x += info->char_size.x * 12;
 	}
 }
 
-static void draw_features(configmanager_info *info, gic_state *states)
+static void draw_features(confmgr_info *info, gic_state *states)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
 	int i;
 	int x  = priv->feature_w.x;
 	int y  = priv->feature_w.y;
-	int x2 = x + info->char_width * 12;
+	int x2 = x + info->char_size.x * 12;
 
 	gic_featurelist *cur;
 
@@ -682,11 +775,11 @@ static void draw_features(configmanager_info *info, gic_state *states)
 	}
 
 	info->draw_text(info, (priv->section == CM_FEATURE) ?
-		CONFIGMANAGER_STYLE_HEADING_HIGHLIGHT :
-		CONFIGMANAGER_STYLE_HEADING,
+		CONFMGR_STYLE_HEADING_HIGHLIGHT :
+		CONFMGR_STYLE_HEADING_TEXT,
 		0, y, "FEATURES");
 
-	y += info->char_height * 3/2;
+	y += info->char_size.y * 3/2;
 
 	for (cur = priv->control_l->control->features, i=0;
 	     cur != NULL;
@@ -704,19 +797,19 @@ static void draw_features(configmanager_info *info, gic_state *states)
 		buf[19] = 0;
 
 		info->draw_text(info, (i == priv->feature_w.current) ?
-			CONFIGMANAGER_STYLE_FEATURE_HIGHLIGHT :
-			CONFIGMANAGER_STYLE_FEATURE, x, y, buf);
+			CONFMGR_STYLE_ITEM_CURRENT :
+			CONFMGR_STYLE_ITEM_TEXT, x, y, buf);
 
 		if (states) {
 			(* info->draw_bar)(info, states[i],
 				x2, y, MIN(priv->feature_w.w - x2,
-					   info->char_width * 40),
-				info->char_height);
+					   info->char_size.x * 40),
+				info->char_size.y);
 		} else {
-			draw_bindings(info, cur->feature, x2, y);
+			draw_bindings(info, i, cur->feature);
 		}
 
-		y += (info->char_height * 3 + 1) / 2;
+		y += (info->char_size.y * 3 + 1) / 2;
 	}
 }
 
@@ -724,13 +817,49 @@ static void draw_features(configmanager_info *info, gic_state *states)
 /* ---------------------------------------------------------------------- */
 
 
-static void draw_training(configmanager_info *info, gic_recognizer *T)
+static void delete_binding(confmgr_info *info)
+{
+	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+
+	gic_recognizer *rec;
+	
+	if (priv->feature_l == NULL) {
+		(* info->make_sound)(info, CONFMGR_SOUND_INVALID);
+		return;
+	}
+
+	if (priv->binding_w.current == priv->binding_w.total) {
+		/* don't delete the space */
+		(* info->make_sound)(info, CONFMGR_SOUND_INVALID);
+		return;
+	}
+
+	rec = gicFeatureLookupRecognizer(priv->feature_l->feature,
+		priv->binding_w.current);
+
+	if (rec == NULL) {
+		(* info->make_sound)(info, CONFMGR_SOUND_INVALID);
+		return;
+	}
+
+	gicFeatureDetachRecognizer(priv->feature_l->feature, rec);
+
+	(* info->make_sound)(info, CONFMGR_SOUND_DELETED);
+
+	initial_binding(info);
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+
+static void draw_training(confmgr_info *info, gic_recognizer *T)
 {
 	int x = 0;
-	int y = info->screen_height - info->char_height;
+	int y = info->screen_size.y - info->char_size.y;
 
-	(* info->draw_box)(info, CONFIGMANAGER_STYLE_BACKGROUND,
-			   x, y, info->screen_width, info->char_height);
+	(* info->draw_box)(info, CONFMGR_STYLE_BACKGROUND,
+			   x, y, info->screen_size.x, info->char_size.y);
 
 	for (; T != NULL; T = T->next) {
 
@@ -741,8 +870,8 @@ static void draw_training(configmanager_info *info, gic_recognizer *T)
 			(float) GIC_STATE_MAX));
 
 		(* info->draw_text)(info,
-			CONFIGMANAGER_STYLE_MESSAGE,
-			x, y - info->char_height, buf);
+			CONFMGR_STYLE_MESSAGE_NORMAL,
+			x, y - info->char_size.y, buf);
 #endif
 		gicRecognizerGetName(T, buf, 11);
 		buf[11] = 0;
@@ -753,64 +882,94 @@ static void draw_training(configmanager_info *info, gic_recognizer *T)
 		buf[len] = 0;
 
 		(* info->draw_text)(info,
-			CONFIGMANAGER_STYLE_BINDING,
+			CONFMGR_STYLE_BINDING_TEXT,
 			x, y, buf);
 
-		x += info->char_width * 12;
+		x += info->char_size.x * 12;
 	}
 }
 
-static void do_training(configmanager_info *info)
+static void do_training(confmgr_info *info)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
 	gic_recognizer *trainresult = NULL;
-
+	gic_recognizer *rec, *next_r;
 
 	if (priv->feature_l == NULL) {
-		(* info->make_sound)(info, CONFIGMANAGER_SOUND_ERROR);
+		(* info->make_sound)(info, CONFMGR_SOUND_INVALID);
 		return;
 	}
 
-	priv->do_cancel = 0;
+	rec = gicFeatureLookupRecognizer(priv->feature_l->feature,
+		priv->binding_w.current);
 
-	(* info->make_sound)(info, CONFIGMANAGER_SOUND_TRAIN_START);
+	(* info->make_sound)(info, CONFMGR_SOUND_TRAIN_START);
 
-	info->draw_text(info, CONFIGMANAGER_STYLE_HEADING_HIGHLIGHT,
-		info->char_width * 20, priv->feature_w.y, "TRAINING MODE");
-
+	info->draw_text(info, CONFMGR_STYLE_HEADING_HIGHLIGHT,
+		info->char_size.x * 20, priv->feature_w.y, "TRAINING MODE");
+	
 	gicRecognizerTrainStart(&trainresult);
+
+	priv->do_cancel = 0;
 
 	while (! priv->do_cancel) {
 
 		gii_event ev;
 
-		(* info->read_event)(info, &ev);
+		(* info->read_event)(info, &ev, NULL);
 
 		if (gicContextHandleEvent(priv->training, &ev) != 0) {
 			continue;
 		}
 
-		if (gicRecognizerTrain(&trainresult, &ev) > 0) {
-			draw_training(info, trainresult);
+		if (gicRecognizerTrain(&trainresult, &ev) <= 0) {
+			continue;
+		}
+		
+		if (trainresult) {
+
+			if (rec == NULL) {
+				next_r = trainresult->next;
+
+				gicFeatureAttachRecognizer(
+				priv->feature_l->feature, trainresult);
+
+				trainresult = next_r;
+
+				initial_binding(info);
+
+// rec = gicFeatureLookupRecognizer(priv->feature_l->feature, 0);
+rec = priv->feature_l->feature->recognizers;
+
+			} else {
+				/* Somebody kick me !!! */
+				rec->driver   = trainresult->driver;
+				rec->privdata = trainresult->privdata;
+				trainresult = trainresult->next;
+			}
 		}
 
 		/* This is such a hack... */
 		draw_features(info, NULL);
+		(* info->flush)(info);
 	}
 
 	gicRecognizerTrainStop(&trainresult);
 
-	(* info->make_sound)(info, CONFIGMANAGER_SOUND_TRAIN_STOP);
+	(* info->make_sound)(info, CONFMGR_SOUND_TRAIN_STOP);
 
 	initial_feature(info);
+	initial_binding(info);
+
+	flush_input(info);
 }
 
 
 /* ---------------------------------------------------------------------- */
 
 
-static void do_testing(configmanager_info *info)
+static void do_testing(confmgr_info *info)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 
@@ -821,7 +980,7 @@ static void do_testing(configmanager_info *info)
 
 
 	if (priv->feature_l == NULL) {
-		(* info->make_sound)(info, CONFIGMANAGER_SOUND_ERROR);
+		(* info->make_sound)(info, CONFMGR_SOUND_INVALID);
 		return;
 	}
 
@@ -829,7 +988,7 @@ static void do_testing(configmanager_info *info)
 
 	if (states == NULL) {
 		/* !!! show `out of memory' error message */
-		(* info->make_sound)(info, CONFIGMANAGER_SOUND_ERROR);
+		(* info->make_sound)(info, CONFMGR_SOUND_INVALID);
 		return;
 	}
 
@@ -839,16 +998,16 @@ static void do_testing(configmanager_info *info)
 
 	priv->do_cancel = 0;
 
-	(* info->make_sound)(info, CONFIGMANAGER_SOUND_TEST_START);
+	(* info->make_sound)(info, CONFMGR_SOUND_TEST_START);
 
-	info->draw_text(info, CONFIGMANAGER_STYLE_HEADING_HIGHLIGHT,
-		info->char_width * 20, priv->feature_w.y, "TESTING MODE");
+	info->draw_text(info, CONFMGR_STYLE_HEADING_HIGHLIGHT,
+		info->char_size.x * 20, priv->feature_w.y, "TESTING MODE");
 
 	while (! priv->do_cancel) {
 
 		gii_event ev;
 
-		(* info->read_event)(info, &ev);
+		(* info->read_event)(info, &ev, NULL);
 
 		if (gicContextHandleEvent(priv->training, &ev) != 0) {
 			continue;
@@ -863,20 +1022,24 @@ static void do_testing(configmanager_info *info)
 		
 		/* This is such a hack... */
 		draw_features(info, states);
+		(* info->flush)(info);
 	}
 
-	(* info->make_sound)(info, CONFIGMANAGER_SOUND_TEST_STOP);
+	(* info->make_sound)(info, CONFMGR_SOUND_TEST_STOP);
 
 	free(states);
 
 	initial_feature(info);
+	initial_binding(info);
+
+	flush_input(info);
 }
 
 
 /* ---------------------------------------------------------------------- */
 
 
-int gicConfigManager(configmanager_info *info)
+int gicConfigManager(confmgr_info *info)
 {
 	ManagerPriv *priv;
 
@@ -943,24 +1106,28 @@ int gicConfigManager(configmanager_info *info)
 	initial_context(info);
 	initial_control(info);
 	initial_feature(info);
+	initial_binding(info);
 	
 	/* Draw initial screen */
 	
-	(* info->draw_box)(info, CONFIGMANAGER_STYLE_BACKGROUND,
-			   0, 0, info->screen_width, info->screen_height);
+	(* info->draw_box)(info, CONFMGR_STYLE_BACKGROUND,
+			   0, 0, info->screen_size.x, info->screen_size.y);
 
-	(* info->make_sound)(info, CONFIGMANAGER_SOUND_INITIAL);
+	(* info->make_sound)(info, CONFMGR_SOUND_START);
 
 	draw_mainmenu(info);
 	draw_contexts(info);
 	draw_controls(info);
 	draw_features(info, NULL);
+	(* info->flush)(info);
+
+	flush_input(info);
 
 	while (! priv->do_quit) {
 
 		gii_event ev;
 
-		(* info->read_event)(info, &ev);
+		(* info->read_event)(info, &ev, NULL);
 
 		if (gicContextHandleEvent(priv->browsing, &ev) == 0) {
 			continue;
@@ -996,7 +1163,7 @@ int gicConfigManager(configmanager_info *info)
 				break;
 
 			    case CM_FEATURE:
-			    	/* ?? move_binding(info, amount); */
+			    	move_binding(info, amount);
 				break;
 			}
 
@@ -1043,17 +1210,28 @@ int gicConfigManager(configmanager_info *info)
 
 			priv->do_select = 0;
 		}
-			
+		
+		if (priv->do_delete) {
+		
+			if (priv->mainmenu_w.current == MAINMENU_TRAIN) {
+				delete_binding(info);
+			}
+
+			priv->do_delete = 0;
+		}
+		
 		/* This is such a hack... */
 		draw_mainmenu(info);
 		draw_contexts(info);
 		draw_controls(info);
 		draw_features(info, NULL);
+
+		(* info->flush)(info);
 	}
 
 	/* All done... */
 
-	(* info->make_sound)(info, CONFIGMANAGER_SOUND_FINAL);
+	(* info->make_sound)(info, CONFMGR_SOUND_STOP);
 
 	free(priv);
 
