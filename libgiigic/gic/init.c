@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.8 2003/08/03 22:31:46 cegger Exp $
+/* $Id: init.c,v 1.9 2004/05/07 11:49:22 pekberg Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -86,15 +86,17 @@ int gicInit(void)
 		return err;
 	}
 
-	str = getenv("GIC_DEBUG");
-	if (str != NULL) {
-		_gicDebugState = atoi(str);
-		GICDPRINT_CORE("Debugging=%d\n", _gicDebugState);
-	}
-
 	str = getenv("GIC_DEBUGSYNC");
 	if (str != NULL) {
 		_gicDebugSync = 1;
+	}
+
+	str = getenv("GIC_DEBUG");
+	if (str != NULL) {
+		_gicDebugState = atoi(str);
+		GICDPRINT_CORE("%s Debugging=%d\n",
+				_gicDebugSync ? "sync" : "async",
+				_gicDebugState);
 	}
 
 
