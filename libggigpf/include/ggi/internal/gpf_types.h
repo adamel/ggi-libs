@@ -100,6 +100,8 @@ enum gpf_pipe_dataformats_t {
 #define LIBGPF_PF_YIQ(pf)		LIBGPF_PF_TYPE(pf).yiq
 #define LIBGPF_PF_YCBCR(pf)		LIBGPF_PF_TYPE(pf).ycbcr
 
+#define ByPP(size)			((size) / 8)
+#define LIBGPF_PF_ByPP(pf)		(ByPP(pf->size))
 
 
 /* pipeline macros */

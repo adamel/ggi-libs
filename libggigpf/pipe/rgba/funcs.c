@@ -48,15 +48,11 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 
 
 	/* the amount of memory, that we have to transfer */
-	data_size = pipeline->buf_size[pipeline->read_buf];
+	data_size = PIPELINE_READBUFSIZE(pipeline);
 	LIB_ASSERT(data_size > 0);
 
 	/* The size to make the conversion possible */
-	if (priv->input_data_size > priv->output_data_size) {
-		pipeline->buf_conv_size = priv->input_data_size;
-	} else {
-		pipeline->buf_conv_size = priv->output_data_size;
-	}	/* if */
+	pipeline->buf_conv_size = sizeof(ggi_color);
 
 	buf_tmp = realloc(pipeline->buf_conv, pipeline->buf_conv_size);
 	if (buf_tmp == NULL) {
@@ -66,24 +62,22 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 	pipeline->buf_conv = buf_tmp;
 
 
-	LIB_ASSERT(pipeline->buf_size[pipeline->read_buf]
-			>= priv->input_data_size);
+	LIB_ASSERT(PIPELINE_READBUFSIZE(pipeline) >= priv->input_data_size);
 
 #warning Downsize the write buffer to data_size, if GPF_PIPE_OPT4MEMORY flag is set
-	if (pipeline->buf_size[pipeline->write_buf] < data_size) {
-		buf_tmp = realloc(pipeline->buf[pipeline->write_buf],
-				data_size);
+	if (PIPELINE_WRITEBUFSIZE(pipeline) < data_size) {
+		buf_tmp = realloc(PIPELINE_WRITEBUF(pipeline), data_size);
 		if (buf_tmp == NULL) {
 			rc = GGI_ENOMEM;
 			return rc;
 		}	/* if */
-		pipeline->buf[pipeline->write_buf] = buf_tmp;
-		pipeline->buf_size[pipeline->write_buf] = data_size;
+		PIPELINE_WRITEBUF(pipeline) = buf_tmp;
+		PIPELINE_WRITEBUFSIZE(pipeline) = data_size;
 	}	/* if */
 
 
-	GPFDPRINT_PIPE("%s:%s:%i: input/output buf-size (%i), "
-			"used buf_size (%i)\n",
+	GPFDPRINT_PIPE("%s:%s:%i: input/output buf-size (%i, %i), "
+			"data_size (%i)\n",
 			DEBUG_INFO,
 			priv->input_data_size,
 			priv->output_data_size,

@@ -171,10 +171,10 @@ struct gpf_pipeline_item_t {
 
 
 typedef ssize_t (GPFpipe_read)(struct gpf_pipeline_t *pipeline,
-				int cache);
+				size_t readsize, int cache);
 
 typedef ssize_t (GPFpipe_write)(struct gpf_pipeline_t *pipeline,
-				int _realloc);
+				size_t writesize, int _realloc);
 
 
 #define GPF_VERSION_HANDLE_PIPELINE	GPF_VERSION_MK(1)
