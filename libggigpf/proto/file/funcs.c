@@ -147,15 +147,16 @@ ssize_t GPF_FILE_read(struct gpf_handle_opio_t *opio,
 	ssize_t rc = 0;
 	size_t maxsize;
 	struct filegpf_priv *priv;
+	uint8 *bufread = (uint8 *)buf;
 
 	priv = FILE_PRIV(opio);
 
 	GPFDPRINT_PROTO("%s:%s:%i: called (fd: %i, buf: %p, size: %i)\n",
-			DEBUG_INFO, priv->fd, buf, size);
+			DEBUG_INFO, priv->fd, bufread, size);
 
 	maxsize = size;
 	while (size--) {
-		rc = read_byte(priv, (uint8 *)buf++);
+		rc = read_byte(priv, bufread++);
 		if (rc == 0) {
 			GPFDPRINT_PROTO("%s:%s:%i: end of stream\n",
 					DEBUG_INFO);
@@ -175,7 +176,7 @@ ssize_t GPF_FILE_read(struct gpf_handle_opio_t *opio,
 	size++;		/* add 1 to not underflow */
 
 	GPFDPRINT_PROTO("%s:%s:%i: read data (%i, %p, %i) - rc (%i)\n",
-			DEBUG_INFO, priv->fd, buf, size, rc);
+			DEBUG_INFO, priv->fd, bufread, size, rc);
 
 	return (rc < 0) ? rc : (maxsize - size);
 }	/* GPF_FILE_read */
