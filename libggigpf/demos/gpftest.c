@@ -3,7 +3,7 @@
 
    Demo of the GPF library.
 
-   Authors:	2001 Christoph Egger	[Christoph_Egger@t-online.de]
+   Authors:	2001-2002 Christoph Egger	[Christoph_Egger@t-online.de]
   
    This code is placed in the public domain and may be used freely for any
    purpose.

@@ -3,7 +3,7 @@
 
    Demo of the GPF library.
 
-   Authors:	2001 Christoph Egger	[Christoph_Egger@t-online.de]
+   Authors:	2002 Christoph Egger	[Christoph_Egger@t-online.de]
   
    This code is placed in the public domain and may be used freely for any
    purpose.
@@ -122,7 +122,7 @@ int main(int argc, char **argv)
 	ggi_visual_t vis;
 	char *filename;
 
-#if 0
+#if 1
 	if (argc < 2) {
 		printf("Usage: %s file:/<path>/<filename>.ppm\n", argv[0]);
 		return -1;
