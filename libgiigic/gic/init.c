@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.6 2003/05/11 12:15:54 cegger Exp $
+/* $Id: init.c,v 1.7 2003/07/14 19:14:07 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -33,18 +33,18 @@
 #include "config.h"
 
 /* Exported variables */
-EXPORTVAR uint32        _gicDebugState = 0;
-EXPORTVAR int           _gicDebugSync = 0;
+EXPORTVAR uint32 _gicDebugState = 0;
+EXPORTVAR int _gicDebugSync = 0;
 
 
 /* Global variables */
-void		*_gic_global_lock = NULL;
-void		*_gicconfhandle = NULL;
+void *_gic_global_lock = NULL;
+void *_gicconfhandle = NULL;
 
 /* Static variables */
-static int	_gicLibIsUp = 0;
-static char	gicconfstub[512] = GICCONFDIR;
-static char	*gicconfdir = gicconfstub + GICTAGLEN;
+static int _gicLibIsUp = 0;
+static char gicconfstub[512] = GICCONFDIR;
+static char *gicconfdir = gicconfstub + GICTAGLEN;
 
 /* FIXME ! */
 #define CHAR_DIRDELIM '/'
@@ -58,7 +58,8 @@ static const char *gicGetConfDir(void)
 #ifdef __WIN32__
 	/* On Win32 we allow overriding of the compiled in path. */
 	const char *envdir = getenv("GICCONFDIR");
-	if (envdir) return envdir;
+	if (envdir)
+		return envdir;
 #endif
 	return gicconfdir;
 }
@@ -76,7 +77,8 @@ int gicInit(void)
 
 
 	_gicLibIsUp++;
-	if (_gicLibIsUp > 1) return 0; /* Initialize only at first call. */
+	if (_gicLibIsUp > 1)
+		return 0;	/* Initialize only at first call. */
 
 	err = ggInit();
 	if (err != GGI_OK) {
@@ -97,13 +99,15 @@ int gicInit(void)
 
 
 	confdir = gicGetConfDir();
-	conffile = malloc(strlen(confdir) + 1 + strlen(GICCONFFILE)+1);
+	conffile = malloc(strlen(confdir) + 1 + strlen(GICCONFFILE) + 1);
 	if (!conffile) {
-		fprintf(stderr, "LibGIC: unable to allocate memory for config filename.\n");
+		fprintf(stderr,
+			"LibGIC: unable to allocate memory for config filename.\n");
 	} else {
 #ifdef HAVE_SNPRINTF
-		snprintf(conffile, strlen(confdir) + strlen(GICCONFFILE) + 2,
-			"%s/%s", confdir, GICCONFFILE);
+		snprintf(conffile,
+			 strlen(confdir) + strlen(GICCONFFILE) + 2,
+			 "%s/%s", confdir, GICCONFFILE);
 #else
 		sprintf(conffile, "%s/%s", confdir, GICCONFFILE);
 #endif
@@ -113,7 +117,8 @@ int gicInit(void)
 			return GGI_OK;
 		}
 
-		fprintf(stderr, "LibGIC: fatal error - could not load %s\n",
+		fprintf(stderr,
+			"LibGIC: fatal error - could not load %s\n",
 			conffile);
 		free(conffile);
 	}
@@ -126,7 +131,8 @@ int gicInit(void)
 int gicExit(void)
 {
 	GICDPRINT_CORE("gicExit() called\n");
-	if (!_gicLibIsUp) return GGI_ENOTALLOC;
+	if (!_gicLibIsUp)
+		return GGI_ENOTALLOC;
 
 	if (_gicLibIsUp > 1) {
 		/* Exit only last call */
@@ -147,38 +153,49 @@ int gicExit(void)
 
 #define GIC_DLINIT_SYM         "GICdlinit"
 
-gic_handle *gicOpen(const char *drivers,...)
+gic_handle *gicOpen(const char *drivers, ...)
 {
 	gic_handle *rc;
-	char expbuf[1024],resbuf[1024],*current;
+	char expbuf[1024], resbuf[1024], *current;
 
-	GICDPRINT_LIBS("_gicOpen(\"%s\",...) called \n", drivers ? drivers : "(null)" );
+	GICDPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
+		       drivers ? drivers : "(null)");
 
-	if (!drivers) drivers="default";
-	ggConfigExpandAlias(_gicconfhandle, drivers, expbuf, sizeof(expbuf));
-	GICDPRINT_LIBS("expn is: %s.\n",expbuf);
-	current=expbuf;
+	if (!drivers)
+		drivers = "default";
+	ggConfigExpandAlias(_gicconfhandle, drivers, expbuf,
+			    sizeof(expbuf));
+	GICDPRINT_LIBS("expn is: %s.\n", expbuf);
+	current = expbuf;
 
-	rc=malloc(sizeof(gic_handle));
+	rc = malloc(sizeof(gic_handle));
 	if (rc) {
-		rc->input  =NULL;
-		rc->reclist=NULL;
+		rc->input = NULL;
+		rc->reclist = NULL;
 
-		GICDPRINT_LIBS("_gicOpen(\"%s\",...) called \n", drivers ? drivers : "(null)" );
+		GICDPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
+			       drivers ? drivers : "(null)");
 
-		while(*current) {
+		while (*current) {
 			void *handle;
-			gic_recognizerdriver *(*init)(void);
+			gic_recognizerdriver *(*init) (void);
 			gic_recognizerdriver *driver;
 
-			if (*current==':') {current++;continue;}
-			current=ggParseTarget(current,resbuf,sizeof(resbuf));
-			if (!current) break;
-			
-			GICDPRINT_LIBS("match says: %s\n",
-				ggMatchConfig(_gicconfhandle, resbuf, NULL));
+			if (*current == ':') {
+				current++;
+				continue;
+			}
+			current =
+			    ggParseTarget(current, resbuf, (int)sizeof(resbuf));
+			if (!current)
+				break;
 
-			handle = ggMLoadModule(_gicconfhandle, resbuf, NULL, 0);
+			GICDPRINT_LIBS("match says: %s\n",
+				       ggMatchConfig(_gicconfhandle,
+						     resbuf, NULL));
+
+			handle =
+			    ggMLoadModule(_gicconfhandle, resbuf, NULL, 0);
 
 			GICDPRINT_LIBS("handle(%s)=%p\n", resbuf, handle);
 			if (handle == NULL) {
@@ -187,20 +204,20 @@ gic_handle *gicOpen(const char *drivers,...)
 
 			init = ggGetSymbolAddress(handle, GIC_DLINIT_SYM);
 
-			GICDPRINT_LIBS("init=%p\n",init);
+			GICDPRINT_LIBS("init=%p\n", init);
 
 			if (init == NULL) {
 				ggFreeModule(handle);
 				continue;
 			}
-			driver=init();
-			GICDPRINT_LIBS("driver=%p\n",driver);
+			driver = init();
+			GICDPRINT_LIBS("driver=%p\n", driver);
 			if (driver == NULL) {
 				ggFreeModule(handle);
 				continue;
 			}
-			
-			_gicRecognizerDriverRegister(rc, driver, handle );
+
+			_gicRecognizerDriverRegister(rc, driver, handle);
 		}
 	}
 	return rc;
@@ -214,9 +231,8 @@ int gicClose(gic_handle_t hand)
 }
 
 
-int gicInputRegister(gic_handle_t hand,gii_input_t inp)
+int gicInputRegister(gic_handle_t hand, gii_input_t inp)
 {
 	hand->input = inp;
 	return 0;
 }
-

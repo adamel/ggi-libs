@@ -1,4 +1,4 @@
-/* $Id: action.c,v 1.1.1.1 2001/04/22 19:02:56 cegger Exp $
+/* $Id: action.c,v 1.2 2002/12/17 20:45:09 cegger Exp $
 ******************************************************************************
 
    LibGIC - Actions
@@ -28,21 +28,22 @@
 #include <ggi/gic.h>
 #include <string.h>
 
-int gicActionWrite(gic_handle_t hand,gic_actionlist *aclist,FILE *where)
+int gicActionWrite(gic_handle_t hand, gic_actionlist * aclist,
+		   FILE * where)
 {
-	fprintf(where,"gic:        Action \"%s\"\n",aclist->name);
-	fprintf(where,"gic:        Action END\n");
+	fprintf(where, "gic:        Action \"%s\"\n", aclist->name);
+	fprintf(where, "gic:        Action END\n");
 	return 0;
 }
 
-int gicActionMapActions(gic_handle_t hand,gic_actionlist *myact,gic_actionlist *actions)
+int gicActionMapActions(gic_handle_t hand, gic_actionlist * myact,
+			gic_actionlist * actions)
 {
-	for(;actions->name;actions++) {
-		if ( actions->name==myact->name || 
-			strcmp(actions->name,myact->name)==0 )
-		{
-			myact->action  =actions->action;
-			myact->privdata=actions->privdata;
+	for (; actions->name; actions++) {
+		if (actions->name == myact->name ||
+		    strcmp(actions->name, myact->name) == 0) {
+			myact->action = actions->action;
+			myact->privdata = actions->privdata;
 			return 0;
 		}
 	}
