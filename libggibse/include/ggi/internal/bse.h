@@ -1,4 +1,4 @@
-/* $Id: bse.h,v 1.2 2003/05/05 14:17:52 cegger Exp $
+/* $Id: bse.h,v 1.3 2004/11/28 00:15:36 soyt Exp $
 ******************************************************************************
 
    LibGGI BSE internals
@@ -38,9 +38,6 @@
 
 #include <ggi/ovl.h>
 #include <ggi/blt.h>
-
-
-#define DEBUG_INFO	__FILE__,__PRETTY_FUNCTION__,__LINE__
 
 
 enum bsetype {
