@@ -2,7 +2,8 @@ man_MANS = \
  gicClose.3	\
  gicInit.3	\
  gicOpen.3	\
- giiExit.3	
+ giiExit.3	\
+ libgiigic.7	
 
 
 EXTRA_DIST = $(man_MANS)

@@ -1,3 +1,3 @@
 SUBDIRS = man
 
-EXTRA_DIST = libgiigic.txt
+EXTRA_DIST = libgiigic.txt libgiigic-functions.txt libgiigic-libraries.txt
