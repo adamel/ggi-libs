@@ -59,9 +59,3 @@ and not `GIC`.
 
 Other environment variables specific to recognizers are
 documented in the corresponding manual page.
-
-
-See Also
---------
-
-:man:`libgiigic-usage(7)`
