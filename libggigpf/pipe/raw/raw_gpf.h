@@ -1,7 +1,7 @@
 /*
  ******************************************************************************
 
- LIBGPF: auto io pipe header
+ LIBGPF: raw io pipe header
 
  Copyright (C) 2001 Christoph Egger     [Christoph_Egger@t-online.de]
 
@@ -35,22 +35,19 @@
  *      "exported" Function prototypes
  */
 
-GPFpipe_startstream		GPF_AUTO_startstream;
-GPFpipe_stopstream		GPF_AUTO_stopstream;
+GPFpipe_startstream		GPF_RAW_startstream;
+GPFpipe_stopstream		GPF_RAW_stopstream;
 
-GPFpipe_DoNextStreamDataBlock	GPF_AUTO_donextstreamdatablock;
-
-GPFpipe_check			GPF_AUTO_check;
-GPFpipe_create			GPF_AUTO_create;
+GPFpipe_DoNextStreamDataBlock	GPF_RAW_donextstreamdatablock;
 
 
 
 
 /* Structure holding private data.
  */
-struct autogpf_priv {
+struct rawgpf_priv {
 	int dummy;
 };
 
-#define AUTO_PRIV(hnd)		\
-		((struct autogpf_priv *)(LIBGPF_PIPE_PRIVATE(hnd)))
+#define RAW_PRIV(hnd)		\
+		((struct rawgpf_priv *)(LIBGPF_PIPE_PRIVATE(hnd)))

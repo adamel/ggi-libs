@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.17 2001/10/23 15:07:13 cegger Exp $
+dnl $Id: configure.in,v 1.18 2001/10/23 15:14:48 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -36,7 +36,7 @@ build_http_proto="no"
 build_ftp_proto="no"
 
 dnl pipes
-build_auto_pipe="yes"
+build_raw_pipe="yes"
 build_vis2vis_pipe="no"
 
 
@@ -278,12 +278,12 @@ fi
 dnl ========================================================================
 dnl Check for pipes (conversion sublibs)
 
-AC_MSG_CHECKING(if we should build auto        pipe)
-if test "x$build_auto_pipe" = "xno"; then
+AC_MSG_CHECKING(if we should build raw         pipe)
+if test "x$build_raw_pipe" = "xno"; then
   AC_MSG_RESULT(no)
 else
-  PIPESUBDIRS="$PIPESUBDIRS auto"
-  build_auto_pipe="yes"
+  PIPESUBDIRS="$PIPESUBDIRS raw"
+  build_raw_pipe="yes"
   AC_MSG_RESULT(yes)
 fi
 
@@ -367,7 +367,7 @@ io/Makefile
 io/libggi/Makefile
 io/ppm/Makefile
 pipe/Makefile
-pipe/auto/Makefile
+pipe/raw/Makefile
 demos/Makefile
 doc/Makefile
 m4/Makefile

@@ -179,10 +179,6 @@ struct gpf_handle_opio_t {
 
 
 /* communication with the conversion module */
-typedef int (GPFpipe_check)(gpf_handle_t handle);
-typedef int (GPFpipe_create)(gpf_handle_t handle);
-
-
 typedef int (GPFpipe_startstream)(gpf_handle_t handle);
 typedef int (GPFpipe_stopstream)(gpf_handle_t handle);
 
@@ -204,9 +200,6 @@ struct gpf_handle_pipe_t {
 	size_t buf_output_size;
 	int output_flags;
 
-
-	GPFpipe_check			*check;
-	GPFpipe_create			*create;
 
 	GPFpipe_startstream		*startstream;
 	GPFpipe_stopstream		*stopstream;

@@ -1,7 +1,7 @@
 /*
  ******************************************************************************
 
- LIBGPF: auto pipe initialisation
+ LIBGPF: raw pipe initialisation
 
  Copyright (C) 2001 Christoph Egger     [Christoph_Egger@t-online.de]
 
@@ -25,7 +25,7 @@
  ******************************************************************************
  */
 
-#include "auto_gpf.h"
+#include "raw_gpf.h"
 #include <ggi/internal/gpf_internal.h>
 
 
@@ -34,26 +34,23 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		   struct gpf_dlhandle *dlh, const char *args,
 		   va_list ap, uint32 *dlret)
 {
-	struct autogpf_priv *priv;
+	struct rawgpf_priv *priv;
 
-	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for auto sublib\n",
+	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for raw sublib\n",
 		hnd, dlh, args ? args : "(NULL)", ap, dlret);
 
-	LIBGPF_PIPE_PRIVATE(hnd) = malloc(sizeof(struct autogpf_priv));
+	LIBGPF_PIPE_PRIVATE(hnd) = malloc(sizeof(struct rawgpf_priv));
 	if (LIBGPF_PIPE_PRIVATE(hnd) == NULL) return GGI_ENOMEM;
 
 
-	priv = AUTO_PRIV(hnd);
+	priv = RAW_PRIV(hnd);
 
-	memset(priv, 0, sizeof(struct autogpf_priv));
+	memset(priv, 0, sizeof(struct rawgpf_priv));
 
-	hnd->pipe->check = GPF_AUTO_check;
-	hnd->pipe->create = GPF_AUTO_create;
+	hnd->pipe->startstream = GPF_RAW_startstream;
+	hnd->pipe->stopstream = GPF_RAW_stopstream;
 
-	hnd->pipe->startstream = GPF_AUTO_startstream;
-	hnd->pipe->stopstream = GPF_AUTO_stopstream;
-
-	hnd->pipe->donextstreamdatablock = GPF_AUTO_donextstreamdatablock;
+	hnd->pipe->donextstreamdatablock = GPF_RAW_donextstreamdatablock;
 
 	*dlret = (GPF_DL_OPPIPE);
 	return GGI_OK;
@@ -63,7 +60,7 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 static int GPFclose(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		    struct gpf_dlhandle *dlh)
 {
-	GPFDPRINT_LIBS("GPFclose(%p, %p, %p) called for auto sublib\n",
+	GPFDPRINT_LIBS("GPFclose(%p, %p, %p) called for raw sublib\n",
 			hnd, opio, dlh);
 
 
@@ -75,7 +72,7 @@ static int GPFclose(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 }	/* GPFclose */
 
 
-int GPFdl_auto(int func, void **funcptr)
+int GPFdl_raw(int func, void **funcptr)
 {
 	switch (func) {
 	case GGIFUNC_open:
@@ -92,7 +89,7 @@ int GPFdl_auto(int func, void **funcptr)
 	}	/* switch */
 
 	return GGI_ENOTFOUND;
-}	/* GPFdl_auto */
+}	/* GPFdl_raw */
 
 
 /* This should be included by exactly _one_ file in each sublib. */

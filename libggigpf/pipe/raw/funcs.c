@@ -1,7 +1,7 @@
 /*
  ******************************************************************************
 
- LIBGPF: auto io pipe functions
+ LIBGPF: raw io pipe functions
 
  Copyright (C) 2001 Christoph Egger     [Christoph_Egger@t-online.de]
 
@@ -25,68 +25,46 @@
  ******************************************************************************
  */
 
-#include "auto_gpf.h"
+#include "raw_gpf.h"
 
 
-int GPF_AUTO_check(gpf_handle_t handle)
+int GPF_RAW_startstream(gpf_handle_t handle)
 {
-	struct autogpf_priv *priv;
+	struct rawgpf_priv *priv;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = AUTO_PRIV(handle);
-
-	return NULL;
-}	/* GPF_AUTO_check */
-
-
-int GPF_AUTO_create(gpf_handle_t handle)
-{
-	struct autogpf_priv *priv;
-
-	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = AUTO_PRIV(handle);
-
-	return GGI_OK;
-}	/* GPF_AUTO_create */
-
-
-int GPF_AUTO_startstream(gpf_handle_t handle)
-{
-	struct autogpf_priv *priv;
-
-	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = AUTO_PRIV(handle);
+	priv = RAW_PRIV(handle);
 
 #if 0
 	handle->started = 1;
 #endif
 
 	return GGI_OK;
-}	/* GPF_AUTO_startstream */
+}	/* GPF_RAW_startstream */
 
 
-int GPF_AUTO_stopstream(gpf_handle_t handle)
+int GPF_RAW_stopstream(gpf_handle_t handle)
 {
-	struct autogpf_priv *priv;
+	struct rawgpf_priv *priv;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = AUTO_PRIV(handle);
+	priv = RAW_PRIV(handle);
 
 #if 0
 	handle->started = 0;
 #endif
 
 	return GGI_OK;
-}	/* GPF_AUTO_stopstream */
+}	/* GPF_RAW_stopstream */
 
 
-int GPF_AUTO_donextstreamdatablock(gpf_handle_t handle,
+int GPF_RAW_donextstreamdatablock(gpf_handle_t handle,
                                 gpfIndicatorCallback cbI)
 {
-	struct autogpf_priv *priv;
+	struct rawgpf_priv *priv;
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
-	priv = AUTO_PRIV(handle);
+	priv = RAW_PRIV(handle);
 
 	if (gpfIsStopped(handle)) return GGI_OK;
 
@@ -101,4 +79,4 @@ int GPF_AUTO_donextstreamdatablock(gpf_handle_t handle,
 #endif
 
 	return GGI_OK;
-}	/* GPF_AUTO_donextstreamdatablock */
+}	/* GPF_RAW_donextstreamdatablock */
