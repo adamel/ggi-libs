@@ -255,6 +255,8 @@ Description
 
 Writes out a dump of the recognizer into the given file.
 
+TODO Write something useful here - be more verbose
+
 
 Return value
 ------------
@@ -397,6 +399,8 @@ TODO Write something useful here
 Return value
 ------------
 
+TODO Write something useful here
+
 
 See Also
 --------
@@ -438,6 +442,8 @@ TODO Write something useful here
 
 Return value
 ------------
+
+TODO Write something useful here
 
 
 See Also
@@ -522,6 +528,8 @@ called to reestablish the mapping between actions and callbacks.
 Return value
 ------------
 
+TODO Write something useful here
+
 
 See Also
 --------
@@ -559,8 +567,11 @@ the actions and the action callbacks.
 In learning-mode, `gicFeatureFindConflict()` is useful to check, if there are
 conflicting features.
 
+
 Return value
 ------------
+
+TODO Write something useful here
 
 
 See Also
@@ -597,14 +608,18 @@ activate the relevant callbacks.
 You can feed events to `gicFeatureHandleEvent()` to activate the relevant
 callbacks. However, usually one uses `gicContextHandleEvent()`.
 
+
 Return value
 ------------
+
+TODO Write something useful here
 
 
 See Also
 --------
 
 :man:`gicContextHandleEvent(3)`
+
 
 
 Controls
@@ -885,6 +900,7 @@ This is usually used to write out a config file after it changed.
 `gicHeadRead()` will read such a :p:`file`, allocate a gic_head and fill it with
 the read data. After that, you should call `gicHeadMapActions()` to
 reestablish the connection between the actions and the action callbacks.
+
 
 Return value
 ------------
