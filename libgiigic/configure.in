@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.30 2004/09/10 06:07:35 cegger Exp $
+dnl $Id: configure.in,v 1.31 2004/10/12 20:22:23 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -231,6 +231,8 @@ programs/Makefile
 programs/demos/Makefile
 programs/snazzymgr/Makefile
 programs/utils/Makefile
+doc/Makefile
+doc/man/Makefile
 m4/Makefile
 libgiigic.conf
 )
