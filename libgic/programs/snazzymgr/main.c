@@ -1,4 +1,4 @@
-/* $Id$
+/* $Id: main.c,v 1.2 1999/02/23 11:12:55 ajapted Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -582,7 +582,7 @@ int main(int argc, char **argv, char **envp)
 	result = gicConfigManager(&my_info);
 
 	if (result < 0) {
-		fprintf(stderr, "ERROR (%d) from config manager.\n", err);
+		fprintf(stderr, "ERROR (%d) from config manager.\n", result);
 	}
 
 	ggiClose(vis);
