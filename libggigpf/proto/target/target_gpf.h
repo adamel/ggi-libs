@@ -28,6 +28,7 @@
 #include <ggi/internal/gpf.h>
 #include <ggi/internal/gpf_debug.h>
 
+#include <string.h>
 
 /* Structure holding private data.
  */
