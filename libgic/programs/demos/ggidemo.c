@@ -13,7 +13,7 @@
  */
 
 #include <ggi/gic.h>
-#include <ggi/gic_aclib_lazy.h>
+#include <ggi/gicaction_lazy.h>
 #include <ggi/gic_confmgr.h>
 #include <ggi/ggi.h>
 #include <math.h>
@@ -569,7 +569,7 @@ static confmgr_info my_cfmgr_info =
 /* We are lazy. We just handle all that action stuff using the default
  * "lazy" action library.
  */
-gicAclibLazyData menu_next,menu_prev,menu_activate,menu_break;
+gicActionLazyData menu_next,menu_prev,menu_activate,menu_break;
 
 /* 
  * The menu system for our simple application.
@@ -604,10 +604,10 @@ int main_menu(gic_handle_t hand, gic_context *menucon)
 			ggiSetGCForeground(vis,black);
 			ggiDrawBox(vis,xstart- 7,ystart-3,14*8+ 2*7,NUMMMENPT*10+2*3);
 
-			gicAclibLazyReset(&menu_next);	/* Reset all recognizers. They might be dangling. */
-			gicAclibLazyReset(&menu_prev);
-			gicAclibLazyReset(&menu_activate);
-			gicAclibLazyReset(&menu_break);
+			gicActionLazyReset(&menu_next);	/* Reset all recognizers. They might be dangling. */
+			gicActionLazyReset(&menu_prev);
+			gicActionLazyReset(&menu_activate);
+			gicActionLazyReset(&menu_break);
 			reset=0;	/* remember that we really _did_ it. */
 		}
 		for(x=0;x<NUMMMENPT;x++) {	/* draw menu entries. */
@@ -636,18 +636,18 @@ int main_menu(gic_handle_t hand, gic_context *menucon)
 			 */
 			gicContextHandleEvent(hand, menucon, &event);
 
-			/* Now check all the AclibLazy state variables and
+			/* Now check all the ActionLazy state variables and
 			 * act accordingly. All decisions here are binary,
 			 * so we just compare to GIC_STATE_MIDDLE.
 			 */
-			if (gicAclibLazyGetstate(&menu_next)>GIC_STATE_MIDDLE) {
+			if (gicActionLazyGetstate(&menu_next)>GIC_STATE_MIDDLE) {
 				if (curpos<NUMMMENPT-1) curpos++;
 			}
 
-			if (gicAclibLazyGetstate(&menu_prev)>GIC_STATE_MIDDLE) {
+			if (gicActionLazyGetstate(&menu_prev)>GIC_STATE_MIDDLE) {
 						if (curpos) curpos--;
 			}
-			if (gicAclibLazyGetstate(&menu_activate)>GIC_STATE_MIDDLE) {
+			if (gicActionLazyGetstate(&menu_activate)>GIC_STATE_MIDDLE) {
 						switch(curpos) {
 							case 0: /* trainme */
 								err = gicConfigManager(&my_cfmgr_info);
@@ -670,7 +670,7 @@ int main_menu(gic_handle_t hand, gic_context *menucon)
 							case 2: rc=1;break;
 						}
 			}
-			if (gicAclibLazyGetstate(&menu_break)>GIC_STATE_MIDDLE) {
+			if (gicActionLazyGetstate(&menu_break)>GIC_STATE_MIDDLE) {
 				rc=0;
 			}
 
@@ -813,7 +813,7 @@ void action_toggle(gic_handle_t hand, gic_actionlist *action,gic_feature *featur
  * frame.
  */
 
-gicAclibLazyData strafe_left,strafe_right;
+gicActionLazyData strafe_left,strafe_right;
 
 /* As one cannot reliably save function mappings, you need a table for 
  * mapping between action-names (like "mynextaction") and the functions
@@ -826,8 +826,8 @@ gic_actionlist actionmapping[]= {
 	/* The game context stuff */
 	{NULL,"boss",		boss_action,		NULL},
 	{NULL,"cheat",		cheat_action,		NULL},
-	{NULL,"strafe_left",	gicAclibLazyAction,	&strafe_left},
-	{NULL,"strafe_right",	gicAclibLazyAction,	&strafe_right},
+	{NULL,"strafe_left",	gicActionLazyAction,	&strafe_left},
+	{NULL,"strafe_right",	gicActionLazyAction,	&strafe_right},
 	{NULL,"turn_up",	turn_action,		&directions[XPLUS]},
 	{NULL,"turn_down",	turn_action,		&directions[XMINUS]},
 	{NULL,"turn_left",	turn_action,		&directions[YPLUS]},
@@ -844,10 +844,10 @@ gic_actionlist actionmapping[]= {
 	{NULL,"quit",		action_toggle,		&globalstate.quit},
 	{NULL,"menu",		action_toggle,		&globalstate.wantmenu},
 	/* The menu things */
-	{NULL,"menu_next",	gicAclibLazyAction,	&menu_next},
-	{NULL,"menu_prev",	gicAclibLazyAction,	&menu_prev},
-	{NULL,"menu_activate",	gicAclibLazyAction,	&menu_activate},
-	{NULL,"menu_break",	gicAclibLazyAction,	&menu_break},
+	{NULL,"menu_next",	gicActionLazyAction,	&menu_next},
+	{NULL,"menu_prev",	gicActionLazyAction,	&menu_prev},
+	{NULL,"menu_activate",	gicActionLazyAction,	&menu_activate},
+	{NULL,"menu_break",	gicActionLazyAction,	&menu_break},
 	{NULL,NULL,NULL,NULL}
 };
 
@@ -958,8 +958,8 @@ int main(int argc, char **argv)
 
 	/* Reset the state of the two Actionlib Lazy state variables. 
 	 */
-	gicAclibLazyReset(&strafe_left);
-	gicAclibLazyReset(&strafe_right);
+	gicActionLazyReset(&strafe_left);
+	gicActionLazyReset(&strafe_right);
 
 	/* Open up GGI and a visual.
 	 */
@@ -1187,10 +1187,10 @@ int main(int argc, char **argv)
 			
 			/* Check the state of the Lazy recognizers.
 			 */
-/*gic*/			if (gicAclibLazyGetstate(&strafe_left)>GIC_STATE_MIDDLE) {
+/*gic*/			if (gicActionLazyGetstate(&strafe_left)>GIC_STATE_MIDDLE) {
 				printf("Strafing left !\n");
 			}
-			if (gicAclibLazyGetstate(&strafe_right)>GIC_STATE_MIDDLE) {
+			if (gicActionLazyGetstate(&strafe_right)>GIC_STATE_MIDDLE) {
 				printf("Strafing right !\n");
 			}
 

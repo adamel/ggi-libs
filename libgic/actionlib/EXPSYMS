@@ -1,0 +1,4 @@
+gicActionLazyRecalc
+gicActionLazyAction
+gicActionLazyGetstate
+gicActionLazyReset

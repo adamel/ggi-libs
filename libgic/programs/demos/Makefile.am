@@ -11,6 +11,7 @@ noinst_PROGRAMS = demo $(libggi_progs)
 
 ggidemo_SOURCES =  ggidemo.c ggidemo.gic.c
 ggidemo_LDADD = $(top_builddir)/gic/libgic.la \
-	$(top_builddir)/actionlib/libactionlib.a -lgii -lggi -lm
+	$(top_builddir)/actionlib/libgicaction.la \
+	-lgii -lggi -lm
 
 confmgrdemo_LDADD = $(top_builddir)/gic/libgic.la -lgii -lggi

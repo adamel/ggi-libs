@@ -1,4 +1,4 @@
-/* $Id: recognizer.c,v 1.8 1999/04/25 13:24:06 becka Exp $
+/* $Id: recognizer.c,v 1.9 1999/05/13 19:20:42 becka Exp $
 ******************************************************************************
 
    LibGIC - Recognizers
@@ -67,7 +67,7 @@ int		gicRecognizerDriverUnregister	(gic_handle_t hand, gic_recognizerdriver *dri
 
 gic_recognizerdriver	*gicRecognizerDriverLookup(gic_handle_t hand, const char *name)
 {
-	gic_recognizer *listitem;
+	gic_recognizerlist *listitem;
 
 	for(listitem=hand->reclist;
 		listitem!=NULL;listitem=listitem->next)
@@ -94,6 +94,7 @@ int	gicRecognizerWrite 			(gic_handle_t hand, gic_recognizer *recognizer,FILE *w
 int	gicRecognizerTrain			(gic_handle_t hand, gic_recognizer **recognizerlist,gii_event *event)
 {
 	gic_recognizer *listitem,*lastitem;
+	gic_recognizerlist *listitem2;
 	int rc=0;
 	int rc1;
 
@@ -108,9 +109,9 @@ int	gicRecognizerTrain			(gic_handle_t hand, gic_recognizer **recognizerlist,gii
 		}
 		*recognizerlist=NULL;
 	}
-	for(listitem=hand->reclist;listitem!=NULL;listitem=listitem->next)
+	for(listitem2=hand->reclist;listitem2!=NULL;listitem2=listitem2->next)
 	{
-		rc1=listitem->driver->
+		rc1=listitem2->driver->
 			train(hand, recognizerlist,event);
 		if (rc1<0) return rc1;
 		else rc+=rc1;

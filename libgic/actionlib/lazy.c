@@ -13,9 +13,9 @@
  */
 
 #include <ggi/gic.h>
-#include <ggi/gic_aclib_lazy.h>
+#include <ggi/gicaction_lazy.h>
 
-static void gicAclibLazyRecalc(gicAclibLazyData *data)
+static void gicActionLazyRecalc(gicActionLazyData *data)
 {
 	int x;
 	data->current=GIC_STATE_MIN;
@@ -28,9 +28,9 @@ static void gicAclibLazyRecalc(gicAclibLazyData *data)
 /* 
  * The LazyAction. Bind this to all recognizers you want to use it for.
  */
-void gicAclibLazyAction(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,gic_state newstate,gic_flag flag,int recnum)
+void gicActionLazyAction(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,gic_state newstate,gic_flag flag,int recnum)
 {
-	gicAclibLazyData *data=action->privdata;
+	gicActionLazyData *data=action->privdata;
 
 	if ( flag & GIC_FLAG_PULSE )	{
 
@@ -47,7 +47,7 @@ void gicAclibLazyAction(gic_handle_t hand, gic_actionlist *action,gic_feature *f
 
 		if (data->array[recnum]==data->current && newstate<data->current) {
 			data->array[recnum]=newstate;
-			gicAclibLazyRecalc(data);
+			gicActionLazyRecalc(data);
 		}
 		data->array[recnum]=newstate;
 		if (newstate>data->current)
@@ -56,7 +56,7 @@ void gicAclibLazyAction(gic_handle_t hand, gic_actionlist *action,gic_feature *f
 	return;
 }
 
-gic_state gicAclibLazyGetstate(gicAclibLazyData *data)
+gic_state gicActionLazyGetstate(gicActionLazyData *data)
 {
 	gic_state hlp;
 
@@ -68,7 +68,7 @@ gic_state gicAclibLazyGetstate(gicAclibLazyData *data)
 	return data->current;
 }
 
-void gicAclibLazyReset(gicAclibLazyData *data)
+void gicActionLazyReset(gicActionLazyData *data)
 {
 	int x;
 	data->current=data->pulse=GIC_STATE_MIN;

@@ -1,5 +1,10 @@
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
+                                                                                
+lib_LTLIBRARIES = libgicaction.la
 
-lib_LIBRARIES = libactionlib.a
+libgicaction_la_SOURCES = lazy.c
 
-libactionlib_a_SOURCES = lazy.c
+libgicaction_la_LDFLAGS = ${extra_libraries} -version-info 0:1
+#libgicaction_la_LIBADD = -lgg -lgic
+
+EXTRA_DIST = EXPSYMS

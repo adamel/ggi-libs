@@ -13,4 +13,4 @@ snazzymgr_SOURCES = bigfont.c ggitex.c main.c roughtex.c \
 		smallfont.c smoothtex.c util.c
 
 snazzymgr_LDADD = $(top_builddir)/gic/libgic.la \
-	$(top_builddir)/actionlib/libactionlib.a -lgii -lggi -lm
+	$(top_builddir)/actionlib/libgicaction.la -lgii -lggi -lm
