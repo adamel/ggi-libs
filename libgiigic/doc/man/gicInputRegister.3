@@ -1,0 +1,18 @@
+.TH "gicInputRegister" 3 "2004-10-14" "libgiigic-current" GGI
+.SH NAME
+\fBgicInputRegister\fR : Associate a gii handle with gic
+.SH SYNOPSIS
+.nb
+.nf
+#include <ggi/gic.h>
+
+int gicInputRegister(gic_handle_t hand,gii_input_t inp);
+.fi
+
+.SH DESCRIPTION
+\fBgicInputRegister\fR registers a GII gii_input_t with the GIC instance. This is needed by some
+recognizers to be able to store their configuration in a portable way.
+.SH RETURN VALUE
+\fBgicInputRegister\fR returns \fB0\fR for success, otherwise an error code.
+.SH SEE ALSO
+\fBgicOpen(3)\fR

@@ -4,4 +4,6 @@ LibGIIGIC Documentation
 
 .. include:: libgiigic-functions.txt
 
+.. include:: libgiigic-structures.txt
+
 .. include:: libgiigic-libraries.txt

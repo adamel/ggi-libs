@@ -1,0 +1,33 @@
+.TH "gicRecognizerDriverRegister" 3 "2004-10-14" "libgiigic-current" GGI
+.SH NAME
+\fBgicRecognizerDriverRegister\fR, \fBgicRecognizerDriverUnregister\fR, \fBgicRecognizerDriverLookup\fR : Manipulate Recognizers
+.SH SYNOPSIS
+.nb
+.nf
+#include <ggi/gic.h>
+
+int gicRecognizerDriverRegister(gic_handle_t hand,
+                              gic_recognizerdriver *driver);
+int gicRecognizerDriverUnregister(gic_handle_t hand,
+                              gic_recognizerdriver *driver);
+gic_recognizerdriver *gicRecognizerDriverLookup(gic_handle_t hand,
+                              const char *name);
+.fi
+
+.SH DESCRIPTION
+Recognizerdrivers. The work-monkeys. The recognizers given in \fBgicOpen(3)\fR are automatically
+open. But you might want to adjust that list.
+
+\fBgicRecognizerDriverRegister\fR registers additional recognizers into the gic_handle_t.
+
+\fBgicRecognizerDriverUnregister\fR unregisters the given recognizer from the gic_handle_t.
+
+\fBgicRecognizerDriverLookup\fR searches for the recognizers with the given name.
+.SH RETURN VALUE
+\fBgicRecognizerDriverRegister\fR and \fBgicRecognizerDriverUnregister\fR return \fB0\fR for
+success, otherwise an error code.
+
+\fBgicRecognizerDriverLookup\fR returns a pointer to the recognizer if found, otherwise
+NULL.
+.SH SEE ALSO
+\fBgicOpen(3)\fR

@@ -140,3 +140,91 @@ See Also
 --------
 
 :man:`gicInit(3)`
+
+
+
+Associate a gii handle with gic
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 gicInputRegister
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gic.h>
+
+  int gicInputRegister(gic_handle_t hand,gii_input_t inp);
+
+
+Description
+-----------
+
+`gicInputRegister` registers a GII gii_input_t with the GIC instance. This is needed by some
+recognizers to be able to store their configuration in a portable way.
+
+
+Return value
+------------
+
+`gicInputRegister` returns `0` for success, otherwise an error code.
+
+
+See Also
+--------
+
+:man:`gicOpen(3)`
+
+
+
+Manipulate Recognizers
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 gicRecognizerDriverRegister gicRecognizerDriverUnregister gicRecognizerDriverLookup
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gic.h>
+
+  int gicRecognizerDriverRegister(gic_handle_t hand,
+				gic_recognizerdriver *driver);
+  int gicRecognizerDriverUnregister(gic_handle_t hand,
+				gic_recognizerdriver *driver);
+  gic_recognizerdriver *gicRecognizerDriverLookup(gic_handle_t hand,
+				const char *name);
+
+
+Description
+-----------
+
+Recognizerdrivers. The work-monkeys. The recognizers given in :man:`gicOpen(3)` are automatically
+open. But you might want to adjust that list.
+
+`gicRecognizerDriverRegister` registers additional recognizers into the gic_handle_t.
+
+`gicRecognizerDriverUnregister` unregisters the given recognizer from the gic_handle_t.
+
+`gicRecognizerDriverLookup` searches for the recognizers with the given name.
+
+
+Return value
+------------
+
+`gicRecognizerDriverRegister` and `gicRecognizerDriverUnregister` return `0` for
+success, otherwise an error code.
+
+`gicRecognizerDriverLookup` returns a pointer to the recognizer if found, otherwise
+NULL.
+
+
+See Also
+--------
+
+:man:`gicOpen(3)`
+
