@@ -488,10 +488,10 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		conv_size = size_bypp_total;
 
 		GPFDPRINT_PROTO("%s:%s:%i: priv->pf.size: %i, size_bypp: %i\n",
-			DEBUG_INFO, priv->pf.size, size_bypp);
+				DEBUG_INFO, priv->pf.size, size_bypp);
 
 		while (conv_size > size_bypp || conv_size == size_bypp) {
-			((ggi_pixel *)write_buf)[0] = ggiMapColor(priv->vis, 
+			((ggi_pixel *)write_buf)[0] = ggiMapColor(priv->vis,
 							(ggi_color *)buf);
 			conv_size -= size_bypp;
 
@@ -653,29 +653,28 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		{
 			do {
 				/* complete line */
-				width = maxwidth - priv->write_xoffset;
+				width = opio->pipe->width - priv->write_xoffset;
 				if (size_bypp < width) width = size_bypp;
 
 				ggiPutHLine(priv->vis,
-					priv->write_xoffset, priv->write_yoffset,
-					width, write_buf);
+						priv->write_xoffset,
+						priv->write_yoffset,
+						width, write_buf);
 
 				/* be aware: that's != stride */
-				write_buf += width * GT_ByPP(priv->mode.graphtype);
+				write_buf += width *
+						GT_ByPP(priv->mode.graphtype);
 				size_bypp -= width;
-				if ((priv->write_xoffset + size_bypp) == maxwidth) {
-					write_buf += skipx * GT_ByPP(priv->mode.graphtype);
-					size_bypp -= skipx;
-				}	/* if */
-
 				priv->write_xoffset += width;
 
-				LIMIT_X(priv->write_xoffset, priv->write_yoffset,
-					maxwidth);
-				LIMIT_Y(priv->write_xoffset, priv->write_yoffset,
-					maxheight, opio);
-				LIB_ASSERT(priv->write_xoffset < maxwidth);
-				LIB_ASSERT(priv->write_yoffset < maxheight);
+				LIMIT_X(priv->write_xoffset,
+					priv->write_yoffset,
+					opio->pipe->width);
+				LIMIT_Y(priv->write_xoffset,
+					priv->write_yoffset,
+					opio->pipe->height, opio);
+				LIB_ASSERT(priv->write_xoffset < opio->pipe->width);
+				LIB_ASSERT(priv->write_yoffset < opio->pipe->height);
 
 				if (size_bypp == 0) break;
 			} while ((priv->write_xoffset + size_bypp) < opio->pipe->width);
@@ -794,18 +793,15 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 				if (size_bypp < height) height = size_bypp;
 
 				ggiPutVLine(priv->vis,
-					priv->write_xoffset, priv->write_yoffset,
-					height, write_buf);
+						priv->write_xoffset,
+						priv->write_yoffset,
+						height, write_buf);
 
 				/* be aware: that's != stride */
-				write_buf += height * GT_ByPP(priv->mode.graphtype);
+				write_buf += height *
+						GT_ByPP(priv->mode.graphtype);
 				size_bypp -= height;
-				if ((priv->write_yoffset + size_bypp) == maxheight) {
-					write_buf += skipy * GT_ByPP(priv->mode.graphtype);
-					size_bypp -= skipy;
-				}	/* if */
-
-				priv->write_yoffset += height;
+				priv->write_xoffset += height;
 
 				if (priv->write_yoffset >= maxheight) {
 					priv->write_xoffset++;
