@@ -1,11 +1,11 @@
-dnl $Id: configure.in,v 1.29 2004/08/17 06:53:28 pekberg Exp $
+dnl $Id: configure.in,v 1.30 2004/09/10 06:07:35 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
 
 AC_INIT(gic/init.c)
 
-AM_INIT_AUTOMAKE(libggigic,0.9.9,-)
+AM_INIT_AUTOMAKE(libgiigic,0.9.9,-)
 
 AM_MAINTAINER_MODE
 AM_DISABLE_STATIC
@@ -18,7 +18,7 @@ use_debug="yes"
 
 PATHTAG="pAtHTAg"
 TAGLEN="7"
-gic_conffile="libggigic.conf"
+gic_conffile="libgiigic.conf"
 ggi_subdir="ggi"
 
 
@@ -232,5 +232,5 @@ programs/demos/Makefile
 programs/snazzymgr/Makefile
 programs/utils/Makefile
 m4/Makefile
-libggigic.conf
+libgiigic.conf
 )

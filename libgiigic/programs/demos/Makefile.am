@@ -1,5 +1,5 @@
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
-LDADD = ${top_builddir}/gic/libggigic.la -lgg
+LDADD = ${top_builddir}/gic/libgiigic.la -lgg
 
 if USE_LIBGGI
 libggi_progs = ggidemo confmgrdemo
@@ -12,9 +12,9 @@ EXTRA_PROGRAMS = ggidemo confmgrdemo
 noinst_PROGRAMS = demo $(libggi_progs)
 
 ggidemo_SOURCES =  ggidemo.c ggidemo.gic.c
-ggidemo_LDADD = $(top_builddir)/gic/libggigic.la \
+ggidemo_LDADD = $(top_builddir)/gic/libgiigic.la \
 	$(top_builddir)/actionlib/libgicaction.la \
 	-lggi -lgii -lgg -lm
 
-confmgrdemo_LDADD = $(top_builddir)/gic/libggigic.la \
+confmgrdemo_LDADD = $(top_builddir)/gic/libgiigic.la \
 	-lggi -lgii -lgg

@@ -1,5 +1,5 @@
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
-LDADD = $(top_builddir)/gic/libggigic.la -lgii -lgg
+LDADD = $(top_builddir)/gic/libgiigic.la -lgii -lgg
 
 if USE_LIBGGI
 libggi_progs = snazzymgr
@@ -14,7 +14,7 @@ noinst_PROGRAMS = $(libggi_progs)
 snazzymgr_SOURCES = bigfont.c ggitex.c main.c roughtex.c \
 		smallfont.c smoothtex.c util.c
 
-snazzymgr_LDADD = $(top_builddir)/gic/libggigic.la \
+snazzymgr_LDADD = $(top_builddir)/gic/libgiigic.la \
 	$(top_builddir)/actionlib/libgicaction.la \
 	-lggi -lgii -lgg -lm
 
