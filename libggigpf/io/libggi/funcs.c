@@ -165,6 +165,47 @@ static int GPF_LIBGGI_perform_conversion(struct libggigpf_priv *priv)
 
 
 
+
+
+
+static int _gpf_mask2shift(uint32 mask)
+{
+	int shift;
+
+	for (shift = 32; mask != 0; mask >>= 1) {
+		shift--;
+	}	/* for */
+	if (shift == 32) shift = 0;
+
+	return shift;
+}	/* _gpf_mask2shift */
+
+
+static int calc_total(ggi_pixel mask)
+{
+	int total;
+
+	for (total=0; mask != 0; mask >>= 1, total++) {
+	}	/* for */
+
+	return total;
+}	/* calc_total */
+
+
+static int calc_nbits(ggi_pixel mask)
+{
+	int nbits;
+
+	while (!(mask & 0x0001)) mask >>= 1;
+
+	for (nbits=0; mask != 0; mask >>= 1, nbits++) {
+	}	/* for */
+
+	return nbits;
+}	/* calc_nbits */
+
+
+
 int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 			struct gpf_pipeline_item_t *pipe)
 {
@@ -172,6 +213,13 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	size_t data_size;
 	struct libggigpf_priv *priv = NULL;
 	struct gpf_pipeline_t *pipeline = NULL;
+	color_greypriv *col_greypriv;
+	color_truepriv *col_truepriv;
+
+
+	int redtot = 0;
+	int greentot = 0;
+	int bluetot = 0;
 
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
@@ -181,6 +229,10 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 
 	pipeline = handle->pipeline;
 	priv = LIBGGI_PRIV(handle->opio_input);
+	col_greypriv = COLOR_GREYPRIV(priv);
+	col_truepriv = COLOR_TRUEPRIV(priv);
+
+
 
 	LIB_ASSERT(PIPELINE_READBUF(pipeline) == NULL);
 	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) == NULL);
@@ -227,16 +279,66 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	LIB_ASSERT(pipeline->buf_conv == NULL);
 	LIB_ASSERT(pipeline->buf_conv_size == 0);
 
-	if (GPF_LIBGGI_perform_conversion(priv)) {
-		pipeline->buf_conv = malloc(sizeof(ggi_color));
-		if (!pipeline->buf_conv) {
-			goto err2;
-		}	/* if */
-		pipeline->buf_conv_size = sizeof(ggi_color);
-
-		priv->doconv = GPF_LIBGGI_DoConv_input;
-	} else {
+	if (!GPF_LIBGGI_perform_conversion(priv)) {
 		priv->doconv = GPF_LIBGGI_NoConv_input;
+		return GGI_OK;
+	}	/* if */
+
+	pipeline->buf_conv = malloc(sizeof(ggi_color));
+	if (!pipeline->buf_conv) {
+		goto err2;
+	}	/* if */
+	pipeline->buf_conv_size = sizeof(ggi_color);
+
+	priv->doconv = GPF_LIBGGI_DoConv_input;
+
+	redtot   = calc_total(priv->pf.type.rgba.red_mask);
+	greentot = calc_total(priv->pf.type.rgba.green_mask);
+	bluetot  = calc_total(priv->pf.type.rgba.blue_mask);
+
+	col_truepriv->red_unmap_input   = 16 - redtot;
+	col_truepriv->red_mask_input    = priv->pf.type.rgba.red_mask;
+	col_truepriv->red_nbits_input   = calc_nbits(priv->pf.type.rgba.red_mask);
+
+	col_truepriv->green_unmap_input = 16 - greentot;
+	col_truepriv->green_mask_input  = priv->pf.type.rgba.green_mask;
+	col_truepriv->green_nbits_input = calc_nbits(priv->pf.type.rgba.green_mask);
+
+	col_truepriv->blue_unmap_input  = 16 - bluetot;
+	col_truepriv->blue_mask_input   = priv->pf.type.rgba.blue_mask;
+	col_truepriv->blue_nbits_input  = calc_nbits(priv->pf.type.rgba.blue_mask);
+
+
+	if (priv->pf.flags & GPF_PIPE_DF_GREYSCALE) {
+		col_greypriv->shift_input = 24 - priv->pf.depth;
+		priv->dounmap = GPF_color_GREY_unmappixel;
+
+		return GGI_OK;
+	}	/* if */
+
+
+	if (COLOR_TRUEPRIV(priv)->red_nbits_input >= 16 &&
+	    COLOR_TRUEPRIV(priv)->green_nbits_input >= 16 &&
+	    COLOR_TRUEPRIV(priv)->blue_nbits_input >= 16)
+	{
+		priv->dounmap = GPF_color_TRUE_unmappixel_gte16;
+	} else if (COLOR_TRUEPRIV(priv)->red_nbits_input >= 8 &&
+	    COLOR_TRUEPRIV(priv)->green_nbits_input >= 8 &&
+	    COLOR_TRUEPRIV(priv)->blue_nbits_input >= 8)
+	{
+		priv->dounmap = GPF_color_TRUE_unmappixel_gte8;
+	} else if (COLOR_TRUEPRIV(priv)->red_nbits_input >= 4 &&
+	    COLOR_TRUEPRIV(priv)->green_nbits_input >= 4 &&
+	    COLOR_TRUEPRIV(priv)->blue_nbits_input >= 4)
+	{
+		priv->dounmap = GPF_color_TRUE_unmappixel_gte4;
+	} else if (COLOR_TRUEPRIV(priv)->red_nbits_input >= 2 &&
+	    COLOR_TRUEPRIV(priv)->green_nbits_input >= 2 &&
+	    COLOR_TRUEPRIV(priv)->blue_nbits_input >= 2)
+	{
+		priv->dounmap = GPF_color_TRUE_unmappixel_gte2;
+	} else {
+		priv->dounmap = GPF_color_TRUE_unmappixel_gte1;
 	}	/* if */
 
 	return GGI_OK;
@@ -262,6 +364,14 @@ int GPF_LIBGGI_setup_output(gpf_handle_t handle,
 {
 	struct libggigpf_priv *priv = NULL;
 	struct gpf_pipeline_t *pipeline = NULL;
+	color_greypriv *col_greypriv;
+	color_truepriv *col_truepriv;
+
+	int redtot = 0;
+	int greentot = 0;
+	int bluetot = 0;
+
+
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
@@ -270,6 +380,9 @@ int GPF_LIBGGI_setup_output(gpf_handle_t handle,
 
 	pipeline = handle->pipeline;
 	priv = LIBGGI_PRIV(handle->opio_output);
+	col_greypriv = COLOR_GREYPRIV(priv);
+	col_truepriv = COLOR_TRUEPRIV(priv);
+
 
 	LIB_ASSERT(pipe->mark[PIPELINEITEM_FITS][INFOLIST_INPUT] == NULL);
 	LIB_ASSERT(pipe->mark[PIPELINEITEM_FITS][INFOLIST_OUTPUT] != NULL);
@@ -280,17 +393,40 @@ int GPF_LIBGGI_setup_output(gpf_handle_t handle,
 
 
 
-	if (GPF_LIBGGI_perform_conversion(priv)) {
-		LIB_ASSERT(pipeline->buf_conv != NULL);
-		LIB_ASSERT(pipeline->buf_conv_size > 0);
-
-		priv->doconv = GPF_LIBGGI_DoConv_output;
-	} else {
+	if (!GPF_LIBGGI_perform_conversion(priv)) {
 		LIB_ASSERT(pipeline->buf_conv == NULL);
 		LIB_ASSERT(pipeline->buf_conv_size == 0);
 
 		priv->doconv = GPF_LIBGGI_NoConv_output;
+		return GGI_OK;
 	}	/* if */
+
+	LIB_ASSERT(pipeline->buf_conv != NULL);
+	LIB_ASSERT(pipeline->buf_conv_size > 0);
+
+	priv->doconv = GPF_LIBGGI_DoConv_output;
+
+	if (priv->pf.flags & GPF_PIPE_DF_GREYSCALE) {
+		col_greypriv->shift_output = 24 - priv->pf.depth;
+		priv->domap = GPF_color_GREY_mapcolor;
+
+		return GGI_OK;
+	}	/* if */
+
+	redtot   = calc_total(priv->pf.type.rgba.red_mask);
+	greentot = calc_total(priv->pf.type.rgba.green_mask);
+	bluetot  = calc_total(priv->pf.type.rgba.blue_mask);
+
+	col_truepriv->red_map_output    = redtot - 16;
+	col_truepriv->red_mask_output   = priv->pf.type.rgba.red_mask;
+
+	col_truepriv->green_map_output  = greentot - 16;
+	col_truepriv->green_mask_output = priv->pf.type.rgba.green_mask;
+
+	col_truepriv->blue_map_output   = bluetot - 16;
+	col_truepriv->blue_mask_output  = priv->pf.type.rgba.blue_mask;
+
+	priv->domap = GPF_color_TRUE_mapcolor;
 
 	return GGI_OK;
 }	/* GPF_LIBGGI_setup_output */

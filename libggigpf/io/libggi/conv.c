@@ -28,6 +28,7 @@
 #include "libggi_gpf.h"
 
 
+
 static ssize_t GPF_LIBGGI_DoTransfer(struct gpf_handle_opio_t *opio,
 				struct gpf_pipeline_t *pipeline,
 	                        struct gpf_pipeline_item_t *pipe)
@@ -193,20 +194,20 @@ ssize_t GPF_LIBGGI_DoConv_input(struct gpf_handle_opio_t *opio,
 	LIB_ASSERT(pipeline->buf_conv_size > 0);
 
 	conv_bytes = 0;
-#if 0
 	while ((readbytes = pipeline->read(pipeline, 1 /* cache */)) > 0) {
 		LIB_ASSERT(readbytes == pipeline->buf_conv_size);
 
+#if 0
 		priv->dounmap(priv, pipeline->buf_conv,
-				priv->input_data_size,
+				PIPELINE_READBUFSIZE(pipeline),
 				pipeline->buf_conv_size);
+#endif
 
 		writebytes = pipeline->write(pipeline, 1 /* realloc */);
 		LIB_ASSERT(writebytes == pipeline->buf_conv_size);
 
 		conv_bytes += writebytes;
 	}	/* while */
-#endif
 
 	return conv_bytes;
 }	/* GPF_LIBGGI_DoConv_input */
@@ -231,20 +232,20 @@ ssize_t GPF_LIBGGI_DoConv_output(struct gpf_handle_opio_t *opio,
 	LIB_ASSERT(pipeline->buf_conv_size > 0);
 
 	conv_bytes = 0;
-#if 0
 	while ((readbytes = pipeline->read(pipeline, 1 /* cache */)) > 0) {
 		LIB_ASSERT(readbytes == pipeline->buf_conv_size);
 
+#if 0
 		priv->domap(priv, pipeline->buf_conv,
 				pipeline->buf_conv_size,
-				priv->output_data_size);
+				PIPELINE_WRITEBUFSIZE(pipeline));
+#endif
 
 		writebytes = pipeline->write(pipeline, 1 /* realloc */);
 		LIB_ASSERT(writebytes == pipeline->buf_conv_size);
 
 		conv_bytes += writebytes;
 	}	/* while */
-#endif
 
 	return conv_bytes;
 }	/* GPF_LIBGGI_DoConv_output */

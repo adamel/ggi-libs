@@ -67,7 +67,7 @@ typedef struct {
 	int red_map_output;
 	int red_unmap_input;
 	int red_mask_input, red_mask_output;
-	int red_nbits_input;;
+	int red_nbits_input;
 	int green_map_output;
 	int green_unmap_input;
 	int green_mask_input, green_mask_output;
