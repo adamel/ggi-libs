@@ -1,4 +1,4 @@
-/* $Id: control.c,v 1.8 1999/02/19 07:06:12 ajapted Exp $
+/* $Id: control.c,v 1.9 1999/02/20 07:10:55 ajapted Exp $
 ******************************************************************************
 
    LibGIC - Controls
@@ -49,20 +49,32 @@ void		gicControlFree		(gic_control *control)
 	free(control);
 }
 
-int		gicControlAttachFeature	(gic_control *control,gic_feature *feature)
+int gicControlAttachFeature (gic_control *control, gic_feature *feature)
 {
-	gic_featurelist *listitem;
+	gic_featurelist *listitem, *cur;
 
-	if (NULL==(listitem=malloc(sizeof(gic_featurelist))))
+	if (NULL==(cur=malloc(sizeof(gic_featurelist)))) {
 		return -1;	/* NOMEM */
-	listitem->next=control->features;
-	listitem->feature=feature;
-	control->features=listitem;
+	}
 
+	cur->next = NULL;
+	cur->feature = feature;
+
+        if (control->features == NULL) {
+                control->features = cur;
+                return 0;
+        }
+
+        for (listitem = control->features;
+             listitem->next;
+             listitem = listitem->next) {
+        }
+
+        listitem->next = cur;
 	return 0;
 }
 
-int		gicControlDetachFeature	(gic_control *control,gic_feature *feature)
+int gicControlDetachFeature (gic_control *control,gic_feature *feature)
 {
 	gic_featurelist *listitem,**last;
 
@@ -118,7 +130,7 @@ int gicControlNumFeatures(gic_control *control)
 	return count;
 }
 
-int             gicControlHandleEvent(gic_control *control, gii_event *event)
+int     gicControlHandleEvent(gic_control *control, gii_event *event)
 {
 	gic_featurelist *listitem;
 	int rc=0;

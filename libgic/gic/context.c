@@ -1,4 +1,4 @@
-/* $Id: context.c,v 1.8 1999/02/19 07:06:12 ajapted Exp $
+/* $Id: context.c,v 1.9 1999/02/20 07:10:55 ajapted Exp $
 ******************************************************************************
 
    LibGIC - Contexts
@@ -46,18 +46,31 @@ void		gicContextFree		(gic_context *context)
 	free(context);
 }
 
-int		gicContextAttachControl	(gic_context *context,gic_control *control)
+int gicContextAttachControl (gic_context *context, gic_control *control)
 {
-	gic_controllist *listitem;
+	gic_controllist *listitem, *cur;
 
-	if (NULL==(listitem=malloc(sizeof(gic_controllist))))
+	if (NULL==(cur=malloc(sizeof(gic_controllist)))) {
 		return -1;	/* NOMEM */
-	listitem->next=context->controls;
-	listitem->control=control;
-	context->controls=listitem;
+	}
 
+	cur->next = NULL;
+	cur->control = control;
+
+	if (context->controls == NULL) {
+		context->controls = cur;
+		return 0;
+	}
+
+        for (listitem = context->controls;
+             listitem->next;
+             listitem = listitem->next) {
+        }
+
+	listitem->next = cur;
 	return 0;
 }
+
 int		gicContextDetachControl	(gic_context *context,gic_control *control)
 {
 	gic_controllist *listitem,**last;
