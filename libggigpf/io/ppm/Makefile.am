@@ -1,4 +1,4 @@
-AM_CFLAGS = -DDEBUG_NAMESPACE='"libggigpf:io:ppm"'
+AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libggigpf.io.ppm"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
 ppm_la_LIBADD = $(top_builddir)/gpf/libggigpf.la -lggi -lgg
 ppm_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \

@@ -1,4 +1,4 @@
-AM_CFLAGS = -DDEBUG_NAMESPACE='"libggigpf:pipe:rgba"'
+AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libggigpf.pipe.rgba"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
 rgba_la_LIBADD = $(top_builddir)/gpf/libggigpf.la -lgg
 rgba_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
