@@ -51,15 +51,14 @@ typedef int (DoConversion)(struct gpf_pipeline_t *pipeline,
 			struct gpf_pipeline_item_t *next_pipe,
 			size_t buf_size);
 
-typedef int (GPF_map)(struct rgbagpf_priv *rgba,
-			char *buf_map,
+typedef int (GPF_map)(struct rgbagpf_priv *rgba, char *buf_map,
 			size_t input_size, size_t output_size);			
 typedef int (GPF_unmappixel)(struct rgbagpf_priv *rgba, char *buf_unmap,
 			size_t input_size, size_t output_size);
 
 
 
-int _gpfRGBA_do_setup_color_info(gpf_handle_t handle);
+int _gpfRGBA_do_setup_color_info(struct gpf_pipeline_item_t *curr_pipe);
 
 
 

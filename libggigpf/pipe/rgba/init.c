@@ -136,7 +136,7 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	rc = GPFinit(pipe, args, ap);
 	if (rc != GGI_OK) goto exit;
 
-	rc = _gpfRGBA_do_setup_color_info(hnd);
+	rc = _gpfRGBA_do_setup_color_info(pipe);
 	if (rc != GGI_OK) goto exit;
 
 
