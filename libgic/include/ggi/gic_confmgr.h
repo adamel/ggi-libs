@@ -1,0 +1,267 @@
+/*
+ *  Config Manager for LibGIC.
+ *
+ *  Copyright (C) 1999 Andrew Apted. <andrew@ggi-project.org>
+ *
+ */
+
+#ifndef _GIC_CONFMGR_H
+#define _GIC_CONFMGR_H
+
+#include <ggi/gic.h>
+
+
+/* Styles.  You can control the "look and feel" of the config manager by
+ * way your program renders boxes & text in these styles.
+ */
+
+typedef enum confmgr_style
+{
+	/* The background, which generally appears in the places that
+	 * text doesn't :).  Note that text is never drawn using this
+	 * style.
+	 */
+	CONFMGR_STYLE_BACKGROUND,
+
+	/* These are for pop-up menus that appear.  `HIGHLIGHT' is for
+	 * the currently selected menu item.
+	 */
+	CONFMGR_STYLE_MENU_BACKGROUND,
+	CONFMGR_STYLE_MENU_HEADING,
+	CONFMGR_STYLE_MENU_ITEM,
+	CONFMGR_STYLE_MENU_HIGHLIGHT,
+
+	/* These are for pop-up message boxes that appear.
+	 */
+	CONFMGR_STYLE_MESSAGE_BACKGROUND,
+	CONFMGR_STYLE_MESSAGE_NORMAL,
+	CONFMGR_STYLE_MESSAGE_ERROR,
+	
+	/* These are for the section backgrounds.  Generally
+	 * CONFMGR_STYLE_SECTION_BACKGROUND will be the same as
+	 * CONFMGR_STYLE_BACKGROUND.  `HIGHLIGHT' is used for the
+	 * background of the current section.  Note that text is never
+	 * drawn using these styles.
+	 */
+	CONFMGR_STYLE_SECTION_BACKGROUND,
+	CONFMGR_STYLE_SECTION_HIGHLIGHT,
+
+	/* These are for the various headings (mainly the section
+	 * headings) that appear on-screen.  `HIGHLIGHT' is for the
+	 * heading of the current section.
+	 */
+	CONFMGR_STYLE_HEADING_TEXT,
+	CONFMGR_STYLE_HEADING_HIGHLIGHT,
+
+	/* The names of `items', such as contexts, controls & features.
+	 * Note that `CURRENT' is for the current item in each
+	 * non-current section, and `HIGHLIGHT' is for the current item
+	 * in the current section.
+	 */
+	CONFMGR_STYLE_ITEM_TEXT,
+	CONFMGR_STYLE_ITEM_CURRENT,
+	CONFMGR_STYLE_ITEM_HIGHLIGHT,
+
+	/* The style for the bindings, and one for the current binding
+	 * (which is highlighted).
+	 */
+	CONFMGR_STYLE_BINDING_TEXT,
+	CONFMGR_STYLE_BINDING_HIGHLIGHT
+
+#if 0
+	/* General messages and error messages.
+	 */
+	CONFMGR_STYLE_MESSAGE,
+	CONFMGR_STYLE_ERROR,
+
+	CONFMGR_STYLE_MAINMENU,
+	CONFMGR_STYLE_CONTEXT,
+	CONFMGR_STYLE_CONTROL,
+	CONFMGR_STYLE_FEATURE,
+#endif
+
+} confmgr_style;
+
+
+/* Sounds.  You can also enhance the "look and feel" of the config
+ * manager by the way your program generates these sounds.
+ */
+
+typedef enum confmgr_sound
+{
+	/* Initial and final sounds, which occur at the very beginning
+	 * and at the very end of running the config manager,
+	 * respectively.
+	 */
+	CONFMGR_SOUND_START,
+	CONFMGR_SOUND_STOP,
+
+	/* Sounds for moving between two items in the same section (or
+	 * menu) and between two sections.
+	 */
+	CONFMGR_SOUND_NEW_ITEM,
+	CONFMGR_SOUND_NEW_SECTION,
+	
+	/* Sounds for pop-up menus.
+	 */
+	CONFMGR_SOUND_MENU_START,
+	CONFMGR_SOUND_MENU_STOP,
+	
+	/* Sounds for pop-up messages.  The first two are for `good'
+	 * messages, the second two are for `bad' messages.
+	 */
+	CONFMGR_SOUND_MESSAGE_START,
+	CONFMGR_SOUND_MESSAGE_STOP,
+
+	CONFMGR_SOUND_ERROR_START,
+	CONFMGR_SOUND_ERROR_STOP,
+	
+	/* Sounds for feature training.
+	 */
+	CONFMGR_SOUND_TRAIN_START,
+	CONFMGR_SOUND_TRAIN_STOP,
+	
+	/* Sounds for feature testing.
+	 */
+	CONFMGR_SOUND_TEST_START,
+	CONFMGR_SOUND_TEST_STOP,
+	
+	/* The sound made after deleting a binding.
+	 */
+	CONFMGR_SOUND_DELETED,
+	
+	/* This one is for when the user tried to do something that they
+	 * cannot do (and which doesn't cause a pop-up message to
+	 * appear).
+	 */
+	CONFMGR_SOUND_INVALID
+	
+} confmgr_sound;
+
+
+/* Flags. */
+
+/* #define CONFMGR_FLAG_...  0x0000 */
+
+
+/* Coordinate structure */
+
+typedef struct gic_coord
+{
+	int x, y;	
+
+} gic_coord;
+
+
+/* Info.  This structure defines the interface between the program and
+ * the config manager.  It contains a callback API which the config
+ * manager uses to read events and draw it's screen.
+ */
+
+typedef struct confmgr_info
+{
+	/* The LibGIC head, whose contexts, controls & features will be
+	 * managed by the config manager.
+	 */
+	gic_head *head;
+
+	/* Private fields, one for the application, and one for the
+	 * config manager itself.
+	 */
+	void *appl_priv;
+	void *manager_priv;
+
+	/* Screen size.  Note that the config manager will never try to
+	 * draw anything outside the bounds of the screen.
+	 */
+	gic_coord screen_size;
+
+	/* Character sizes.  Note that text is assumed to be drawn
+	 * monospaced.
+	 */
+	gic_coord char_size;
+
+	/* Extra sizes:
+	 *    section_gap    - the gap to leave between sections.
+	 *    section_border - how far in from the edges of a section box
+	 *                     to draw the section details.
+	 *    menu_border    - how far in from the edges of a menu box
+	 *                     to draw the menu details.
+	 *    message_border - how far in from the edges of a message box
+	 *                     to draw the message details.
+	 */
+	gic_coord section_gap;
+	gic_coord section_border;
+	gic_coord menu_border;
+	gic_coord message_border;
+
+	/* Flags, used to tweak various things.  Set to 0 to get the
+	 * default behaviour.
+	 */
+	int flags;
+
+
+	/*---- Callback API ----*/
+	
+
+	/* Read an event.  The call should block if there aren't any
+	 * events available, up to a maximum time given in `timeout', or
+	 * indefinitely if timeout is NULL.  It should return 1 if an
+	 * event was read, otherwise 0.
+	 */
+	int (* read_event)(struct confmgr_info *info, gii_event *event,
+			   struct timeval *timeout);
+
+	/* Draw a box, using the given style, at the given coordinates
+	 * (x, y) and of the given size (w, h).
+	 */
+	void (* draw_box)(struct confmgr_info *info,
+	                  confmgr_style style,
+	                  int x, int y, int w, int h);
+	
+	/* Draw some text, using the given style, at the given
+	 * coordinates (x, y).  The background of the text should be
+	 * solid, matching the result of draw_box() over the same area
+	 * with the same style.
+	 */
+	void (* draw_text)(struct confmgr_info *info,
+	                   confmgr_style style,
+	                   int x, int y, char *text);
+
+	/* Draw a status-like bar, which shows the user visually the
+	 * given state (from GIC_STATE_MIN to GIC_STATE_MAX).  The bar
+	 * has the given coordinates (x, y) and size (w, h).  It can be
+	 * assumed, that bar always moves horizontally (i.e. no tall
+	 * skinny bars).  Note that `state' may be GIC_NOACTION.
+	 */
+	void (* draw_bar)(struct confmgr_info *info,
+			  gic_state state, int x, int y, int w, int h);
+
+	/* Flush: this call should ensure that anything drawn so far by
+	 * the above routines is made visible.
+	 */
+	void (* flush)(struct confmgr_info *info);
+
+	/* Make a sound, of the given type.
+	 */
+	void (* make_sound)(struct confmgr_info *info,
+	                    confmgr_sound sound);
+
+} confmgr_info;
+
+
+/* The main function.
+ *
+ * This will do everything, using the information in the confmgr
+ * info, such as draw the screen, read events from the user, allow the
+ * user to browse the contexts, controls & features and train the
+ * features (adding new bindings or removing old ones).
+ *
+ * It returns 0 if all went well, or a negative error code if some
+ * serious problem occurred (like out of memory).
+ */
+
+int gicConfigManager(confmgr_info *info);
+
+
+#endif /* _GIC_CONFMGR_H */
