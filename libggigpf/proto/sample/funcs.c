@@ -140,40 +140,6 @@ ssize_t GPF_<sample>_read(struct gpf_handle_opio_t *opio,
 }	/* GPF_<sample>_read */
 
 
-ssize_t GPF_<sample>_read_str(struct gpf_handle_opio_t *opio,
-		void *buf, size_t size)
-{
-	ssize_t rc = 0;
-	size_t maxsize;
-	unsigned char *buf_str;
-	struct <sample>gpf_priv *priv;
-
-	priv = <sample>_PRIV(opio);
-
-	GPFDPRINT_PROTO("%s:%s:%i: called (buf: %p, size: %i)\n",
-			DEBUG_INFO, buf, size);
-	maxsize = size;
-	buf_str = (unsigned char *)buf;
-	while (size--) {
-		rc = opio->opproto->read(opio, buf_str, 1);
-		if (rc <= 0) break;
-
-#warning Change and enable this, so that a newline is detected reliably
-#if 0
-		if (buf_str[0] == '\n') break;
-#endif
-
-		buf_str++;
-	}	/* while */
-
-	GPFDPRINT_PROTO("%s:%s:%i: read data (%p, %i) - rc (%i)\n",
-			DEBUG_INFO, buf, size, rc);
-
-	return (rc < 0) ? rc : (maxsize - size);
-}	/* GPF_<sample>_read_str */
-
-
-
 
 static int write_byte(struct gpf_handle_opio_t *opio,
 			uint8 val)
@@ -222,33 +188,6 @@ ssize_t GPF_<sample>_write(struct gpf_handle_opio_t *opio,
 
 	return (rc < 0) ? rc : (maxsize - size);
 }	/* GPF_<sample>_write */
-
-
-ssize_t GPF_<sample>_write_str(struct gpf_handle_opio_t *opio,
-		void *buf, size_t size)
-{
-	ssize_t rc = 0;
-	size_t maxsize;
-	unsigned char *str;
-	struct <sample>gpf_priv *priv;
-
-	priv = <sample>_PRIV(opio);
-
-	GPFDPRINT_PROTO("%s:%s:%i: called (fd: %i, buf: %p, size: %i)\n",
-			DEBUG_INFO, priv->fd, buf, size);
-
-	maxsize = size;
-	str = (unsigned char *)buf;
-	for (; (size > 0) || (*str); str++, size--) {
-		rc = opio->opproto->write(opio, str, 1);
-		if (rc <= 0) break;
-	}	/* for */
-
-	GPFDPRINT_PROTO("%s:%s:%i: read data (%p, %i) - rc (%i)\n",
-			DEBUG_INFO, buf, size, rc);
-
-	return (rc < 0) ? rc : (maxsize - size);
-}	/* GPF_<sample>_write_str */
 
 
 int GPF_<sample>_eos(struct gpf_handle_opio_t *opio)

@@ -69,12 +69,7 @@ typedef int (GPFproto_close)(struct gpf_handle_opio_t *opio);
 
 typedef ssize_t (GPFproto_read)(struct gpf_handle_opio_t *opio,
 			void *buf, size_t size);
-typedef ssize_t (GPFproto_read_str)(struct gpf_handle_opio_t *opio,
-			void *buf, size_t size);
-
 typedef ssize_t (GPFproto_write)(struct gpf_handle_opio_t *opio,
-			void *buf, size_t size);
-typedef ssize_t (GPFproto_write_str)(struct gpf_handle_opio_t *opio,
 			void *buf, size_t size);
 
 
@@ -97,9 +92,7 @@ struct gpf_handle_opproto_t {
 	GPFproto_open		*open;
 	GPFproto_close		*close;
 	GPFproto_read		*read;
-	GPFproto_read_str	*read_str;
 	GPFproto_write		*write;
-	GPFproto_write_str	*write_str;
 
 	GPFproto_lseek		*lseek;
 	GPFproto_flush		*flush;

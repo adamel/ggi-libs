@@ -45,9 +45,7 @@ GPFproto_open		GPF_<sample>_open;
 GPFproto_close		GPF_<sample>_close;
 
 GPFproto_read		GPF_<sample>_read;
-GPFproto_read_str	GPF_<sample>_read_str;
 GPFproto_write		GPF_<sample>_write;
-GPFproto_write_str	GPF_<sample>_write_str;
 
 GPFproto_lseek		GPF_<sample>_lseek;
 GPFproto_flush		GPF_<sample>_flush;

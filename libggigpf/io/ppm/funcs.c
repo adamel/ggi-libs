@@ -33,6 +33,69 @@
 #include <ctype.h>
 
 
+
+
+
+static ssize_t read_str(struct gpf_handle_opio_t *opio,
+		void *buf, size_t size)
+{
+	ssize_t rc = 0;
+	size_t maxsize;
+	unsigned char *buf_str;
+	struct ppmgpf_priv *priv;
+
+	priv = PPM_PRIV(opio);
+
+	GPFDPRINT_TARGET("%s:%s:%i: called (buf: %p, size: %i)\n",
+			DEBUG_INFO, buf, size);
+	maxsize = size;
+	buf_str = (unsigned char *)buf;
+	while (size--) {
+		rc = opio->opproto->read(opio, buf_str, 1);
+		if (rc <= 0) break;
+
+		if (buf_str[0] == '\n') break;
+		buf_str++;
+	}	/* while */
+
+
+	GPFDPRINT_TARGET("%s:%s:%i: read data (%i, %p) - rc (%i)\n",
+			DEBUG_INFO, buf, size, rc);
+
+	return (rc < 0) ? rc : (maxsize - size);
+}	/* read_str */
+
+
+static ssize_t write_str(struct gpf_handle_opio_t *opio,
+			void *buf, size_t size)
+{
+	ssize_t rc = 0;
+	size_t maxsize;
+	unsigned char *str;
+	struct ppmgpf_priv *priv;
+
+	priv = PPM_PRIV(opio);
+
+	GPFDPRINT_TARGET("%s:%s:%i: called (buf: %p, size: %i)\n",
+			DEBUG_INFO, buf, size);
+
+	maxsize = size;
+	str = (unsigned char *)buf;
+	for (; (size > 0) || (*str); str++, size--) {
+		rc = opio->opproto->write(opio, str, 1);
+		if (rc <= 0) break;
+	}	/* for */
+
+	GPFDPRINT_TARGET("%s:%s:%i: read data (%i, %p) - rc (%i)\n",
+			DEBUG_INFO, buf, size, rc);
+
+	return (rc < 0) ? rc : (maxsize - size);
+}	/* write_str */
+
+
+
+
+
 int GPF_PPM_open(struct gpf_handle_opio_t *opio)
 {
 	int rc = GGI_OK;
@@ -68,8 +131,7 @@ read:
 
 #define READSTR	\
 	do {								\
-		rc = opio->opproto->read_str(opio,			\
-					buf, MAX_LINELEN);		\
+		rc = read_str(opio, buf, MAX_LINELEN);			\
 		if (rc < 0) {						\
 			/* read error occured */			\
 			GPFDPRINT_TARGET("%s:%s:%i: read error: %s\n",	\
@@ -84,14 +146,14 @@ read:
 	fprintf(stderr, "%s:%s:%i: buf: %s\n", DEBUG_INFO, buf);
 
 	if (strncmp(buf, "P6", 2) == 0) {
-		fprintf(stderr, "%s:%s:%i: format: P6\n", DEBUG_INFO);
+		GPFDPRINT_TARGET("%s:%s:%i: format: P6\n", DEBUG_INFO);
 		priv->format = PPM_FORMAT_P6;
 	} else if (strncmp(buf, "P3", 2) == 0) {
-		fprintf(stderr, "%s:%s:%i: format: P3\n", DEBUG_INFO);
+		GPFDPRINT_TARGET("%s:%s:%i: format: P3\n", DEBUG_INFO);
 		priv->format = PPM_FORMAT_P3;
 	} else {
-		fprintf(stderr, "io-ppm: Unknown file format\n");
-		rc = GGI_ENODEVICE;
+		GPFDPRINT_TARGET("io-ppm: Unknown file format\n");
+		rc = GGI_ENOMATCH;
 		goto err1;
 	}	/* if */
 
@@ -105,11 +167,11 @@ read:
 
 	priv->bypp = (priv->depth > 255) ? 2 : 1;
 	if (priv->depth > 65535) {
-		rc = GGI_ENODEVICE;
+		rc = GGI_ENOMATCH;
 		goto err1;
 	}	/* if */
 
-	fprintf(stderr, "%s:%s:%i: width: %i, height: %i, depth: %i, bypp: %i\n",
+	GPFDPRINT_TARGET("%s:%s:%i: width: %i, height: %i, depth: %i, bypp: %i\n",
 		DEBUG_INFO, priv->width, priv->height, priv->depth, priv->bypp);
 
 	rc = GGI_OK;
@@ -126,18 +188,18 @@ write:
 
 	priv->width = ((int *)priv->buf)[0];
 	priv->height = ((int *)priv->buf)[1];
-	priv->depth = ((int *)priv->buf)[2]; 
+	priv->depth = ((int *)priv->buf)[2];
 
 	if (priv->format == PPM_FORMAT_P6) {
 		snprintf(buf, MAX_LINELEN, "P6\n%d %d\n%d\n",
 			priv->width, priv->height, priv->depth);
 	}	/* if */
 	if (priv->format == PPM_FORMAT_P3) {
-		snprintf(buf, MAX_LINELEN, "P3\n%d %d\n%d\n", 
+		snprintf(buf, MAX_LINELEN, "P3\n%d %d\n%d\n",
 			priv->width, priv->height, priv->depth);
 	}	/* if */
 
-	rc = opio->opproto->write_str(opio, buf, MAX_LINELEN);
+	rc = write_str(opio, buf, MAX_LINELEN);
 
 	goto exit;
 
@@ -233,7 +295,6 @@ int GPF_PPM_getnumframes(struct gpf_handle_opio_t *opio, int *num_frames)
 
 	return 1;
 }	/* GPF_PPM_getnumframes */
-
 
 
 

@@ -80,9 +80,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 		opio->opproto->close = GPF_FILE_close;
 
 		opio->opproto->read = GPF_FILE_read;
-		opio->opproto->read_str = GPF_FILE_read_str;
 		opio->opproto->write = GPF_FILE_write;
-		opio->opproto->write_str = GPF_FILE_write_str;
 
 		opio->opproto->lseek = GPF_FILE_lseek;
 		opio->opproto->flush = GPF_FILE_flush;

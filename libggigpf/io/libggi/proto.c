@@ -410,13 +410,6 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 }	/* GPF_proto_read */
 
 
-static ssize_t GPF_proto_read_str(struct gpf_handle_opio_t *opio,
-			void *buf, size_t size)
-{
-	return opio->opproto->read(opio, buf, size);
-}	/* GPF_proto_read_str */
-
-
 
 static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 			void *buf, size_t size)
@@ -731,13 +724,6 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 }	/* GPF_proto_write */
 
 
-static ssize_t GPF_proto_write_str(struct gpf_handle_opio_t *opio,
-			void *buf, size_t size)
-{
-	return opio->opproto->write(opio, buf, size);
-}	/* GPF_proto_write_str */
-
-
 
 static off_t GPF_proto_lseek(struct gpf_handle_opio_t *opio,
 			off_t offset, int whence)
@@ -877,9 +863,7 @@ int GPF_LIBGGI_doio(struct gpf_handle_opio_t *opio,
 	opio->opproto->close = GPF_proto_close;
 
 	opio->opproto->read = GPF_proto_read;
-	opio->opproto->read_str = GPF_proto_read_str;
 	opio->opproto->write = GPF_proto_write;
-	opio->opproto->write_str = GPF_proto_write_str;
 
 	opio->opproto->lseek = GPF_proto_lseek;
 	opio->opproto->flush = GPF_proto_flush;
