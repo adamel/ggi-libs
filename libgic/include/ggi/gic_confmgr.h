@@ -12,14 +12,14 @@
 
 
 /* Styles.  You can control the "look and feel" of the config manager by
- * way your program renders boxes & text in these styles.
+ * the way your program renders boxes & text in these styles.
  */
 
 typedef enum confmgr_style
 {
 	/* The background, which generally appears in the places that
 	 * text doesn't :).  Note that text is never drawn using this
-	 * style.
+	 * style (or any other style below which contains `BACKGROUND').
 	 */
 	CONFMGR_STYLE_BACKGROUND,
 
@@ -40,8 +40,9 @@ typedef enum confmgr_style
 	/* These are for the section backgrounds.  Generally
 	 * CONFMGR_STYLE_SECTION_BACKGROUND will be the same as
 	 * CONFMGR_STYLE_BACKGROUND.  `HIGHLIGHT' is used for the
-	 * background of the current section.  Note that text is never
-	 * drawn using these styles.
+	 * background of the current section, and is only used when the
+	 * flag CONFMGR_FLAG_HIGHLIGHT_SECTION is set.  Note that text
+	 * is never drawn using these styles.
 	 */
 	CONFMGR_STYLE_SECTION_BACKGROUND,
 	CONFMGR_STYLE_SECTION_HIGHLIGHT,
@@ -62,23 +63,11 @@ typedef enum confmgr_style
 	CONFMGR_STYLE_ITEM_CURRENT,
 	CONFMGR_STYLE_ITEM_HIGHLIGHT,
 
-	/* The style for the bindings, and one for the current binding
-	 * (which is highlighted).
+	/* The style for the bindings, where `HIGHLIGHT' is for the
+	 * current binding.
 	 */
 	CONFMGR_STYLE_BINDING_TEXT,
 	CONFMGR_STYLE_BINDING_HIGHLIGHT
-
-#if 0
-	/* General messages and error messages.
-	 */
-	CONFMGR_STYLE_MESSAGE,
-	CONFMGR_STYLE_ERROR,
-
-	CONFMGR_STYLE_MAINMENU,
-	CONFMGR_STYLE_CONTEXT,
-	CONFMGR_STYLE_CONTROL,
-	CONFMGR_STYLE_FEATURE,
-#endif
 
 } confmgr_style;
 
@@ -130,27 +119,50 @@ typedef enum confmgr_sound
 	 */
 	CONFMGR_SOUND_DELETED,
 	
-	/* This one is for when the user tried to do something that they
-	 * cannot do (and which doesn't cause a pop-up message to
-	 * appear).
+	/* This sound is for when the user tried to do something that
+	 * they cannot do (and which isn't serious enough to cause a
+	 * pop-up message to appear).
 	 */
 	CONFMGR_SOUND_INVALID
 	
 } confmgr_sound;
 
 
+/* Fonts.  There are two different font sizes, big and small, although a
+ * config manager front-end is free to use different _styles_ depending
+ * on the style given to draw_text().
+ */
+
+typedef enum confmgr_font
+{
+	CONFMGR_FONT_SMALL,
+	CONFMGR_FONT_BIG
+
+} confmgr_font;
+
+
 /* Flags. */
 
-/* #define CONFMGR_FLAG_...  0x0000 */
+/* This flag controls whether the background of sections is highlighted.
+ * Only when this flag is set is draw_box() called with style ==
+ * CONFMGR_STYLE_SECTION_HIGHLIGHT.
+ */
+#define CONFMGR_FLAG_HIGHLIGHT_SECTION    0x0001
 
 
-/* Coordinate structure */
+/* Some helper structures */
 
-typedef struct gic_coord
+typedef struct confmgr_coord
 {
 	int x, y;	
 
-} gic_coord;
+} confmgr_coord;
+
+typedef struct confmgr_border
+{
+	int left, right, top, bottom;
+
+} confmgr_border;
 
 
 /* Info.  This structure defines the interface between the program and
@@ -174,26 +186,35 @@ typedef struct confmgr_info
 	/* Screen size.  Note that the config manager will never try to
 	 * draw anything outside the bounds of the screen.
 	 */
-	gic_coord screen_size;
+	confmgr_coord screen_size;
 
 	/* Character sizes.  Note that text is assumed to be drawn
 	 * monospaced.
 	 */
-	gic_coord char_size;
+	confmgr_coord small_size;
+	confmgr_coord big_size;
 
-	/* Extra sizes:
-	 *    section_gap    - the gap to leave between sections.
-	 *    section_border - how far in from the edges of a section box
-	 *                     to draw the section details.
-	 *    menu_border    - how far in from the edges of a menu box
-	 *                     to draw the menu details.
-	 *    message_border - how far in from the edges of a message box
-	 *                     to draw the message details.
+	/* Gaps.  These defined how much space to leave between
+	 * sections, items (including menu items) and bindings.  These
+	 * can be set to { -1, -1 } to get a reasonable default.
 	 */
-	gic_coord section_gap;
-	gic_coord section_border;
-	gic_coord menu_border;
-	gic_coord message_border;
+	confmgr_coord section_gap;
+	confmgr_coord item_gap;
+	confmgr_coord binding_gap;
+
+	/* Borders.  These define how far in from the background area to
+	 * render the foreground stuff.
+	 */
+	confmgr_border section_border;
+	confmgr_border menu_border;
+	confmgr_border message_border;
+
+	/* Boxes.  These define how much bigger to make boxes that
+	 * contain text.
+	 */
+	confmgr_border heading_box;
+	confmgr_border item_box;
+	confmgr_border binding_box;
 
 	/* Flags, used to tweak various things.  Set to 0 to get the
 	 * default behaviour.
@@ -219,13 +240,14 @@ typedef struct confmgr_info
 	                  confmgr_style style,
 	                  int x, int y, int w, int h);
 	
-	/* Draw some text, using the given style, at the given
+	/* Draw some text, using the given style & font, at the given
 	 * coordinates (x, y).  The background of the text should be
 	 * solid, matching the result of draw_box() over the same area
 	 * with the same style.
 	 */
 	void (* draw_text)(struct confmgr_info *info,
 	                   confmgr_style style,
+			   confmgr_font font,
 	                   int x, int y, char *text);
 
 	/* Draw a status-like bar, which shows the user visually the
