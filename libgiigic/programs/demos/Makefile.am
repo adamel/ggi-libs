@@ -7,6 +7,8 @@ else
 libggi_progs =
 endif
 
+EXTRA_PROGRAMS = ggidemo confmgrdemo
+
 noinst_PROGRAMS = demo $(libggi_progs)
 
 ggidemo_SOURCES =  ggidemo.c ggidemo.gic.c
