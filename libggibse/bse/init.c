@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.1.1.1 2001/05/01 18:45:15 cegger Exp $
+/* $Id: init.c,v 1.2 2003/04/26 14:07:16 cegger Exp $
 ******************************************************************************
 
    Bse extension initialization.
@@ -64,13 +64,13 @@ int ggiBseInit(void)
 
 
 	if ((err = ggiOvlInit()) != 0) {
-		fprintf(stderr,"LibBSE: couldn't Initilize LibOVL.\n");
+		fprintf(stderr,"LibBSE: couldn't initialize LibOVL.\n");
 		_ggibseLibIsUp--;
 		return err;
 	}	/* if */
 
 	if ((err = ggiBltInit()) != 0) {
-		fprintf(stderr,"LibBSE: couldn't Initilize LibBLT.\n");
+		fprintf(stderr,"LibBSE: couldn't initialize LibBLT.\n");
 		_ggibseLibIsUp--;
 		return err;
 	}	/* if */
