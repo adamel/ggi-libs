@@ -48,7 +48,7 @@ GPFpipe_TransferNextStreamBlock	GPF_RGBA_transfernextstreamblock;
 
 struct rgbagpf_priv;
 
-typedef int (DoConversion)(struct gpf_pipeline_t *pipeline,
+typedef ssize_t (DoConversion)(struct gpf_pipeline_t *pipeline,
 				struct gpf_pipeline_item_t *pipe,
 				size_t buf_size);
 

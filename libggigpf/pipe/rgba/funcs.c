@@ -35,7 +35,7 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 	struct rgbagpf_priv *priv;
 	size_t data_size;
 	void *buf_tmp;
-	int rc;
+	ssize_t rc;
 
 
 	pipeline = handle->pipeline;
@@ -88,7 +88,7 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 
 	rc = priv->doconversion(pipeline, pipe,	data_size);
 
-	if (rc != GGI_OK) {
+	if (rc < 0) {
 		GPFDPRINT_PIPE("%s:%s:%i: error after conversion - rc: %i\n",
 				DEBUG_INFO, rc);
 	}	/* if */

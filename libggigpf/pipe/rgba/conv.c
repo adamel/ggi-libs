@@ -32,13 +32,14 @@
 	(((shift) >= 0) ? (val) << (shift) : (val) >> -(shift))
 
 
-static int _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
+static ssize_t _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 				struct gpf_pipeline_item_t *pipe,
 				size_t buf_size)
 {
 	struct rgbagpf_priv *priv;
 	size_t readbytes;
 	size_t writebytes;
+	ssize_t sum_bytes = 0;
 
 	priv = RGBA_PRIV(pipe);
 
@@ -62,9 +63,11 @@ static int _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 				ByPP(priv->pf_output.size),
 				0 /* don't realloc */);
 		LIB_ASSERT(writebytes == ByPP(priv->pf_output.size));
+
+		sum_bytes += readbytes;
 	}	/* while */
 
-	return GGI_OK;
+	return sum_bytes;
 }	/* _gpfRGBA_conv_rgba2rgba */
 
 /* ---------------------------------------------------------------------- */
