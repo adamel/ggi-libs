@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: gicaction_lazy.h,v 1.3 2004/09/18 12:06:58 cegger Exp $
  * lazy.h - (c) 1999 Andreas Beck   becka@ggi-project.org
  *
  *   This software is placed in the public domain and can be used freely
@@ -8,6 +8,9 @@
  *   Use it at your own risk. the author is not responsible for any damage
  *   or consequences raised by use or inability to use this program.
  */
+
+#ifndef _GGI_GICACTION_LAZY_H
+#define _GGI_GICACTION_LAZY_H
 
 #include <ggi/gic.h>
 #include <ggi/gic-defs.h>
@@ -27,3 +30,5 @@ GGIGICACTIONAPIFUNC void gicActionLazyAction(
 	gic_state newstate,gic_flag flag,int recnum);
 GGIGICACTIONAPIFUNC gic_state gicActionLazyGetstate(gicActionLazyData *data);
 GGIGICACTIONAPIFUNC void gicActionLazyReset(gicActionLazyData *data);
+
+#endif /* _GGI_GICACTION_LAZY_H */
