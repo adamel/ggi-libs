@@ -238,27 +238,27 @@ static int vgpfOpenInput(gpf_handle_t *handle, char *input,
 	GPFDPRINT_CORE("input-target is %s (%p)\n",
 			input, hnd->opio_input);
 
-	if (inited) {
+	if (hnd->opio_output != NULL) {
+		/* there is already an output target opened,
+		 * so open a pipe
+		 */
+		rc = _gpfOpenPipe(hnd);
+		if (rc != GGI_OK) {
+			goto err2;
+		}	/* if */
+	}	/* if */
+
+	if (inited && (!hnd->mutex_valid)) {
 		ggLock(_gpfHandles.mutex);
 		hnd->next = _gpfHandles.handle;
 		_gpfHandles.handle = hnd;
 		_gpfHandles.handles++;
 		ggUnlock(_gpfHandles.mutex);
 
-		handle[0]->started = 0;
-	}	/* if */
-
-	if (hnd->opio_output == NULL) {
-		goto exit;
+		hnd->mutex_valid = 1;
 	}	/* if */
 
 
-	rc = _gpfOpenPipe(hnd);
-	if (rc != GGI_OK) {
-		goto err2;
-	}	/* if */
-
-exit:
 	GPFDPRINT_CORE("gpfOpenInput: returning %p\n", hnd);
 
 	LIB_ASSERT(rc == GGI_OK);
@@ -267,15 +267,16 @@ exit:
 err2:
 	_gpfCloseTarget(hnd, GPF_DLTYPE_INPUT);
 err1:
-	if (inited) {
+	if (hnd->mutex_valid) {
 		ggLock(_gpfHandles.mutex);
 		_gpfHandles.handles--;
 		_gpfHandles.handle = hnd->next;
-		ggUnlock(_gpfHandles.mutex);	
+		ggUnlock(_gpfHandles.mutex);
 	}	/* if */
 
 	_gpfDestroyHandle(hnd);
 err0:
+
 	GPFDPRINT_CORE("gpfOpenInput: failure\n");
 	return rc;
 }	/* vgpfOpenInput */
@@ -343,27 +344,27 @@ static int vgpfOpenOutput(gpf_handle_t *handle, char *output,
 	GPFDPRINT_CORE("output-target is %s (%p)\n",
 			output, hnd->opio_output);
 
-	if (inited) {
+	if (hnd->opio_input != NULL) {
+		/* there is already an input target opened,
+		 * so open a pipe
+		 */
+		rc = _gpfOpenPipe(hnd);
+		if (rc != GGI_OK) {
+			goto err2;
+		}	/* if */
+	}	/* if */
+
+	if (inited && (!hnd->mutex_valid)) {
 		ggLock(_gpfHandles.mutex);
 		hnd->next = _gpfHandles.handle;
 		_gpfHandles.handle = hnd;
 		_gpfHandles.handles++;
 		ggUnlock(_gpfHandles.mutex);
 
-		handle[0]->started = 0;
-	}	/* if */
-
-	if (hnd->opio_output == NULL) {
-		goto exit;
+		hnd->mutex_valid = 1;
 	}	/* if */
 
 
-	rc = _gpfOpenPipe(hnd);
-	if (rc != GGI_OK) {
-		goto err2;
-	}	/* if */
-
-exit:
 	GPFDPRINT_CORE("gpfOpenOutput: returning %p\n", hnd);
 	LIB_ASSERT(rc == GGI_OK);
 	return GGI_OK;
@@ -371,11 +372,11 @@ exit:
 err2:
 	_gpfCloseTarget(hnd, GPF_DLTYPE_OUTPUT);
 err1:
-	if (inited) {
+	if (hnd->mutex_valid) {
 		ggLock(_gpfHandles.mutex);
 		_gpfHandles.handles--;
 		_gpfHandles.handle = hnd->next;
-		ggUnlock(_gpfHandles.mutex);	
+		ggUnlock(_gpfHandles.mutex);
 	}	/* if */
 
 	_gpfDestroyHandle(hnd);

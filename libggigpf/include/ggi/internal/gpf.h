@@ -222,6 +222,7 @@ struct gpf_handle_pipe_t {
 #define GPF_VERSION_HANDLE		GPF_VERSION_MK(1)
 struct gpf_handle {
 	unsigned int	version;
+	int		mutex_valid;	/* != 0, when mutex is successfully created */
 	void		*mutex;		/* Lock when changing.. */
 	gpf_handle_t	next;		/* Next one in the list... */
 

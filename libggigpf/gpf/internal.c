@@ -447,7 +447,7 @@ gpf_handle_t _gpfNewHandle(void)
 {
 	gpf_handle_t handle;
 
-	handle = malloc(sizeof(*handle));
+	handle = calloc(1, sizeof(*handle));
 	if (handle == NULL) return NULL;
 
 	handle->mutex = ggLockCreate();
@@ -465,7 +465,8 @@ gpf_handle_t _gpfNewHandle(void)
 
 	handle->opio_input = NULL;
 	handle->opio_output = NULL;
-
+	handle->started = 0;
+	handle->mutex_valid = 0;
 
 	LIBGPF_FLAGS(handle) = 0;
 
@@ -475,10 +476,12 @@ gpf_handle_t _gpfNewHandle(void)
 	return handle;
 
 	/* Error occured. */
+
 #if 0
   out_destroylock:
-	ggLockDestroy(handle->mutex);
 #endif
+
+	ggLockDestroy(handle->mutex);
   out_freehandle:
 	free(handle);
 

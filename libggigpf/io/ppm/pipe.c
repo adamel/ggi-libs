@@ -100,5 +100,3 @@ int GPF_PPM_pipe_colorquery(gpf_handle_t handle,
 
 	return GGI_OK;
 }	/* GPF_PPM_pipe_colorquery */
-
-
