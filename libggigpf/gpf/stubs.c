@@ -56,31 +56,18 @@ int gpfGetNumImages(gpf_handle_t handle, int *num_images)
 
 int gpfStartStream(gpf_handle_t handle)
 {
-	return handle->opio_input->startstream(handle,
-					handle->opio_input);
-#if 0
 	return handle->pipe->startstream(handle);
-#endif
 }	/* gpfStartStream */
 
 
 int gpfStopStream(gpf_handle_t handle)
 {
-	return handle->opio_input->stopstream(handle,
-					handle->opio_input);
-
-#if 0
 	return handle->pipe->stopstream(handle);
-#endif
 }	/* gpfStopStream */
 
 
 int gpfDoNextStreamDataBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
 {
-	return handle->opio_input->donextstreamdatablock(handle,
-					handle->opio_input);
-#if 0
 	return handle->pipe->donextstreamdatablock(handle, cbI);
-#endif
 }	/* gpfDoNextStreamDataBlock */
 

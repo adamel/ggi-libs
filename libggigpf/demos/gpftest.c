@@ -56,6 +56,8 @@ static int do_demo(ggi_visual_t vis)
 	gpfStartStream(handle);
 
 	while (!gpfIsStopped(handle)) {
+		gpfDoNextStreamDataBlock(handle, NULL);
+
 		/* do nothing currently */
 		break;
 	}	/* while */
