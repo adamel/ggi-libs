@@ -163,15 +163,21 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 				width = priv->mode.virt.x - priv->read_xoffset;
 				if (size_bypp < width) width = size_bypp;
 
+				fprintf(stderr, "%s:%s:%i: A offset: (%i,%i), width: %i, size_bypp: %i\n",
+					DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, size_bypp);
+
 				ggiGetBox(priv->vis, priv->read_xoffset,
 					priv->read_yoffset,
 					width, 1, read_buf);
 
 				/* be aware: that's != stride */
-				((char *)read_buf) += width * GT_ByPP(priv->mode.graphtype);
+				read_buf += width * GT_ByPP(priv->mode.graphtype);
 
 				size_bypp -= width;
 				priv->read_xoffset += width;
+
+				fprintf(stderr, "%s:%s:%i: A offset: (%i,%i), width: %i, size_bypp: %i\n",
+					DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, size_bypp);
 
 				LIMIT_X(priv->read_xoffset, priv->read_yoffset,
 					priv->mode.virt.x);
@@ -179,6 +185,9 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 					priv->mode.virt.y, opio);
 				LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
 				LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
+
+				fprintf(stderr, "%s:%s:%i: A offset: (%i,%i), width: %i, size_bypp: %i\n",
+					DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, size_bypp);
 
 				if (size_bypp == 0) break;
 			} while ((priv->write_xoffset + size_bypp) <= opio->pipe->width);
@@ -195,7 +204,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 
 		ggiGetBox(priv->vis, priv->read_xoffset, priv->read_yoffset,
 				width, height, read_buf);
-		((char *)read_buf) += stride * height;
+		read_buf += stride * height;
 		size_bypp -= (width * height);
 		priv->read_xoffset += width;
 		priv->read_yoffset += (height-1);
@@ -208,18 +217,28 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
 
 		if (size_bypp > 0) {
+			fprintf(stderr, "%s:%s:%i: C offset: (%i,%i), width: %i, size_bypp: %i\n",
+				DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, size_bypp);
+
 			LIB_ASSERT(size_bypp < priv->mode.virt.x);
 			width = priv->mode.virt.x - priv->read_xoffset;
-
 			if (size_bypp < width) width = size_bypp;
+
+			fprintf(stderr, "%s:%s:%i: C offset: (%i,%i), width: %i, size_bypp: %i\n",
+				DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, size_bypp);
 
 			ggiGetHLine(priv->vis,
 				priv->read_xoffset, priv->read_yoffset,
 				width, read_buf);
 			size_bypp -= width;
 			LIB_ASSERT(size_bypp == 0);
+			GPFDPRINT_PROTO("%s:%s:%i: size_bypp: %i, width: %i\n",
+					DEBUG_INFO, size_bypp, width);
 
 			priv->read_xoffset += width;
+
+			fprintf(stderr, "%s:%s:%i: C offset: (%i,%i), width: %i, size_bypp: %i\n",
+				DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, size_bypp);
 
 			LIMIT_X(priv->read_xoffset, priv->read_yoffset,
 				priv->mode.virt.x);
@@ -227,11 +246,13 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 				priv->mode.virt.y, opio);
 			LIB_ASSERT(priv->read_xoffset < priv->mode.virt.x);
 			LIB_ASSERT(priv->read_yoffset < priv->mode.virt.y);
+
+			fprintf(stderr, "%s:%s:%i: C offset: (%i,%i), width: %i, size_bypp: %i\n",
+				DEBUG_INFO, priv->read_xoffset, priv->read_yoffset, width, size_bypp);
 		}	/* if */
 
 		LIB_ASSERT(size_bypp == 0);
 		break;
-
 
 	case OPMODE_HLINE:
 		width = priv->mode.virt.x;
@@ -464,7 +485,6 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 	char *write_buf;
 	size_t width, height;
 	size_t maxwidth, maxheight;
-	ssize_t skipx, skipy;
 	size_t size_bypp_total;
 	size_t size_bypp;	/* size in bytes per pixel */
 	size_t stride;		/* bytes per line */
@@ -541,11 +561,11 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 				priv->write_xoffset += width;
 
 				LIMIT_X(priv->write_xoffset, priv->write_yoffset,
-					maxwidth);
+					opio->pipe->width);
 				LIMIT_Y(priv->write_xoffset, priv->write_yoffset,
-					maxheight, opio);
-				LIB_ASSERT(priv->write_xoffset < maxwidth);
-				LIB_ASSERT(priv->write_yoffset < maxheight);
+					opio->pipe->height, opio);
+				LIB_ASSERT(priv->write_xoffset < opio->pipe->width);
+				LIB_ASSERT(priv->write_yoffset < opio->pipe->height);
 
 				if (size_bypp == 0) break;
 			} while ((priv->write_xoffset + size_bypp) <= opio->pipe->width);
@@ -575,10 +595,6 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		}	/* if */
 
 		if (size_bypp > 0) {
-			fprintf(stderr, "%s:%s:%i: offset (%i,%i), width: %i, height: %i, size_bypp: %i\n",
-				DEBUG_INFO, priv->write_xoffset, priv->write_yoffset,
-				width, height, size_bypp);
-
 			if (maxheight < opio->pipe->height) {
 				/* happens, when image is larger than virtual y size
 				 */
@@ -586,17 +602,9 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 				break;
 			}	/* if */
 
-			fprintf(stderr, "%s:%s:%i: offset (%i,%i), width: %i, height: %i, size_bypp: %i\n",
-				DEBUG_INFO, priv->write_xoffset, priv->write_yoffset,
-				width, height, size_bypp);
-
-			LIB_ASSERT(size_bypp < maxwidth);
+			LIB_ASSERT(size_bypp < opio->pipe->width);
 			width = opio->pipe->width - priv->write_xoffset;
 			if (size_bypp < width) width = size_bypp;
-
-			fprintf(stderr, "%s:%s:%i: offset (%i,%i), width: %i, height: %i, size_bypp: %i\n",
-				DEBUG_INFO, priv->write_xoffset, priv->write_yoffset,
-				width, height, size_bypp);
 
 			ggiPutHLine(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
@@ -608,20 +616,12 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 			priv->write_xoffset += width;
 
-			fprintf(stderr, "%s:%s:%i: offset (%i,%i), width: %i, height: %i, size_bypp: %i\n",
-				DEBUG_INFO, priv->write_xoffset, priv->write_yoffset,
-				width, height, size_bypp);
-
 			LIMIT_X(priv->write_xoffset, priv->write_yoffset,
-				maxwidth);
+				opio->pipe->width);
 			LIMIT_Y(priv->write_xoffset, priv->write_yoffset,
-				maxheight, opio);
-			LIB_ASSERT(priv->write_xoffset < maxwidth);
-			LIB_ASSERT(priv->write_yoffset < maxheight);
-
-			fprintf(stderr, "%s:%s:%i: offset (%i,%i), width: %i, height: %i, size_bypp: %i\n",
-				DEBUG_INFO, priv->write_xoffset, priv->write_yoffset,
-				width, height, size_bypp);
+				opio->pipe->height, opio);
+			LIB_ASSERT(priv->write_xoffset < opio->pipe->width);
+			LIB_ASSERT(priv->write_yoffset < opio->pipe->height);
 		}	/* if */
 
 		LIB_ASSERT(size_bypp == 0);
@@ -636,14 +636,6 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		if (opio->pipe->height > priv->mode.virt.y) {
 			maxheight = priv->mode.virt.y;
 		}	/* if */
-
-		skipx = width - priv->mode.virt.x;
-		skipy = height - priv->mode.virt.y;
-		if (skipx < 0) skipx = 0;
-		if (skipy < 0) skipy = 0;
-		if (skipx > 0) width = priv->mode.virt.x;
-		if (skipy > 0) height = priv->mode.virt.y;
-		skipy *= GT_ByPP(priv->mode.graphtype);
 
 		stride = GT_ByPP(priv->mode.graphtype) * opio->pipe->width;
 
@@ -695,28 +687,16 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 			priv->write_xoffset += opio->pipe->width;
 
 			LIMIT_X(priv->write_xoffset, priv->write_yoffset,
-				maxwidth);
+				opio->pipe->width);
 
-			if (priv->write_yoffset >= priv->mode.virt.y) {
-				/* happens, when image is larger
-				 * than virtual y size
-				 */
-				size_bypp = 0;
-				break;
-			}	/* if */
-
-			LIMIT_Y(priv->write_xoffset, priv->write_yoffset,
-				maxheight, opio);
-			LIB_ASSERT(priv->write_xoffset < maxwidth);
-			LIB_ASSERT(priv->write_yoffset < maxheight);
+			LIB_ASSERT(priv->write_xoffset < opio->pipe->width);
+			LIB_ASSERT(priv->write_yoffset < opio->pipe->height || height == 0);
 		}	/* while */
 
 		if (size_bypp > 0) {
-			fprintf(stderr, "%s:%s:%i: offset (%i,%i), width: %i, height: %i, size_bypp: %i\n",
-				DEBUG_INFO, priv->write_xoffset, priv->write_yoffset,
-				width, height, size_bypp);
-
-			if (maxheight < opio->pipe->height) {
+			if ((maxheight < opio->pipe->height)
+			  && (priv->write_yoffset >= maxheight))
+			{
 				/* happens, when image is larger
 				 * than virtual y size
 				 */
@@ -724,13 +704,9 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 				break;
 			}	/* if */
 
-			LIB_ASSERT(size_bypp < maxwidth);
+			LIB_ASSERT(size_bypp < opio->pipe->width);
 			width = opio->pipe->width - priv->write_xoffset;
 			if (size_bypp < width) width = size_bypp;
-
-			fprintf(stderr, "%s:%s:%i: offset (%i,%i), width: %i, height: %i, size_bypp: %i\n",
-				DEBUG_INFO, priv->write_xoffset, priv->write_yoffset,
-				width, height, size_bypp);
 
 			ggiPutHLine(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
@@ -740,20 +716,14 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 			priv->write_xoffset += width;
 
-			fprintf(stderr, "%s:%s:%i: offset (%i,%i), width: %i, height: %i, size_bypp: %i\n",
-				DEBUG_INFO, priv->write_xoffset, priv->write_yoffset,
-				width, height, size_bypp);
-
-			LIMIT_X(priv->write_xoffset, priv->write_yoffset,
-				maxwidth);
-			LIMIT_Y(priv->write_xoffset, priv->write_yoffset,
-				maxheight, opio);
-			LIB_ASSERT(priv->write_xoffset < maxwidth);
-			LIB_ASSERT(priv->write_yoffset < maxheight);
-
-			fprintf(stderr, "%s:%s:%i: offset (%i,%i), width: %i, height: %i, size_bypp: %i\n",
-				DEBUG_INFO, priv->write_xoffset, priv->write_yoffset,
-				width, height, size_bypp);
+			LIMIT_X(priv->write_xoffset,
+				priv->write_yoffset,
+				opio->pipe->width);
+			LIMIT_Y(priv->write_xoffset,
+				priv->write_yoffset,
+				opio->pipe->height, opio);
+			LIB_ASSERT(priv->write_xoffset < opio->pipe->width);
+			LIB_ASSERT(priv->write_yoffset < opio->pipe->height);
 		}	/* if */
 
 		LIB_ASSERT(size_bypp == 0);
@@ -768,14 +738,6 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		if (opio->pipe->height > priv->mode.virt.y) {
 			maxheight = priv->mode.virt.y;
 		}	/* if */
-
-		skipx = width - priv->mode.virt.x;
-		skipy = height - priv->mode.virt.y;
-		if (skipx < 0) skipx = 0;
-		if (skipy < 0) skipy = 0;
-		if (skipx > 0) width = priv->mode.virt.x;
-		if (skipy > 0) height = priv->mode.virt.y;
-		skipx *= GT_ByPP(priv->mode.graphtype);
 
 		stride = GT_ByPP(priv->mode.graphtype) * opio->pipe->height;
 
@@ -803,17 +765,17 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 				size_bypp -= height;
 				priv->write_xoffset += height;
 
-				if (priv->write_yoffset >= maxheight) {
+				if (priv->write_yoffset >= opio->pipe->height) {
 					priv->write_xoffset++;
 					priv->write_yoffset = 0;
 				}	/* if */
-				if (priv->write_xoffset >= maxwidth) {
+				if (priv->write_xoffset >= opio->pipe->width) {
 					priv->write_xoffset = 0;
 					priv->write_yoffset = 0;
 					LIBGPF_IO_MARK_EOS(opio);
 				}	/* if */
-				LIB_ASSERT(priv->write_xoffset < maxwidth);
-				LIB_ASSERT(priv->write_yoffset < maxheight);
+				LIB_ASSERT(priv->write_xoffset < opio->pipe->width);
+				LIB_ASSERT(priv->write_yoffset < opio->pipe->height);
 
 				if (size_bypp == 0) break;			
 			} while ((priv->write_yoffset + size_bypp) < opio->pipe->height);
@@ -847,13 +809,13 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 				break;
 			}	/* if */
 
-			if (priv->write_xoffset >= maxwidth) {
+			if (priv->write_xoffset >= opio->pipe->width) {
 				priv->write_xoffset = 0;
 				priv->write_yoffset = 0;
 				LIBGPF_IO_MARK_EOS(opio);
 			}	/* if */
-			LIB_ASSERT(priv->write_xoffset < maxwidth);
-			LIB_ASSERT(priv->write_yoffset < maxheight);
+			LIB_ASSERT(priv->write_xoffset < opio->pipe->width);
+			LIB_ASSERT(priv->write_yoffset < opio->pipe->height || width == 0);
 		}	/* while */
 
 
@@ -878,17 +840,17 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 			priv->write_yoffset += height;
 
-			if (priv->write_yoffset >= maxheight) {
+			if (priv->write_yoffset >= opio->pipe->height) {
 				priv->write_xoffset++;
 				priv->write_yoffset = 0;
 			}	/* if */
-			if (priv->write_xoffset >= maxwidth) {
+			if (priv->write_xoffset >= opio->pipe->width) {
 				priv->write_xoffset = 0;
 				priv->write_yoffset = 0;
 				LIBGPF_IO_MARK_EOS(opio);
 			}	/* if */
-			LIB_ASSERT(priv->write_xoffset < maxwidth);
-			LIB_ASSERT(priv->write_yoffset < maxheight);
+			LIB_ASSERT(priv->write_xoffset < opio->pipe->width);
+			LIB_ASSERT(priv->write_yoffset < opio->pipe->height);
 		}	/* if */
 
 		LIB_ASSERT(size_bypp == 0);
