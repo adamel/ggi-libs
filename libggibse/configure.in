@@ -1,7 +1,7 @@
-dnl $Id: configure.in,v 1.15 2004/07/11 11:55:11 cegger Exp $
+dnl $Id: configure.in,v 1.16 2004/09/10 06:04:33 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
-AC_PREREQ(2.13)
+AC_PREREQ([2.59])
 
 AC_INIT(include/ggi/bse.h)
 
