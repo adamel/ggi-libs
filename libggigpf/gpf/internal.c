@@ -248,7 +248,6 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 
 	} while (0);
 
-
 	/* If protocol == NULL || proto_args == NULL, then
 	 * _gpfOpenProtocol fails always here
 	 */
@@ -265,6 +264,11 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 		hnd->opio_output = io;
 	}	/* if */
 
+
+	LIB_ASSERT(io != NULL);
+	LIB_ASSERT(io->opproto != NULL);
+
+	GPFDPRINT_CORE("target %p\n", io);
 	return GGI_OK;
 
 
@@ -391,11 +395,13 @@ int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 	LIB_ASSERT(protocol != NULL);
 
-	proto = calloc(1, sizeof(struct gpf_handle_opproto_t));
+	proto = calloc(1, sizeof(struct gpf_handle_opio_t));
 	if (!proto) {
 		rc = GGI_ENOMEM;
 		goto err0;
 	}	/* if */
+
+	opio->opproto = proto;
 
 
 	GPFDPRINT_CORE("Loading protocols for %s\n", protocol);
@@ -432,14 +438,14 @@ int _gpfOpenProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	} while (0);
 
 
-	opio->opproto = proto;
+	GPFDPRINT_CORE("protocol %p\n", opio->opproto);
 
 	LIB_ASSERT(rc == GGI_OK);
 	return GGI_OK;
 
-
 err1:
 	free(proto);
+	opio->opproto = NULL;
 err0:
 	return rc;
 }	/* _gpfOpenProtocol */

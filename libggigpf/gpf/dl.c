@@ -149,6 +149,7 @@ int _gpfAddDL(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	if (dlret & GPF_DL_OPPROTO) {
 		tmp = _gpf_malloc(sizeof(gpf_dlhandle_l));
 		tmp->handle = dlh;
+		LIB_ASSERT(opio->opproto != NULL);
 		tmp->next = opio->opproto->head.dlhandle;
 		opio->opproto->head.dlhandle = tmp;
 		dlh->usecnt++;

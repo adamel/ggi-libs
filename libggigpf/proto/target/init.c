@@ -65,7 +65,7 @@ static int GPFclose(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 }	/* GPFclose */
 
 
-int GPFdl_libggi(int func, void **funcptr)
+int GPFdl_target(int func, void **funcptr)
 {
 	switch (func) {
 	case GGIFUNC_open:
@@ -82,7 +82,7 @@ int GPFdl_libggi(int func, void **funcptr)
 	}	/* switch */
 
 	return GGI_ENOTFOUND;
-}	/* GPFdl_libggi */
+}	/* GPFdl_target */
 
 
 /* This should be included by exactly _one_ file in each sublib. */
