@@ -1,7 +1,7 @@
-version: alpha1
-date: 2002-03-29
-http://ggi.sourceforge.net/ftpdata/libs/libgpf-0.1.0.tar.bz2
-ftp://ftp.ggi-project.org/pub/ggi/libs/libgpf/libgpf-0.1.0.tar.bz2
+version: alpha1.1
+date: 2002-04-07
+http://ggi.sourceforge.net/ftpdata/libs/libgpf-0.1.1.tar.bz2
+ftp://ftp.ggi-project.org/pub/ggi/libs/libgpf/libgpf-0.1.1.tar.bz2
 
 
 The gpftest demo transfers for rectangles - red, green, blue and white in
@@ -10,6 +10,9 @@ default visual.
 
 The image_viewer demo transfers the ggi_logo.ppm file onto a default
 visual.
+
+The converter demo reads the ggi_logo.ppm file and writes it as a test.ppm file.
+
 
 Both demos has been tested successful under various environments:
 - Linux/X with 16 and 24bit (rgba ordered)
@@ -36,8 +39,15 @@ The documentation includes:
 
 
 
-Known-Issue:
+New in this release:
 
-The resolution of the output must exactly equal with the source, otherwise
-the result appears wrapped. Removing this limitation is the main task for
-the alpha2 release.
+* removed the limitation of the alpha1 release, that the output must have
+  the size of the input
+* fixed crash, when no protocol was specified and the target protocol wasn't
+  the right one.
+* added write support to the ppm target
+* fixed some chicken/egg problems found by adding write support to the
+  ppm target
+* updated the sample targets
+* improved image_viewer demo. It bounces now, when the loaded image fits
+  in the virtual resolution, but is larger than the visible one.
