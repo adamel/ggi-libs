@@ -14,6 +14,7 @@
 
 #include <ggi/gic.h>
 #include <ggi/gic_aclib_lazy.h>
+#include <ggi/gic_confmgr.h>
 #include <ggi/ggi.h>
 #include <math.h>
 #include <string.h>
@@ -383,61 +384,262 @@ void highlight_face(Polygon3D *poly)
 	}
 }
 
+/* O.K. - the following functions are for the very simple internal
+ * configuration manager. This is an advanced topic. If you are new
+ * to LibGIC, skip that section as well and stick to external configuration
+ * programs like the snazzy manager for now.
+ */
+
+/* These are callback functions used by the LibGIC config manager code.
+ */
+
+/* Read an event. Simple, if you use LibGII or LibGGI.
+ */
+static int my_cfmgr_read_event(confmgr_info *info, gii_event *event, 
+			 struct timeval *timeout)
+{
+	if (ggiEventPoll(vis, emAll, timeout)) {
+		ggiEventRead(vis, event, emAll);
+		return 1;
+	}
+
+	return 0;
+}
+
+/* This is a useful helper function (not a callback), that is used to
+ * set up LibGGI drawing context to use the desired colors. This is again
+ * very simple. If you want to make something that really looks good,
+ * have a look at the snazzy manager code.
+ */
+static void my_cfmgr_set_color(confmgr_style style, int is_box)
+{
+	ggi_pixel bg, fg;
+
+	switch (style) {
+	
+	    case CONFMGR_STYLE_BACKGROUND:
+	    case CONFMGR_STYLE_SECTION_BACKGROUND:
+	    case CONFMGR_STYLE_TEST_BACKGROUND:
+	    	bg = fg = black;
+		break;
+
+	    case CONFMGR_STYLE_HEADING_TEXT:
+	    case CONFMGR_STYLE_ITEM_TEXT:
+	    case CONFMGR_STYLE_BINDING_TEXT:
+	    	bg = black; fg = white;
+		break;
+
+	    case CONFMGR_STYLE_ITEM_CURRENT:
+	    case CONFMGR_STYLE_BINDING_CURRENT:
+	    	bg = black; fg = red;
+		break;
+
+	    case CONFMGR_STYLE_ITEM_HIGHLIGHT:
+	    case CONFMGR_STYLE_BINDING_HIGHLIGHT:
+	    case CONFMGR_STYLE_HEADING_HIGHLIGHT:
+	    	bg = red; fg = white;
+		break;
+
+	    default:
+	        bg = black; fg = white;
+		break;
+	}
+
+	if (is_box) {
+		ggiSetGCForeground(vis, bg);
+	} else {
+		ggiSetGCBackground(vis, bg);
+		ggiSetGCForeground(vis, fg);
+	}
+}
+
+/* Callback to draw a box in a given style.
+ */
+static void my_cfmgr_draw_box(confmgr_info *info,
+                        confmgr_style style,
+			int x, int y, int w, int h)
+{
+	my_cfmgr_set_color(style, 1);
+	ggiDrawBox(vis, x, y, w, h);
+}
+
+/* Callback to draw some text.
+ */
+static void my_cfmgr_draw_text(confmgr_info *info,
+                         confmgr_style style,
+                         confmgr_font font,
+			 int x, int y, char *text)
+{
+	my_cfmgr_set_color(style, 0);
+	ggiPuts(vis, x, y, text);
+}
+
+/* That's for the test mode. Draw a bar filled up to the
+ * degree to which state is active.
+ */
+static void my_cfmgr_draw_bar(confmgr_info *info,
+			gic_state state,
+			int x, int y, int w, int h)
+{
+	double frac;
+	int part;
+
+	if (state == GIC_NOACTION) {
+		ggiSetGCForeground(vis, black);
+		ggiDrawBox(vis, x, y, w, h);
+		return;
+	}
+
+	frac = (double) (state - GIC_STATE_MIN) /
+	       (double) (GIC_STATE_MAX - GIC_STATE_MIN);
+	
+	part = (int) (frac * (double) w);
+	
+	ggiSetGCForeground(vis, red);
+	ggiDrawBox(vis, x, y, w, h);
+
+	if (part > 0) {
+		ggiSetGCForeground(vis, white);
+		ggiDrawBox(vis, x, y, part, h);
+	}
+}
+
+/* Do all changes that were requested up to now.
+ * Handy for targets that are asynchronous in nature.
+ */
+static void my_cfmgr_flush(confmgr_info *info)
+{
+	ggiFlush(vis);
+}
+
+/* Most actions you do in the config manager give a callback here,
+ * so that you can make some noise.
+ */
+static void my_cfmgr_make_sound(confmgr_info *info,
+                          confmgr_sound sound)
+{
+	/* DUMMY */
+}
+
+/* This struct describes the properties of the screen and the renderers
+ * that shall be used by teh configmanager.
+ */
+static confmgr_info my_cfmgr_info =
+{
+	NULL,		 /* handle to be used for LibGIC: filled in later */
+
+	NULL,		 /* head to be configured: filled in later */
+
+	NULL, NULL,	 /* private stuff */
+
+	{ -1, -1 },	 /* screen & char sizes: filled in later */
+	{ -1, -1 },
+	{ -1, -1 },
+
+	19, 19, 11, 11,  /* max lengths of fields */
+	
+	{  1,  1 },	 /* gaps (last two filled in later) */
+	{ -1, -1 },
+	{ -1, -1 },
+
+	{ 0, 0, 0, 0 },  /* borders */
+	{ 0, 0, 0, 0 },
+	{ 0, 0, 0, 0 },
+
+	{ 0, 0, 0, 0 },  /* boxes */
+	{ 0, 0, 0, 0 },
+	{ 0, 0, 0, 0 },
+
+	0,	/* flags */
+
+	&my_cfmgr_read_event,    /* callback API */
+	&my_cfmgr_draw_box,
+	&my_cfmgr_draw_text,
+	&my_cfmgr_draw_bar,
+	&my_cfmgr_flush,
+	&my_cfmgr_make_sound
+};
+
+/* We have a separate second context for the menu system.
+ * This is a "slightly" advanced topic. Don't read it now, skip down
+ * to main(), then come back here.
+ * It also shows, how you _call_ the confmanager.
+ */
+
+/* We are lazy. We just handle all that action stuff using the default
+ * "lazy" action library.
+ */
 gicAclibLazyData menu_next,menu_prev,menu_activate,menu_break;
 
-/* The menu 
+/* 
+ * The menu system for our simple application.
  */
 int main_menu(gic_handle_t hand, gic_context *menucon)
 {
-  int xstart,ystart;
-  int x,curpos,rc;
+	int xstart,ystart;
+	int x,curpos,rc,err,reset;
 
 #define NUMMMENPT 3
   
-  const char *menu[NUMMMENPT]={
-  	"Train Controls",
-  	" Back to Game ",
-  	" Quit Program "
-  };
-  
-  xstart=(vissizex-(14       * 8))/2;
-  ystart=(vissizey-(NUMMMENPT*10))/2;
+	const char *menu[NUMMMENPT]={
+		"Train Controls",
+		" Back to Game ",
+		" Quit Program "
+	};
 
-	ggiSetDisplayFrame(vis,0);
-	ggiSetWriteFrame(vis,0);
+	xstart=(vissizex-(14       * 8))/2;
+	ystart=(vissizey-(NUMMMENPT*10))/2;
 
-	ggiSetGCForeground(vis,black);
-	ggiFillscreen(vis);
-	
-	ggiSetGCForeground(vis,white);
-	ggiDrawBox(vis,xstart-10,ystart-5,14*8+2*10,NUMMMENPT*10+2*5);
-	ggiSetGCForeground(vis,black);
-	ggiDrawBox(vis,xstart- 7,ystart-3,14*8+ 2*7,NUMMMENPT*10+2*3);
-	ggiFlush(vis);
-	gicAclibLazyReset(&menu_next);
-	gicAclibLazyReset(&menu_prev);
-	gicAclibLazyReset(&menu_activate);
-	gicAclibLazyReset(&menu_break);
-
-	curpos=0;rc=-1;
+	reset=1;curpos=0;rc=-1;
 	while(rc==-1) {
-		for(x=0;x<NUMMMENPT;x++) {
-			if (curpos==x) {
+		if (reset) {	/* we are asked to redraw all the stuff ... */
+			ggiSetDisplayFrame(vis,0);	/* Make sure doublebuffering is disabled. */
+			ggiSetWriteFrame(vis,0);
+
+			ggiSetGCForeground(vis,black);	/* Make room */
+			ggiFillscreen(vis);
+	
+			ggiSetGCForeground(vis,white);	/* Draw a border */
+			ggiDrawBox(vis,xstart-10,ystart-5,14*8+2*10,NUMMMENPT*10+2*5);
+			ggiSetGCForeground(vis,black);
+			ggiDrawBox(vis,xstart- 7,ystart-3,14*8+ 2*7,NUMMMENPT*10+2*3);
+
+			gicAclibLazyReset(&menu_next);	/* Reset all recognizers. They might be dangling. */
+			gicAclibLazyReset(&menu_prev);
+			gicAclibLazyReset(&menu_activate);
+			gicAclibLazyReset(&menu_break);
+			reset=0;	/* remember that we really _did_ it. */
+		}
+		for(x=0;x<NUMMMENPT;x++) {	/* draw menu entries. */
+			if (curpos==x) {	/* current entry */
 				ggiSetGCForeground(vis,black);
 				ggiSetGCBackground(vis,white);
-			} else {
+			} else {		/* other entries */
 				ggiSetGCForeground(vis,white);
 				ggiSetGCBackground(vis,black);
 			}
 			ggiPuts(vis,xstart,ystart+10*x,menu[x]);
 		}
-		ggiFlush(vis);
-		if (ggiEventPoll(vis,emAll,NULL))
-		{
-			ggi_event event;
+		ggiFlush(vis);	/* O.K. - make it seen. */
+
+		if (ggiEventPoll(vis,emAll,NULL))	/* Wait for an event. */
+		{	
+			/* Note, that waiting with a NULL timeout is not actually
+			 * what the lazy recognizer is designed for, but for a menu 
+			 * that shouldn't matter.
+			 */
+
+			ggi_event event;	/* get an event. */
 			ggiEventRead(vis,&event,emAll);
+
+			/* Let LibGIC evaluate it for the menu context.
+			 */
 			gicContextHandleEvent(hand, menucon, &event);
 
+			/* Now check all the AclibLazy state variables and
+			 * act accordingly. All decisions here are binary,
+			 * so we just compare to GIC_STATE_MIDDLE.
+			 */
 			if (gicAclibLazyGetstate(&menu_next)>GIC_STATE_MIDDLE) {
 				if (curpos<NUMMMENPT-1) curpos++;
 			}
@@ -448,8 +650,21 @@ int main_menu(gic_handle_t hand, gic_context *menucon)
 			if (gicAclibLazyGetstate(&menu_activate)>GIC_STATE_MIDDLE) {
 						switch(curpos) {
 							case 0: /* trainme */
-								printf("Sorry - in-game training not implemented.\n"
-									"Please use the snazzy config manager for now.\n");
+								err = gicConfigManager(&my_cfmgr_info);
+								if (err<0) {
+									fprintf(stderr, "ERROR (%d) from config manager.\n", err);
+								} else switch(err) {
+									case CONFMGR_SAVE:
+										printf("Would save config here.\n");
+										break;
+									case CONFMGR_CANCEL:
+										printf("Would reload config here.\n");
+										break;
+								}
+								reset=1; 
+								/* We probably missed the release of the menu_activate ... 
+								 * and we might have to redraw ...
+								 */
 								break;
 							case 1: rc=0;break;
 							case 2: rc=1;break;
@@ -463,26 +678,18 @@ int main_menu(gic_handle_t hand, gic_context *menucon)
 	}
 	return rc;
 
-#if 0
-	training(hand, game,"Turning","up");
-	training(hand, game,"Turning","down");
-	training(hand, game,"Turning","left");
-	training(hand, game,"Turning","right");
-	training(hand, game,"Boss Key","lazy");
-
-	ggiSetGCForeground(vis,black);
-	ggiFillscreen(vis);
-	ggiSetGCForeground(vis,white);
-	ggiPuts(vis,10,10,"Training done. Now test them !");
-	ggiFlush(vis);
-#endif
 }
 
 /*
- * O.K. - here we go for LibGIC again ...
+ *********************************************************
+ *********************************************************
+ * O.K. - here we go for the real basic LibGIC stuff ... *
+ *********************************************************
+ *********************************************************
  */
 
-/* First we define some "actions". Actions are called, whenever a LibGIC
+/* 
+ * First we define some "actions". Actions are called, whenever a LibGIC
  * "feature" (that is something you want to control) changes state.
  *
  * Depending on your programming model, you will either directly use that
@@ -557,6 +764,12 @@ void turn_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,
  * inspired LibGIC.
  */
 
+/* This is an extra cookie, computed from the entered code. While you can 
+ * easily manipulate the first cookie stored in teh LibGIC file, this is
+ * harder, as it is here, under your control. 
+ * The first one is basically there to avoid bothering you with tons of false
+ * calls here.
+ */
 #define CHEATCOOKIE 0x68b9d7f0
 
 void cheat_action(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum)
@@ -594,6 +807,10 @@ void action_toggle(gic_handle_t hand, gic_actionlist *action,gic_feature *featur
 /* Programming model 3: Use a predefined action handling system. The "lazy"
  * handler is a relatively sophisticated default case handler for the
  * average programmer (hence the name).
+ * Compared to model 2 it is smart about PULSED action activations and
+ * multiple simultaneously activated Recognizers.
+ * This is recommended for game axis and such, that are processed once per
+ * frame.
  */
 
 gicAclibLazyData strafe_left,strafe_right;
@@ -637,6 +854,10 @@ gic_actionlist actionmapping[]= {
 
 /* Now for the main routine, which rotates a 3d cube and while doing so 
  * demonstrates how a LibGIC using program looks like.
+ *
+ * Much of the cruft in here comes from the cube stuff.
+ * LibGIC specifics are marked with a / *GIC* / comment 
+ * at the start of the line.
  */
 int main(int argc, char **argv)
 {
@@ -676,7 +897,7 @@ int main(int argc, char **argv)
 
 	/* gic_handle_t is an opaque handle to any instance of LibGIC running.
 	 */
-	gic_handle_t	handle;
+/*gic*/	gic_handle_t	handle;
 
 	/* gic_head is a type that stores a collection of different
 	 * "contexts". A typical application will have several contexts,
@@ -684,11 +905,11 @@ int main(int argc, char **argv)
 	 * are using the cursors inside say the game engine or in a
 	 * configuration menu.
 	 */
-	gic_head	*head;
+/*gic*/	gic_head	*head;
 
 	/* This demo features two such contexts:
 	 */
-	gic_context	*menu,*game;
+/*gic*/	gic_context	*menu,*game;
 
 	/* The "real" LibGIC configuration info is read from a file.
 	 * Note, that LIbGIC configuration info is human-readable, line
@@ -698,8 +919,9 @@ int main(int argc, char **argv)
 	 * configuration data size is variable, as you can add/delete
 	 * bindings.
 	 */
-	FILE		*config;
+/*gic*/	FILE		*config;
 	
+
 	/* Get the arguments from the command line. 
 	 * Set defaults for optional arguments.
 	 */
@@ -716,16 +938,28 @@ int main(int argc, char **argv)
 
 	/* Initialize LibGIC
 	 */
-	if (gicInit()) {
+/*gic*/	if (gicInit()) {
 		fprintf(stderr, "Unable to initialize LibGIC, exiting.\n");
 		exit(1);
 	}
+
+	/* Now open a gic context. This is useful for attaching a GII input to
+	 * it, opening multiple independent instances of LibGIC etc.
+	 * the argument gives the recognizers to load. Use NULL for default.
+	 * There is rarely reason to deviate from that.
+	 */
 	if (NULL==(handle=gicOpen(NULL))) {
 		fprintf(stderr, "Unable to open LibGIC handle, exiting.\n");
 		gicExit();
 		exit(1);
 	}
 
+	/* Keep the handle for the configmanager. It will make use of it.
+	 */
+	my_cfmgr_info.handle=handle;
+
+	/* Reset the state of the two Actionlib Lazy state variables. 
+	 */
 	gicAclibLazyReset(&strafe_left);
 	gicAclibLazyReset(&strafe_right);
 
@@ -733,7 +967,7 @@ int main(int argc, char **argv)
 	 */
 	if (ggiInit() != 0) {
 		fprintf(stderr, "unable to initialize libggi, exiting.\n");
-		gicClose(handle);
+/*gic*/		gicClose(handle);	/* Be nice - close it down as well.*/
 		gicExit();
 		exit(1);
 	}
@@ -744,7 +978,7 @@ int main(int argc, char **argv)
 		fprintf(stderr,
 			"unable to open default visual, exiting.\n");
 		ggiExit();
-		gicClose(handle);
+/*gic*/		gicClose(handle);	/* Be nice ... */
 		gicExit();
 		exit(1);
 	}
@@ -765,15 +999,22 @@ int main(int argc, char **argv)
 		fprintf(stderr,"Can't set mode\n");
 		ggiClose(vis);
 		ggiExit();
-		gicClose(handle);
+/*gic*/		gicClose(handle);	/* Still nice ... */
 		gicExit();
 		return 2;
 	}
 	if (mode.frames>1) frame=0;	/* We can frameflip. */
 
 	type=mode.graphtype;
-	vissizex=mode.visible.x;
-	vissizey=mode.visible.y;
+	my_cfmgr_info.screen_size.x=vissizex=mode.visible.x;
+	my_cfmgr_info.screen_size.y=vissizey=mode.visible.y;
+
+	ggiGetCharSize(vis, &my_cfmgr_info.small_size.x,
+	                    &my_cfmgr_info.small_size.y);
+	my_cfmgr_info.big_size    = my_cfmgr_info.small_size;
+	my_cfmgr_info.item_gap    = my_cfmgr_info.small_size;
+	my_cfmgr_info.binding_gap = my_cfmgr_info.small_size;
+
 	depth=GT_DEPTH(mode.graphtype);
 
 	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
@@ -806,13 +1047,21 @@ int main(int argc, char **argv)
 	ggiFlush(vis);
 	
 	/* O.K. - we are up and running. Register the LibGGI input.
+	 * The JoinInputs(vis,NULL) trick is used to get at the LibGGI
+	 * internal input structures.
+	 *
+	 * This is only needed for valuators and such, where you have 
+	 * to talk to the event provider Lib for persistent storage.
+	 *
+	 * As long as you use LibGII/LibGGI for input, you should call 
+	 * that. If you don't - tough luck.
 	 */
-        gicInputRegister(handle, ggiJoinInputs(vis,NULL));
+/*gic*/	gicInputRegister(handle, ggiJoinInputs(vis,NULL));
 
 	/* Read in the config file. It it is not there, create it from the
 	 * compiled in default. Yes - it _is_ that simple.
 	 */
-	config=fopen("ggidemo.gic","r");
+/*gic*/	config=fopen("ggidemo.gic","r");
 	if (!config) {
 		config=fopen("ggidemo.gic","w");
 		gicWriteDefaultConfig(config);
@@ -822,12 +1071,15 @@ int main(int argc, char **argv)
 	head=gicHeadRead(handle,config);
 	fclose(config);
 
+	/* This is the head we might want to reconfigure later ... */
+/*gic*/	my_cfmgr_info.head = head;
+
 	/* Now look up the contexts in the head. You could as well store 
 	 * individual contexts, but this is much more convenient.
 	 */
 	menu=gicHeadLookupContext(handle, head,"Menu context");
 	game=gicHeadLookupContext(handle, head,"Game context");
-	printf("Looked up contexts game=%p menu=%p.\n",game,menu);
+/*gic*/	printf("Looked up contexts game=%p menu=%p.\n",game,menu);
 
 	/* We have the structure, but actions are not completely mapped yet,
 	 * as there is no way to portably store function addresses and contents
@@ -835,7 +1087,7 @@ int main(int argc, char **argv)
 	 * establish those.
 	 */
 	printf("(Re)mapping all events.\n");
-	gicHeadMapActions(handle, head,actionmapping);
+/*gic*/	gicHeadMapActions(handle, head,actionmapping);
 
 	clk=clock();
 	stop_speed();
@@ -929,19 +1181,23 @@ int main(int argc, char **argv)
 			/* LibGIC is designed to get input from gii_events. In case you 
 			 * are not using LibGII for input (why ?), you'll need to convert
 			 * to LibGII event format. The recognizers need to understand
-			 * the shall parse ...
+			 * what they shall parse ...
 			 */
 			ggi_event event;
 			ggiEventRead(vis,&event,emAll);
-			gicContextHandleEvent(handle, game, &event);
+/*gic*/			gicContextHandleEvent(handle, game, &event);
 			
-			if (gicAclibLazyGetstate(&strafe_left)>GIC_STATE_MIDDLE) {
+			/* Check the state of the Lazy recognizers.
+			 */
+/*gic*/			if (gicAclibLazyGetstate(&strafe_left)>GIC_STATE_MIDDLE) {
 				printf("Strafing left !\n");
 			}
 			if (gicAclibLazyGetstate(&strafe_right)>GIC_STATE_MIDDLE) {
 				printf("Strafing right !\n");
 			}
 
+			/* Check the globalstate. It might have been changed.
+			 */
 			if (globalstate.wantmenu) {
 				globalstate.wantmenu=0;
 				if (main_menu(handle,menu)) globalstate.quit=1;
@@ -1002,96 +1258,8 @@ int main(int argc, char **argv)
 
 	ggiClose(vis);
 	ggiExit();	
-	gicClose(handle);
-	gicExit();
+/*gic*/	gicClose(handle);	/* Close down the instance */
+	gicExit();		/* Close down LibGIC */
 	return 0;
 }
 
-#if 0
-
-void training(gic_handle_t hand, gic_context *context,char *Control,char *Feature)
-{
-	int error,numold;
-	char buffer[128],buffer2[128];
-	gic_recognizer	*trainresult,*trainremain,*conflict;
-	gii_event	event;
-	gic_feature	*feature,*conffeat;
-	gic_control	*control;
-
-	ggiSetGCForeground(vis,black);
-	ggiFillscreen(vis);
-	ggiSetGCForeground(vis,white);
-	ggiSetGCForeground(vis,white);
-	ggiSetGCBackground(vis,black);
-	ggiPuts(vis,10,10,"Training mode. Press the keys you want bound to the action and then <Esc>.");
-
-	control=gicContextLookupControl(hand, context,Control);
-	feature=gicControlLookupFeature(hand, control,Feature);
-	sprintf(buffer,"Training: %-10s(%p),%-10s(%p).",Control,control,Feature,feature);
-	ggiPuts(vis,10,30,buffer);
-	
-	for(numold=0;;numold++) {
-		conflict=gicFeatureGetRecognizer(hand, feature,numold);
-		if (NULL==conflict) break;
-		gicRecognizerGetName(hand, conflict,buffer2,sizeof(buffer2));
-		sprintf(buffer,"Binding %d: %-40s",numold,buffer2);
-		ggiPuts(vis,10,70+10*numold,buffer);
-	}
-	ggiFlush(vis);
-
-	trainresult=NULL;
-	retrain:
-	error=gicRecognizerTrainStart(hand, &trainresult);
-	ggiFlush(vis);
-
-	do {
-		ggiEventRead(vis,&event,emAll);
-		error=gicRecognizerTrain(hand, &trainresult,&event);
-		sprintf(buffer,"Traning RC = %4d",error);
-		ggiPuts(vis,10,50,buffer);
-		if (error>0) {
-			
-			for(numold=0,trainremain=trainresult;trainremain;numold++,trainremain=trainremain->next) {
-				gicRecognizerGetName(hand, trainremain,buffer2,sizeof(buffer2));
-				sprintf(buffer,"Train %d: %-37s",numold,buffer2);
-				ggiPuts(vis,sx/2,70+10*numold,buffer);
-			}
-		}
-		ggiFlush(vis);
-	} while(event.any.type!=evKeyPress || event.key.sym!=GIIUC_Escape );
-
-	if (trainresult) {
-		ggiPuts(vis,10,50,"Checking for conflicts ...");
-		conflict=NULL;
-		ggiFlush(vis);
-
-		while((error=gicContextFindConflict(hand, context,trainresult,&conflict,&conffeat)))
-		{
-			gicRecognizerGetName(hand, conflict,buffer2,sizeof(buffer2));
-			sprintf(buffer,"Found conflict, class=%x at %p [%-30s]",error,conflict,buffer2);
-			ggiPuts(vis,10,50,buffer);
-			sprintf(buffer,"Conflict is with feature %s(%p).",conffeat->name,conffeat);
-			ggiPuts(vis,10,70,buffer);
-			ggiFlush(vis);
-			if (error>=GIC_C_ALWAYSATSAMETIME)
-				goto retrain;
-		}
-
-		trainremain=trainresult->next;
-		error=gicFeatureAttachRecognizer(hand, feature,trainresult);
-		error=gicRecognizerTrainStop(hand, &trainremain);
-	}
-
-	ggiPuts(vis,10,50,"Training o.k. ...         ");
-	for(numold=0;;numold++) {
-		conflict=gicFeatureGetRecognizer(hand, feature,numold);
-		if (NULL==conflict) break;
-		gicRecognizerGetName(hand, conflict,buffer2,sizeof(buffer2));
-		sprintf(buffer,"NewBinding %d: %-37s",numold,buffer2);
-		ggiPuts(vis,10,70+10*numold,buffer);
-	}
-	ggiFlush(vis);
-	sleep(1);
-}
-
-#endif
