@@ -1,0 +1,13 @@
+# Mapping file for suggest-strings to libraries
+.root: @gic_libdir@/ggi/gic/recognizer
+#
+# suggest_name			library_name			      versions
+# ------------			-------------------------------	      --------
+key				keys.@DLLEXT@
+keys				keys.@DLLEXT@
+mousebutton			mousebutton.@DLLEXT@
+relmouse			relmouse.@DLLEXT@
+valuator			valuator.@DLLEXT@
+cheat				cheat.@DLLEXT@
+
+# Aliases
