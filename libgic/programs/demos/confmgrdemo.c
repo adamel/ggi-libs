@@ -1,7 +1,7 @@
 /*
  * confmgrdemo.c
  *
- * (c) 1999 Andrew Apted  <andrew@ggi-project.org>
+ * 1999 Andrew Apted  <andrew@ggi-project.org>
  *
  * This is a demonstration of LibGIC's config manager functionality and
  * can be used as a reference programming example.
