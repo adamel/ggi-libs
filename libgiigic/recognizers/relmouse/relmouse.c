@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.4 1999/04/25 13:24:06 becka Exp $
+/* $Id: relmouse.c,v 1.9 1999/05/13 19:20:42 becka Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.

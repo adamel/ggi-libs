@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.20 1999/04/18 20:47:29 becka Exp $
+/* $Id: gic.h,v 1.21 1999/04/25 13:24:06 becka Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.

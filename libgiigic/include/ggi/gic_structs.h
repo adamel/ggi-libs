@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.10 1999/02/17 00:21:01 marcus Exp $
+/* $Id: gic_structs.h,v 1.11 1999/04/25 13:24:06 becka Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.

@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.2 1999/04/25 13:24:06 becka Exp $
+/* $Id: cheat.c,v 1.6 1999/05/13 19:20:42 becka Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.

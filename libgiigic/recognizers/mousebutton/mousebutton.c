@@ -1,4 +1,4 @@
-/* $Id: mousebutton.c,v 1.3 1999/04/25 13:24:06 becka Exp $
+/* $Id: mousebutton.c,v 1.8 1999/05/13 19:20:42 becka Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrButtonPress Events.
