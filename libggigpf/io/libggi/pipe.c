@@ -119,8 +119,8 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 
 		GPFDPRINT_TARGET("%s:%s:%i: unmapped format\n", DEBUG_INFO);
 
-		item->pf.size = sizeof(ggi_color) * 8;
-		item->pf.depth = sizeof(ggi_color) * 8;
+		item->pf.size = sizeof(ggi_color);
+		item->pf.depth = sizeof(ggi_color);
 
 		item->memory_usage = item->pf.size
 				* priv->mode.virt.x
@@ -133,9 +133,14 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 
 
 		item->pf.type.rgba.red_mask = 0xFFFF;
+		item->pf.type.rgba.red_shift = 0;
 		item->pf.type.rgba.green_mask = 0xFFFF;
+		item->pf.type.rgba.green_shift = 0;
 		item->pf.type.rgba.blue_mask = 0xFFFF;
+		item->pf.type.rgba.blue_shift = 0;
 		item->pf.type.rgba.alpha_mask = 0xFFFF;
+		item->pf.type.rgba.alpha_shift = 0;
+
 		break;
 
 

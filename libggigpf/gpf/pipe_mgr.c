@@ -419,7 +419,7 @@ ssize_t _gpfPipelineItemRead(struct gpf_pipeline_t *pipeline,
 	read_buf_size = PIPELINE_READBUFSIZE(pipeline);
 
 	if ((pipeline->read_buf_pos + pipeline->buf_conv_size)
-		>= read_buf_size)
+		> read_buf_size)
 	{
 		if (cache) {
 			/* EOS case */
@@ -472,10 +472,10 @@ ssize_t _gpfPipelineItemWrite(struct gpf_pipeline_t *pipeline,
 		pipeline->buf_conv_size);
 
 	if ((pipeline->write_buf_pos + pipeline->buf_conv_size)
-		>= write_buf_size)
+		> write_buf_size)
 	{
 		if (_realloc) {
-			bufc = realloc(PIPELINE_WRITEBUF(pipeline),
+			bufc = realloc(&PIPELINE_WRITEBUF(pipeline),
 				write_buf_size + pipeline->buf_conv_size);
 			if (bufc == NULL) {
 				goto norealloc;
