@@ -41,23 +41,27 @@ enum gpf_pipeline_item_type_t {
 };
 
 
-size_t gpfDataProducerInitializer(struct gpf_handle_pipeline_t *hnd_pipeline,
-				struct gpf_pipeline_item_t *pipe,
-				size_t frame_size,
-				struct timeval *transfered_timestamps,
-				enum gpf_pipeline_item_type_t type);
+size_t gpfDataMgrPipeSetup(struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipe,
+			size_t frame_size,
+			struct timeval *transfered_timestamps,
+			enum gpf_pipeline_item_type_t type);
 
-size_t gpfDataProducer(struct gpf_handle_pipeline_t *hnd_pipeline,
-			struct gpf_pipeline_item_t *pipe);
+size_t gpfDataMgrPipeFinish(struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipe,
+			size_t wrote_bytes,
+			enum gpf_pipeline_item_type_t type);
 
 
-size_t gpfDataConsumerInitializer(struct gpf_handle_pipeline_t *hnd_pipeline,
-				struct gpf_pipeline_item_t *pipe,
-				size_t wrote_bytes,
-				enum gpf_pipeline_item_type_t type);
+ssize_t gpfDataMgrProducer(struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipe,
+			size_t transfer_size, size_t transfer_maxsize,
+			enum gpf_pipeline_item_type_t type);
 
-size_t gpfDataConsumer(struct gpf_handle_pipeline_t *hnd_pipeline,
-			struct gpf_pipeline_item_t *pipe);
 
+ssize_t gpfDataMgrConsumer(struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipe,
+			size_t transfer_size, size_t transfer_maxsize,
+			enum gpf_pipeline_item_type_t type);
 
 #endif

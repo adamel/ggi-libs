@@ -3,7 +3,7 @@
 
  LIBGPF: null io target pre/post conversion functions
 
- Copyright (C) 2002 Christoph Egger	[Christoph_Egger@t-online.de]
+ Copyright (C) 2002-2003 Christoph Egger	[Christoph_Egger@t-online.de]
 
  Permission is hereby granted, free of charge, to any person obtaining a
  copy of this software and associated documentation files (the "Software"),
@@ -71,12 +71,13 @@ ssize_t GPF_NULL_transfernextstreamblock_input(
 	}	/* if */
 
 	frame_size = PIPE_READBUFSIZE(pipe);
-	transfer_size = gpfDataProducerInitializer(hnd_pipeline, pipe, 
+	transfer_size = gpfDataMgrPipeSetup(hnd_pipeline, pipe, 
 				frame_size, transfered_timestamps, 
 				GPF_PIPE_INPUT);
 
-	rc = opio->read(opio, (PIPE_READBUF(pipe) + PIPE_READCACHESIZE(pipe)),
-			transfer_size - PIPE_READCACHESIZE(pipe));
+	rc = gpfDataMgrProducer(hnd_pipeline, pipe,
+				transfer_size, transfer_size,
+				GPF_PIPE_INPUT);
 	if ((rc == 0) && (PIPE_READCACHESIZE(pipe) == 0)) {
 		hnd_pipeline->pipe_index = NULL;
 		goto exit;
@@ -86,22 +87,16 @@ ssize_t GPF_NULL_transfernextstreamblock_input(
 	}	/* if */
 
 	pipe->readbytes = rc;
-	PIPE_WRITEBUFPOS(pipe) = PIPE_WRITECACHESIZE(pipe);
 
-	GPFDPRINT_TRANSFER("io-null (input): %i bytes read, %i bytes are cached, try %i bytes to write\n",
-			pipe->readbytes, PIPE_READCACHESIZE(pipe),
-			pipe->readbytes + PIPE_READCACHESIZE(pipe));
-
-	rc = pipeline->write(pipe,
-			pipe->readbytes + PIPE_READCACHESIZE(pipe),
-			PIPE_WRITEBUFSIZE(pipe));
+	rc = gpfDataMgrConsumer(hnd_pipeline, pipe,
+			pipe->readbytes, pipe->readbytes,
+			GPF_PIPE_INPUT);
 	if (rc < 0) {
 		GPFDPRINT("io-libggi (input): error %i occured during write\n", rc);
 		goto exit;
 	}	/* if */
 
-	gpfDataConsumerInitializer(hnd_pipeline, pipe, rc,
-				GPF_PIPE_INPUT);
+	gpfDataMgrPipeFinish(hnd_pipeline, pipe, rc, GPF_PIPE_INPUT);
 	
 exit:
 	pipe->buf_conv = NULL;
@@ -142,13 +137,15 @@ ssize_t GPF_NULL_transfernextstreamblock_output(
 	LIB_ASSERT(pipe->prev != NULL);
 
 	frame_size = PIPE_READBUFSIZE(pipe);
-	transfer_size = gpfDataProducerInitializer(hnd_pipeline, pipe, 
+	transfer_size = gpfDataMgrPipeSetup(hnd_pipeline, pipe, 
 				frame_size, transfered_timestamps, 
 				GPF_PIPE_OUTPUT);
 	tmp_size = transfer_size;
 
 	do {
-		rc = pipeline->read(pipe, tmp_size, transfer_size);
+		rc = gpfDataMgrProducer(hnd_pipeline, pipe,
+					tmp_size, transfer_size,
+					GPF_PIPE_OUTPUT);
 		if (rc < 0) {
 			fprintf(stderr, "io-null (output): error %i during reading occured\n",
 				rc);
@@ -161,7 +158,8 @@ ssize_t GPF_NULL_transfernextstreamblock_output(
 					rc);
 
 		/* performs conversion if needed */
-		rc = opio->write(opio, pipe->buf_conv, rc);
+		rc = gpfDataMgrConsumer(hnd_pipeline, pipe, rc, rc,
+					GPF_PIPE_OUTPUT);
 		if (rc < 0) {
 			fprintf(stderr, "io-null (output): error %i during writing occured\n", rc);
 			return rc;
@@ -173,7 +171,7 @@ ssize_t GPF_NULL_transfernextstreamblock_output(
 		tmp_size -= rc;
 	} while (rc > 0);
 
-	rc = gpfDataConsumerInitializer(hnd_pipeline, pipe, -1, 
+	rc = gpfDataMgrPipeFinish(hnd_pipeline, pipe, -1, 
 					GPF_PIPE_OUTPUT);
 
 	return rc;

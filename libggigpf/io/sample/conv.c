@@ -71,11 +71,14 @@ ssize_t GPF_<sample>_transfernextstreamblock_input(
 	}	/* if */
 
 	frame_size = <calculate the frame_size here>;
-	transfer_size = gpfProduceData(hnd_pipeline, pipe, frame_size,
-				transfered_timestamps, GPF_PIPE_INPUT);
-	
-	rc = opio->read(opio, (PIPE_READBUF(pipe) + PIPE_READCACHESIZE(pipe)),
-			transfer_size - PIPE_READCACHESIZE(pipe));
+	transfer_size = gpfDataMgrPipeSetup(hnd_pipeline, pipe,
+				frame_size, transfered_timestamps,
+				GPF_PIPE_INPUT);
+
+	rc = gpfDataMgrProducer(hnd_pipeline, pipe,
+				transfer_size, transfer_size,
+				GPF_PIPE_INPUT);
+
 	if ((rc == 0) && (PIPE_READCACHESIZE(pipe) == 0)) {
 		hnd_pipeline->pipe_index = NULL;
 		goto exit;
@@ -85,15 +88,9 @@ ssize_t GPF_<sample>_transfernextstreamblock_input(
 	}	/* if */
 
 	pipe->readbytes = rc;
-	PIPE_WRITEBUFPOS(pipe) = PIPE_WRITECACHESIZE(pipe);
-
-	GPFDPRINT_TRANSFER("io-<sample> (input): %i bytes read, %i bytes are cached, try %i bytes to write\n",
-			pipe->readbytes, PIPE_READCACHESIZE(pipe),
-			pipe->readbytes + PIPE_READCACHESIZE(pipe));
-
-	rc = pipeline->write(pipe,
-			pipe->readbytes + PIPE_READCACHESIZE(pipe),
-			PIPE_WRITEBUFSIZE(pipe));
+	rc = gpfDataMgrConsumer(hnd_pipeline, pipe,
+			pipe->readbytes, pipe->readbytes,
+			GPF_PIPE_INPUT);
 	if (rc < 0) {
 		GPFDPRINT("io-libggi (input): error %i occured during write\n", rc);
 		goto exit;
@@ -140,13 +137,15 @@ ssize_t GPF_<sample>_transfernextstreamblock_output(
 	LIB_ASSERT(pipe->prev != NULL);
 
 	frame_size = <calculate the frame_size here>;
-	transfer_size = gpfProduceData(hnd_pipeline, pipe, frame_size, 
-				transfered_timestamps, GPF_PIPE_OUTPUT);
+	transfer_size = gpfDataMgrPipeSetup(hnd_pipeline, pipe,
+				frame_size, transfered_timestamps,
+				GPF_PIPE_OUTPUT);
 	tmp_size = transfer_size;
 
-	PIPE_READBUFPOS(pipe) = 0;
 	do {
-		rc = pipeline->read(pipe, tmp_size, transfer_size);
+		rc = gpfDataMgrProducer(hnd_pipeline, pipe,
+					tmp_size, transfer_size,
+					GPF_PIPE_OUTPUT);
 		if (rc < 0) {
 			fprintf(stderr, "io-<sample> (output): error %i during reading occured\n",
 				rc);
@@ -158,7 +157,8 @@ ssize_t GPF_<sample>_transfernextstreamblock_output(
 		GPFDPRINT_TRANSFER("io-<sample> (output): %i bytes were read, now try to write them\n", rc);
 
 		/* performs conversion if needed */
-		rc = opio->write(opio, pipe->buf_conv, rc);
+		rc = gpfDataMgrConsumer(hnd_pipeline, pipe, rc, rc,
+					GPF_PIPE_OUTPUT);
 		if (rc < 0) {
 			fprintf(stderr, "io-<sample> (output): error %i during writing occured\n",
 				rc);
@@ -171,7 +171,8 @@ ssize_t GPF_<sample>_transfernextstreamblock_output(
 		tmp_size -= rc;
 	} while (rc > 0);
 
-	rc = gpfConsumeData(hnd_pipeline, pipe, -1, GPF_PIPE_OUTPUT);
+	rc = gpfDataMgrPipeFinish(hnd_pipeline, pipe, -1,
+					GPF_PIPE_OUTPUT);
 
 	return rc;
 }	/* GPF_<sample>_transfernextstreamblock_output */

@@ -3,8 +3,8 @@
 
  LIBGPF: DataManager (DataProducer and DataConsumer)
 
- Copyright (C) 2002 Cruz Vincent	[vcruz@etudiant.univ-mlv.fr]
- Copyright (C) 2002 Christoph Egger	[Christoph_Egger@t-online.de]
+ Copyright (C) 2003 Cruz Vincent	[vcruz@etudiant.univ-mlv.fr]
+ Copyright (C) 2002-2003 Christoph Egger	[Christoph_Egger@t-online.de]
 
  Permission is hereby granted, free of charge, to any person obtaining a
  copy of this software and associated documentation files (the "Software"),
@@ -38,7 +38,7 @@
 
 
 
-size_t gpfDataProducerInitializer(struct gpf_handle_pipeline_t *hnd_pipeline,
+size_t gpfDataMgrPipeSetup(struct gpf_handle_pipeline_t *hnd_pipeline,
 				struct gpf_pipeline_item_t *pipe,
 				size_t frame_size,
 				struct timeval* transfered_timestamps,
@@ -71,9 +71,9 @@ size_t gpfDataProducerInitializer(struct gpf_handle_pipeline_t *hnd_pipeline,
 		LIMIT_TRANSFERSIZE;
 		REALLOC_BUFCONVSIZE(transfer_size);
 
-		GPFDPRINT_TRANSFER("gpfProduceData (output): try to transfer %i bytes, %i bytes are cached\n",
+		GPFDPRINT_TRANSFER("gpfDataMgrPipeSetup (output): try to transfer %i bytes, %i bytes are cached\n",
 			transfer_size, PIPE_READCACHESIZE(pipe));
-		GPFDPRINT_TRANSFER("gpfProduceData (output): %i bytes in read buffer (minus cached bytes)\n",
+		GPFDPRINT_TRANSFER("gpfDataMgrPipeSetup (output): %i bytes in read buffer (minus cached bytes)\n",
 			PIPE_WRITEBUFPOS(pipe->prev));
 
 		FIXME("%s:%s:%i: When interframe delay not exceeded,"
@@ -85,19 +85,10 @@ size_t gpfDataProducerInitializer(struct gpf_handle_pipeline_t *hnd_pipeline,
 	}	/* switch */
   
 	return transfer_size;
-}	/* gpfDataProducerInitializer */
+}	/* gpfDataMgrPipeSetup */
 
 
-size_t gpfDataProducer(struct gpf_handle_pipeline_t *hnd_pipeline,
-				struct gpf_pipeline_item_t *pipe)
-{
-	return 0;
-}	/* gpfDataProducer */
-
-
-
-
-size_t gpfDataConsumerInitializer(struct gpf_handle_pipeline_t *hnd_pipeline,
+size_t gpfDataMgrPipeFinish(struct gpf_handle_pipeline_t *hnd_pipeline,
 				struct gpf_pipeline_item_t *pipe, 
 				size_t wrote_bytes,
 				enum gpf_pipeline_item_type_t type)
@@ -109,7 +100,7 @@ size_t gpfDataConsumerInitializer(struct gpf_handle_pipeline_t *hnd_pipeline,
 		/* input target */
 		ret = pipe->writebytes = wrote_bytes;
 
-		GPFDPRINT_TRANSFER("gpfConsumeData (input): %i bytes finally written, %i bytes to cache\n",
+		GPFDPRINT_TRANSFER("gpfDataMgrPipeFinish (input): %i bytes finally written, %i bytes to cache\n",
 			pipe->writebytes, pipe->readbytes - pipe->writebytes);
     
 		if (pipe->readbytes > pipe->writebytes) {
@@ -124,7 +115,7 @@ size_t gpfDataConsumerInitializer(struct gpf_handle_pipeline_t *hnd_pipeline,
 		/* output target */
 		ret = pipe->writebytes;
 
-		GPFDPRINT_TRANSFER("gpfConsumeData (output): %i bytes transfered, %i bytes must be cached\n",
+		GPFDPRINT_TRANSFER("gpfDataMgrPipeFinish (output): %i bytes transfered, %i bytes must be cached\n",
 			pipe->writebytes, PIPE_WRITEBUFPOS(pipe->prev) - pipe->writebytes);
     
 		if (PIPE_WRITEBUFPOS(pipe->prev) < pipe->writebytes) {
@@ -142,17 +133,74 @@ size_t gpfDataConsumerInitializer(struct gpf_handle_pipeline_t *hnd_pipeline,
 			pipe->readbytes = pipe->writebytes = 0;
 		}	/* if */
 
-		GPFDPRINT_TRANSFER("gpfConsumeData (output): %i bytes cached\n",
+		GPFDPRINT_TRANSFER("gpfDataMgrPipeFinish (output): %i bytes cached\n",
 			PIPE_READCACHESIZE(pipe));
 		break;
 	}	/* switch */
 
 	return ret;
-}	/* gpfDataConsumerInitializer */
+}	/* gpfDataMgrPipeFinish */
 
 
-size_t gpfDataConsumer(struct gpf_handle_pipeline_t *hnd_pipeline,
-				struct gpf_pipeline_item_t *pipe)
+
+
+ssize_t gpfDataMgrProducer(struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipe,
+			size_t transfer_size, size_t transfer_maxsize,
+			enum gpf_pipeline_item_type_t type)
 {
-	return 0;
-}	/* gpfDataConsumer */
+	ssize_t rc = 0;
+	struct gpf_handle_opio_t *opio = NULL;
+	struct gpf_pipeline_t *pipeline = NULL;
+
+	pipeline = hnd_pipeline->pipeline;
+
+	switch (type) {
+	case GPF_PIPE_INPUT: 
+		opio = hnd_pipeline->opio_input;
+		GPFDPRINT_TRANSFER("gpfDataMgrProducer (input): try to read %i bytes, %i bytes are cached\n",
+			transfer_size - PIPE_READCACHESIZE(pipe), PIPE_READCACHESIZE(pipe));
+		rc = opio->read(opio, (PIPE_READBUF(pipe) + PIPE_READCACHESIZE(pipe)),
+			transfer_size - PIPE_READCACHESIZE(pipe));
+		break;
+
+	case GPF_PIPE_OUTPUT: 
+		rc = pipeline->read(pipe, transfer_size, transfer_maxsize);
+		break;
+
+	}	/* switch */
+	return rc;
+}	/* gpfDataMgrProducer */
+
+
+ssize_t gpfDataMgrConsumer(struct gpf_handle_pipeline_t *hnd_pipeline,
+			struct gpf_pipeline_item_t *pipe,
+			size_t transfer_size, size_t transfer_maxsize,
+			enum gpf_pipeline_item_type_t type)
+{
+	ssize_t rc = 0;
+	struct gpf_handle_opio_t *opio = NULL;
+	struct gpf_pipeline_t *pipeline = NULL;
+
+	pipeline = hnd_pipeline->pipeline;
+
+	switch (type) {
+	case GPF_PIPE_INPUT: 
+		PIPE_WRITEBUFPOS(pipe) = PIPE_WRITECACHESIZE(pipe);
+		GPFDPRINT_TRANSFER("gpfDataMgrConsumer: %i bytes read, %i bytes are cached, try %i bytes to write\n",
+				pipe->readbytes, PIPE_READCACHESIZE(pipe),
+				pipe->readbytes + PIPE_READCACHESIZE(pipe));
+		rc = pipeline->write(pipe,
+				pipe->readbytes + PIPE_READCACHESIZE(pipe),
+				PIPE_WRITEBUFSIZE(pipe));
+		break;
+
+	case GPF_PIPE_OUTPUT:
+		opio = hnd_pipeline->opio_output;
+		rc = opio->write(opio, pipe->buf_conv, transfer_size);
+		break;
+
+	}	/* switch */
+
+	return rc;
+}	/* gpfDataMgrConsumer */

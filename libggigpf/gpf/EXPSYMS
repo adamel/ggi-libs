@@ -37,5 +37,7 @@ gpfIsStopped
 gpfIsEOS
 gpfSetFlags
 gpfGetFlags
-gpfConsumeData
-gpfProduceData
+gpfDataMgrPipeSetup
+gpfDataMgrPipeFinish
+gpfDataConsumer
+gpfDataProducer
