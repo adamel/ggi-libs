@@ -120,12 +120,28 @@ int gpfCloseOutput(gpf_handle_t handle);
 int gpfIsOpened(gpf_handle_t handle, int type);
 
 
-
-/* for multiimage Formats (animated gif, interlaced jpeg, video, ...)
+/* If you wonder, where/how to handle frames...
+ * Well, they are abstracted as timestamps.
+ * Here you can set, get timestamps.
  */
-int gpfSetCurrFrame(gpf_handle_t handle, int num_frame);
-int gpfGetCurrFrae(gpf_handle_t handle, int *num_frame);
-int gpfGetNumFrames(gpf_handle_t handle, int *num_frames);
+
+enum gpf_seek_t {
+	GPF_SEEK_OPMASK		= 0x000F,
+	GPF_SEEK_SET		= 0x0001,
+	GPF_SEKK_GET		= 0x0002,
+
+	GPF_SEEK_POSMASK	= 0x00F0,
+	GPF_SEEK_REL		= 0x0010,
+	GPF_SEEK_CUR		= GPF_SEEK_REL,
+	GPF_SEEK_ABS		= 0x0020,
+	GPF_SEEK_LAST		= 0x0040,
+	GPF_SEEK_END		= 0x0080,
+};
+
+/* The whence param requires one GPF_SEEK_OPMASK value and
+ * one GPF_SEEK_POSMASK.
+ */
+int gpfTimeStamp(gpf_handle_t handle, struct timeval *tv, int whence);
 
 
 /* transfer rate
