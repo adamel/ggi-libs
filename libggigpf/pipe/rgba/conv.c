@@ -451,25 +451,6 @@ int GPF_RGBA_setup(gpf_handle_t handle,
 	GPFDPRINT_PIPE("%s:%s:%i: verify rgba formats!\n",
 			DEBUG_INFO);
 
-	if ((priv->pf_input.flags & GPF_PIPE_DF_COLOR_MASK)
-	   == (priv->pf_output.flags & GPF_PIPE_DF_COLOR_MASK))
-	{
-		if ((priv->pf_input.type.rgba.red_mask ==
-			priv->pf_output.type.rgba.red_mask)
-		&& (priv->pf_input.type.rgba.green_mask ==
-			priv->pf_output.type.rgba.green_mask)
-		&& (priv->pf_input.type.rgba.blue_mask ==
-			priv->pf_output.type.rgba.blue_mask))
-		{
-			fprintf(stderr,
-				"raw data transfer in a "
-				"pipe sublib should have been "
-				"disabled by the pipeline mangement!\n");
-
-			return GGI_ENOMATCH;
-		}	/* if */
-	}	/* if */
-
 
 	fprintf(stderr, "input mask (r: %X, g: %X, b: %X)\n",
 			priv->pf_input.type.rgba.red_mask,

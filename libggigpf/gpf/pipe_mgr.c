@@ -52,6 +52,12 @@ static int _gpfCompareRGBA(const struct gpf_pixelformat_t *pf_src,
 		return 0;
 	}	/* if */
 
+	if (pf_src->size != pf_sink->size) {
+		GPFDPRINT_CORE("%s:%s:%i: size per pixel doesn't fit: %i,%i\n",
+				DEBUG_INFO, pf_src->size, pf_sink->size);
+		return 0;
+	}	/* if */
+
 	if ((LIBGPF_PF_RGBA(pf_src).red_mask !=
 		LIBGPF_PF_RGBA(pf_sink).red_mask)
 	|| (LIBGPF_PF_RGBA(pf_src).green_mask !=
@@ -1772,14 +1778,14 @@ int gpfPipelineSetup(gpf_handle_t handle)
 	   || (handle->opio_input == NULL))
 	{
 		rc = GGI_ENOMATCH;
-		goto exit;
+		goto err0;
 	}	/* if */
 
 
 	pipeline = _gpfPipelineFindOptimal(handle);
 	if (!pipeline) {
 		rc = GGI_ENOMATCH;
-		goto exit;
+		goto err0;
 	}	/* if */
 	GPFDPRINT_CORE("%s:%s:%i: optimal pipeline found: %p\n",
 			DEBUG_INFO, pipeline);
@@ -1803,7 +1809,11 @@ int gpfPipelineSetup(gpf_handle_t handle)
 	GPFDPRINT_CORE("%s:%s:%i: initalize pipeline\n",
 			DEBUG_INFO);
 	for_each_pipeline_item(pipeline, index) {
-		index->setup(handle, index);
+		rc = index->setup(handle, index);
+		if (rc < 0) {
+			goto err1;
+		}	/* if */
+
 		_gpfInfoListDestroy(&index->input_head);
 		_gpfInfoListDestroy(&index->output_head);
 
@@ -1815,7 +1825,11 @@ int gpfPipelineSetup(gpf_handle_t handle)
 
 	LIB_ASSERT(handle->pipeline->total_transfer != 0);
 
-exit:
+	return GGI_OK;
+
+err1:
+	_gpfPipelineDestroy(&pipeline, NULL);
+err0:
 	return rc;
 }	/* gpfPipelineSetup */
 
