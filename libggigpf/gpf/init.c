@@ -67,9 +67,9 @@ static struct {
 
 static const char *gpfGetConfDir(void)
 {
-#ifdef __WIN32__
+#if defined(__WIN32__) && !defined(__CYGWIN__)
 	/* On Win32 we allow overriding of the compiled in path. */
-	const char *envdir = getenv("GPF_CONFDIR");
+	const char *envdir = getenv("GGI_CONFDIR");
 	if (envdir) return envdir;
 #endif
 	return _gpfconfdir;
