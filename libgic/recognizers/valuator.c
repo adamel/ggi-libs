@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.2 1999/04/11 15:00:16 becka Exp $
+/* $Id: valuator.c,v 1.3 1999/04/18 20:47:29 becka Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -155,11 +155,6 @@ static int    valuator_train(gic_recognizer **ctrl,gii_event *event)
 	return rc;
 }
 
-#if 0
-int	     giiQueryDeviceInfo(gii_input_t inp, uint32 origin, gii_cmddata_getdevinfo *info);
-int	     giiQueryValInfo   (gii_input_t inp, uint32 origin, uint32 valnumber, gii_cmddata_getvalinfo *info);
-#endif
-
 /*
  * Privatedata format is :
  * axisnumber min max (hex, 8 digits) device (string)
@@ -198,12 +193,50 @@ static int    valuator_write_pvtdata(gic_recognizer *ctrl,char *string,int maxle
 static int    valuator_read_pvtdata(gic_recognizer *ctrl,const char *string)
 {
 	struct valuator *valuatorp;
+	char devname[20],axisname[20];
+	uint32 devfallback,axisfallback;
+	uint32 x,y,device;
 
 	valuatorp=ctrl->privdata=malloc(sizeof(struct valuator));
-	sscanf(string,"%x %x %x",
-		&valuatorp->axisnum,
+	sscanf(string,"%x %x (%[^)]) (%[^)]) %x %x",
 		&valuatorp->min,
-		&valuatorp->max);	/* FIXME !!!! */
+		&valuatorp->max,
+		devname,
+		axisname,
+		&devfallback,
+		&axisfallback);
+	valuatorp->device =devfallback;		/* Hope for good defaults ... */
+	valuatorp->axisnum=axisfallback;
+
+        if (gic_inp) {
+		for(x=0;x<0xffffffff;x++) {
+			/* O.K. - ask for all device descriptors ... */
+			gii_cmddata_getdevinfo devinfo;
+			gii_cmddata_getvalinfo valinfo;
+
+			if (giiQueryDeviceInfoByNumber(gic_inp, x, &device, &devinfo )) 
+				break;
+			
+			GICDPRINT_LIBS("devinfo: %s (%s) %x look for %s\n",
+				devinfo.longname,devinfo.shortname,
+				device,devname);
+			if (strcmp(devinfo.shortname,devname)) continue;
+			GICDPRINT_LIBS("devinfo for %x found.\n",device);
+			for(y=0;y<0xffffffff;y++) {
+				if (giiQueryValInfo(gic_inp, device, y, &valinfo))
+					break;
+				GICDPRINT_LIBS("valinfo: %s (%s) %d look for %s\n",
+					valinfo.longname,valinfo.shortname,
+					y,axisname);
+				if (strcmp(valinfo.shortname,axisname)) continue;
+				GICDPRINT_LIBS("valinfo found.\n");
+				valuatorp->device =device;
+				valuatorp->axisnum=y;
+				break;
+			}
+			break;
+		}
+	}
 
 	return 0;
 }
