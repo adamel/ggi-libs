@@ -1,5 +1,5 @@
 /*
- * lazy.c - (c) 1999 Andreas Beck   becka@ggi-project.org
+ * lazy.c - Author 1999 Andreas Beck   becka@ggi-project.org
  *
  * This is an example action library for the very lazy. It implements the
  * probably most wanted policy for state-oriented programs.
