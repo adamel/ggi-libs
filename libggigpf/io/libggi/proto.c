@@ -519,6 +519,13 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		LIB_ASSERT(priv->write_yoffset < maxheight);
 
 		if (size_bypp > 0) {
+			if (maxheight < opio->pipe->height) {
+				/* happens, when image is larger than virtual y size
+				 */
+				size_bypp = 0;
+				break;
+			}	/* if */
+
 			LIB_ASSERT(size_bypp < opio->pipe->width);
 			width = opio->pipe->width - priv->write_xoffset;
 
@@ -613,8 +620,14 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 			LIB_ASSERT(priv->write_yoffset < maxheight);
 		}	/* while */
 
-
 		if (size_bypp > 0) {
+			if (maxheight < opio->pipe->height) {
+				/* happens, when image is larger than virtual y size
+				 */
+				size_bypp = 0;
+				break;
+			}	/* if */
+
 			LIB_ASSERT(size_bypp < opio->pipe->width);
 			width = opio->pipe->width - priv->write_xoffset;
 
@@ -723,6 +736,13 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 
 		if (size_bypp > 0) {
+			if (maxwidth < opio->pipe->width) {
+				/* happens, when image is larger than virtual x size
+				 */
+				size_bypp = 0;
+				break;
+			}	/* if */
+
 			LIB_ASSERT(size_bypp < opio->pipe->height);
 			height = opio->pipe->height - priv->write_yoffset;
 
