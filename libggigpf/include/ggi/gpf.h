@@ -73,19 +73,84 @@ enum gpf_flags {
 
 
 
-#define GPF_MAX_CHANNEL	128
-
-struct gpf_channellayout_t {
-	char bitmeaning;	/* r,g,b,a, y,u,v, C,M,Y,K... */
-	char bitnum;		/* number of bit for this channel */
-	char layout;		/* Endianness */
-	char padding;		/* ... */
+enum gpf_colorformat_t {
+	GPF_CF_RGBA	= 1,
+	GPF_CF_YUV	= 2,
+	GPF_CF_YIQ	= 3,
+	GPF_CF_YCbCr	= 4,
 };
 
 
+
+struct gpf_rgba_format_t {
+
+	/*
+	 * Simple and common things first :
+	 *
+	 * Usage of the mask/shift pairs:
+	 * If new_value is the _sizeof(ggi_pixel)*8bit_ value of the thing
+	 * you want to set, you do
+	 *
+	 * *pointer &= ~???_mask;	// Mask out old bits
+	 * *pointer |= (new_value>>shift) & ???_mask;
+	 *
+	 * The reason to use 32 bit and "downshifting" is alignment
+	 * and extensibility. You can easily adjust to other datasizes
+	 * with a simple addition ...
+	 */
+
+	/* Simple colors:
+	 */
+	ggi_pixel	red_mask;	/* Bitmask of red bits */
+	int		red_shift;	/* Shift  for red bits */
+
+	ggi_pixel	green_mask;	/* Bitmask of green bits */
+	int		green_shift;	/* Shift  for green bits */
+
+	ggi_pixel	blue_mask;	/* Bitmask of blue bits */
+	int		blue_shift;	/* Shift  for blue bits */
+
+	/* A few common attributes :
+	 */
+	ggi_pixel	alpha_mask;	/* Bitmask of alphachannel bits */
+	int		alpha_shift;	/* Shift  for alpha bits */
+};
+
+
+struct gpf_yuv_format_t {
+	unsigned char	y_mask[8];	/* 8 byte bitmask of y bits */
+	ggi_pixel	u_mask;		/* 4 byte bitmask of u bits */
+	ggi_pixel	v_mask;		/* 4 byte bitmask of v bits */
+};
+
+
+struct gpf_yiq_format_t {
+	unsigned char	y_mask[8];	/* 8 byte bitmask of y bits */
+	ggi_pixel	i_mask;		/* 4 byte bitmask of i bits */
+	ggi_pixel	q_mask;		/* 4 byte bitmask of v bits */
+};
+
+
+struct gpf_ycbcr_format_t {
+	unsigned char	y_mask[8];	/* 8 byte bitmask of y bits */
+	ggi_pixel	cb_mask;	/* 4 byte bitmask of Cb bits */
+	ggi_pixel	cr_mask;	/* 4 byte bitmask of Cr bits */
+};
+
+
+
 struct gpf_pixelformat_t {
-	int nbchannel;	/* number of used channel */
-	struct gpf_channellayout_t layout[GPF_MAX_CHANNEL];
+	int		depth;		/* Number of significant bits */
+	int		size;		/* Physical size in bits */
+
+	enum gpf_colorformat_t cf;
+
+	union type {
+		struct gpf_rgba_format_t rgba;
+		struct gpf_yuv_format_t yuv;
+		struct gpf_yiq_format_t yiq;
+		struct gpf_ycbcr_format_t ycbcr;
+	};
 };
 
 
@@ -98,8 +163,8 @@ struct gpf_fileinfo_t {
 	struct gpf_pixelformat_t pixelformat;
 
 	/* An image might have additional data (i.e. videos has sound-data).
-	 * As the user knows, which (picture/video)-data-format he is
-	 * about to handle, he knows also how to interpret the void *data.
+	 * As the user knows, which (picture/video)-data-format they 
+	 * transfer, they know also how to interpret the void *data.
 	 */
 	void *data;
 	size_t datasize;

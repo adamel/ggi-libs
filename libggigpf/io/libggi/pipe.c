@@ -108,13 +108,16 @@ int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 		switch (GT_SIZE(priv->mode.graphtype)) {
 #if 0
 		case 1:
-			colorflags[0] = GPF_PIPE_DF_BW_1 | GPF_PIPE_DF_GRAY;
+			colorflags[0] = GPF_PIPE_DF_BW_1
+					| GPF_PIPE_DF_GRAYSCALE;
 			break;
 		case 2:
-			colorflags[0] = GPF_PIPE_DF_BW_2 | GPF_PIPE_DF_GRAY;
+			colorflags[0] = GPF_PIPE_DF_BW_2
+					| GPF_PIPE_DF_GRAYSCALE;
 			break;
 		case 4:
-			colorflags[0] = GPF_PIPE_DF_RGB_121 | GPF_PIPE_DF_GRAY;
+			colorflags[0] = GPF_PIPE_DF_RGB_121
+					| GPF_PIPE_DF_GRAYSCALE;
 			break;
 #endif
 		case 8:
@@ -147,13 +150,16 @@ int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 		switch (GT_SIZE(priv->mode.graphtype)) {
 #if 0
 		case 1:
-			colorflags[0] = GPF_PIPE_DF_BW_1 | GPF_PIPE_DF_GRAY;
+			colorflags[0] = GPF_PIPE_DF_BW_1
+					| GPF_PIPE_DF_GRAYSCALE;
 			break;
 		case 2:
-			colorflags[0] = GPF_PIPE_DF_BW_2 | GPF_PIPE_DF_GRAY;
+			colorflags[0] = GPF_PIPE_DF_BW_2
+					| GPF_PIPE_DF_GRAYSCALE;
 			break;
 		case 4:
-			colorflags[0] = GPF_PIPE_DF_RGB_121 | GPF_PIPE_DF_GRAY;
+			colorflags[0] = GPF_PIPE_DF_RGB_121
+					| GPF_PIPE_DF_GRAYSCALE;
 			break;
 #endif
 		case 8:
@@ -178,18 +184,12 @@ int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
 		break;
 
 	default:
-		colorflags[0] = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGBA_FFFF | GPF_PIPE_DF_ARRAY
+		colorflags[0] = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGBA_FFFF
+			| GPF_PIPE_DF_ARRAY
 			| GPF_PIPE_DF_NOMOREALTERNATIVES;
 		priv->colorflags = colorflags[0];
 		break;
 	}	/* switch */
-
-	if ((GT_SCHEME(priv->mode.graphtype) == GT_PALETTE)
-	   || (GT_SCHEME(priv->mode.graphtype) == GT_STATIC_PALETTE))
-	{
-		colorflags[0] |= GPF_PIPE_DF_PALETTIZED;
-		priv->colorflags = colorflags[0];
-	}	/* if */
 
 	return GGI_OK;
 }	/* GPF_LIBGGI_pipe_colorquery */

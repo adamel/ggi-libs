@@ -28,6 +28,10 @@
 #include "rgba_gpf.h"
 
 
+#define DOSHIFT(val, shift)  \
+	(((shift) >= 0) ? (val) << (shift) : (val) >> -(shift))
+
+
 static int _gpfRGBA_conv_raw(gpf_handle_t handle,
 	void *buf_input, void *buf_output,
 	size_t buf_size)
@@ -45,6 +49,238 @@ static int _gpfRGBA_conv_raw(gpf_handle_t handle,
 
 
 
+#if 0
+ggi_pixel GGI_color_PAL_mapcolor(ggi_visual *vis, ggi_color *col)
+{
+        color_palpriv *priv = COLOR_PALPRIV(vis);
+        ggi_color *pal;
+        ggi_pixel closest = 0;
+        uint32 closest_dist;
+        int pal_len;
+        int i, r, g, b;
+
+        pal = vis->palette;
+        LIBGGI_ASSERT(pal != NULL, "PAL_mapcolor with vis->palette==NULL");
+
+        r = col->r;
+        g = col->g;
+        b = col->b;
+
+        /* Check cached value */
+        if (priv->prev_col.r == r &&
+            priv->prev_col.g == g &&
+            priv->prev_col.b == b &&
+            pal[priv->prev_val].r == r &&
+            pal[priv->prev_val].g == g &&
+            pal[priv->prev_val].b == b) {
+                return priv->prev_val;
+        }
+
+        pal_len = priv->numcols;
+        closest_dist = (1 << 31);
+
+        for (i=0; i < pal_len; i++) {
+#ifndef ABS
+#define ABS(val)        ((val) < 0 ? -(val) : val)
+#endif
+                int dist =
+                        ABS(r - pal[i].r) +
+                        ABS(g - pal[i].g) +
+                        ABS(b - pal[i].b);
+
+                if (dist < closest_dist) {
+                        closest = i;
+                        if (dist == 0) {
+                                /* Exact match */
+                                priv->prev_col.r = r;
+                                priv->prev_col.g = g;
+                                priv->prev_col.b = b;
+                                priv->prev_val = closest;
+                                break;
+                        }
+                        closest_dist = dist;
+                }
+        }
+
+        GPFDPRINT_PIPE(
+                "PAL_mapcolor(%p): %04x%04x%04x -> %04x%04x%04x (%d)\n",
+                vis, r, g, b, pal[closest].r, pal[closest].g, pal[closest].b,
+                closest);
+
+        return closest;
+}
+
+ggi_pixel GGI_color_TRUE_mapcolor(ggi_visual *vis, ggi_color *col)
+{
+        ggi_pixel ret;
+        color_truepriv *priv = vis->colorpriv;
+
+        GPFDPRINT_PIPE("TRUE_mapcolor(%p, {r=0x%x, g=0x%x, b=0x%x}) called\n",
+			vis, col->r, col->g, col->b));
+
+	ret =   (DOSHIFT(col->r, priv->red_map) &
+                 priv->red_mask) |
+                (DOSHIFT(col->g, priv->green_map) &
+                 priv->green_mask) |
+                (DOSHIFT(col->b, priv->blue_map) &
+                 priv->blue_mask);
+
+        GPFDPRINT_PIPE("TRUE_mapcolor returning 0x%x\n", ret));
+
+        return ret;
+}
+
+ggi_pixel GGI_color_GREY_mapcolor(ggi_visual *vis, ggi_color *col)
+{
+        ggi_pixel ret;
+
+        GPFDPRINT_CORE("GREY_mapcolor(%p, {r=0x%x, g=0x%x, b=0x%x}) called\n",
+			vis, col->r, col->g, col->b));
+
+        /* NB: This formula is not very good... */
+        ret = (col->r*82 + col->g*124 + col->b*50)
+                >> COLOR_GREYPRIV(vis)->shift;
+
+        GPFDPRINT_PIPE("GREY_mapcolor returning 0x%x\n", ret));
+
+        return ret;
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+
+int GGI_color_PAL_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
+{
+        LIBGGI_ASSERT(vis->palette != NULL,
+                      "PAL_unmappixel with vis->palette==NULL");
+
+        if (pixel >= COLOR_PALPRIV(vis)->numcols) return -1;
+
+        *col = vis->palette[pixel];
+
+        return 0;
+}
+
+int GGI_color_TRUE_unmappixel_gte8(ggi_visual *vis, ggi_pixel pixel,
+                                   ggi_color *col)
+{
+        color_truepriv *priv = vis->colorpriv;
+
+        col->r = DOSHIFT(pixel & priv->red_mask,
+                         priv->red_unmap);
+        col->r |= col->r >> priv->red_nbits;
+        col->g = DOSHIFT(pixel & priv->green_mask,
+                         priv->green_unmap);
+        col->g |= col->g >> priv->green_nbits;
+        col->b = DOSHIFT(pixel & priv->blue_mask,
+                         priv->blue_unmap);
+        col->b |= col->b >> priv->blue_nbits;
+
+        return 0;
+}
+
+int GGI_color_TRUE_unmappixel_gte4(ggi_visual *vis, ggi_pixel pixel,
+                                   ggi_color *col)
+{
+        color_truepriv *priv = vis->colorpriv;
+
+        col->r = DOSHIFT(pixel & priv->red_mask,
+                         priv->red_unmap);
+        col->r |= col->r >> priv->red_nbits;
+        col->r |= col->r >> (priv->red_nbits << 1);
+        col->g = DOSHIFT(pixel & priv->green_mask,
+                         priv->green_unmap);
+        col->g |= col->g >> priv->green_nbits;
+        col->g |= col->g >> (priv->green_nbits << 1);
+        col->b = DOSHIFT(pixel & priv->blue_mask,
+                         priv->blue_unmap);
+        col->b |= col->b >> priv->blue_nbits;
+        col->b |= col->b >> (priv->blue_nbits << 1);
+
+        return 0;
+}
+
+int GGI_color_TRUE_unmappixel_gte2(ggi_visual *vis, ggi_pixel pixel,
+                                   ggi_color *col)
+{
+        color_truepriv *priv = vis->colorpriv;
+
+        col->r = DOSHIFT(pixel & priv->red_mask,
+                         priv->red_unmap);
+        col->r |= col->r >> priv->red_nbits;
+        col->r |= col->r >> (priv->red_nbits << 1);
+        col->r |= col->r >> (priv->red_nbits << 2);
+        col->g = DOSHIFT(pixel & priv->green_mask,
+                         priv->green_unmap);
+        col->g |= col->g >> priv->green_nbits;
+        col->g |= col->g >> (priv->green_nbits << 1);
+        col->g |= col->g >> (priv->green_nbits << 2);
+        col->b = DOSHIFT(pixel & priv->blue_mask,
+                         priv->blue_unmap);
+        col->b |= col->b >> priv->blue_nbits;
+        col->b |= col->b >> (priv->blue_nbits << 1);
+        col->b |= col->b >> (priv->blue_nbits << 2);
+
+        return 0;
+}
+
+/* For the rare but extremely painful cases. */
+int GGI_color_TRUE_unmappixel_gte1(ggi_visual *vis, ggi_pixel pixel,
+                                   ggi_color *col)
+{
+        color_truepriv *priv = vis->colorpriv;
+
+        if (priv->red_nbits != 1) {
+                col->r = DOSHIFT(pixel & priv->red_mask,
+                                 priv->red_unmap);
+                col->r |= col->r >> priv->red_nbits;
+                col->r |= col->r >> (priv->red_nbits << 1);
+                col->r |= col->r >> (priv->red_nbits << 2);
+        } else col->r = (pixel & priv->red_mask) ? 0xffff : 0x0000;
+
+        if (priv->green_nbits != 1) {
+                col->g = DOSHIFT(pixel & priv->green_mask,
+                                 priv->green_unmap);
+                col->g |= col->g >> priv->green_nbits;
+                col->g |= col->g >> (priv->green_nbits << 1);
+                col->g |= col->g >> (priv->green_nbits << 2);
+        } else col->g = (pixel & priv->green_mask) ? 0xffff : 0x0000;
+
+        if (priv->blue_nbits != 1) {
+                col->b = DOSHIFT(pixel & priv->blue_mask,
+                                 priv->blue_unmap);
+                col->b |= col->b >> priv->blue_nbits;
+                col->b |= col->b >> (priv->blue_nbits << 1);
+                col->b |= col->b >> (priv->blue_nbits << 2);
+        } else col->b = (pixel & priv->blue_mask) ? 0xffff : 0x0000;
+
+        return 0;
+}
+
+int GGI_color_GREY_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
+{
+        col->r = col->g = col->b = (pixel << COLOR_GREYPRIV(vis)->shift) >> 8;
+
+        return 0;
+}
+#endif
+
+
+
+
+
+
+static int _gpf_mask2shift(uint32 mask)
+{
+	int shift;
+	for (shift = 32; mask != 0; mask >>= 1) {
+		shift--;
+	}	/* for */
+	if (shift == 32) shift = 0;
+
+	return shift;
+}	/* _gpf_mask2shift */
 
 
 static int calc_total(ggi_pixel mask)
@@ -74,7 +310,7 @@ static int calc_nbits(ggi_pixel mask)
 
 static void do_setup_color_info(gpf_handle_t handle)
 {
-	int red_mask, green_mask, blue_mask, alpha_mask;
+	uint32 red_mask, green_mask, blue_mask, alpha_mask;
 
 	struct rgbagpf_priv *priv;
 
@@ -83,7 +319,6 @@ static void do_setup_color_info(gpf_handle_t handle)
 
 
 	alpha_mask = 0x0;
-
 	if (priv->colorformat_input & GPF_PIPE_DF_RGB_332) {
 		red_mask = 0xE0;
 		green_mask = 0x1C;
@@ -116,6 +351,21 @@ static void do_setup_color_info(gpf_handle_t handle)
 		blue_mask = 0x00000FFC0;
 		alpha_mask = 0x00000003;
 
+	}	/* if */
+
+	if (priv->colorformat_input & GPF_PIPE_DF_ARRAY) {
+		if (priv->colorformat_input & GPF_PIPE_DF_RGB_FFF) {
+			red_mask = 0xFFFF;
+			green_mask = 0xFFFF;
+			blue_mask = 0xFFFF;
+
+		} else if (priv->colorformat_input & GPF_PIPE_DF_RGBA_FFFF) {
+			red_mask = 0xFFFF;
+			green_mask = 0xFFFF;
+			blue_mask = 0xFFFF;
+			alpha_mask = 0xFFFF;
+
+		}	/* if */
 	}	/* if */
 	
 
