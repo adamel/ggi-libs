@@ -82,6 +82,9 @@ read:
 		priv->format = PPM_FORMAT_P6;
 	} else if (strncmp(str, "P3", 2) == 0) {
 		priv->format = PPM_FORMAT_P3;
+	} else {
+		rc = GGI_ENODEVICE;
+		goto exit;
 	}	/* if */
 
 	buf += 2;

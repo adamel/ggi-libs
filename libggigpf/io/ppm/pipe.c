@@ -87,7 +87,9 @@ int GPF_PPM_pipe_bufcheck(gpf_handle_t handle,
 
 int GPF_PPM_pipe_colorquery(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
-			int *colorflags)
+			int *colorflags,
+			int input_colorflags,
+			int output_colorflags)
 {
 	struct ppmgpf_priv *priv;
 
@@ -95,8 +97,38 @@ int GPF_PPM_pipe_colorquery(gpf_handle_t handle,
 	priv = PPM_PRIV(opio);
 
 
-	colorflags[0] = GPF_PIPE_CF_RGBA_FFFF
-			| GPF_PIPE_CF_NOMOREALTERNATIVES;
+	if (colorflags[0] & GPF_PIPE_DF_GIVEMEINFORMATION) {
+		return GGI_OK;
+	}	/* if */
+
+	switch (priv->colorquery_count) {
+	case 0:
+		/* we can always provide RGB_FFF, because we can
+		 * scale the colors up, if necessary
+		 */
+		colorflags[0] = GPF_PIPE_DF_RGB_FFF
+				| GPF_PIPE_DF_NOMOREALTERNATIVES;
+		priv->colorflags = colorflags[0];
+		priv->colorquery_count++;
+		break;
+
+	case 1:
+		/* we can always provide RGB_888, because we can
+		 * scale the colors down, if necessary
+		 */
+		colorflags[0] = GPF_PIPE_DF_RGB_888
+				| GPF_PIPE_DF_NOMOREALTERNATIVES;
+		priv->colorflags = colorflags[0];
+		priv->colorquery_count++;
+		break;
+
+	default:
+		colorflags[0] = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGBA_FFFF
+			| GPF_PIPE_DF_GGIVIS
+			| GPF_PIPE_DF_NOMOREALTERNATIVES;
+		priv->colorflags = colorflags[0];
+		break;
+	}	/* switch */
 
 	return GGI_OK;
 }	/* GPF_PPM_pipe_colorquery */

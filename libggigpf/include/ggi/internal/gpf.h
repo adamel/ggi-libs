@@ -139,7 +139,9 @@ typedef int (GPFio_pipe_bufcheck)(gpf_handle_t handle,
 
 typedef int (GPFio_pipe_colorquery)(gpf_handle_t handle,
 			struct gpf_handle_opio_t *opio,
-			int *colorflags);
+			int *colorflags,
+			int input_colorflags,
+			int output_colorflags);
 
 
 
@@ -169,7 +171,7 @@ struct gpf_handle_opio_t {
 	/* called by the protocol */
 	GPFio_doio		*doio;
 
-	/* called by the conversion module (= pipeline) */
+	/* used to determine pipe sublib that most fits */
 	GPFio_pipe_bufquery	*pipe_bufquery;
 	GPFio_pipe_bufcheck	*pipe_bufcheck;
 

@@ -74,14 +74,18 @@ static int _gpfCheckPipe(gpf_handle_t handle, char **pipe_modul,
 	 */
 	rc = handle->opio_input->pipe_colorquery(handle,
 					handle->opio_input,
-					input_colorflags);
+					input_colorflags,
+					input_colorflags[0],
+					output_colorflags[0]);
 	LIB_ASSERT(rc == GGI_OK);
 
 	/* then the output
 	 */
 	rc = handle->opio_output->pipe_colorquery(handle, 
 					handle->opio_output,
-					output_colorflags);
+					output_colorflags,
+					input_colorflags[0],
+					output_colorflags[0]);
 	LIB_ASSERT(rc == GGI_OK);
 
 
@@ -98,11 +102,11 @@ static int _gpfCheckPipe(gpf_handle_t handle, char **pipe_modul,
 
 
 
-	if ((input_colorflags[0] & GPF_PIPE_CF_RGBA_MASK)
-	   || (input_colorflags[0] & GPF_PIPE_CF_BGRA_MASK))
+	if ((input_colorflags[0] & GPF_PIPE_DF_RGBA_MASK)
+	   || (input_colorflags[0] & GPF_PIPE_DF_BGRA_MASK))
 	{
 		input_sublib = GPF_SUBLIB_RGBA;
-	} else if (input_colorflags[0] & GPF_PIPE_CF_YUV_MASK) {
+	} else if (input_colorflags[0] & GPF_PIPE_DF_YUV_MASK) {
 		input_sublib = GPF_SUBLIB_YUV;
 	} else {
 		input_sublib = GPF_SUBLIB_RAW;
@@ -110,11 +114,11 @@ static int _gpfCheckPipe(gpf_handle_t handle, char **pipe_modul,
 
 
 
-	if ((output_colorflags[0] & GPF_PIPE_CF_RGBA_MASK)
-	   || (output_colorflags[0] & GPF_PIPE_CF_BGRA_MASK))
+	if ((output_colorflags[0] & GPF_PIPE_DF_RGBA_MASK)
+	   || (output_colorflags[0] & GPF_PIPE_DF_BGRA_MASK))
 	{
 		output_sublib = GPF_SUBLIB_RGBA;
-	} else if (output_colorflags[0] & GPF_PIPE_CF_YUV_MASK) {
+	} else if (output_colorflags[0] & GPF_PIPE_DF_YUV_MASK) {
 		output_sublib = GPF_SUBLIB_YUV;
 	} else {
 		output_sublib = GPF_SUBLIB_RAW;
@@ -467,7 +471,7 @@ int _gpfOpenPipe(gpf_handle_t hnd)
 		goto err0;
 	}	/* if */
 
-	input_flags = output_flags = GPF_PIPE_CF_GIVEMEINFORMATION;
+	input_flags = output_flags = GPF_PIPE_DF_NOTHING;
 
 	do {
 		rc = _gpfCheckPipe(hnd, &pipe_modul,
@@ -484,21 +488,23 @@ int _gpfOpenPipe(gpf_handle_t hnd)
 		va_end(dl_args);
 
 		if (rc == GGI_OK) {
+			fprintf(stderr, "%s:%s:%i: \n",
+				DEBUG_INFO);
 			break;
 		}	/* if */
 
-		if ((input_flags & GPF_PIPE_CF_NOMOREALTERNATIVES)
-		 && (output_flags & GPF_PIPE_CF_NOMOREALTERNATIVES))
+		if ((input_flags & GPF_PIPE_DF_NOMOREALTERNATIVES)
+		 && (output_flags & GPF_PIPE_DF_NOMOREALTERNATIVES))
 		{
 			goto err2;
 		}	/* if */
 	
-		if (!(input_flags & GPF_PIPE_CF_NOMOREALTERNATIVES)) {
-			input_flags |= GPF_PIPE_CF_FINDALTERNATIVE;
+		if (!(input_flags & GPF_PIPE_DF_NOMOREALTERNATIVES)) {
+			input_flags |= GPF_PIPE_DF_GIVEMEINFORMATION;
 		}	/* if */
 
-		if (!(output_flags & GPF_PIPE_CF_NOMOREALTERNATIVES)) {
-			output_flags |= GPF_PIPE_CF_FINDALTERNATIVE;
+		if (!(output_flags & GPF_PIPE_DF_NOMOREALTERNATIVES)) {
+			output_flags |= GPF_PIPE_DF_GIVEMEINFORMATION;
 		}	/* if */
 	} while (0);
 

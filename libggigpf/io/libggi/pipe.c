@@ -88,21 +88,39 @@ int GPF_LIBGGI_pipe_bufcheck(gpf_handle_t handle,
 
 
 int GPF_LIBGGI_pipe_colorquery(gpf_handle_t handle,
-                        struct gpf_handle_opio_t *opio,
-                        int *colorflags)
+			struct gpf_handle_opio_t *opio,
+			int *colorflags,
+			int input_colorflags, int output_colorflags)
 {
 	struct libggigpf_priv *priv;
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
-	colorflags[0] = GPF_PIPE_CF_RGBA_FFFF | GPF_PIPE_CF_GGIVIS
-			| GPF_PIPE_CF_NOMOREALTERNATIVES;
+
+	if (colorflags[0] & GPF_PIPE_DF_GIVEMEINFORMATION) {
+		return GGI_OK;
+	}	/* if */
+
+
+	switch (priv->colorquery_count) {
+	case 0:
+		colorflags[0] = GPF_PIPE_DF_RGBA_FFFF | GPF_PIPE_DF_GGIVIS;
+		priv->colorflags = colorflags[0];
+		priv->colorquery_count++;
+		break;
+	default:
+		colorflags[0] = GPF_PIPE_DF_RAW | GPF_PIPE_DF_RGBA_FFFF | GPF_PIPE_DF_GGIVIS
+			| GPF_PIPE_DF_NOMOREALTERNATIVES;
+		priv->colorflags = colorflags[0];
+		break;
+	}	/* switch */
 
 	if ((GT_SCHEME(priv->mode.graphtype) == GT_PALETTE)
 	   || (GT_SCHEME(priv->mode.graphtype) == GT_STATIC_PALETTE))
 	{
-		colorflags[0] |= GPF_PIPE_CF_PALETTIZED;
+		colorflags[0] |= GPF_PIPE_DF_PALETTIZED;
+		priv->colorflags = colorflags[0];
 	}	/* if */
 
 	return GGI_OK;

@@ -61,8 +61,8 @@ enum ppm_opmode_t {
 };
 
 enum ppm_format_t {
-	PPM_FORMAT_P6 =	1,
-	PPM_FORMAT_P3 = 2,
+	PPM_FORMAT_P3 =	1,
+	PPM_FORMAT_P6 = 4, 
 };
 
 
@@ -82,11 +82,14 @@ enum ppm_format_t {
 /* Structure holding private data.
  */
 struct ppmgpf_priv {
+	int colorquery_count;
+
 	enum ppm_opmode_t opmode;
 	enum ppm_format_t format;
 
 	int width, height, bitdepth, depth;
 	int bypp; /* bytes per pixel */
+	int colorflags;
 
 	int read_xoffset, read_yoffset;
 	int write_xoffset, write_yoffset;
