@@ -28,6 +28,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <stdarg.h>
 
 #include <ggi/internal/gpf.h>
 #include <ggi/gg.h> /* We use LibGG to manage config files */
@@ -197,10 +198,183 @@ static void mangle_variable(char *str)
 
 /* Opens a visual.
  */
-gpf_handle_t gpfOpen(const char *source, const char *dest, ...)
+gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputargf, ...)
 {
-	/* TODO */
+	va_list args;
+	gpf_handle_t hnd;
+	char *inp_protolist, *outp_protolist;
+	char *cp, *inp, *outp;
+	char str[1024];
+	char target[1024];
+	int  success = 0;
+	void *argptr;
+	void *inp_argptr, *outp_argptr;
+	static int globalopencount=0;
 
+	if (!_gpfLibIsUp) return NULL;
+
+	GPFDPRINT_CORE("gpfOpen(\"%s\") called\n", driver);
+
+
+	va_start(args, outputargf);
+	argptr = va_arg(args,void *);
+	va_end(args);
+
+
+	if (input == NULL) {
+		void *ret;
+
+		/* If GPF_INPUT is set, use it. Fall back to "auto"
+		 * otherwise.
+		 */
+
+		cp = getenv("GPF_INPUT");
+		if (cp != NULL) {
+			_gpfEnvParse(cp, target, inputargf, inp_argptr);
+
+			ret = _gpfOpenTarget(target, inputargf, inp_argptr);
+			return ret;
+		}	/* if */
+		input="auto";
+	}	/* if */
+
+	{
+	void *ret;
+
+	_gpfArgsParse(input, inputargf, argptr, target, inp_argptr,);
+
+	/* Try the target.. */
+	ret = _gpfOpenTarget(target, inputargf, inp_argptr);
+	if (ret != NULL) {
+		return ret;
+	}	/* if */
+	}
+
+
+
+
+	if (output == NULL) {
+		void *ret;
+
+		/* If GPF_INPUT is set, use it. Fall back to "auto"
+		 * otherwise.
+		 */
+
+		cp = getenv("GPF_OUTPUT");
+		if (cp != NULL) {
+			_gpfEnvParse(cp, target, outputargf, outp_argptr);
+
+			ret = _gpfOpenTarget(target, outputargf, outp_argptr);
+			return ret;
+		}	/* if */	
+		output="auto";
+	}	/* if */
+
+	{
+	void *ret;
+
+	_gpfArgsParse(output, outputargf, argptr, target, outp_argptr,);
+
+	/* Try the target.. */
+	ret = gpfOpenTarget(target, outputargf, outp_argptr);
+	if (ret != NULL) {
+		return ret;
+	}	/* if */
+	}
+
+
+	if ((hnd = _gpfNewHandle()) == NULL) {
+		return NULL;
+	}	/* if */
+
+#if 0
+	/* move into _gpfOpenTarget() */
+
+	GPFDPRINT_CORE("Loading target %s\n", input);
+
+	do {
+		if (ggParseTarget((char *)driver,target,1024) == NULL) {
+			break;
+		}	/* if */
+
+		if (strlen(target) == 0) {
+			fprintf(stderr, "LibGGI: Missing target descriptor !\n");
+			break;
+		}	/* if */
+
+		cp = strchr(target, ':');
+
+		if (cp != NULL) {
+			*cp++ = 0;
+		}	/* if */
+		if (_gpfOpenDL(hnd,target,cp,argptr) == 0) {
+			success = 1;
+		}	/* if */
+
+	} while (0);
+#endif
+
+
+	if (success) {
+		ggLock(_gpfHandles.mutex);
+		hnd->next = _gpfHandles.handle;
+		_gpfHandles.handle = hnd;
+		_gpfHandles.handles++;
+		ggUnlock(_gpfHandles.mutex);
+		GPFDPRINT_CORE("gpfOpen: returning %p\n", hnd);
+	} else {
+		_gpfDestroyHandle(vis);
+		GPFDPRINT_CORE("gpfOpen: failure\n");
+		return NULL;
+	}	/* if */
+
+	GPFDPRINT_CORE("Loading protocols for %s\n", source);
+
+	inp_protolist=NULL;
+
+	sprintf(str,"GPF_PROTO_%s_%d", target, ++globalopencount);
+	mangle_variable(str);
+	if (!inp_protolist) {
+		inp_protolist = getenv(str);
+		GPFDPRINT_CORE("Checking %s : %s\n",str,inp_protolist ? inp_protolist : "(nil)");
+	}	/* if */
+
+	sprintf(str,"GPF_PROTO_%s", target);
+	mangle_variable(str);
+	if (!inp_protolist) {
+		inp_protolist = getenv(str);
+		GPFDPRINT_CORE("Checking %s : %s\n",str,inp_protolist ? inp_protolist : "(nil)");
+	}	/* if */
+
+	strcpy(str,"GPF_PROTO");
+	if (!inp_protolist) {
+		inp_protolist = getenv(str);
+		GPFDPRINT_CORE("Checking %s : %s\n",str,inp_protolist ? inp_protolist : "(nil)");
+	}	/* if */
+
+	if (inp_protolist) {
+		struct gpf_protocol_t *in_proto = gpfOpenProtocol(inp_protolist, NULL);
+
+		if (inp == NULL) {
+			fprintf(stderr, "LibGFP: failed to load input: %s\n",
+				inp_protolist);
+		} else {
+			hnd->proto = gpfJoinProto(hnd->proto, in_proto);
+		}	/* if */
+	}	/* if */
+
+	if (hnd->proto == NULL) {
+		/* Add dummy input source so we can use sendevent */
+		hnd->proto = gpfOpenProto("null", NULL);
+		if (hnd->proto == NULL) {
+			/* Something is wrong here - bail out */
+			GPFDPRINT_CORE("Cannot open proto-null\n");
+			gpfClose(hnd);
+			return NULL;
+		}	/* if */
+	}	/* if */
+
+	return hnd;
 }	/* gpfOpen */
 
 

@@ -117,8 +117,8 @@ struct gpf_fileinfo_t {
 
 /* Opens a source and a destination target.
  * The syntax is this:
- *	<src-target(<sub-target with options>)>:<src-target-options>:
- *	<dest-target(<sub-target with options>)>:(<dest-target-options>)
+ *	<input-target(<sub-target with options>)>:<input-target-options>:
+ *	<output-target(<sub-target with options>)>:(<output-target-options>)
  * 
  * <target>: The io-target used for input (source) / output (destination)
  * <sub-target>: Go through another target
@@ -148,7 +148,7 @@ struct gpf_fileinfo_t {
  *		vis);
  */
 
-gpf_handle_t gpfOpen(char *source, char *srcargf, char *sink, char *sinkargf, ...);
+gpf_handle_t gpfOpen(char *input, char *inputargf, char *output, char *outputargf, ...);
  
 
 /* Close a given stream, flush buffers and free ressources.
