@@ -118,6 +118,11 @@ typedef int (GPFio_DoNextStreamDataBlock)(gpf_handle_t handle,
 				struct gpf_handle_opio_t *opio);
 
 
+typedef int (GPFio_init)(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio,
+			const char *args, va_list ap);
+
+
 
 #define GPF_VERSION_HANDLE_OPIO		GPF_VERSION_MK(1)
 struct gpf_handle_opio_t {
@@ -142,6 +147,11 @@ struct gpf_handle_opio_t {
 	GPFio_stopstream		*stopstream;
 
 	GPFio_DoNextStreamDataBlock	*donextstreamdatablock;
+
+
+	/* called by the protocol
+	 */
+	GPFio_init	*init;
 
 
 	/* sublib specific data */

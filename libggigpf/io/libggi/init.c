@@ -110,6 +110,7 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	opio->stopstream = GPF_LIBGGI_stopstream;
 
 	opio->donextstreamdatablock = GPF_LIBGGI_donextstreamdatablock;
+	opio->init = GPF_LIBGGI_init;
 
 
 	*dlret = (GPF_DL_OPIO);

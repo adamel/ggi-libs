@@ -47,6 +47,9 @@ GPFio_stopstream		GPF_LIBGGI_stopstream;
 
 GPFio_DoNextStreamDataBlock	GPF_LIBGGI_donextstreamdatablock;
 
+GPFio_init			GPF_LIBGGI_init;
+
+
 
 /* Structure holding private data.
  */

@@ -30,23 +30,30 @@
 
 static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		   struct gpf_dlhandle *dlh, const char *args,
-		   void *argptr, uint32 *dlret)
+		   va_list ap, uint32 *dlret)
 {
+	int rc;
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for target sublib\n",
-		hnd, dlh, args ? args : "(NULL)", argptr, dlret);
+		hnd, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIBGPF_PROTO_PRIVATE(opio) = malloc(sizeof(struct targetgpf_priv));
 	if (LIBGPF_PROTO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
 
 
-	opio->opproto->open = GPF_TARGET_open;
-	opio->opproto->close = GPF_TARGET_close;
+	rc = opio->init(hnd, opio, args, ap);
 
-	opio->opproto->read = GPF_TARGET_read;
-	opio->opproto->write = GPF_TARGET_write;
+#if 0
+	/* move this out to the file protocol */
+
+	opio->opproto->open = GPF_FILE_open;
+	opio->opproto->close = GPF_FILE_close;
+
+	opio->opproto->read = GPF_FILE_read;
+	opio->opproto->write = GPF_FILE_write;
+#endif
 
 	*dlret = (GPF_DL_OPPROTO);
-	return 0;
+	return rc;
 }	/* GPFopen */
 
 

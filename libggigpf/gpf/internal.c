@@ -130,6 +130,8 @@ static void *_gpf_init_opio(struct gpf_handle_opio_t *io)
 	io->stopstream = (void *)_default_error;
 	io->donextstreamdatablock = (void *)_default_error;
 
+	io->init = (void *)_default_error;
+
 	return &(io->head);
 }	/* _gpf_init_opio */
 
