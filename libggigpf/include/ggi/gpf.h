@@ -116,39 +116,40 @@ struct gpf_fileinfo_t {
 
 
 /* Opens a source and a destination target.
- * The syntax is this: <protocol>:(<location>):<target>:(<target-options>)
+ * The syntax is this:
+ *	<src-target(<sub-target with options>)>:<src-target-options>:
+ *	<dest-target(<sub-target with options>)>:(<dest-target-options>)
  * 
- * <protocol>: The protocol used to transfer the data
- * <location>: The location the data transfered from/to
- * <target>:   The io-target used for input (source) / output (destination)
+ * <target>: The io-target used for input (source) / output (destination)
+ * <sub-target>: Go through another target
  * <target-options>: Here you can tell the io-target, what to do.
  *		Note, that this format is target dependent.
  * 
- * 1. Example how to load an avi-video from an webserver into a libbuf
- * object, where a gstreamer avi-plugin is used to do this:
+ * 1. Example how to load an avi-video from an webserver through a proxy
+ * into a libbuf object, where a gstreamer avi-plugin is used to do this:
  *
  * ggiBuf_t buf = ggiBufCreateBuffer(vis, ...);
  * ...
- * handle = gpfOpen("http:(//www.avi-collection.org/intro.avi):
- *		gstreamer:(plugin:avi)",
- *		"target:():libbuf:(%p)", buf);
+ * handle = gpfOpen("gstreamer(www-proxy:%p)", "plugin(avi)",
+ *		"libbuf", "%p", "http://www.avi-collection.org/intro.avi", buf);
  *
  * 2. Example how to load a gif-picture from local disk into a GGI visual:
  *
  * vis = ggiOpen("memory");
  * ...
- * handle = gpfOpen("file:(/usr/local/ftp/pub/picture-collection/GGI_logo.gif):
- *		gif:()", "target:():libggi:(%p)", vis);
+ * handle = gpfOpen("gif","file:/usr/local/ftp/pub/picture-collection/GGI_logo.gif",
+ *		"libggi", "%p", vis);
  *
  * 3. Example how to save a jpg-picture from GGI visual
  * to a remote ftpserver.
  *
- * handle = gpfOpen("target:():libggi:(%p)",
- *		"ftp:(//ftp.picture-collection.org/pub/image.jpg):
- *		jpg:()", vis);
+ * handle = gpfOpen("libggi","%p",
+ *		"jpg", "ftp://ftp.picture-collection.org/pub/image.jpg",
+ *		vis);
  */
-gpf_handle_t gpfOpen(const char *source, const char *dest, ...);
 
+gpf_handle_t gpfOpen(char *source, char *srcargf, char *sink, char *sinkargf, ...);
+ 
 
 /* Close a given stream, flush buffers and free ressources.
  */
