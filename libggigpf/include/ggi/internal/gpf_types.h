@@ -94,8 +94,8 @@ enum gpf_pipe_t {
 #define LIBGPF_PROTO_DLHANDLE(opio)	((opio)->opproto->dlhandle)
 
 /* pipe macros */
-#define LIBGPF_PIPE_PRIVATE(handle)	((handle)->pipe->pipepriv)
-#define LIBGPF_PIPE_DLHANDLE(handle)	((handle)->pipe->dlhandle)
+#define LIBGPF_PIPE_PRIVATE(hnd)	((hnd)->pipe->pipepriv)
+#define LIBGPF_PIPE_DLHANDLE(hnd)	((hnd)->pipe->dlhandle)
 
 
 #endif	/* _GPF_INTERNAL_TYPES_H */

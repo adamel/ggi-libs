@@ -77,7 +77,7 @@ int GPF_AUTO_stopstream(gpf_handle_t handle)
 }	/* GPF_AUTO_stopstream */
 
 
-int GPF_AUTO_donextstreamddatablock(gpf_handle_t handle,
+int GPF_AUTO_donextstreamdatablock(gpf_handle_t handle,
                                 gpfIndicatorCallback cbI)
 {
 	struct autogpf_priv *priv;

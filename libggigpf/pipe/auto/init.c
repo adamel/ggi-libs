@@ -34,7 +34,6 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 		   struct gpf_dlhandle *dlh, const char *args,
 		   va_list ap, uint32 *dlret)
 {
-	int rc;
 	struct autogpf_priv *priv;
 
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for auto sublib\n",
@@ -48,18 +47,16 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 	memset(priv, 0, sizeof(struct autogpf_priv));
 
-	if (rc == GGI_OK) {
-		hnd->pipe->pipe_query = GPF_AUTO_io_query;
-		hnd->pipe->pipe_check = GPF_AUTO_io_check;
+	hnd->pipe->pipe_query = GPF_AUTO_io_query;
+	hnd->pipe->pipe_check = GPF_AUTO_io_check;
 
-		hnd->pipe->startstream = GPF_AUTO_startstream;
-		hnd->pipe->stopstream = GPF_AUTO_stopstream;
+	hnd->pipe->startstream = GPF_AUTO_startstream;
+	hnd->pipe->stopstream = GPF_AUTO_stopstream;
 
-		hnd->pipe->donextstreamdatablock = GPF_AUTO_donextstreamdatablock;
-	}	/* if */
+	hnd->pipe->donextstreamdatablock = GPF_AUTO_donextstreamdatablock;
 
-	*dlret = (GPF_DL_OPIO);
-	return rc;
+	*dlret = (GPF_DL_OPPIPE);
+	return GGI_OK;
 }	/* GPFopen */
 
 

@@ -414,15 +414,57 @@ int _gpfCloseProtocol(gpf_handle_t hnd, struct gpf_handle_opio_t *opio)
 }	/* _gpfCloseProtocol */
 
 
-int _gpfOpenPipe(gpf_handle_t  hnd)
+int _gpfOpenPipe(gpf_handle_t hnd)
 {
+	struct gpf_handle_pipe_t *pipe = NULL;
+	int rc;
+
+	LIB_ASSERT(hnd != NULL);
+
+	GPFDPRINT_CORE("open pipe");
+
+	pipe = calloc(1, sizeof(struct gpf_handle_pipe_t));
+	if (!pipe) {
+		rc = GGI_ENOMEM;
+		goto err0;
+	}	/* if */
+
+
+	hnd->pipe = pipe;
+
+	rc = _gpfOpenDL(hnd, NULL, "pipe-auto", NULL, NULL, GPF_DLTYPE_PIPE);
+	if (rc != GGI_OK) {
+		goto err1;
+	}	/* if */
+
+	LIB_ASSERT(hnd->pipe != NULL);
 	return GGI_OK;
+
+err1:
+	free(pipe);
+	hnd->pipe = NULL;
+err0:
+	return rc;
 }	/* _gpfOpenPipe */
 
 
 int _gpfClosePipe(gpf_handle_t hnd)
 {
-	return GGI_OK;
+	int rc;
+
+	LIB_ASSERT(hnd != NULL);
+
+	do {
+		rc = _gpfCloseDL(hnd, NULL, GPF_DLTYPE_PIPE);
+		if (rc != GGI_OK) {
+			break;
+		}	/* if */
+
+		free(hnd->pipe);
+		hnd->pipe = NULL;
+	} while (0);
+
+	return rc;
 }	/* _gpfClosePipe */
 
 

@@ -85,12 +85,12 @@ typedef int (gpffunc_close)(struct gpf_handle *hnd,
 #define GPF_DL_ERROR		0x80000000
 #define GPF_DL_OPIO		0x00000001
 #define GPF_DL_OPPROTO		0x00000002
-#define GPF_DL_OPCONV		0x00000004
+#define GPF_DL_OPPIPE		0x00000004
 #define GPF_DLTYPE_INPUT	0x01
 #define GPF_DLTYPE_OUTPUT	0x02
 #define GPF_DLTYPE_GLOBAL	0x04	/* Resolve library's exported symbols */
 #define GPF_DLTYPE_PROTO	0x08
-#define GPF_DLTYPE_CONV		0x10
+#define GPF_DLTYPE_PIPE		0x10
 
 
 typedef struct gpf_dlhandle {
