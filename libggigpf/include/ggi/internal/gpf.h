@@ -147,6 +147,9 @@ struct gpf_pipeline_item_t {
 	GPFpipe_getinfolist     *getinfolist;
 	GPFpipe_TransferNextStreamBlock   *transfernextstreamblock;
 
+	/* used for cloning this pipe */
+	char pipe_string[GGI_MAX_APILEN];
+
 	/* true, when this belongs to a target */
 	int istarget;
 

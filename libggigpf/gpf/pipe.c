@@ -71,6 +71,7 @@ struct gpf_pipeline_item_t *_gpfOpenPipe(const char *pipe_string,
 		goto err1;
 	}	/* if */
 
+	strncpy(pipe->pipe_string, pipe_string, GGI_MAX_APILEN);
 
 	LIB_ASSERT(rc == GGI_OK);
 	return pipe;

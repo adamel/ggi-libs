@@ -334,6 +334,9 @@ static int _gpfInfoListSetMarkPos(struct gpf_pipeline_item_t *pipe,
 
 	pipe->mark[sortof][nr] = infolist;
 
+	pipe->runtime = infolist->runtime;
+	pipe->memory_usage = infolist->memory_usage;
+
 	return GGI_OK;
 }	/* _gpfInfoListSetMarkPos */
 
@@ -362,6 +365,9 @@ static int _gpfInfoListClearMarkPos(struct gpf_pipeline_item_t *pipe,
 	LIB_ASSERT(sortof == 0 || sortof == 1);
 
 	pipe->mark[sortof][nr] = NULL;
+
+	pipe->runtime = 0.0f;
+	pipe->memory_usage = 0.0f;
 
 	return GGI_OK;
 }	/* _gpfInfoListClearMarkPos */
@@ -509,24 +515,31 @@ int _gpfPipelineItemDestroy(struct gpf_pipeline_item_t **pipeitem)
 	LIB_ASSERT(pipeitem != NULL);
 	LIB_ASSERT(pipeitem[0] != NULL);
 
-	if (!_gpfPipelineItemIsTarget(pipeitem[0])) {
-		GPFDPRINT_CORE("%s:%s:%i: this item belongs to no target\n",
-				DEBUG_INFO);
+	if (_gpfPipelineItemIsTarget(pipeitem[0])) {
 
-		rc = _gpfInfoListDestroy(&(pipeitem[0]->input_head));
-		if (rc != GGI_OK) {
-			/* an error occured */
-			goto exit;
-		}	/* if */
-		rc = _gpfInfoListDestroy(&(pipeitem[0]->output_head));
-		if (rc != GGI_OK) {
-			/* an error occured */
-			goto exit;
-		}	/* if */
+		free(pipeitem[0]);
+		pipeitem[0] = NULL;
+		return GGI_OK;
 	}	/* if */
 
-	free(pipeitem[0]);
-	pipeitem[0] = NULL;
+
+	GPFDPRINT_CORE("%s:%s:%i: this item belongs to no target\n",
+			DEBUG_INFO);
+
+	rc = _gpfInfoListDestroy(&(pipeitem[0]->input_head));
+	if (rc != GGI_OK) {
+		/* an error occured */
+		goto exit;
+	}	/* if */
+	rc = _gpfInfoListDestroy(&(pipeitem[0]->output_head));
+	if (rc != GGI_OK) {
+		/* an error occured */
+		goto exit;
+	}	/* if */
+
+	rc = _gpfClosePipe(pipeitem);
+	LIB_ASSERT(rc == GGI_OK);
+	LIB_ASSERT(pipeitem[0] == NULL);
 
 exit:
 	return rc;
@@ -666,6 +679,7 @@ double _gpfPipelineItemGetRuntime(struct gpf_pipeline_item_t *pipe)
 	GPFDPRINT_CORE("%s:%s:%i: called\n", DEBUG_INFO);
 
 	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipe->runtime > 0);
 
 	return pipe->runtime;
 }	/* _gpfPipelineItemGetRuntime */
@@ -676,6 +690,7 @@ size_t _gpfPipelineItemGetMemoryUsage(struct gpf_pipeline_item_t *pipe)
 	GPFDPRINT_CORE("%s:%s:%i: called\n", DEBUG_INFO);
 
 	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipe->memory_usage > 0);
 
 	return pipe->memory_usage;
 }	/* _gpfPipelineItemGetMemoryUsage */
@@ -911,18 +926,23 @@ struct gpf_pipeline_item_t *_gpfPipelineItemClone(
 
 	LIB_ASSERT(pipe != NULL);
 
-	pipe_new = _gpfPipelineItemCreate();
-	if (!pipe_new) {
-		/* no mem */
-		goto err0;
-	}	/* if */
-
-
 	if (_gpfPipelineItemIsTarget(pipe)) {
+		pipe_new = _gpfPipelineItemCreate();
+		if (!pipe_new) {
+			/* no mem */
+			goto err0;
+		}	/* if */
+
 		memcpy(pipe_new, pipe,
 			sizeof(struct gpf_pipeline_item_t));
 		pipe_new->next = pipe_new->prev = NULL;
 	} else {
+		pipe_new = _gpfOpenPipe(pipe->pipe_string, pipe->prev);
+		if (!pipe_new) {
+			/* no mem */
+			goto err0;
+		}	/* if */
+
 		rc = pipe_new->getinfolist(pipe_new);
 		if (rc != GGI_OK) {
 			goto err1;
@@ -975,19 +995,12 @@ int _gpfPipelineDestroy(struct gpf_pipeline_t **pipeline_head,
 
 	LIB_ASSERT(pipeline_head != NULL);
 
-	fprintf(stderr, "check point A\n");
-
 	if (pipeline_head[0] == NULL) {
-		fprintf(stderr, "check point A1\n");
 		goto exit;
 	}	/* if */
 
-	fprintf(stderr, "check point B\n");
-
 	pipeline_idx = pipeline_head[0];
 	while (pipeline_idx != NULL) {
-
-		fprintf(stderr, "check point C\n");
 
 		/* skip the pipeline we don't destroy */
 		if (pipeline_idx == except_pipeline) {
@@ -997,34 +1010,25 @@ int _gpfPipelineDestroy(struct gpf_pipeline_t **pipeline_head,
 
 		pipeline_tmp = pipeline_idx->next;
 
-		fprintf(stderr, "check point D\n");
-
 		item_idx = pipeline_idx->item_head;
 		while (item_idx != NULL) {
-			fprintf(stderr, "check point E\n");
-
 			item_tmp = item_idx->next;
 			rc = _gpfPipelineItemDestroy(&item_idx);
 			LIB_ASSERT(rc == GGI_OK);
 
-			fprintf(stderr, "check point F\n");
-
 			item_idx = item_tmp;
 		}	/* while */
-
-		fprintf(stderr, "check point G\n");
 
 		free(pipeline_idx);
 		pipeline_idx = pipeline_tmp;
 	}	/* for */
 
-	fprintf(stderr, "check point H\n");
-
 	pipeline_head[0] = except_pipeline;
+	if (except_pipeline != NULL) {
+		except_pipeline->next = NULL;
+	}	/* if */
 
 exit:
-	fprintf(stderr, "check point I\n");
-
 	LIB_ASSERT(rc == GGI_OK);
 	return rc;
 }	/* _gpfPipelineDestroy */
