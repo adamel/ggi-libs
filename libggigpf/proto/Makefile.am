@@ -1,3 +1,3 @@
 SUBDIRS = @PROTOSUBDIRS@
 
-DIST_SUBDIRS = target file
+DIST_SUBDIRS = sample target file

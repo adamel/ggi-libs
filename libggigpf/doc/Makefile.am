@@ -3,4 +3,6 @@
 
 SUBDIRS = man
 
-EXTRA_DIST = PORTABILITY libgpf-documentation #flajolet.pdf
+DIST_SUBDIRS = man docbook
+
+EXTRA_DIST = PORTABILITY libgpf-documentation

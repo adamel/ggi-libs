@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.28 2002/03/13 10:09:09 cegger Exp $
+dnl $Id: configure.in,v 1.29 2002/03/29 12:27:21 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -397,17 +397,18 @@ gpf/Makefile
 proto/Makefile
 proto/target/Makefile
 proto/file/Makefile
-dnl proto/sample/Makefile
+proto/sample/Makefile
 io/Makefile
 io/libggi/Makefile
 io/ppm/Makefile
-dnl io/sample/Makefile
+io/sample/Makefile
 pipe/Makefile
 pipe/rgba/Makefile
-dnl pipe/sample/Makefile
+pipe/sample/Makefile
 demos/Makefile
 doc/Makefile
 doc/man/Makefile
+doc/docbook/Makefile
 m4/Makefile
 libgpf.conf
 )

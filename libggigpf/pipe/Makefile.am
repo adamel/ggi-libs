@@ -1,3 +1,3 @@
 SUBDIRS = @PIPESUBDIRS@
 
-DIST_SUBDIRS = rgba
+DIST_SUBDIRS = sample rgba
