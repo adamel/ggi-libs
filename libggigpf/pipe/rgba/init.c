@@ -92,11 +92,9 @@ static int GPFinit(struct gpf_pipeline_item_t *pipe,
 	memcpy(&priv->pf_input,
 		&(prev_pipe->mark[PIPELINEITEM_FINDSTRING][INFOLIST_INPUT]->pf),
 		sizeof(struct gpf_pixelformat_t));
-#if 0
-	memcpy(&priv->input_data_size,
-		&prev_pipe->mark[PIPELINEITEM_FINDSTRING][INFOLIST_INPUT]->pf,
-		sizeof(priv->input_data_size));
-#endif
+
+	priv->input_data_size =
+		prev_pipe->mark[PIPELINEITEM_FINDSTRING][INFOLIST_INPUT]->memory_usage;
 
 
 	GPFDPRINT_PIPE("%s:%s:%i: leaving\n", DEBUG_INFO);

@@ -334,8 +334,10 @@ static int _gpfInfoListSetMarkPos(struct gpf_pipeline_item_t *pipe,
 
 	pipe->mark[sortof][nr] = infolist;
 
-	pipe->runtime = infolist->runtime;
-	pipe->memory_usage = infolist->memory_usage;
+	if (sortof == PIPELINEITEM_FITS && nr == INFOLIST_OUTPUT) {
+		pipe->runtime = infolist->runtime;
+		pipe->memory_usage = infolist->memory_usage;
+	}	/* if */
 
 	return GGI_OK;
 }	/* _gpfInfoListSetMarkPos */
@@ -366,8 +368,10 @@ static int _gpfInfoListClearMarkPos(struct gpf_pipeline_item_t *pipe,
 
 	pipe->mark[sortof][nr] = NULL;
 
-	pipe->runtime = 0.0f;
-	pipe->memory_usage = 0.0f;
+	if (sortof == PIPELINEITEM_FITS && nr == INFOLIST_OUTPUT) {
+		pipe->runtime = 0.0f;
+		pipe->memory_usage = 0.0f;
+	}	/* if */
 
 	return GGI_OK;
 }	/* _gpfInfoListClearMarkPos */
