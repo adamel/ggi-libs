@@ -138,3 +138,27 @@ ssize_t GPF_LIBGGI_write(struct gpf_handle_opio_t *opio,
 
 	return opio->opproto->write(opio, buf, size);
 }	/* GPF_LIBGGI_write */
+
+
+
+
+
+ssize_t GPF_LIBGGI_transfernextstreamblock_input(gpf_handle_t handle,
+					struct gpf_pipeline_item_t *pipe)
+{
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(pipe != NULL);
+
+	return -1;
+}	/* GPF_LIBGGI_transfernextstreamblock_input */
+
+
+ssize_t GPF_LIBGGI_transfernextstreamblock_output(gpf_handle_t handle,
+					struct gpf_pipeline_item_t *pipe)
+{
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(pipe != NULL);
+
+	return -1;
+}	/* GPF_LIBGGI_transfernextstreamblock_output */
+

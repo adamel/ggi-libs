@@ -195,21 +195,37 @@ int gpfGetProperties(gpf_handle_t handle, struct gpf_properties_t *props)
 
 
 
-ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
+ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
+				gpfIndicatorCallback cbI)
 {
 	ssize_t rc = 0;
 	size_t tmp;
-	size_t bytes_transfered, sum_bytes_transfered;
+	ssize_t bytes_transfered, sum_bytes_transfered;
+
+
+	GPFDPRINT_CORE("%s:%s:%i: handle: %p, cbi: %p\n",
+			DEBUG_INFO, handle, cbI);
 
 	if (gpfIsStopped(handle)) {
+		GPFDPRINT_CORE("%s:%s:%i: transfer is stopped - abort\n",
+			DEBUG_INFO);
+
 		/* stream is stopped/hasn't started */
 		return 0;
 	}	/* if */
 
+
 	sum_bytes_transfered = 0;
 	while (handle->pipe_index != NULL) {
+		GPFDPRINT_CORE("%s:%s:%i: do transfer\n",
+				DEBUG_INFO);
+
 		bytes_transfered = handle->pipe_index->transfernextstreamblock(
 						handle, handle->pipe_index);
+
+		GPFDPRINT_CORE("%s:%s:%i: bytes transfered: %i\n",
+			DEBUG_INFO, bytes_transfered);
+
 		if (bytes_transfered < 0) {
 			/* error occured */
 			rc = bytes_transfered;
@@ -217,6 +233,9 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI
 				rc);
 			fprintf(stderr, "transfer stopped\n");
 			gpfStopStream(handle);
+
+			handle->pipe_index = handle->pipeline->item_head;
+
 			goto exit;
 		}	/* if */
 
@@ -239,13 +258,18 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI
 
 		sum_bytes_transfered += bytes_transfered;
 		handle->pipe_index = handle->pipe_index->next;
+
+		GPFDPRINT_CORE("%s:%s:%i: bytes transfered (status): %i\n",
+			DEBUG_INFO, sum_bytes_transfered);
 	}	/* while */
 
-	if (handle->pipe_index == NULL) {
-		handle->pipe_index = handle->pipeline->item_head;
-	}	/* if */
+	gpfStopStream(handle);
+
 	rc = sum_bytes_transfered;
+
+	GPFDPRINT_CORE("%s:%s:%i: bytes transfered (summary): %i\n",
+			DEBUG_INFO, sum_bytes_transfered);
+
 exit:
 	return rc;
 }	/* gpfDoNextStreamDataBlock */
-

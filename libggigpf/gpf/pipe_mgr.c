@@ -1609,6 +1609,7 @@ int _gpfPipelineSetup(gpf_handle_t handle)
 
 	handle->pipeline = pipeline;
 	LIB_ASSERT(handle->pipeline->total_transfer > 0);
+	handle->pipe_index = handle->pipeline->item_head;
 
 	for_each_pipeline_item(pipeline, index) {
 		index->setup(index);
