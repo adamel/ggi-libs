@@ -65,6 +65,15 @@ int GPF_LIBGGI_getselectedimage(gpf_handle_t handle,
 }	/* GPF_LIBGGI_getselectedimage */
 
 
+int GPF_LIBGGI_getnumimages(gpf_handle_t handle,
+			struct gpf_handle_opio_t *opio, int *num_images)
+{
+	GPFDPRINT_LIBS("%s:%s:%i: called\n", DEBUG_INFO);
+
+	return GGI_OK;
+}	/* GPF_LIBGGI_getnumimages */
+
+
 
 
 int GPF_LIBGGI_startstream(gpf_handle_t handle,

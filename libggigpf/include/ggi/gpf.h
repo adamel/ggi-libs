@@ -57,27 +57,21 @@ typedef struct gpf_handle *gpf_handle_t;
 
 
 enum gpf_flags {
+	GPF_REQUEST_MASK	= 0xFFFFFFFF,
+	GPF_RESPONSE_MASK	= 0xFFFFFFFF,
+
 	/* start/continue playing starting with current frame */
-	GPF_CONTINUE	= 0x00000000,
+	GPF_CONTINUE		= 0x00000000,
 
 	/* start/continue playing starting with first frame */
-	GPF_FIRST_IMAGE	= 0x00000001,
+	GPF_FIRST_IMAGE		= 0x00000001,
 
 	/* need realtime transfer */
-	GPF_REALTIME	= 0x00000002,
-
-	/* use a thread - once created it can only be terminated
-	 * by closing the handle
-	 */
-	GPF_USE_THREAD	= 0x00000004,
+	GPF_REALTIME		= 0x00000002,
 };
 
 
 
-
-/* FIXME: The pixelformat stuff should be
- * moved to libgcp later on
- */
 
 #define GPF_MAX_CHANNEL	128
 
@@ -108,7 +102,7 @@ struct gpf_fileinfo_t {
 	 * about to handle, he knows also how to interpret the void *data.
 	 */
 	void *data;
-	size_t data_size;
+	size_t datasize;
 };
 
 
@@ -162,6 +156,7 @@ int gpfClose (gpf_handle_t handle);
  */
 int gpfSelectImage(gpf_handle_t handle, int num_image);
 int gpfGetSelectedImage(gpf_handle_t handle, int *num_image);
+int gpfGetNumImages(gpf_handle_t handle, int *num_images);
 
 
 /* get the most important image data
@@ -180,7 +175,7 @@ int gpfGetFileInfo(gpf_handle_t handle, struct gpf_fileinfo_t **info);
 #define gpfRemoveFlags(handle, flags)	\
 	gpfSetFlags(handle, gpfGetFlags(handle) & ~flags);
 
-int gpfSetFlags(gpf_handle_t handle, enum gpf_flags flags);
+enum gpf_flags gpfSetFlags(gpf_handle_t handle, enum gpf_flags flags);
 enum gpf_flags gpfGetFlags(gpf_handle_t handle);
 
 
@@ -192,6 +187,8 @@ int gpfStopStream(gpf_handle_t handle);
 
 
 int gpfDoNextStreamDataBlock(gpf_handle_t handle, gpfIndicatorCallback cbI);
+
+int gpfIsStopped(gpf_handle_t handle);
 
 
 #endif	/* _GPF_H */

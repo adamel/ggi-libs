@@ -105,6 +105,9 @@ typedef int (GPFio_selectimage)(gpf_handle_t handle,
 typedef int (GPFio_getselectedimage)(gpf_handle_t handle,
 				struct gpf_handle_opio_t *opio,
 				int *num_image);
+typedef int (GPFio_getnumimages)(gpf_handle_t handle,
+				struct gpf_handle_opio_t *opio,
+				int *num_images);
 
 typedef int (GPFio_startstream)(gpf_handle_t handle,
 				struct gpf_handle_opio_t *opio);
@@ -123,6 +126,8 @@ struct gpf_handle_opio_t {
 	struct gpf_handle_opproto_t	*opproto;
 	gpf_dlhandle_l	*dlhandle;
 
+	int type;
+
 
 	/* open/close are called _after_ parsing is done
 	 */
@@ -131,6 +136,7 @@ struct gpf_handle_opio_t {
 
 	GPFio_selectimage		*selectimage;
 	GPFio_getselectedimage		*getselectedimage;
+	GPFio_getnumimages		*getnumimages;
 
 	GPFio_startstream		*startstream;
 	GPFio_stopstream		*stopstream;

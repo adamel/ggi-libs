@@ -44,6 +44,7 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 
 	opio->selectimage = GPF_LIBGGI_selectimage;
 	opio->getselectedimage = GPF_LIBGGI_getselectedimage;
+	opio->getnumimages = GPF_LIBGGI_getnumimages;
 
 	opio->startstream = GPF_LIBGGI_startstream;
 	opio->stopstream = GPF_LIBGGI_stopstream;

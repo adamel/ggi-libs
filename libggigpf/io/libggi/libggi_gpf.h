@@ -38,6 +38,7 @@ GPFio_close			GPF_LIBGGI_close;
 
 GPFio_selectimage		GPF_LIBGGI_selectimage;
 GPFio_getselectedimage		GPF_LIBGGI_getselectedimage;
+GPFio_getnumimages		GPF_LIBGGI_getnumimages;
 
 GPFio_startstream		GPF_LIBGGI_startstream;
 GPFio_stopstream		GPF_LIBGGI_stopstream;

@@ -26,3 +26,51 @@
  */
 
 #include <ggi/internal/gpf.h>
+
+
+/* for multiimage Formats (animated gif, interlaced jpeg, video, ...)
+ */
+int gpfSelectImage(gpf_handle_t handle, int num_image)
+{
+	return handle->opio_input->selectimage(handle,
+					handle->opio_input,
+					num_image);
+}	/* gpfSelectImage */
+
+
+int gpfGetSelectedImage(gpf_handle_t handle, int *num_image)
+{
+	return handle->opio_input->getselectedimage(handle,
+					handle->opio_input,
+					num_image);
+}	/* gpfGetSelectedImage */
+
+
+int gpfGetNumImages(gpf_handle_t handle, int *num_images)
+{
+	return handle->opio_input->getnumimages(handle,
+					handle->opio_input,
+					num_images);
+}	/* gpfGetNumImages */
+
+
+int gpfStartStream(gpf_handle_t handle)
+{
+	return handle->opio_input->startstream(handle,
+					handle->opio_input);
+}	/* gpfStartStream */
+
+
+int gpfStopStream(gpf_handle_t handle)
+{
+	return handle->opio_input->stopstream(handle,
+					handle->opio_input);
+}	/* gpfStopStream */
+
+
+int gpfDoNextStreamDataBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
+{
+	return handle->opio_input->donextstreamdatablock(handle,
+					handle->opio_input);
+}	/* gpfDoNextStreamDataBlock */
+
