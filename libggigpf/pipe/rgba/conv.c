@@ -62,6 +62,10 @@ static ssize_t _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 		writebytes = pipeline->write(pipeline,
 				ByPP(priv->pf_output.size),
 				0 /* don't realloc */);
+		if (writebytes == 0) {
+			return sum_bytes;
+		}	/* if */
+
 		LIB_ASSERT(writebytes == ByPP(priv->pf_output.size));
 
 		sum_bytes += readbytes;

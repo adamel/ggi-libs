@@ -151,6 +151,10 @@ struct gpf_pipeline_item_t {
 	/* true, when this belongs to a target */
 	int istarget;
 
+	/* resolution in pixels coming from the input */
+	int width;
+	int height;
+
 	/* runtime */
 	double runtime;
 
@@ -197,9 +201,6 @@ struct gpf_pipeline_t {
 	void *buf_conv;
 	size_t buf_conv_size;
 
-
-	/* resolution in pixels */
-	int width, height;
 
 	/* tranfer state */
 	size_t current_transfer;

@@ -174,6 +174,9 @@ read:
 	GPFDPRINT_TARGET("%s:%s:%i: width: %i, height: %i, depth: %i, bypp: %i\n",
 		DEBUG_INFO, priv->width, priv->height, priv->depth, priv->bypp);
 
+	opio->pipe->width = priv->width;
+	opio->pipe->height = priv->height;
+
 	rc = GGI_OK;
 	goto exit;
 
@@ -430,11 +433,8 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) == NULL);
 
 
-	pipeline->width = priv->width;
-	pipeline->height = priv->height;
-
-	LIB_ASSERT(pipeline->width > 0);
-	LIB_ASSERT(pipeline->height > 0);
+	LIB_ASSERT(pipe->width > 0);
+	LIB_ASSERT(pipe->height > 0);
 
 
 	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_INPUT) != NULL);
@@ -445,7 +445,7 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->nr;
 
 
-	data_size = pipeline->width * pipeline->height * ByPP(priv->pf.size);
+	data_size = pipe->width * pipe->height * ByPP(priv->pf.size);
 	LIB_ASSERT(data_size > 0);
 
 	/* the amount of memory, that we have to transfer */

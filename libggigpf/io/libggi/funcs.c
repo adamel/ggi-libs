@@ -28,11 +28,25 @@
 #include "libggi_gpf.h"
 
 
-int GPF_LIBGGI_open( struct gpf_handle_opio_t *opio)
+int GPF_LIBGGI_open(struct gpf_handle_opio_t *opio)
 {
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	int rc;
+	struct libggigpf_priv *priv;
 
-	return opio->opproto->open(opio, 0);
+	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	priv = LIBGGI_PRIV(opio);
+
+
+	rc = opio->opproto->open(opio, 0);
+
+	/* Probably you wanna add an option,
+	 * which allows you to choose between the
+	 * visible and the virtual visual size...
+	 */
+	opio->pipe->width = priv->mode.virt.x;
+	opio->pipe->height = priv->mode.virt.y;
+
+	return rc;
 }	/* GPF_LIBGGI_open */
 
 
@@ -194,15 +208,8 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	LIB_ASSERT(PIPELINE_READBUF(pipeline) == NULL);
 	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) == NULL);
 
-	/* Probably you wanna add an option,
-	 * which allows you to choose between the 
-	 * visible and the virtual visual size...
-	 */
-	pipeline->width = priv->mode.virt.x;
-	pipeline->height = priv->mode.virt.y;
-
-	LIB_ASSERT(pipeline->width > 0);
-	LIB_ASSERT(pipeline->height > 0);
+	LIB_ASSERT(pipe->width > 0);
+	LIB_ASSERT(pipe->height > 0);
 
 	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_INPUT) != NULL);
 	LIB_ASSERT(PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT) == NULL);
@@ -212,7 +219,7 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_INPUT)->nr;
 
 
-	data_size = pipeline->width * pipeline->height * ByPP(priv->pf.size);
+	data_size = pipe->width * pipe->height * ByPP(priv->pf.size);
 	LIB_ASSERT(data_size > 0);
 
 	/* the amount of memory, that we have to transfer */

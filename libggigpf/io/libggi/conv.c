@@ -51,6 +51,7 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(gpf_handle_t handle,
 	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) != NULL);
 	LIB_ASSERT(PIPELINE_WRITEBUFSIZE(pipeline) > 0);
 
+
 	LIB_ASSERT(pipeline->buf_conv == NULL);
 	LIB_ASSERT(pipeline->buf_conv_size == 0);
 	pipeline->buf_conv = PIPELINE_READBUF(pipeline);
@@ -59,10 +60,10 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(gpf_handle_t handle,
 	rc = opio->read(opio,
 			PIPELINE_READBUF(pipeline),
 			PIPELINE_READBUFSIZE(pipeline));
-	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+	GPFDPRINT_TARGET("%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 
 	rc = pipeline->write(pipeline, rc, 1 /* realloc */);
-	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+	GPFDPRINT_TARGET("%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 
 	pipeline->buf_conv = NULL;
 	pipeline->buf_conv_size = 0;
@@ -96,6 +97,21 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(gpf_handle_t handle,
 	LIB_ASSERT(PIPELINE_WRITEBUF(pipeline) != NULL);
 	LIB_ASSERT(PIPELINE_WRITEBUFSIZE(pipeline) > 0);
 
+
+	LIB_ASSERT(pipe->prev != NULL);
+	opio->pipe->width = pipe->prev->width;
+	opio->pipe->height = pipe->prev->height;
+
+
+	if ((pipe->prev->width > priv->mode.virt.x)
+	  || (pipe->prev->height > priv->mode.virt.y))
+	{
+		if (priv->opmode == OPMODE_FRAME) {
+			priv->opmode = OPMODE_HLINE;
+		}	/* if */
+	}	/* if */
+
+
 	if (pipeline->buf_conv != NULL) {
 		/* happens, when it was used
 		 * by a pipe sublib 
@@ -125,14 +141,14 @@ norealloc:
 	do {
 		rc = pipeline->read(pipeline,
 			pipeline->buf_conv_size, 1 /* cache */);
-		fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
-
 		if (rc == 0) break;
+
+		GPFDPRINT_TARGET("%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 
 		rc = opio->write(opio,
 			PIPELINE_WRITEBUF(pipeline),
 			PIPELINE_WRITEBUFSIZE(pipeline));
-		fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+		GPFDPRINT_TARGET("%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 		sum += rc;
 	} while (rc > 0);
 

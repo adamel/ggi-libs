@@ -25,6 +25,48 @@
 #include <ggi/gpf.h>
 
 
+static int do_scroll(ggi_visual_t vis)
+{
+	int xdot, ydot;
+	int x, y;
+	int xstep, ystep;
+	ggi_mode mode;
+	char mode_str[40];
+
+	xstep = 5;
+	ystep = 5;
+
+	ggiGetMode(vis, &mode);
+
+	ggiSPrintMode(mode_str, &mode);
+	fprintf(stderr, "mode: %s\n", mode_str);
+
+
+	/* Bad code: Never do this in real applications
+	 */
+	for (x = 0, y = 0; ! ggiKbhit(vis) ; x += xstep, y += ystep) {
+
+		if (x+mode.visible.x >= mode.virt.x || x < 0) {
+			xstep = -xstep;
+		}	/* if */
+
+		if (y+mode.visible.y >= mode.virt.y || y < 0) {
+			ystep = -ystep;
+		}	/* if */
+
+		xdot = x * mode.dpp.x;
+		ydot = y * mode.dpp.y;
+		ggiSetOrigin(vis, xdot, ydot);
+		ggiFlush(vis);
+	}	/* for */
+
+	return 0;
+}	/* do_scroll */
+
+
+
+
+
 static int do_demo(ggi_visual_t vis, const char *filename)
 {
 	int rc;
@@ -56,12 +98,17 @@ static int do_demo(ggi_visual_t vis, const char *filename)
 
 	ggiFlush(vis);
 
+#if 0
+	/* Wait for any keypress.
+	 * This is a blocking call which returns a 16 bit wide unicode
+	 * character
+	 */
+	(void) ggiGetc(vis);
+#else
 
- 	/* Wait for any keypress.
- 	 * This is a blocking call which returns a 16 bit wide unicode
- 	 * character
- 	 */
- 	(void) ggiGetc(vis);
+	do_scroll(vis);
+
+#endif
 
 	gpfClose(handle);
 
@@ -105,11 +152,7 @@ int main(int argc, char **argv)
 	}	/* if */
 
 	/* Set the default mode */
-#if 0
 	if (ggiSetSimpleMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO) < 0) {
-#else
-	if (ggiSetSimpleMode(vis, 209, 100, GGI_AUTO, GT_AUTO) < 0) {
-#endif
 		ggiPanic("Unable to set default mode\n");
 	}	/* if */
 	
