@@ -48,10 +48,10 @@ gic:    Control END
 gic:    Control "Sections" "sections"
 gic:      Feature "next" "next"
 gic:        Recognizer "Key"
-gic:          "L 0009"
+gic:          "L e037"
 gic:        Recognizer END
 gic:        Recognizer "Key"
-gic:          "L e037"
+gic:          "L 0009"
 gic:        Recognizer END
 gic:        Action "next_section"
 gic:        Action END
@@ -67,22 +67,24 @@ gic:        Action "prev_section"
 gic:        Action END
 gic:      Feature END
 gic:    Control END
-gic:    Control "Select" "select"
-gic:      Feature "select" "select"
+gic:    Control "Change" "change"
+gic:      Feature "train" "train"
 gic:        Recognizer "Key"
 gic:          "L 000a"
 gic:        Recognizer END
 gic:        Recognizer "Key"
 gic:          "L 000d"
 gic:        Recognizer END
-gic:        Recognizer "Key"
-gic:          "L 001b"
-gic:        Recognizer END
-gic:        Action "select"
+gic:        Action "train"
 gic:        Action END
 gic:      Feature END
-gic:    Control END
-gic:    Control "Delete" "delete"
+gic:      Feature "test" "test"
+gic:        Recognizer "Key"
+gic:          "L 0054"
+gic:        Recognizer END
+gic:        Action "test"
+gic:        Action END
+gic:      Feature END
 gic:      Feature "delete" "delete"
 gic:        Recognizer "Key"
 gic:          "L 007f"
