@@ -112,7 +112,7 @@ static int open4output(struct gpf_handle_opio_t *opio,
 
 	priv->width = opio->pipe->width = pipe->prev->width;
 	priv->height = opio->pipe->height = pipe->prev->height;
-	priv->bypp = ByPP(priv->pf.size);
+	priv->bypp = ByPP(opio->pipe->size);
 
 
 	switch (priv->bypp) {
@@ -132,6 +132,22 @@ static int open4output(struct gpf_handle_opio_t *opio,
 		rc = GGI_ENOMATCH;
 		goto err0;
 	}	/* switch */
+
+
+	if (priv->doconv) {
+		LIB_ASSERT(priv->width > 0);
+		LIB_ASSERT(priv->height > 0);
+		LIB_ASSERT(priv->bypp > 0);
+
+		priv->bufsize = priv->width * priv->height * priv->bypp;
+		priv->buf = calloc(1, priv->bufsize);
+		if (!priv->buf) {
+			rc = GGI_ENOMEM;
+			priv->bufsize = 0;
+			goto err0;
+		}	/* if */
+	}	/* if */
+
 
 	if (priv->format == PPM_FORMAT_P6) {
 		snprintf(buf, MAX_LINELEN, "P6\n%d %d\n%d\n",
@@ -233,7 +249,7 @@ read:
 
 	sscanf(buf, "%d", &priv->depth);
 
-	priv->bypp = (priv->depth > 255) ? 2 : 1;
+	priv->bypp = (priv->depth > 255) ? 2*3 : 1*3;
 	if (priv->depth > 65535) {
 		rc = GGI_ENOMATCH;
 		goto err1;
@@ -244,6 +260,8 @@ read:
 
 	opio->pipe->width = priv->width;
 	opio->pipe->height = priv->height;
+	LIB_ASSERT(priv->bypp > 0);
+	opio->pipe->depth = opio->pipe->size = (priv->bypp * 8);
 
 	rc = GGI_OK;
 	goto exit;
@@ -267,6 +285,7 @@ write:
 
 	priv->width = opio->pipe->width;
 	priv->height = opio->pipe->height;
+	priv->bypp = ByPP(opio->pipe->size);
 
 exit:
 	LIB_ASSERT(rc == GGI_OK);
@@ -285,7 +304,16 @@ err0:
 
 int GPF_PPM_close(struct gpf_handle_opio_t *opio)
 {
+	struct ppmgpf_priv *priv;
+
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	priv = PPM_PRIV(opio);
+
+	if (priv->doconv) {
+		free(priv->buf);
+		priv->bufsize = 0;
+		priv->buf = NULL;
+	}	/* if */
 
 	return opio->opproto->close(opio);
 }	/* GPF_PPM_close */
@@ -538,12 +566,25 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 			DEBUG_INFO);
 		priv->doconv = 0;
 		priv->func_conv = NULL;
+		priv->buf = NULL;
+		priv->bufsize = 0;
 		return GGI_OK;
 	}	/* if */
 
 	GPFDPRINT_TARGET("%s:%s:%i: conversion enabled\n",
 			DEBUG_INFO);
 	priv->doconv = 1;
+
+	LIB_ASSERT(priv->width > 0);
+	LIB_ASSERT(priv->height > 0);
+	LIB_ASSERT(ByPP(priv->pf.size) > 0);
+
+	priv->bufsize = priv->width * priv->height * ByPP(priv->pf.size);
+	priv->buf = calloc(1, priv->bufsize);
+	if (!priv->buf) {
+		priv->bufsize = 0;
+		goto err2;
+	}	/* if */
 
 	switch (priv->bypp) {
 	case 1:
@@ -556,6 +597,10 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 
 	return GGI_OK;
 
+err2:
+	free(PIPELINE_WRITEBUF(pipeline));
+	PIPELINE_WRITEBUF(pipeline) = NULL;
+	PIPELINE_WRITEBUFSIZE(pipeline) = 0;
 err1:
 	free(PIPELINE_READBUF(pipeline));
 	PIPELINE_READBUF(pipeline) = NULL;

@@ -36,7 +36,8 @@ int GPF_FILE_open(struct gpf_handle_opio_t *opio, int flags)
 
 	priv = FILE_PRIV(opio);
 
-	priv->fd = open(priv->location, flags);
+	priv->fd = open(priv->location, flags,
+			S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
 	if (priv->fd == -1) {
 		rc = errno;
 		perror("file-protocol: Unable to open file");

@@ -155,6 +155,10 @@ struct gpf_pipeline_item_t {
 	int width;
 	int height;
 
+	/* pixelsize coming from the input */
+	int depth, size;
+
+
 	/* runtime */
 	double runtime;
 

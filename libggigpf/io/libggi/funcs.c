@@ -45,6 +45,8 @@ int GPF_LIBGGI_open(struct gpf_handle_opio_t *opio)
 	 */
 	opio->pipe->width = priv->mode.virt.x;
 	opio->pipe->height = priv->mode.virt.y;
+	opio->pipe->depth = GT_DEPTH(priv->mode.graphtype);
+	opio->pipe->size = GT_SIZE(priv->mode.graphtype);
 
 	return rc;
 }	/* GPF_LIBGGI_open */

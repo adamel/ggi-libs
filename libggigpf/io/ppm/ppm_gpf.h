@@ -99,6 +99,7 @@ struct ppmgpf_priv {
 
 	int width, height, bitdepth, depth;
 	int bypp;	/* bytes per pixel */
+
 	struct gpf_pixelformat_t pf;
 
 	int read_xoffset, read_yoffset;

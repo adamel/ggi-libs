@@ -83,19 +83,24 @@ static void _PPM_fillinfo_input(struct gpf_handle_opio_t *opio,
 				* priv->width * priv->height;
 
 		switch (priv->bypp) {
-		case 1:
+		case 1*3:
 			/* raw transfer to the next pipe is
 			 * a linear algorithm
 			 */
 			item->runtime = item->memory_usage * 1.0;
 			break;
 
-		case 2:
+		case 2*3:
 			/* we convert the data down from 2 to 1 byte.
 			 * This is an extra loop, which doubles the
 			 * runtime
 			 */
 			item->runtime = item->memory_usage * 2.0;
+			break;
+
+		default:
+			fprintf(stderr, "unsupported pixelformat (bypp = %i)\n",
+				priv->bypp);
 			break;
 
 		}	/* switch */
@@ -119,7 +124,7 @@ static void _PPM_fillinfo_input(struct gpf_handle_opio_t *opio,
 				* priv->width * priv->height;
 
 		switch (priv->bypp) {
-		case 1:
+		case 1*3:
 			/* we convert the data up from 1 to 2 bytes.
 			 * This is an extra loop, which doubles the
 			 * runtime
@@ -127,13 +132,17 @@ static void _PPM_fillinfo_input(struct gpf_handle_opio_t *opio,
 			item->runtime = item->memory_usage * 2.0;
 			break;
 
-		case 2:
+		case 2*3:
 			/* raw transfer to the next pipe is
 			 * a linear algorithm
 			 */
 			item->runtime = item->memory_usage * 1.0;
 			break;
 
+		default:
+			fprintf(stderr, "unsupported pixelformat (bypp = %i)\n",
+				priv->bypp);
+			break;
 		}	/* switch */
 		break;
 
