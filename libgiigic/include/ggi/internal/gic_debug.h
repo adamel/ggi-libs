@@ -1,4 +1,4 @@
-/* $Id: gic_debug.h,v 1.1.1.1 2001/04/22 19:02:58 cegger Exp $
+/* $Id: gic_debug.h,v 1.2 2002/12/16 23:23:15 cegger Exp $
 ******************************************************************************
 
    LibGIC debugging macros
@@ -32,9 +32,19 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <ggi/gg.h>
+#include <ggi/gic.h>
 
-extern uint32 _gicDebugState;
-extern int _gicDebugSync;
+__BEGIN_DECLS
+
+/* Exported variables */
+#ifdef BUILDING_GIC
+extern uint32     _gicDebugState;
+extern int        _gicDebugSync;
+#else
+IMPORTVAR uint32  _gicDebugState;
+IMPORTVAR int     _gicDebugSync;
+#endif
+__END_DECLS
 
 /* Debugging types
  * bit 0 is reserved! */

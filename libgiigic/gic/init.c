@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.3 2002/12/17 23:06:32 cegger Exp $
+/* $Id: init.c,v 1.4 2002/12/17 23:45:13 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -30,10 +30,14 @@
 
 #include <ggi/internal/gic.h>
 #include <ggi/gg.h>
+#include "config.h"
+
+/* Exported variables */
+EXPORTVAR uint32        _gicDebugState = 0;
+EXPORTVAR int           _gicDebugSync = 0;
+
 
 /* Global variables */
-uint32		_gicDebugState = 0;
-int		_gicDebugSync = 0;
 void		*_gic_global_lock = NULL;
 void		*_gicconfhandle = NULL;
 
@@ -75,7 +79,7 @@ int gicInit(void)
 
 
 	_gicLibIsUp++;
-	if (_gicLibIsUp > 0) return 0; /* Initialize only at first call. */
+	if (_gicLibIsUp > 1) return 0; /* Initialize only at first call. */
 
 	err = ggInit();
 	if (err != GGI_OK) {
@@ -93,7 +97,6 @@ int gicInit(void)
 	if (str != NULL) {
 		_gicDebugSync = 1;
 	}
-
 
 
 	confdir = gicGetConfDir();
