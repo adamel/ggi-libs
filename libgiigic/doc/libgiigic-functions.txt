@@ -476,12 +476,16 @@ Synopsis
 Description
 -----------
 
-TODO Write something useful here
+gicFeatureAttachAction() and gicFeatureDetachAction() are used to bind an
+action (i.e. a callback function) to a feature. This is usually handled
+by higher layers, which map whole sets of actions using a gic_actionlist.
 
 
 Return value
 ------------
 
+gicFeatureAttachAction() and gicFeatureDetachAction() return 0 on success
+and an errorcode on failure.
 
 See Also
 --------
@@ -510,8 +514,10 @@ Synopsis
 Description
 -----------
 
-TODO Write something useful here
-
+gicFeatureWrite() writes a description of the feature given to the given
+file. It can be read back with gicFeatureRead() which will allocate and
+return a feature if successful. Afterwards gicFeatureMapActions() should be
+called to reestablish the mapping between actions and callbacks.
 
 Return value
 ------------
@@ -520,6 +526,7 @@ Return value
 See Also
 --------
 
+gicFeatureMapActions
 
 
 Feature mappings
@@ -546,8 +553,11 @@ Synopsis
 Description
 -----------
 
-TODO Write something useful here
+gicFeatureMapActions() is called to reestablish the connection between 
+the actions and the action callbacks.
 
+In learning-mode, gicFeatureFindConflict() is useful to check, if there are
+conflicting features.
 
 Return value
 ------------
@@ -586,10 +596,6 @@ activate the relevant callbacks.
 
 You can feed events to gicFeatureHandleEvent() to activate the relevant
 callbacks. However, usually one uses gicContextHandleEvent().
-
-
-TODO Write something useful here
-
 
 Return value
 ------------
@@ -675,12 +681,20 @@ You can feed events to gicControlHandleEvent() to activate the relevant
 callbacks. However, usually one uses gicContextHandleEvent().
 
 
-
-TODO Write something useful here
-
-
 Return value
 ------------
+
+gicControlRead() and gicControlAllocate() return the read/allocated 
+context on return or NULL on failure.
+
+gicControlAttachFeature(), gicControlDetachFeature(), gicControlWrite() and
+gicControlMapActions() return 0 on success and an error code on failure.
+
+gicControlLookupFeature() and gicControlGetFeature() return the requested 
+feature or NULL on failure.
+
+gicControlNumFeatures() return the number of features attached to the 
+control.
 
 
 See Also
@@ -774,11 +788,20 @@ gicContextHandleEvent() to activate the relevant
 callbacks. 
 
 
-TODO Write more here
-
-
 Return value
 ------------
+
+gicContextRead() and gicContextAllocate() return the read/allocated 
+context on return or NULL on failure.
+
+gicContextAttachControl(), gicContextDetachControl(), gicContextWrite() and
+gicContextMapActions() return 0 on success and an error code on failure.
+
+gicContextLookupControl() and gicContextGetControl() return the requested 
+control or NULL on failure.
+
+gicContextNumControls() return the number of controls attached to the 
+context.
 
 
 See Also
