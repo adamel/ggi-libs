@@ -12,6 +12,7 @@
 typedef sint32 gic_state;
 #define GIC_STATE_MIN (0)
 #define GIC_STATE_MAX (0x7fffffff)
+#define GIC_STATE_MIDDLE ((GIC_STATE_MIN+GIC_STATE_MAX)/2)
 #define GIC_NOACTION  (-1)
 
 /* We support several "levels" of conflict.

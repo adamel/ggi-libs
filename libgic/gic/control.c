@@ -132,7 +132,7 @@ int	gicControlMapActions	(gic_control *control,gic_actionlist *actions)
 	return 0;
 }
 
-int		gicControlFindConflict	  (gic_control *control, gic_recognizer *rec,gic_recognizer **start_and_return)
+int		gicControlFindConflict	  (gic_control *control, gic_recognizer *rec,gic_recognizer **start_and_return,gic_feature **optional)
 {
 	gic_featurelist *listitem;
 	int rc;
@@ -140,6 +140,8 @@ int		gicControlFindConflict	  (gic_control *control, gic_recognizer *rec,gic_rec
 	for(listitem=control->features;listitem!=NULL;listitem=listitem->next)
 	{
 		if ((rc=gicFeatureFindConflict(listitem->feature,rec,start_and_return))) {
+			if (optional)
+				*optional=listitem->feature;
 			return rc;
 		}
 	}

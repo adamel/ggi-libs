@@ -88,7 +88,7 @@ gic_feature    *gicControlLookupFeature	(gic_control *context,const char *name);
 int		gicControlWrite		(gic_control *control,FILE *file);
 gic_control    *gicControlRead		(FILE *file);
 int		gicControlMapActions	(gic_control *control,gic_actionlist *actions);
-int		gicControlFindConflict	(gic_control *control,gic_recognizer *feature,gic_recognizer **start_and_return);
+int		gicControlFindConflict	(gic_control *control,gic_recognizer *feature,gic_recognizer **start_and_return,gic_feature **optional);
 
 /* Check for a control activation. Loops through all features.
  * RC is number of total activations, i.e. zero for an unmatched event.
@@ -109,7 +109,7 @@ gic_control    *gicContextLookupControl	(gic_context *context,const char *name);
 int		gicContextWrite		(gic_context *context,FILE *file);
 gic_context    *gicContextRead		(FILE *file);
 int		gicContextMapActions	(gic_context *context,gic_actionlist *actions);
-int		gicContextFindConflict	(gic_context *context,gic_recognizer *rec,gic_recognizer **start_and_return);
+int		gicContextFindConflict	(gic_context *context,gic_recognizer *rec,gic_recognizer **start_and_return,gic_feature **optional);
 
 /* Check for a context activation. Loops through all controls and features.
  * RC is number of total activations, i.e. zero for an unmatched event.

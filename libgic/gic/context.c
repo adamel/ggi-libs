@@ -123,14 +123,14 @@ int	gicContextMapActions	(gic_context *context,gic_actionlist *actions)
 	return 0;
 }
 
-int		gicContextFindConflict	  (gic_context *context, gic_recognizer *rec,gic_recognizer **start_and_return)
+int		gicContextFindConflict	  (gic_context *context, gic_recognizer *rec,gic_recognizer **start_and_return,gic_feature **optional)
 {
 	int rc;
 	gic_controllist *listitem;
 
 	for(listitem=context->controls;listitem!=NULL;listitem=listitem->next)
 	{
-		if ((rc=gicControlFindConflict(listitem->control,rec,start_and_return))) {
+		if ((rc=gicControlFindConflict(listitem->control,rec,start_and_return,optional))) {
 			return rc;
 		}
 	}

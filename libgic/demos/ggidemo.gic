@@ -9,6 +9,15 @@ gic:        Action "boss"
 gic:        Action END
 gic:      Feature END
 gic:    Control END
+gic:    Control "Menu" "menu"
+gic:      Feature "mainmenu" "menu"
+gic:        Recognizer "Key"
+gic:          "S 001b"
+gic:        Recognizer END
+gic:        Action "mainmenu"
+gic:        Action END
+gic:      Feature END
+gic:    Control END
 gic:    Control "Turning" "turn"
 gic:      Feature "up" "up"
 gic:        Recognizer "Key"

@@ -19,6 +19,7 @@ ggi_visual_t	vis;
 ggi_pixel	white,black;
 int sx,sy;
 
+
 /* First we define some "actions". Actions are called, whenever a LibGIC
  * "feature" (that is something you want to control) changes state.
  *
@@ -28,6 +29,10 @@ int sx,sy;
  *
  */
 
+/* Programming model 1: Directly executing the requested action. 
+ * Very simple, but not always easily doable, as you might want to 
+ * interrupt running loops and such.
+ */
 void boss_action(gic_actionlist *action,gic_feature *feature,int newstate)
 {
 	exit(999);
@@ -67,6 +72,18 @@ void turn_action(gic_actionlist *action,gic_feature *feature,int newstate)
 	ggiFlush(vis);
 }
 
+/* Programming model 2: Changing some global state variables.
+ * This is not too nice, but simple and effective.
+ */
+struct globalstate {
+	gic_state	mainmenu;
+} globalstate;
+
+void action_setstate(gic_actionlist *action,gic_feature *feature,int newstate)
+{
+	*((gic_state *)action->privdata)=newstate;
+}
+
 /* As one cannot reliably save function mappings, you need a table for 
  * mapping between action-names (like "mynextaction") and the functions
  * (like my_action()) you want to be called and their "privdata" argument
@@ -80,6 +97,7 @@ gic_actionlist actionmapping[]= {
 	{NULL,"turn_down",	turn_action,	&directions[DOWN]},
 	{NULL,"turn_left",	turn_action,	&directions[LEFT]},
 	{NULL,"turn_right",	turn_action,	&directions[RIGHT]},
+	{NULL,"mainmenu",	action_setstate,&globalstate.mainmenu},
 	{NULL,NULL,NULL,NULL}
 };
 
@@ -89,7 +107,7 @@ void training(gic_context *context,char *Control,char *Feature)
 	char buffer[128],buffer2[128];
 	gic_recognizer	*trainresult,*trainremain,*conflict;
 	gii_event	event;
-	gic_feature	*feature;
+	gic_feature	*feature,*conffeat;
 	gic_control	*control;
 
 	ggiSetGCForeground(vis,black);
@@ -127,11 +145,13 @@ void training(gic_context *context,char *Control,char *Feature)
 		conflict=NULL;
 		ggiFlush(vis);
 
-		while((error=gicContextFindConflict(context,trainresult,&conflict)))
+		while((error=gicContextFindConflict(context,trainresult,&conflict,&conffeat)))
 		{
 			gicRecognizerGetName(conflict,buffer2,sizeof(buffer2));
 			sprintf(buffer,"Found conflict, class=%x at %p [%-30s]",error,conflict,buffer2);
 			ggiPuts(vis,10,50,buffer);
+			sprintf(buffer,"Conflict is with feature %s(%p).",conffeat->name,conffeat);
+			ggiPuts(vis,10,70,buffer);
 			ggiFlush(vis);
 			goto retrain;
 		}
@@ -151,6 +171,21 @@ void training(gic_context *context,char *Control,char *Feature)
 	}
 	ggiFlush(vis);
 	sleep(2);
+}
+
+void main_menu(gic_context *menu)
+{
+	gii_event event;
+
+	ggiSetGCForeground(vis,black);
+	ggiFillscreen(vis);
+	ggiSetGCForeground(vis,white);
+	ggiPuts(vis,10,10,"Menu mode.");
+	ggiFlush(vis);
+
+	do {
+		ggiEventRead(vis,&event,emAll);
+	} while(event.any.type!=evKeyPress || event.key.sym!=GIIUC_Escape );
 }
 
 /* Now for the main routine, which just demonstrates how a LibGIC using
@@ -215,20 +250,23 @@ int main(void)
 	/* Now we are set. We now use LibGGI to get events and send 
 	 * them to LibGIC. 
 	 */
-	 
-	ggiInit();
-	vis=ggiOpen(NULL);
-	ggiSetFlags(vis,GGIFLAG_ASYNC);
-	ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_AUTO);
+
+	ggiInit();		/* Initialize LibGGI */
+	vis=ggiOpen(NULL);	/* Open a visual */
+	ggiSetFlags(vis,GGIFLAG_ASYNC);	/* Go to async Mode */
+	ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_AUTO);	/* Set any mode the target likes */
 	ggiSetColorfulPalette(vis);
+
 	{
 		ggi_mode	mode;
 		ggi_color	color;
-		ggiGetMode(vis,&mode);
-		sx=mode.visible.x;
+
+		ggiGetMode(vis,&mode);	/* read back the mode and */
+		sx=mode.visible.x;	/* remember the geometry  */
 		sy=mode.visible.y;
-		color.r=color.g=color.b=0;
-		black=ggiMapColor(vis,&color);
+
+		color.r=color.g=color.b=0;	/* get us black and white */
+		black=ggiMapColor(vis,&color);	/* pixelvalues to work with. */
 		color.r=color.g=color.b=0xffff;
 		white=ggiMapColor(vis,&color);
 	}
@@ -249,6 +287,9 @@ int main(void)
 	while(1) {
 		ggiEventRead(vis,&event,emAll);
 		gicContextHandleEvent(game, &event);
+		if (globalstate.mainmenu>GIC_STATE_MIDDLE) {
+			main_menu(menu);
+		}
 	}
 
 	gicExit();
