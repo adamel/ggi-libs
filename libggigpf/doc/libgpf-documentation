@@ -1179,13 +1179,22 @@ LibGPF's base lib, too. It is in the gpf.c file.
 
 In this stage, the pipeline is already initialized. That means, the
 pipeline knows the size (width/height) of the _input_ stream (from the
-input target) and two buffer are allocated - one for the input and one for
-the output.
+input target) and each pipeline item has its own input buffer allocated -
+where it reads its data from. Where the data goes to is the output buffer.
+That is simply the input buffer of the next pipeline item.
 
-gpfTransferNextStreamBlock() goes through the whole pipeline. For each
-pipeline item, the handle->pipe_index->transfernextstreamblock function
-pointer is called. This reads the data from the input buffer, converts and
-writes it to the output buffer.
+gpfTransferNextStreamBlock() is the function, that performs the transfer
+asyncronously to the application. At first, it calculates how much bytes
+to try to transfer at, to do realtime transfer. The calculation is done
+in dependence to the time the last transfer took. Then it calls the 
+handle->pipe_index->transfernextstreamblock function pointer, which reads
+the data from the input buffer, converts and writes it to the output buffer,
+until a good amount of the calculates bytes are transfered.
+
+During that operation, an internal transfer counter is updated and a
+"callback Indicator" will be called, if non-NULL. The callback Indicator
+is a function pointer set by the user.
+Then it gives control back to the application.
 
 The transfernextstreamblock callback function returns the bytes being
 transfered. Negative values indicates an occured error. The
@@ -1193,12 +1202,11 @@ handle->pipe_index points _always_ to the current pipeline item. It is
 required that that is static data in order to be able to continue the data
 transfer later, when the transfer (was) stopped by any reason.
 
-Then an internal transfer counter is updated and a "callback Indicator"
-will be called, if non-NULL. The callback Indicator is a function pointer
-set by the user.
-
-Then the input and output buffer are swapped, so that the output buffer
-will be the input buffer for the next pipeline element.
+In case not all data couldn't be transfered for some reasons, the data is
+cached inside each pipleline item. The cached data will be prepended to
+the new data and then all the data will be transfered as usual. The
+transfernextstreamblock callback function also sets the handle->pipe_index
+function to the next pipeline item that has to transfer some data.
 
 After finishing the loop, the whole transfer should be finished and the
 transfer is stopped.
@@ -1220,11 +1228,16 @@ the input and the output buffer to read the data from the protocol,
 convert it - if needed/required - and to write it to the output.
 
 transfernextstreamblock reads the data from the protocol using the
-handle->opio_input->read function pointer and writes the data to the
-output buffer using the handle->pipeline->write function pointer. Between
-these two io operations, the conversion is performed, if needed/necessary.
-Where and how the conversion actually happens differs from target to
-target. That way of implementation is fully up to the target developer(s).
+handle->opio_input->read function pointer, appends the data to the cached
+data, if present, and writes the data to the output buffer using the
+handle->pipeline->write function pointer. Between these two io operations,
+the conversion is performed, if needed/necessary. Where and how the
+conversion actually happens differs from target to target. The way of
+implementation is fully up to the target developer(s). Then the
+handle->pipe_index is set to the next pipeline element, that has to
+transfer the next data. It is _not_ necessarily the next level pipeline
+item. If the current one has still data to transfer, but the transfer
+limit is archieved, then the handle->pipe_index is _not_ changed.
 
 b) In the setup routine, it can assume that the input buffer is non-NULL
 and that the size is correct. Only the output buffer may be resized to be
@@ -1234,7 +1247,9 @@ if performed.
 transfernextstreamblock reads the data from the input buffer through the
 handle->pipeline->read function pointer and writes the data through the
 protocol using the handle->opio_output->write function pointer. Where and
-how the conversion happens is the same as in a).
+how the conversion happens is the same as in a). When there's no more data
+to transfer, then handle->pipe_index is set to the previous pipeline
+element to get new data to read.
 
 
 
@@ -1250,8 +1265,14 @@ etc...).
 transfernextstreamblock reads the data from the input buffer through the
 handle->pipeline->read function pointer, performs the data conversion and
 writes the data to the output buffer using the handle->pipeline->write
-function pointer. Where and how the conversion happens is fully up the the
-pipe sublib developer.
+function pointer. Where and how the conversion happens is fully up to the
+pipe sublib developer(s).
+
+When the transfer limit is archieved, but there's still data to transfer,
+then handle->pipe_index is _not_ changed. Otherwise it is set to the next
+pipeline item, if it wasn't the last active one before the current. In
+that case the previous pipeline item is selected, in order to get new
+data.
 
 
 
