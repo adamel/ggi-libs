@@ -75,6 +75,7 @@ static void my_set_color(confmgr_style style, int is_box)
 	
 	    case CONFMGR_STYLE_BACKGROUND:
 	    case CONFMGR_STYLE_SECTION_BACKGROUND:
+	    case CONFMGR_STYLE_TEST_BACKGROUND:
 	    	bg = fg = black;
 		break;
 
