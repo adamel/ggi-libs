@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.7 2004/11/11 15:09:50 cegger Exp $
+/* $Id: valuator.c,v 1.8 2004/11/14 22:30:28 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -337,14 +337,25 @@ static int valuator_get_name(gic_handle_t hand, gic_recognizer *ctrl,
 		giiQueryValInfo(hand->input, valuatorp->device, 
 			valuatorp->axisnum, &valinfo);
 
+#ifdef HAVE_SNPRINTF
+		snprintf(hlpstr, 50, "%s%c", 
+			valinfo.shortname, 
+			valuatorp->min < valuatorp->max ? '+' : '-' );
+#else
 		sprintf(hlpstr, "%s%c", 
 			valinfo.shortname, 
 			valuatorp->min < valuatorp->max ? '+' : '-' );
+#endif
 	} else {
-
+#ifdef HAVE_SNPRINTF
+		snprintf(hlpstr, 50, "V%x_%d_%d_%d", 
+			valuatorp->device, valuatorp->axisnum, 
+			valuatorp->min,valuatorp->max);
+#else
 		sprintf(hlpstr, "V%x_%d_%d_%d", 
 			valuatorp->device, valuatorp->axisnum, 
 			valuatorp->min,valuatorp->max);
+#endif
 	}
 
 	strncpy(string,hlpstr,maxlen);

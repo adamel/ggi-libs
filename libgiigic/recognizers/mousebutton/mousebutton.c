@@ -1,4 +1,4 @@
-/* $Id: mousebutton.c,v 1.6 2004/11/03 18:53:39 cegger Exp $
+/* $Id: mousebutton.c,v 1.7 2004/11/14 22:30:28 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrButtonPress Events.
@@ -252,11 +252,24 @@ static int mbutton_get_name(gic_handle_t hand, gic_recognizer *ctrl,
 	if (maxlen<=1) {
 		/* The user must be Joking ... */
 	} else if (maxlen<=5) {
+#ifdef HAVE_SNPRINTF
+		snprintf(namebuf, 40, "M%.*s%d", (int)(maxlen-2), "But",but->button);
+#else
 		sprintf(namebuf, "M%.*s%d", (int)(maxlen-2), "But",but->button);
+#endif
 	} else if (maxlen<=9) {
+#ifdef HAVE_SNPRINTF
+		snprintf(namebuf, 40, "%.*sBut%d", (int)(maxlen-4), "Mouse", but->button);
+#else
 		sprintf(namebuf, "%.*sBut%d", (int)(maxlen-4), "Mouse", but->button);
-	} else
+#endif
+	} else {
+#ifdef HAVE_SNPRINTF
+		snprintf(namebuf, 40, "Mouse%.*s%d", (int)(maxlen-6), "Button", but->button);
+#else
 		sprintf(namebuf, "Mouse%.*s%d", (int)(maxlen-6), "Button", but->button);
+#endif
+	}
 	
 	strncpy(string, namebuf, maxlen);
 

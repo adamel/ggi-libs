@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.6 2004/11/11 15:00:49 cegger Exp $
+/* $Id: relmouse.c,v 1.7 2004/11/14 22:30:28 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -281,17 +281,46 @@ static int relmouse_get_name(gic_handle_t hand, gic_recognizer *ctrl,
 	struct relmouse *relmousep=ctrl->privdata;
 	char hlpstr[30];
 
+#ifdef HAVE_SNPRINTF
+	snprintf(hlpstr, 30, "Mouse.%c", (sign(relmousep->max)<0) ? '-' : '+');
+#else
 	sprintf(hlpstr, "Mouse.%c", (sign(relmousep->max)<0) ? '-' : '+');
+#endif
 
-	switch(relmousep->mode)
-	{ case MX:	sprintf(hlpstr+7, "X");break;
-	  case MY:	sprintf(hlpstr+7, "Y");break;
-	  case MZ:	sprintf(hlpstr+7, "Z");break;
-	  case MWHEEL:	sprintf(hlpstr+7, "W");break;
-	  default:	break;
+	switch(relmousep->mode) {
+	case MX:
+#ifdef HAVE_SNPRINTF
+		snprintf(hlpstr+7, 30, "X");
+#else
+		sprintf(hlpstr+7, "X");
+#endif
+		break;
+	case MY:
+#ifdef HAVE_SNPRINTF
+		snprintf(hlpstr+7, 30, "Y");
+#else
+		sprintf(hlpstr+7, "Y");
+#endif
+		break;
+	case MZ:
+#ifdef HAVE_SNPRINTF
+		snprintf(hlpstr+7, 30, "Z");
+#else
+		sprintf(hlpstr+7, "Z");
+#endif
+		break;
+	case MWHEEL:
+#ifdef HAVE_SNPRINTF
+		snprintf(hlpstr+7, 30, "W");
+#else
+		sprintf(hlpstr+7, "W");
+#endif
+		break;
+	default:
+		break;
 	}
 	strncpy(string,hlpstr,maxlen);
-	string[maxlen-1] = 0;
+	string[maxlen-1] = '\0';
 	return 0;
 }
 
