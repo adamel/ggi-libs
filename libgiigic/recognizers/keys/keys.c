@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.3 2003/07/14 19:14:08 cegger Exp $
+/* $Id: keys.c,v 1.4 2004/05/07 11:49:24 pekberg Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -29,7 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <ggi/gic.h>
+#include <ggi/internal/gic.h>
 #include <ggi/internal/gic_debug.h>
 
 struct keypress {

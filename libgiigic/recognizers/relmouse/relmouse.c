@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.2 2003/07/14 19:14:08 cegger Exp $
+/* $Id: relmouse.c,v 1.3 2004/05/07 11:49:25 pekberg Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -29,8 +29,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <ggi/gic.h>
+#include <ggi/internal/gic.h>
 #include <ggi/internal/gic_debug.h>
+
 
 struct relmouse
 { enum mode { MX, MY, MZ, MWHEEL, NUM_MODES} mode;
