@@ -57,8 +57,19 @@ typedef struct gpf_handle *gpf_handle_t;
 
 
 enum gpf_flags {
+	/* start/continue playing starting with current frame */
 	GPF_CONTINUE	= 0x00000000,
+
+	/* start/continue playing starting with first frame */
 	GPF_FIRST_IMAGE	= 0x00000001,
+
+	/* need realtime transfer */
+	GPF_REALTIME	= 0x00000002,
+
+	/* use a thread - once created it can only be terminated
+	 * by closing the handle
+	 */
+	GPF_USE_THREAD	= 0x00000004,
 };
 
 
@@ -154,6 +165,20 @@ int gpfGetSelectedImage(gpf_handle_t handle, int *num_image);
  */
 int gpfGetFileInfo(gpf_handle_t handle, struct gpf_fileinfo_t **info);
 
+
+
+/* Flag handling. You can only change flags, when data-transfer
+ * is not started.
+ */
+
+#define gpfAddFlags(handle, flags)	\
+	gpfSetFlags(handle, gpfGetFlags(handle) | flags);
+
+#define gpfRemoveFlags(handle, flags)	\
+	gpfSetFlags(handle, gpfGetFlags(handle) & ~flags);
+
+int gpfSetFlags(gpf_handle handle, enum gpf_flags flags);
+enum gpf_flags gpfGetFlags(gpf_handle handle);
 
 
 typedef void (*gpfIndicatorCallback)(int current, int total);
