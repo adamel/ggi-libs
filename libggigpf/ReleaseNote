@@ -1,7 +1,7 @@
-version: alpha1.9
-date: 2002-07-06
-http://ggi.sourceforge.net/ftpdata/libs/libgpf-0.1.9.tar.bz2
-ftp://ftp.ggi-project.org/pub/ggi/libs/libgpf/libgpf-0.1.9.tar.bz2
+version: alpha2
+date: 2002-08-16
+http://ggi.sourceforge.net/ftpdata/libs/libgpf-0.2.0.tar.bz2
+ftp://ftp.ggi-project.org/pub/ggi/libs/libgpf/libgpf-0.2.0.tar.bz2
 
 
 The gpftest demo transfers for rectangles - red, green, blue and white in
@@ -38,6 +38,24 @@ The documentation includes:
 * Developer Writing Guides - How to make libgpf more popular ;-)
 
 
+New in alpha2:
+
+* Use timestamps for frames and transfer rates per second.
+  This model removes the last major technical barrier to implement
+  neat stuff like video codecs.
+* Use FIXME() macro instead of compiler #warnings. This shows you
+  what needs to be done at runtime and its priority (i.e. the more
+  you get the same fixme output, the more important the issue is :)
+
+
+Known bugs in alpha2:
+
+* There are visible artefacts, when the transfer speed is pretty slow.
+* gpftest demo doesn't work correctly on slow transfers.
+* When transfer speed is pretty high, then it seems to freeze (although
+  it doesn't) instead of doing a constant transfer speed.
+
+
 New in alpha1.9:
 
 * the transfer algorithm has been rewritten to fullfill realtime
@@ -45,13 +63,6 @@ New in alpha1.9:
 * existing targets has been updated to the new transfer algorithm
 * gcc 3.11 compiler fixes
 * several bugfixes
-
-Known bugs in alpha1.9:
-
-* There are visible artefacts, when the transfer speed is pretty slow.
-* gpftest demo doesn't work correctly on slow transfers.
-* When transfer speed is pretty high, then it seems to freeze (although
-  it doesn't) instead of doing a constant transfer speed.
 
 
 New in alpha1.1:
