@@ -34,13 +34,43 @@
 #include "config.h"
 
 
-void	*_gpfConfigHandle  = NULL;
+/* Exported variables */
+EXPORTVAR uint32	_gpfDebugState = 0;
+EXPORTVAR int		_gpfDebugSync = 0;
+EXPORTVAR void		*_gpf_global_lock = NULL;
+
+/* Global variables */
+void *_gpfConfigHandle = NULL;
 
 /* Static variables 
  */
-static int 	 _gpfLibIsUp       = 0;
-static char      _gpfconfstub[512] = GPFCONFFILE;
-static char     *_gpfconffile      = _gpfconfstub+GPFTAGLEN;
+static int _gpfLibIsUp = 0;
+static char _gpfconfstub[512] = GPFCONFFILE;
+static char *_gpfconffile = _gpfconfstub+GPFTAGLEN;
+
+/* Static variables */
+static struct {
+	void		*mutex;		/* Lock when changing.. */
+	int		handles;	/* # of visuals active */
+	ggi_handle_t	*handle;	/* Linked list of all visuals */
+} _ggiHandles;	/* This is for remembering visuals. */
+
+
+
+/*
+ * Returns the directory where global config files are kept
+ */
+
+const char *gpfGetConfDir(void)
+{
+#ifdef __WIN32__
+	/* On Win32 we allow overriding of the compiled in path. */
+	const char *envdir = getenv("GPF_CONFDIR");
+	if (envdir) return envdir;
+#endif
+	return ggiconfdir;
+}	/* gpfGetConfDir */
+
 
 
 /* Initialize the library
@@ -48,18 +78,61 @@ static char     *_gpfconffile      = _gpfconfstub+GPFTAGLEN;
 int gpfInit(void)
 {
 	int err;
+	const char *str, *confdir;
+	char *conffile;
+
 
 	_gpfLibIsUp++;
-	if (_gpfLibIsUp > 1) return 0; /* Initialize only at first call. */
+	if (_gpfLibIsUp > 1) return 0;	/* Initialize only at first call. */
 
-	err = ggLoadConfig(_gpfconffile, &_gpfConfigHandle);
-	if (err != GGI_OK) {
-		fprintf(stderr,"LibGPF: couldn't open %s\n", _gpfconffile);
-		_gpfLibIsUp--;
-		return err;
+	if ((_gpfHandles.mutex = ggLockCreate()) == NULL) {
+		fprintf(stderr, "LibGPF: unable to initialize core mutex.\n");
+		return GGI_EUNKNOWN;
 	}	/* if */
 
-	return 0;
+	if ((_gpf_global_lock = ggLockCreate()) == NULL) {
+		fprintf(stderr,"LibGPF: unable to initialize global mutex.\n");
+		ggLockDestroy(_ggiVisuals.mutex);
+		return GGI_EUNKNOWN;
+	}	/* if */
+
+	_gpfHandles.handles = 0;
+	_gpfHandles.handle = NULL;
+
+
+	str = getenv("GPF_DEBUG");
+	if (str != NULL) {
+		_gpfDebugState = atoi(str);
+		GPFDPRINT_CORE("Debugging=%d\n", _gpfDebugState);
+	}	/* if */
+
+	str = getenv("GPF_DEBUGSYNC");
+	if (str != NULL) {
+		_gpfDebugSync = 1;
+	}	/* if */
+
+
+	confdir = gpfGetConfDir();
+	conffile = malloc(strlen(confdir) + 1 + strlen(GPFCONFFILE)+1);
+	if (!conffile) {
+		fprintf(stderr, "LibGPF: unable to allocate memory for config filename.\n");
+	} else {
+		sprintf(conffile, "%s/%s", confdir, GPFCONFFILE);
+		err = ggLoadConfig(conffile, &_gpfConfigHandle);
+		if (err == GGI_OK) {
+			free(conffile);
+			return GGI_OK;
+		}	/* if */
+
+		fprintf(stderr,"LibGPF: couldn't open %s.\n", conffile);
+		free(conffile);
+	}	/* if */
+
+	ggLockDestroy(_gpfHandles.mutex);
+	ggLockDestroy(_gpf_global_lock);
+	_gpfLibIsUp--;
+
+	return err;
 }	/* gpfInit */
 
 
@@ -67,19 +140,113 @@ int gpfInit(void)
  */
 int gpfExit(void)
 {
-	if (!_gpfLibIsUp) return -1;
+	GPFDPRINT_CORE("ggiExit called\n");
+	if (!_gpfLibIsUp) return GGI_ENOTALLOC;
 
 	if (_gpfLibIsUp > 1) {
 		/* Exit only at last call */
 		_gpfLibIsUp--;
-		return 0;
+		return _gpfLibIsUp;
 	}	/* if */
-	
+
+	GGIDPRINT_CORE("gpfExit: really destroying.\n");
+	while (_gpfHandles.handle != NULL) gpfClose(_gpfHandles.handle);
+
+	ggLockDestroy(_gpfHandle.mutex);
+	ggLockDestroy(_gpf_global_lock);
+
+
 	ggFreeConfig(_gpfConfigHandle);
 	_gpfLibIsUp = 0;
 
+	GPFDPRINT_CORE("ggiExit: done!\n");
 	return 0;
+
 }	/* gpfExit */
+
+
+void gpfPanic(const char *format,...)
+{
+	va_list ap;
+
+	GPFDPRINT_CORE("gpfPanic called\n");
+
+	va_start(ap,format);
+	vfprintf(stderr,format,ap);
+	fflush(stderr);
+	va_end(ap);
+
+	while (gpfExit() > 0);	/* kill all instances ! */
+	exit(1);
+}	/* gpfPanic */
+
+
+/* Make sure str contains a valid variable name. Kill everything but
+ * [a-zA-Z0-9].
+ */
+static void mangle_variable(char *str)
+{
+	for (;*str; str++) {
+		/**/ if ( ( *str>='A' && *str<='Z' ) ||
+			  ( *str>='0' && *str<='9' ) ) continue;
+		else if (   *str>='a' && *str<='z' ) *str+='A'-'a';
+		else *str='_';
+	}	/* for */
+}	/* mangle_variable */
+
+
+/* Opens a visual.
+ */
+gpf_handle_t gpfOpen(const char *source, const char *dest, ...)
+{
+	/* TODO */
+
+}	/* gpfOpen */
+
+
+
+/* gpfClose
+ *      Closes the requested visual
+ *      Returns 0 on success, < 0 on error
+ */
+int gpfClose(gpf_handle_t handle)
+{
+	gpf_handle_t hnd,*phnd=NULL;
+
+	GPFDPRINT_CORE("gpfClose(\"%p\") called\n", handle);
+	if (!_gpfLibIsUp) return GGI_ENOTALLOC;
+
+	GPFDPRINT_CORE("gpfClose: closing\n");
+
+	for (hnd = _gpfHandles.handle; hnd != NULL; phnd=hnd, hnd=hnd->next) {
+		if (hnd == handle) break;
+	}	/* for */
+
+	if (hnd == NULL) return GGI_EARGINVAL;
+
+	ggLock(_gpfHandles.mutex);
+
+	if (phnd == NULL) {
+		_gpfHandles.handle = hnd->next;
+	} else {
+		phnd->next = hnd->next;
+	}	/* if */
+
+	_gpfHandles.handles--;
+
+	ggUnlock(_gpfHandles.mutex);
+
+	_gpfDestroyHandle(hnd);
+
+	GPFDPRINT_CORE("gpfClose: done!\n");
+
+	return 0;
+}	/* gpfClose */
+
+
+
+
+
 
 
 /* This should be included by exactly _one_ file in each library. */
