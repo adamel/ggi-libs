@@ -1,11 +1,11 @@
-dnl $Id: configure.in,v 1.7 2002/10/06 12:52:48 cegger Exp $
+dnl $Id: configure.in,v 1.8 2002/11/27 21:18:20 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
 
 AC_INIT(gic/init.c)
 
-AM_INIT_AUTOMAKE(libgic,0.1,-)
+AM_INIT_AUTOMAKE(libggigic,0.1,-)
 
 AM_MAINTAINER_MODE
 AM_DISABLE_STATIC
@@ -18,7 +18,7 @@ use_debug="yes"
 
 PATHTAG="pAtHTAg"
 TAGLEN="7"
-gic_conffile="libgic.conf"
+gic_conffile="libggigic.conf"
 ggi_subdir="ggi"
 
 
@@ -38,6 +38,10 @@ test "x$prefix" = xNONE && prefix=$ac_default_prefix
 test "x$exec_prefix" = xNONE && exec_prefix='${prefix}'
 
 GII_INST_PATH
+GII_UNINST_PATH
+
+GGI_INST_PATH
+GGI_UNINST_PATH
 
 AC_ARG_ENABLE(debug,
 [  --disable-debug         don't build with run-time debugging (speed freaks)],
@@ -104,7 +108,7 @@ CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
 if test "x$use_debug" = "xyes"; then
   AC_DEFINE(DEBUG)
   if test "$ac_cv_prog_gcc" = "yes"; then
-    CFLAGS="$CFLAGS -g -Wall -pedantic"
+    CFLAGS="$CFLAGS -g -W -Wall"
   fi
 fi
 
@@ -160,7 +164,7 @@ programs/demos/Makefile
 programs/snazzymgr/Makefile
 programs/utils/Makefile
 m4/Makefile
-libgic.conf
+libggigic.conf
 )
 
 if test "$gii_misssing_part" = "yes"; then 
