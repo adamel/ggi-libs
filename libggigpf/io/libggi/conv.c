@@ -75,6 +75,7 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(gpf_handle_t handle,
 ssize_t GPF_LIBGGI_transfernextstreamblock_output(gpf_handle_t handle,
 					struct gpf_pipeline_item_t *pipe)
 {
+	ssize_t sum;
 	ssize_t rc;
 	struct gpf_handle_opio_t *opio = NULL;
 	struct gpf_pipeline_t *pipeline = NULL;
@@ -102,20 +103,40 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(gpf_handle_t handle,
 		free(pipeline->buf_conv);
 	}	/* if */
 
+	if (PIPELINE_WRITEBUFSIZE(pipeline)
+	   != PIPELINE_READBUFSIZE(pipeline))
+	{
+		void *buf_tmp;
+		buf_tmp = realloc(PIPELINE_WRITEBUF(pipeline),
+				PIPELINE_READBUFSIZE(pipeline));
+		if (!buf_tmp) {
+			goto norealloc;
+		}	/* if */
+		PIPELINE_WRITEBUF(pipeline) = buf_tmp;
+		PIPELINE_WRITEBUFSIZE(pipeline) = PIPELINE_READBUFSIZE(pipeline);
+	}	/* if */
+
+norealloc:
 	pipeline->buf_conv = PIPELINE_WRITEBUF(pipeline);
 	pipeline->buf_conv_size = PIPELINE_WRITEBUFSIZE(pipeline);
 
-	rc = pipeline->read(pipeline,
+	sum = 0;
+	do {
+		rc = pipeline->read(pipeline,
 			pipeline->buf_conv_size, 1 /* cache */);
-	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+		fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 
-	rc = opio->write(opio,
+		if (rc == 0) break;
+
+		rc = opio->write(opio,
 			PIPELINE_WRITEBUF(pipeline),
 			PIPELINE_WRITEBUFSIZE(pipeline));
-	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+		fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+		sum += rc;
+	} while (rc > 0);
 
 	pipeline->buf_conv = NULL;
 	pipeline->buf_conv_size = 0;
 
-	return rc;
+	return sum;
 }	/* GPF_LIBGGI_transfernextstreamblock_output */
