@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.9 2004/05/07 11:49:22 pekberg Exp $
+/* $Id: init.c,v 1.10 2004/10/14 15:00:51 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -25,12 +25,14 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <stdlib.h>
 #include <string.h>
 
-#include <ggi/internal/gic.h>
 #include <ggi/gg.h>
-#include "config.h"
+#include <ggi/internal/gic.h>
+#include <ggi/internal/gic_debug.h>
+
 
 /* Exported variables */
 uint32 _gicDebugState = 0;
@@ -46,8 +48,6 @@ static int _gicLibIsUp = 0;
 static char gicconfstub[512] = GICCONFDIR;
 static char *gicconfdir = gicconfstub + GICTAGLEN;
 
-/* FIXME ! */
-#define CHAR_DIRDELIM '/'
 
 /* 
  * Returns the directory wher global config files are kept
