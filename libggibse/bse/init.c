@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.5 1999/06/08 00:38:20 marcus Exp $
+/* $Id: init.c,v 1.1.1.1 2001/05/01 18:45:15 cegger Exp $
 ******************************************************************************
 
    Bse extension initialization.
@@ -26,14 +26,15 @@
 ******************************************************************************
 */
 
-#include <stdio.h>
-#include <string.h>
-
+#include "config.h"
 #include <ggi/internal/bse.h>
-
 
 #include <ggi/ovl.h>
 #include <ggi/blt.h>
+
+#include <stdio.h>
+#include <string.h>
+
 
 
 /* Static variables 

@@ -1,4 +1,4 @@
-/* $Id: bse.c,v 1.5 2001/05/18 14:04:00 cegger Exp $
+/* $Id: bse.c,v 1.6 2001/07/25 12:57:22 cegger Exp $
 ******************************************************************************
 
    Bse extension stubs.
@@ -26,9 +26,9 @@
 ******************************************************************************
 */
 
-#include <stdio.h>
-
+#include "config.h"
 #include <ggi/internal/bse.h>
+#include <stdio.h>
 
 
 /* Allocating a Sprite.
