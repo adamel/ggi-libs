@@ -304,7 +304,7 @@ static struct gpf_infolist_t *_gpfInfoListGetMarkPos(
 
 	infolist = pipe->mark[sortof][nr];
 
-	return GGI_OK;
+	return infolist;
 }	/* _gpfInfoListGetMarkPos */
 
 
