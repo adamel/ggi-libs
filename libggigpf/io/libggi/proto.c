@@ -176,7 +176,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		((char *)read_buf) += stride * height;
 		size_bypp -= (width * height);
 		priv->read_xoffset += width;
-		priv->read_yoffset += height;
+		priv->read_yoffset += (height-1);
 
 		LIMIT_X(priv->read_xoffset, priv->read_yoffset,
 			priv->mode.virt.x);
@@ -501,7 +501,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 			LIB_ASSERT(priv->write_xoffset < maxwidth);
 			LIB_ASSERT(priv->write_yoffset < maxheight);
 
-			if (size_bypp == 0) break;			
+			if (size_bypp == 0) break;
 		}	/* if */
 
 
@@ -514,7 +514,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		write_buf += stride * height;
 		size_bypp -= (width * height);
 		priv->write_xoffset += width;
-		priv->write_yoffset += height;
+		priv->write_yoffset += (height-1);
 
 		LIMIT_X(priv->write_xoffset, priv->write_yoffset,
 			maxwidth);
@@ -604,7 +604,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 			LIB_ASSERT(priv->write_xoffset < maxwidth);
 			LIB_ASSERT(priv->write_yoffset < maxheight);
 
-			if (size_bypp == 0) break;			
+			if (size_bypp == 0) break;
 		}	/* if */
 
 

@@ -117,16 +117,11 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(gpf_handle_t handle,
 		pipe->buf_conv_size = 0;
 	}	/* if */
 
-	{
-	void *buf_tmp;
-	buf_tmp = realloc(pipe->buf_conv,
-			PIPE_READBUFSIZE(pipe));
-	if (!buf_tmp) {
+	pipe->buf_conv = malloc(PIPE_READBUFSIZE(pipe));
+	if (!pipe->buf_conv) {
 		return GGI_ENOMEM;
 	}	/* if */
-	pipe->buf_conv = buf_tmp;
 	pipe->buf_conv_size = PIPE_READBUFSIZE(pipe);
-	}	/* if */
 
 	sum = 0;
 	do {
@@ -142,6 +137,7 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(gpf_handle_t handle,
 		sum += rc;
 	} while (rc > 0);
 
+	free(pipe->buf_conv);
 	pipe->buf_conv = NULL;
 	pipe->buf_conv_size = 0;
 
