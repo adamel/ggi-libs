@@ -247,10 +247,13 @@ static int _gpfEstablishPipe(gpf_handle_t handle)
 
 			return GGI_OK;
 		} else {
-			goto alloc_input_buffer;
+			goto query_input_target4buffer;
 		}	/* if */
 
 	} else {
+
+query_input_target4buffer:
+
 		/* Ask input target for a buffer address to read from.
 		 */
 		pipe->buf_input = handle->opio_input->pipe_query(handle,
