@@ -89,6 +89,20 @@ static int _gpfCompareRGBA(const struct gpf_pixelformat_t *pf_src,
 
 
 
+static int _gpfCompareHSV(const struct gpf_pixelformat_t *pf_src,
+			const struct gpf_pixelformat_t *pf_sink)
+{
+	LIB_ASSERT(pf_src != NULL);
+	LIB_ASSERT(pf_sink != NULL);
+
+	GPFDPRINT_PIPEMGR("compare two HSV pixelformats now:\n");
+
+	fprintf(stderr, "fixme: implement _gpfCompareHSV()\n");
+
+	return 0;
+}	/* _gpfCompareHSV */
+
+
 static int _gpfCompareYUV(const struct gpf_pixelformat_t *pf_src,
 			const struct gpf_pixelformat_t *pf_sink)
 {
@@ -168,6 +182,9 @@ static int _gpfCompareEntries(struct gpf_infolist_t *input,
 	switch (input->pf.cf) {
 	case GPF_CF_RGBA:
 		return _gpfCompareRGBA(&input->pf, &output->pf);
+
+	case GPF_CF_HSV:
+		return _gpfCompareHSV(&input->pf, &output->pf);
 
 	case GPF_CF_YUV:
 		return _gpfCompareYUV(&input->pf, &output->pf);

@@ -45,9 +45,10 @@ enum gpf_pipe_dataformats_t {
 	/* color spaces */
 	GPF_PIPE_DF_RAW			= 0x00000001,
 	GPF_PIPE_DF_RGBA		= 0x00000002,
-	GPF_PIPE_DF_YUV			= 0x00000003,
-	GPF_PIPE_DF_YIQ			= 0x00000004,
-	GPF_PIPE_DF_YCbCr		= 0x00000005,
+	GPF_PIPE_DF_HSV			= 0x00000003,
+	GPF_PIPE_DF_YUV			= 0x00000004,
+	GPF_PIPE_DF_YIQ			= 0x00000005,
+	GPF_PIPE_DF_YCbCr		= 0x00000006,
 
 	/* special things */
 	GPF_PIPE_DF_SPECIAL_MASK	= 0x0000F000,
@@ -164,6 +165,7 @@ enum gpf_pipe_dataformats_t {
 
 #define LIBGPF_PF_TYPE(pf)		((pf)->type)
 #define LIBGPF_PF_RGBA(pf)		LIBGPF_PF_TYPE(pf).rgba
+#define LIBGPF_PF_HSV(pf)		LIBGPF_PF_TYPE(pf).hsv
 #define LIBGPF_PF_YUV(pf)		LIBGPF_PF_TYPE(pf).yuv
 #define LIBGPF_PF_YIQ(pf)		LIBGPF_PF_TYPE(pf).yiq
 #define LIBGPF_PF_YCBCR(pf)		LIBGPF_PF_TYPE(pf).ycbcr

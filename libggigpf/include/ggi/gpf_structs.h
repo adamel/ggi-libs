@@ -108,9 +108,10 @@ struct gpf_properties_t {
 enum gpf_colorformat_t {
 	GPF_CF_RAW	= 0,	/* raw format used by null and raw targets */
 	GPF_CF_RGBA	= 1,	/* rgba/bgra format */
-	GPF_CF_YUV	= 2,	/* yuv (4:4:4, 4:2:2, 4:2:1) format */
-	GPF_CF_YIQ	= 3,	/* yiq format */
-	GPF_CF_YCbCr	= 4,	/* ycbcr (= Kodak PhotoCD) format */
+	GPF_CF_HSV	= 2,	/* hsv format */
+	GPF_CF_YUV	= 3,	/* yuv (4:4:4, 4:2:2, 4:2:1) format */
+	GPF_CF_YIQ	= 4,	/* yiq format */
+	GPF_CF_YCbCr	= 5,	/* ycbcr (= Kodak PhotoCD) format */
 };
 
 
@@ -119,7 +120,9 @@ typedef struct {
 
 	union {
 		ggi_color rgba;
-		/* TODO: Add types for YUV, YIQ and YCbCr */
+		/* TODO: Add types for YUV, YIQ and YCbCr and HSV
+		 * (unmapped generic format type)
+		 */
 	} type;
 } gpf_color;
 
@@ -156,6 +159,13 @@ struct gpf_rgba_format_t {
 	int		alpha_shift;	/* Shift  for alpha bits */
 };
 
+
+struct gpf_hsv_format_t {
+	int dummy;
+	/* MooZ: Fill in the mapped hsv format
+	 * description here
+	 */
+};
 
 struct gpf_yuv_format_t {
 	unsigned char	y_mask[8];	/* 8 byte bitmask of y bits */
@@ -203,6 +213,7 @@ struct gpf_pixelformat_t {
 
 	union {
 		struct gpf_rgba_format_t rgba;
+		struct gpf_hsv_format_t hsv;
 		struct gpf_yuv_format_t yuv;
 		struct gpf_yiq_format_t yiq;
 		struct gpf_ycbcr_format_t ycbcr;
