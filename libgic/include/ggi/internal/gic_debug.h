@@ -1,4 +1,4 @@
-/* $Id: gic_debug.h,v 1.1 1999/01/23 15:50:50 becka Exp $
+/* $Id: gic_debug.h,v 1.2 1999/02/17 00:21:01 marcus Exp $
 ******************************************************************************
 
    LibGIC debugging macros
@@ -50,10 +50,10 @@ extern int _gicDebugSync;
 
 #ifdef DEBUG
 #define GICDPRINT(form,args...)	    if (_gicDebugState) { ggDPrintf(_gicDebugSync,"LibGIC",form, ##args); }
-#define GICDPRINT_CORE(form,args...)   if (_gicDebugState & GICDEBUG_CORE) { ggDPrintf(_gicDebugSync,"LibGIC:",form, ##args); }
-#define GICDPRINT_MISC(form,args...)   if (_gicDebugState & GICDEBUG_MISC) { ggDPrintf(_gicDebugSync,"LibGIC:",form, ##args); }
-#define GICDPRINT_LIBS(form,args...)   if (_gicDebugState & GICDEBUG_LIBS) { ggDPrintf(_gicDebugSync,"LibGIC:",form, ##args); }
-#define GICDPRINT_EVENTS(form,args...) if (_gicDebugState & GICDEBUG_EVENTS) { ggDPrintf(_gicDebugSync,"LibGIC:",form, ##args); }
+#define GICDPRINT_CORE(form,args...)   if (_gicDebugState & GICDEBUG_CORE) { ggDPrintf(_gicDebugSync,"LibGIC",form, ##args); }
+#define GICDPRINT_MISC(form,args...)   if (_gicDebugState & GICDEBUG_MISC) { ggDPrintf(_gicDebugSync,"LibGIC",form, ##args); }
+#define GICDPRINT_LIBS(form,args...)   if (_gicDebugState & GICDEBUG_LIBS) { ggDPrintf(_gicDebugSync,"LibGIC",form, ##args); }
+#define GICDPRINT_EVENTS(form,args...) if (_gicDebugState & GICDEBUG_EVENTS) { ggDPrintf(_gicDebugSync,"LibGIC",form, ##args); }
 #else /* DEBUG */
 #define GICDPRINT(form,args...)		do{}while(0)
 #define GICDPRINT_CORE(form,args...)	do{}while(0)
