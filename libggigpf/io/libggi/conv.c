@@ -80,8 +80,9 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(
 
 	frame_size = priv->mode.virt.x * priv->mode.virt.y
 			* GT_ByPP(priv->mode.graphtype);
-	transfer_size = gpfProduceData(hnd_pipeline, pipe, frame_size,
-				transfered_timestamps, GPF_PIPE_INPUT);
+	transfer_size = gpfDataProducerInitializer(hnd_pipeline, pipe, 
+				frame_size, transfered_timestamps, 
+				GPF_PIPE_INPUT);
 
 	rc = opio->read(opio, (PIPE_READBUF(pipe) + PIPE_READCACHESIZE(pipe)),
 			transfer_size - PIPE_READCACHESIZE(pipe));
@@ -108,7 +109,8 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(
 		goto exit;
 	}	/* if */
 
-	gpfConsumeData(hnd_pipeline, pipe, rc, GPF_PIPE_INPUT);
+	gpfDataConsumerInitializer(hnd_pipeline, pipe, rc, 
+				GPF_PIPE_INPUT);
 
 exit:
 	pipe->buf_conv = NULL;
@@ -193,8 +195,9 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(
 #if 0
 	frame_size = priv->mode.virt.x * priv->mode.virt.y
 			* GT_ByPP(priv->mode.graphtype);
-	transfer_size = gpfProduceData(hnd_pipeline, pipe, frame_size,
-				transfered_timestamps, GPF_PIPE_OUTPUT);
+	transfer_size = gpfDataProducerInitializer(hnd_pipeline, pipe, 
+				frame_size, transfered_timestamps, 
+				GPF_PIPE_OUTPUT);
 	tmp_size = transfer_size;
 #endif
 
@@ -224,7 +227,8 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(
 		tmp_size -= rc;
 	}	/* while */
 
-	rc = gpfConsumeData(hnd_pipeline, pipe, -1, GPF_PIPE_OUTPUT);
+	rc = gpfDataConsumerInitializer(hnd_pipeline, pipe, -1, 
+					GPF_PIPE_OUTPUT);
 
 	return rc;
 }	/* GPF_LIBGGI_transfernextstreamblock_output */
