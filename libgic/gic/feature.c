@@ -1,4 +1,4 @@
-/* $Id: feature.c,v 1.9 1999/02/16 18:28:54 becka Exp $
+/* $Id: feature.c,v 1.10 1999/02/17 00:21:01 marcus Exp $
 ******************************************************************************
 
    LibGIC - Features
@@ -325,6 +325,14 @@ int	gicFeatureMapActions	(gic_feature *feature,gic_actionlist *actions)
 	{
 		gicActionMapActions(listitem,actions);
 	}
+
+	return 0;
+}
+
+int gicFeatureGetName (gic_feature *feature, char *string, int maxlen)
+{
+	strncpy(string, feature->name, maxlen);
+	string[maxlen-1] = 0;
 
 	return 0;
 }

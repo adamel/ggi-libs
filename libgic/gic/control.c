@@ -1,4 +1,4 @@
-/* $Id: control.c,v 1.6 1999/02/05 11:30:52 ajapted Exp $
+/* $Id: control.c,v 1.7 1999/02/17 00:21:01 marcus Exp $
 ******************************************************************************
 
    LibGIC - Controls
@@ -200,5 +200,13 @@ int		gicControlFindConflict	  (gic_control *control, gic_recognizer *rec,gic_rec
 			return rc;
 		}
 	}
+	return 0;
+}
+
+int gicControlGetName (gic_control *control, char *string, int maxlen)
+{
+	strncpy(string, control->name, maxlen);
+	string[maxlen-1] = 0;
+
 	return 0;
 }

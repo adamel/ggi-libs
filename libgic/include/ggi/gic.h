@@ -1,4 +1,4 @@
-/* $Id:$
+/* $Id: gic.h,v 1.17 1999/02/17 00:21:01 marcus Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -84,6 +84,7 @@ int		gicFeatureAttachRecognizer(gic_feature *feature, gic_recognizer *recognizer
 int		gicFeatureDetachRecognizer(gic_feature *feature, gic_recognizer *recognizer);
 gic_recognizer *gicFeatureGetRecognizer(gic_feature *feature, int number);
 int		gicFeatureNumRecognizers(gic_feature *feature);
+int		gicFeatureGetName	  (gic_feature *feature, char *string, int maxlen);
 
 int		gicFeatureAttachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum), void *privdata, char *name);
 int		gicFeatureDetachAction	  (gic_feature *feature, void (*action)(gic_actionlist *action,gic_feature *feature,int newstate,gic_flag flag,int recnum), void *privdata, char *name);
@@ -116,6 +117,7 @@ int		gicControlDetachFeature	(gic_control *control,gic_feature *feature);
 gic_feature    *gicControlLookupFeature	(gic_control *context,const char *name);
 gic_feature    *gicControlGetFeature	(gic_control *context,int number);
 int		gicControlNumFeatures	(gic_control *context);
+int		gicControlGetName	(gic_control *control, char *string, int maxlen);
 int		gicControlWrite		(gic_control *control,FILE *file);
 gic_control    *gicControlRead		(FILE *file);
 int		gicControlMapActions	(gic_control *control,gic_actionlist *actions);
@@ -139,6 +141,7 @@ int		gicContextDetachControl	(gic_context *context,gic_control *control);
 gic_control    *gicContextLookupControl	(gic_context *context,const char *name);
 gic_control    *gicContextGetControl	(gic_context *context,int number);
 int		gicContextNumControls	(gic_context *context);
+int		gicContextGetName	(gic_context *context, char *string, int maxlen);
 int		gicContextWrite		(gic_context *context,FILE *file);
 gic_context    *gicContextRead		(FILE *file);
 int		gicContextMapActions	(gic_context *context,gic_actionlist *actions);
