@@ -117,9 +117,6 @@ static int read_byte(struct filegpf_priv *priv, uint8 *val)
 {
 	int rc = 1;
 
-	GPFDPRINT_PROTO("%s:%s:%i: called (fd: %i, val: %p)\n",
-			DEBUG_INFO, priv->fd, val);
-
 	if (priv->read_buf_idx >= priv->read_buf_len) {
 		rc = read(priv->fd, priv->read_buffer,
 			  FILE_BUFFER_SIZE);
@@ -156,15 +153,23 @@ ssize_t GPF_FILE_read(struct gpf_handle_opio_t *opio,
 	while (size--) {
 		rc = read_byte(priv, (uint8 *)buf++);
 		if (rc == 0) {
+			GPFDPRINT_PROTO("%s:%s:%i: end of stream\n",
+					DEBUG_INFO);
 			opio->opproto->is_eos = 1;
+			size--;
 			break;
 		}	/* if */
 
 		if (rc < 0) {
+			GPFDPRINT_PROTO("%s:%s:%i: error occured: %i\n",
+					DEBUG_INFO, rc);
 			/* error occured */
+			size--;
 			break;
 		}	/* if */
 	}	/* while */
+
+	size++;		/* add 1 to not underflow */
 
 	GPFDPRINT_PROTO("%s:%s:%i: read data (%i, %p, %i) - rc (%i)\n",
 			DEBUG_INFO, priv->fd, buf, size, rc);
@@ -194,6 +199,7 @@ ssize_t GPF_FILE_read_str(struct gpf_handle_opio_t *opio,
 		if (buf_str[0] == '\n') break;
 		buf_str++;
 	}	/* while */
+
 
 	GPFDPRINT_PROTO("%s:%s:%i: read data (%i, %p, %i) - rc (%i)\n",
 			DEBUG_INFO, priv->fd, buf, size, rc);
@@ -244,9 +250,12 @@ ssize_t GPF_FILE_write(struct gpf_handle_opio_t *opio,
 		rc = write_byte(opio, ((uint8 *)buf)[0]++);
 		if (rc < 0) {
 			/* error occured */
+			size--;
 			break;
 		}	/* if */
 	}	/* while */
+
+	size++;		/* add 1 to not underflow */
 
 	GPFDPRINT_PROTO("%s:%s:%i: wrote data (%i, %p, %i) - rc (%i)\n",
 			DEBUG_INFO, priv->fd, buf, size, rc);
