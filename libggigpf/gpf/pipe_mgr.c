@@ -955,33 +955,57 @@ int _gpfPipelineDestroy(struct gpf_pipeline_t **pipeline_head,
 
 	LIB_ASSERT(pipeline_head != NULL);
 
+	fprintf(stderr, "check point A\n");
+
 	if (pipeline_head[0] == NULL) {
+		fprintf(stderr, "check point A1\n");
 		goto exit;
 	}	/* if */
+
+	fprintf(stderr, "check point B\n");
 
 	pipeline_idx = pipeline_head[0];
 	while (pipeline_idx != NULL) {
 
+		fprintf(stderr, "check point C\n");
+
 		/* skip the pipeline we don't destroy */
-		if (pipeline_idx == except_pipeline) continue;
+		if (pipeline_idx == except_pipeline) {
+			pipeline_idx = pipeline_idx->next;
+			continue;
+		}	/* if */
 
 		pipeline_tmp = pipeline_idx->next;
 
+		fprintf(stderr, "check point D\n");
+
 		for_each_pipeline_item(pipeline_idx, item_idx) {
+
+			fprintf(stderr, "check point E\n");
+
 			item_tmp = item_idx->next;
 			rc = _gpfPipelineItemDestroy(&item_idx);
 			LIB_ASSERT(rc == GGI_OK);
+
+			fprintf(stderr, "check point F\n");
+
 			free(item_idx);
 			item_idx = item_tmp;
 		}	/* for */
+
+		fprintf(stderr, "check point G\n");
 
 		free(pipeline_idx);
 		pipeline_idx = pipeline_tmp;
 	}	/* for */
 
+	fprintf(stderr, "check point H\n");
+
 	pipeline_head[0] = except_pipeline;
 
 exit:
+	fprintf(stderr, "check point Error\n");
+
 	LIB_ASSERT(rc == GGI_OK);
 	return rc;
 }	/* _gpfPipelineDestroy */
@@ -1504,14 +1528,16 @@ struct gpf_pipeline_t *_gpfPipelineFindOptimal(gpf_handle_t handle)
 	LIB_ASSERT(head != NULL);
 	pipeline = _gpfPipelineSelect(head, &(LIBGPF_PROPS(handle)));
 	LIB_ASSERT(pipeline != NULL);
+	GPFDPRINT_CORE("%s:%s:%i: optimal pipeline found: %p\n",
+			DEBUG_INFO, pipeline);
 
-	fprintf(stderr, "Check Point A\n");
+	fprintf(stderr, "Check Point 1\n");
 
 	/* Destroy all pipelines, except 'pipeline' */
 	rc = _gpfPipelineDestroy(&head, pipeline);
 	LIB_ASSERT(rc == GGI_OK);
 
-	fprintf(stderr, "Check Point B\n");
+	fprintf(stderr, "Check Point 2\n");
 
 	/* Hint: If a crash occurs here, then the pipeline was
 	 * accidently freed and not set to NULL.
