@@ -59,35 +59,6 @@ GPFio_pipe_getinfolist		GPF_LIBGGI_pipe_getinfolist;
 
 
 
-typedef ssize_t (GPF_DoConv)(struct gpf_handle_opio_t *opio,
-			struct gpf_pipeline_t *pipeline,
-			struct gpf_pipeline_item_t *pipe);
-
-GPF_DoConv			GPF_LIBGGI_NoConv_input;
-GPF_DoConv			GPF_LIBGGI_NoConv_output;
-
-GPF_DoConv			GPF_LIBGGI_DoConv_input;
-GPF_DoConv			GPF_LIBGGI_DoConv_output;
-
-
-
-typedef int (GPF_map)(struct libggigpf_priv *rgba, char *buf_map,
-                        size_t input_size, size_t output_size);
-typedef int (GPF_unmappixel)(struct libggigpf_priv *rgba, char *buf_unmap,
-                        size_t input_size, size_t output_size);
-
-GPF_map				GPF_color_GREY_mapcolor;
-GPF_map				GPF_color_TRUE_mapcolor;
-
-GPF_unmappixel			GPF_color_GREY_unmappixel;
-GPF_unmappixel			GPF_color_TRUE_unmappixel_gte16;
-GPF_unmappixel			GPF_color_TRUE_unmappixel_gte8;
-GPF_unmappixel			GPF_color_TRUE_unmappixel_gte4;
-GPF_unmappixel			GPF_color_TRUE_unmappixel_gte2;
-GPF_unmappixel			GPF_color_TRUE_unmappixel_gte1;
-
-
-
 /* Structures needed by private structure
  */
 
@@ -96,32 +67,6 @@ enum libggi_opmode_t {
 	OPMODE_HLINE =	2,
 	OPMODE_VLINE =	3,
 };
-
-
-
-typedef struct {
-        /* total = length(mask) + shift(mask)
-         */
-        int red_map_output;
-        int red_unmap_input;
-        int red_mask_input, red_mask_output;
-        int red_nbits_input;
-        int green_map_output;
-        int green_unmap_input;
-        int green_mask_input, green_mask_output;
-        int green_nbits_input;
-        int blue_map_output;
-        int blue_unmap_input;
-        int blue_mask_input, blue_mask_output;
-        int blue_nbits_input;
-} color_truepriv;
-
-typedef struct {
-        int shift_input;
-        int shift_output;
-} color_greypriv;
-
-
 
 
 
@@ -135,7 +80,7 @@ struct libggigpf_priv {
 	struct gpf_pixelformat_t pf;
 
 	uint32 nr;
-	GPF_DoConv	*doconv;
+	uint32 doconv;
 
 	int openvis;
 	char target[GPF_MAXPARAM_LEN];
@@ -145,19 +90,7 @@ struct libggigpf_priv {
 
 	void *buf;
 	size_t bufsize;
-
-
-	GPF_map         *domap;
-	GPF_unmappixel  *dounmap;
-
-	union {
-		color_truepriv truecol;
-		color_greypriv grey;
-	} colorpriv;
 };
 
 #define LIBGGI_PRIV(io)	\
 		((struct libggigpf_priv *)(LIBGPF_IO_PRIVATE(io)))
-
-#define COLOR_TRUEPRIV(libggi_priv)       ((color_truepriv*)(&(libggi_priv)->colorpriv.truecol))
-#define COLOR_GREYPRIV(libggi_priv)       ((color_greypriv*)(&(libggi_priv)->colorpriv.grey))

@@ -111,6 +111,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 {
 	int rc = GGI_OK;
 	struct libggigpf_priv *priv;
+	char *base_buf;	
+	char *read_buf;
 	size_t width, height;
 	size_t size_bypp_total;
 	size_t size_bypp;	/* size in bytes per pixel */
@@ -121,6 +123,15 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 
 	size_bypp_total = size / GT_ByPP(priv->mode.graphtype);
 	size_bypp = size_bypp_total;
+
+	if (priv->doconv) {
+		read_buf = (char *)malloc(size * sizeof(ggi_pixel));
+		if (!read_buf) return GGI_ENOMEM;
+
+		base_buf = (char *)read_buf;
+	} else {
+		base_buf = read_buf = (char *)buf;
+	}	/* if */
 
 	switch (priv->opmode) {
 	case OPMODE_FRAME:
@@ -136,10 +147,10 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 
 			ggiGetBox(priv->vis, priv->read_xoffset,
 					priv->read_yoffset,
-					width, 1, buf);
+					width, 1, read_buf);
 
 			/* be aware: that's != stride */
-			buf += width * GT_ByPP(priv->mode.graphtype);
+			read_buf += width * GT_ByPP(priv->mode.graphtype);
 
 			size_bypp -= width;
 			priv->read_xoffset += width;
@@ -157,8 +168,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		height = size_bypp / width;
 		if ((size_bypp % width) != 0) height--;
 		ggiGetBox(priv->vis, priv->read_xoffset, priv->read_yoffset,
-				width, height, buf);
-		buf += stride * height;
+				width, height, read_buf);
+		read_buf += stride * height;
 		size_bypp -= (width * height);
 		priv->read_xoffset += width;
 		priv->read_yoffset += height;
@@ -178,7 +189,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 
 			ggiGetHLine(priv->vis,
 				priv->read_xoffset, priv->read_yoffset,
-				width, buf);
+				width, read_buf);
 			size_bypp -= width;
 			LIB_ASSERT(size_bypp == 0);
 
@@ -208,10 +219,10 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 			if (size_bypp < width) width = size_bypp;
 
 			ggiGetHLine(priv->vis, priv->read_xoffset, priv->read_yoffset,
-					width, buf);
+					width, read_buf);
 
 			/* be aware: that's != stride */
-			buf += width * GT_ByPP(priv->mode.graphtype);
+			read_buf += width * GT_ByPP(priv->mode.graphtype);
 			size_bypp -= width;
 			priv->read_xoffset += width;
 
@@ -229,8 +240,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		if ((size_bypp % width) != 0) height--;
 		while (height--) {
 			ggiGetHLine(priv->vis, priv->read_xoffset, priv->read_yoffset,
-					width, buf);					
-			buf += stride;
+					width, read_buf);					
+			read_buf += stride;
 			size_bypp -= width;
 			priv->read_xoffset += width;
 
@@ -250,7 +261,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 			if (size_bypp < width) width = size_bypp;
 
 			ggiGetHLine(priv->vis, priv->read_xoffset, priv->read_yoffset,
-					width, buf);
+					width, read_buf);
 			size_bypp -= width;
 			LIB_ASSERT(size_bypp == 0);
 
@@ -284,10 +295,10 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 
 			ggiGetVLine(priv->vis,
 				priv->read_xoffset, priv->read_yoffset,
-				height, buf);
+				height, read_buf);
 
 			/* be aware: that's != stride */
-			buf += height * GT_ByPP(priv->mode.graphtype);
+			read_buf += height * GT_ByPP(priv->mode.graphtype);
 			size_bypp -= height;
 			priv->read_yoffset += height;
 
@@ -312,8 +323,8 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		while (width--) {
 			ggiGetVLine(priv->vis,
 				priv->read_xoffset, priv->read_yoffset,
-				height, buf);					
-			buf += stride;
+				height, read_buf);					
+			read_buf += stride;
 			size_bypp -= height;
 			priv->read_yoffset += height;
 
@@ -340,7 +351,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 
 			ggiGetVLine(priv->vis,
 				priv->read_xoffset, priv->read_yoffset,
-				height, buf);
+				height, read_buf);
 			size_bypp -= height;
 			LIB_ASSERT(size_bypp == 0);
 
@@ -365,6 +376,26 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 	}	/* switch */
 
 	rc = (size_bypp_total - size_bypp) * GT_ByPP(priv->mode.graphtype);
+	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+
+	if (priv->doconv) {
+		size_t size_bypp, conv_size;
+
+		read_buf = base_buf;
+		size_bypp = GT_SIZE(priv->mode.graphtype);
+		conv_size = size_bypp_total;
+
+		while (conv_size > size_bypp || conv_size == size_bypp) {
+			ggiUnmapPixel(priv->vis, read_buf[0], buf);
+			read_buf += size_bypp;
+			buf += sizeof(ggi_color);
+			conv_size -= size_bypp;
+		}	/* while */
+
+		free(base_buf);
+	}	/* if */
+
+	fprintf(stderr, "%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 	return rc;
 }	/* GPF_proto_read */
 
@@ -382,6 +413,8 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 {
 	int rc = GGI_OK;
 	struct libggigpf_priv *priv;
+	char *base_buf;	
+	char *write_buf;
 	size_t width, height;
 	size_t size_bypp_total;
 	size_t size_bypp;	/* size in bytes per pixel */
@@ -392,6 +425,31 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 	size_bypp_total = size / GT_ByPP(priv->mode.graphtype);
 	size_bypp = size_bypp_total;
+
+
+	if (priv->doconv) {
+		size_t conv_size;
+
+		write_buf = (char *)malloc(size * sizeof(ggi_pixel));
+		if (!write_buf) return GGI_ENOMEM;
+
+		base_buf = (char *)write_buf;
+
+		size_bypp = GT_SIZE(priv->mode.graphtype);
+		conv_size = size_bypp_total;
+
+		while (conv_size > size_bypp || conv_size == size_bypp) {
+			write_buf[0] = ggiMapColor(priv->vis, buf);
+			write_buf += size_bypp;
+			buf += sizeof(ggi_color);
+			conv_size -= size_bypp;
+		}	/* while */
+
+		size_bypp = size_bypp_total;
+		write_buf = base_buf;
+	} else {
+		base_buf = write_buf = (char *)buf;
+	}	/* if */
 
 	switch (priv->opmode) {
 	case OPMODE_FRAME:
@@ -407,10 +465,10 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 			ggiPutBox(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
-				width, 1, buf);
+				width, 1, write_buf);
 
 			/* be aware: that's != stride */
-			buf += width * GT_ByPP(priv->mode.graphtype);
+			write_buf += width * GT_ByPP(priv->mode.graphtype);
 
 			size_bypp -= width;
 			priv->write_xoffset += width;
@@ -429,8 +487,8 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		if ((size_bypp % width) != 0) height--;
 		ggiPutBox(priv->vis,
 			priv->write_xoffset, priv->write_yoffset,
-			width, height, buf);
-		buf += stride * height;
+			width, height, write_buf);
+		write_buf += stride * height;
 		size_bypp -= (width * height);
 		priv->write_xoffset += width;
 		priv->write_yoffset += height;
@@ -450,7 +508,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 			ggiPutHLine(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
-				width, buf);
+				width, write_buf);
 			size_bypp -= width;
 			LIB_ASSERT(size_bypp == 0);
 
@@ -480,10 +538,10 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 			ggiPutHLine(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
-				width, buf);
+				width, write_buf);
 
 			/* be aware: that's != stride */
-			buf += width * GT_ByPP(priv->mode.graphtype);
+			write_buf += width * GT_ByPP(priv->mode.graphtype);
 
 			size_bypp -= width;
 			priv->write_xoffset += width;
@@ -503,9 +561,9 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		while (height--) {
 			ggiPutHLine(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
-				width, buf);					
+				width, write_buf);					
 
-			buf += stride;
+			write_buf += stride;
 			size_bypp -= width;
 			priv->write_xoffset += width;
 
@@ -526,7 +584,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 			ggiPutHLine(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
-				width, buf);
+				width, write_buf);
 			size_bypp -= width;
 			LIB_ASSERT(size_bypp == 0);
 
@@ -560,10 +618,10 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 			ggiPutVLine(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
-				height, buf);
+				height, write_buf);
 
 			/* be aware: that's != stride */
-			buf += height * GT_ByPP(priv->mode.graphtype);
+			write_buf += height * GT_ByPP(priv->mode.graphtype);
 
 			size_bypp -= height;
 			priv->write_yoffset += height;
@@ -589,9 +647,9 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		while (width--) {
 			ggiPutVLine(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
-				height, buf);					
+				height, write_buf);					
 
-			buf += stride;
+			write_buf += stride;
 			size_bypp -= height;
 			priv->write_yoffset += height;
 			if (priv->write_yoffset >= priv->mode.virt.y) {
@@ -617,7 +675,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 
 			ggiPutVLine(priv->vis,
 				priv->write_xoffset, priv->write_yoffset,
-				height, buf);
+				height, write_buf);
 			size_bypp -= height;
 			LIB_ASSERT(size_bypp == 0);
 
@@ -642,6 +700,11 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 	}	/* switch */
 
 	rc = (size_bypp_total - size_bypp) * GT_ByPP(priv->mode.graphtype);
+
+	if (priv->doconv) {
+		free(base_buf);
+	}	/* if */
+
 	return rc;
 }	/* GPF_proto_write */
 
