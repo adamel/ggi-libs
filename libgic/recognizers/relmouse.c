@@ -1,4 +1,4 @@
-/* $Id:$
+/* $Id: relmouse.c,v 1.1 1999/02/17 00:21:01 marcus Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -235,11 +235,13 @@ static int    relmouse_get_name(gic_recognizer *ctrl,char *string,int maxlen)
 	struct relmouse *relmousep=ctrl->privdata;
 	char hlpstr[30];
 
+	sprintf(hlpstr, "Mouse.%c", (sign(relmousep->max)<0) ? "-" : "+");
+
 	switch(relmousep->mode)
-	{ case MX:	sprintf(hlpstr,"MouseRelX");break;
-	  case MY:	sprintf(hlpstr,"MouseRelY");break;
-	  case MZ:	sprintf(hlpstr,"MouseRelZ");break;
-	  case MWHEEL:	sprintf(hlpstr,"MouseRelWheel");break;
+	{ case MX:	sprintf(hlpstr+7, "X");break;
+	  case MY:	sprintf(hlpstr+7, "Y");break;
+	  case MZ:	sprintf(hlpstr+7, "Z");break;
+	  case MWHEEL:	sprintf(hlpstr+7, "W");break;
 	  default:	break;
 	}
 	strncpy(string,hlpstr,maxlen);
