@@ -2,3 +2,185 @@ LIBGIIGIC types and structures
 ==============================
 
 
+Group multiple contexts
+~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 gic_head
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gic_structs.h>
+
+  typedef struct gic_head {
+        char name[65];			/* name of the context */
+        gic_contextlist *contexts;	/* lists of attached contexts */
+  } gic_head;
+
+
+Description
+-----------
+
+This is a convenience structure that can be used to group contexts.
+There are some convenience functions that will load/restore complete heads
+allowing to save configuration with a single call.
+
+:p:`name`
+   The name of the context
+
+:p:`contexts`
+   lists of attached contexts
+
+
+See Also
+--------
+
+:man:`gicHeadRead(3)`, :man:`gic_context(3)`
+
+
+Group multiple controls
+~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 gic_context
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gic_structs.h>
+
+  typedef struct gic_context {
+        struct gic_context *next;	/* linked list of all available contexts for auto-destroy */
+        char name[65];			/* name of the context */
+        gic_controllist *controls;	/* list of controls */
+  } gic_context;
+
+  typedef struct gic_contextlist {
+        struct gic_contextlist *next;
+        gic_context *context;
+  } gic_contextlist;
+
+
+Description
+-----------
+
+Contexts describe *all* "Controls" that are
+applicable in a given state of an application.
+
+:p:`next`
+   linked list of all available contexts for auto-destroying
+
+:p:`name`
+   name of the context
+
+:p:`controls`
+   list of controls
+
+
+See Also
+--------
+
+:man:`gic_control(3)`, :man:`gicContextAllocate(3)`
+
+
+Group multiple features
+~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 gic_control
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gic_struct.h>
+
+  typedef struct gic_control {
+        char name[65];			/* name of the control *
+        char shortname[5];		/* short name of the control */
+        gic_featurelist *features;	/* list of attached features */
+  } gic_control;
+
+  typedef struct gic_controllist {
+        struct gic_controllist *next;
+        gic_control *control;
+  } gic_controllist;
+
+
+Description
+-----------
+
+Controls contain all "Features" that make up a given set like all things
+you might need to do for navigating a menu.
+
+:p:`name`
+   Name of the control.
+
+:p:`shortname`
+   Shortname of the control.
+
+:p:`features`
+   list of attached features.
+
+
+See Also
+--------
+
+:man:`gic_feature(3)`, :man:`gicControlAllocate(3)`
+
+
+Bind Actions with Recognizers
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 gic_feature
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gic_structs.h>
+
+  typedef struct gic_feature {
+        char name[65];			/* name of the feature */
+        char shortname[5];		/* name of the feature */
+        gic_recognizer *recognizers;	/* list of attached recognizers */
+        gic_actionlist *actions;	/* list of attached actions */
+  } gic_feature;
+
+  typedef struct gic_featurelist {
+        struct gic_featurelist *next;
+        gic_feature *feature;
+  } gic_featurelist;
+
+
+Description
+-----------
+
+Features are individual "moves" that control something. They can have
+multiple actions and recognizers attached.
+
+:p:`name`
+  Name of the feature
+
+:p:`shortname`
+  Short name of the feature
+
+:p:`recognizers`
+  List of attached recognizers
+
+:p:`actions`
+  List of attached actions
+
+
+See Also
+--------
+
+:man:`gicFeatureRead(3)`, :man:`gicFeatureWrite(3)`

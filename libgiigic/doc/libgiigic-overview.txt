@@ -1,15 +1,18 @@
 LibGIIGIC Overview
-==================
+~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 7 libgiigic-usage
+
 
 Purpose
-~~~~~~~
+-------
 
 LibGIIGIC is intended to help the game developer with a flexible input
 mapping system which enables the user to easily adjust the bindings between
 game actions and the input device movements.
 
 No Fear
-~~~~~~~
+-------
 
 Please do not get confused by the tons of API calls. Most are only useful 
 if you are developing new configmanagers or applications that have very
@@ -23,7 +26,7 @@ Actually it is a good idea, to at least allow the user to run his own config
 manager if he wants to.
 
 Terminology
-~~~~~~~~~~~
+-----------
 
 LibGIIGIC has its own terminology that describes how an application and the
 actions that can be triggered within it relate. This can be confusing at
@@ -69,7 +72,7 @@ LibGIIGIC allows to bind callback functions to features that get called
 when a Recognizer triggers. These are called "Actions".
 
 Simple Example
-~~~~~~~~~~~~~~
+--------------
 
 Now let's have a look at a very simple sample program - demo.c
 
@@ -86,13 +89,13 @@ gicClose(handle).
 
 If you have an existing configuration file, you just read it::
 
-        config = fopen("demo.gic", "r");                                           
-        head = gicHeadRead(handle, config);                                        
-        fclose(config);                                                         
+        config = fopen("demo.gic", "r");
+        head = gicHeadRead(handle, config);
+        fclose(config);
 
 Simple - right?
 
-You can of course stuff your other data there, too. gicHeadRead is aware
+You can of course stuff your other data there, too. :man:`gicHeadRead(3)` is aware
 of where to stop, so you can store your data before and after the LibGIIGIC
 data to your liking.
 
@@ -100,14 +103,14 @@ If you are interested in rehearsing the terminoloy chapter, you may want to
 look at the demo.gic file yourself. It is human readable and you will find
 the hierarchy of objects in there.
 
-Now what you got back is an object "head" which is of type gic_head.
+Now what you got back is an object "head" which is of type :man:`gic_head(3)`.
 
 However, you will usually work with contexts, as the application will
-normally enter different states associated with gic_contexts.
+normally enter different states associated with :man:`gic_context`'s.
 
 You can extract the contexts from the head like this::
 
-	menu = gicHeadLookupContext(handle, head, "Menu context");                  
+	menu = gicHeadLookupContext(handle, head, "Menu context");
 
 
 Now we have one point at needs to be cleaned up: The file also stores
@@ -121,11 +124,11 @@ function. This mapping is stored in a variable of type gic_actionlist.
 
 A sample list would be::
 
-  gic_actionlist actionmapping[]= {                                               
-        {NULL,"mynextaction",   my_action,      NULL},                          
-        {NULL,"myprevaction",   my_action2,     (void *)0x12345678},            
-        {NULL,NULL,NULL,NULL}                                                   
-  };                                                                              
+  gic_actionlist actionmapping[]= {
+        {NULL,"mynextaction",   my_action,      NULL},
+        {NULL,"myprevaction",   my_action2,     (void *)0x12345678},
+        {NULL,NULL,NULL,NULL}
+  };
 
 The first element of each gic_actionlist-entry here is reserved for a
 chaining pointer and always NULL.
@@ -168,7 +171,7 @@ opened using gicClose(handle) and finally call gicExit().
 
 
 Callback functions (actions)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+----------------------------
 
 If a recognizer triggers, it will activate the feature it is attached to,
 which will in turn call the actions bound to it.
@@ -177,7 +180,7 @@ Action functions have the following prototype::
 
   void my_action(gic_handle_t hand, gic_actionlist *action,
 	gic_feature *feature, gic_state newstate,gic_flag flag,
-	int recnum) 
+	int recnum);
 
 When it gets called, it is given a lot of data that allows to derive 
 why it was called.
@@ -193,9 +196,9 @@ action->name and action->privdata, which will commonly be used to find out
 which action triggered and to point to some common data structure that will
 be modified by the actions.
 
-The gic_feature points to the feature that this action is bound to and can
-as well be used to differentiate when binding a single action function to
-multiple features.
+The :man:`gic_feature(3)` points to the feature that this action is bound to
+and can as well be used to differentiate when binding a single action function
+to multiple features.
 
 When a feature gets activated, it can have an "extent to which it is
 activated". This is used by features that don't only have on/off
@@ -227,15 +230,15 @@ just use the highest value, or whatever.
 
 
 Using the Lazy action helpers
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-----------------------------
 
 Many simple programs will prefer not to use their own action callbacks, but
 rather just use this predefined callback system.
 
 For this to work, you have to bind all relevant actions you do not want to
-handle yourself to gicActionLazyAction.
+handle yourself to :man:`gicActionLazyAction(3)`.
 
-The privdata field must point to a gicActionLazyData variable.
+The privdata field must point to a :man:`gicActionLazyData(3)` variable.
 
 When using the Lazy action helpers, you usually do something like this::
 
@@ -243,25 +246,35 @@ When using the Lazy action helpers, you usually do something like this::
   /* Let LibGIC evaluate it for the menu context */
   gicContextHandleEvent(hand, menucon, &event);
 
-Now the gicActionLazyAction callbacks are run, and you can check how much
-the individual gicActionLazyData elements are active.
+Now the :man:`gicActionLazyAction(3)` callbacks are run, and you can check how much
+the individual :man:`gicActionLazyData(3)` elements are active.
 
 For this, you do: gicActionLazyGetstate(&lazydata) which will return a
-gic_state you can evaluate. (The gicActionLazyAction callback implement a
-"max activation is returned" policy with respect to multiple active
-recognizers).
+gic_state you can evaluate. (The :man:`gicActionLazyAction(3)` callback
+implement a "max activation is returned" policy with respect to multiple
+active recognizers).
 
 This will also handle the case of pulsed inputs, which will be returned
 and then deleted.
 
 If you are unsure about the state of the variables (e.g. at startup or
 after retraining the mappings), you can reset the variables using 
-gicActionLazyReset.
+:man:`gicActionLazyReset(3)`.
 
 
 Training
-~~~~~~~~
+--------
+
+TODO
 
 
 Conflicts
-~~~~~~~~~
+---------
+
+TODO
+
+
+See Also
+--------
+
+:man:`libgiigic(7)`
