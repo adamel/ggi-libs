@@ -1,4 +1,4 @@
-/* $Id: bse.c,v 1.8 2003/05/05 14:17:51 cegger Exp $
+/* $Id: bse.c,v 1.9 2003/07/14 16:45:04 cegger Exp $
 ******************************************************************************
 
    Bse extension stubs.
@@ -648,7 +648,7 @@ unsigned char *ggiBseChangeAlphaByFunction(ggiBse_t bse,
 
 	for (yy = 0; yy < bse->h; yy++) {
 		for (xx = 0; xx < bse->w; xx++) {
-			*alpha = func(*alpha,parms);
+			alpha[0] = func(alpha[0],parms);
 		}	/* for */
 	}	/* for */
 

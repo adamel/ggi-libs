@@ -1,4 +1,4 @@
-/* $Id: blockout.c,v 1.2 2001/05/05 21:27:11 cegger Exp $
+/* $Id: blockout.c,v 1.3 2003/05/05 14:17:51 cegger Exp $
 ******************************************************************************
 
    Test program for the "BSE" i.e. BobSpriteEmusprite extension.
@@ -38,7 +38,7 @@
 #include "config.h"
 #include <ggi/bse.h>
 
-void make_alphahardcircle(unsigned char *alpha,int width,int height)
+static void make_alphahardcircle(unsigned char *alpha,int width,int height)
 {
 	int x,y;
 
@@ -53,17 +53,20 @@ void make_alphahardcircle(unsigned char *alpha,int width,int height)
 }	/* make_alphahardcircle */
 
 
-char *fgetsnoc(char *buffer,size_t size,FILE *inf)
+static char *fgetsnoc(char *buffer,int size,FILE *inf)
 {
 	char *rc;
 	while(1) {
+		/* libc isn't consistent:
+		 * fgets expects int rather than size_t
+		 */
 		rc = fgets(buffer,size,inf);
 		if (rc && *rc != '#') return rc;
 	}	/* while */
 }	/* fgetsnoc */
 
 
-int loadppm(ggi_visual_t vis,int x,int y,char *name)
+static int loadppm(ggi_visual_t vis,int x,int y,char *name)
 {
 	struct rgb{ unsigned char r,g,b; } rgb;
 	ggi_color col;
@@ -191,7 +194,7 @@ struct gamestate {
 
 } gamestate;
 
-void show_sprites(void)
+static void show_sprites(void)
 {
 	int n;
 	for(n = 0; n < gamestate.sprites.numballs; n++) {
@@ -201,7 +204,7 @@ void show_sprites(void)
 }	/* show_sprites */
 
 
-void hide_sprites(void){
+static void hide_sprites(void){
 	int n;
 	ggiBseHide(gamestate.sprites.racket.sprite);
 	for(n = gamestate.sprites.numballs - 1; n >= 0; n--) {
@@ -210,7 +213,7 @@ void hide_sprites(void){
 }	/* hide_sprites */
 
 
-void do_physics(struct path *path)
+static void do_physics(struct path *path)
 {
 	path->vx += path->ax;
 	path->vy += path->ay;
@@ -221,7 +224,7 @@ void do_physics(struct path *path)
 
 #define abs(x) (x<0 ? -x : x)
 
-void check_coll_wall(struct path *path,int objw,int objh)
+static void check_coll_wall(struct path *path,int objw,int objh)
 {
 	if (path->x+objw >=gamestate.physics.maxx) path->vx = -abs(path->vx);
 	if (path->y+objh >=gamestate.physics.maxy) path->vy = -abs(path->vy);
@@ -256,7 +259,7 @@ void check_coll_wall(struct path *path,int objw,int objh)
  * => v1'=v1+v3', v2'=v2-v3'
  * Wow ... much math for so little code ...
  */
-int check_coll_ball_ball(struct path *p1,struct path *p2,double r)
+static int check_coll_ball_ball(struct path *p1,struct path *p2,double r)
 {
 	double v3x,v3y;
 	double len;
@@ -289,7 +292,7 @@ int check_coll_ball_ball(struct path *p1,struct path *p2,double r)
  * Note, that impulse it not retained. The point is considered to have
  * a mass of infinity.
  */
-int check_coll_ball_point(struct path *p1,double r,double x,double y)
+static int check_coll_ball_point(struct path *p1,double r,double x,double y)
 {
 	double v3x,v3y;
 	double len;
@@ -314,7 +317,7 @@ int check_coll_ball_point(struct path *p1,double r,double x,double y)
 }	/* check_coll_ball_point */
 
 
-int check_coll_ball_rect(struct path *path,int objw,int objh,
+static int check_coll_ball_rect(struct path *path,int objw,int objh,
 			 double rx,double ry,int rw,int rh)
 {
 	if (path->x + objw <= rx ||
@@ -351,7 +354,7 @@ int check_coll_ball_rect(struct path *path,int objw,int objh,
 }	/* check_coll_ball_rect */
 
 
-void do_bonus(struct block *block,int ballnumber)
+static void do_bonus(struct block *block,int ballnumber)
 {
 	switch (block->bonus) {
 	default: break;
@@ -407,7 +410,7 @@ void do_bonus(struct block *block,int ballnumber)
 }	/* do_bonus */
 
 
-int block_ishit(struct block *block,struct visual *vis,int ballnumber)
+static int block_ishit(struct block *block,struct visual *vis,int ballnumber)
 {
 	switch(block->type) {
 	case T_NONE:
@@ -452,7 +455,7 @@ int block_ishit(struct block *block,struct visual *vis,int ballnumber)
 }	/* block_ishit */
 
 
-int chartotype(char chr){
+static int chartotype(char chr){
 	int type;
 
 	for(type = 0; type < T_LAST; type++) {
@@ -463,7 +466,7 @@ int chartotype(char chr){
 }	/* chartotype */
 
 
-int chartobonus(char chr){
+static int chartobonus(char chr){
 	int type;
 
 	for(type = 0; type < B_LAST; type++) {
@@ -474,7 +477,7 @@ int chartobonus(char chr){
 }	/* chartobonus */
 
 
-int load_level(struct blocks *blocks,char *filename)
+static int load_level(struct blocks *blocks,char *filename)
 {
 	FILE *inf;
 	char buffer[256];
@@ -572,10 +575,7 @@ int load_level(struct blocks *blocks,char *filename)
 	gamestate.blocks.block = malloc(sizeof(struct block) *
 		gamestate.blocks.numx * gamestate.blocks.numy);
 
-	{
-	int x,y;
-
-	for(y = 0; y < gamestate.blocks.numy; y++)
+	for(y = 0; y < gamestate.blocks.numy; y++) {
 		for(x = 0; x < gamestate.blocks.numx; x++) {
 			gamestate.blocks.block[x + gamestate.blocks.numx *y].x=
 				gamestate.physics.minx
@@ -668,7 +668,7 @@ int load_level(struct blocks *blocks,char *filename)
 }	/* load_level */
 
 
-void setup_visual(struct visual *vis)
+static void setup_visual(struct visual *vis)
 {
 	ggi_mode mode;
 
@@ -708,7 +708,7 @@ void setup_visual(struct visual *vis)
 }	/* setup_visual */
 
 
-void cleanup_visual(struct visual *vis) {
+static void cleanup_visual(struct visual *vis) {
 
 	/* Detach extension from gamestate.vis.visual */
 	ggiBseDetach(vis->vis);
@@ -724,7 +724,7 @@ void cleanup_visual(struct visual *vis) {
 }	/* cleanup_visual */
 
 
-void allocate_sprites(struct sprites *sprites,ggi_visual_t vis)
+static void allocate_sprites(struct sprites *sprites,ggi_visual_t vis)
 {
 	int x;
 	
@@ -751,8 +751,8 @@ void allocate_sprites(struct sprites *sprites,ggi_visual_t vis)
 	}	/* for */
 }	/* allocate_sprites */
 
-
-int loadsprite(struct mysprite *sprite,const char *pathname)
+#if 0	/* Defined, but unused */
+static int loadsprite(struct mysprite *sprite,const char *pathname)
 {
 	if (sprite->sprite) {
 		ggiBseDestroy(sprite->sprite);
@@ -760,9 +760,9 @@ int loadsprite(struct mysprite *sprite,const char *pathname)
 
 	return 1;
 }	/* loadsprite */
+#endif
 
-
-void load_sprites(struct sprites *sprites,ggi_visual_t vis)
+static void load_sprites(struct sprites *sprites,ggi_visual_t vis)
 {
 	ggi_color col;
 	unsigned char alpha[50*50];
@@ -811,7 +811,7 @@ void load_sprites(struct sprites *sprites,ggi_visual_t vis)
 }	/* load_sprites */
 
 
-void cleanup_sprites(struct sprites *sprites)
+static void cleanup_sprites(struct sprites *sprites)
 {
 	int x;
 	
@@ -833,7 +833,7 @@ void cleanup_sprites(struct sprites *sprites)
 }	/* cleanup_sprites */
 
 
-int gameloop(void)
+static int gameloop(void)
 {
 	ggi_event ev;
 	int n;
@@ -842,7 +842,7 @@ int gameloop(void)
 		struct timeval timeout={0,1000};
 		
 		ggiEventPoll(gamestate.vis.vis, emAll, &timeout);
-		usleep(timeout.tv_usec);
+		ggUSleep(timeout.tv_usec);
 		
 		n = ggiEventsQueued(gamestate.vis.vis, emAll);
 
@@ -915,8 +915,8 @@ int gameloop(void)
 
 					if (gamestate.blocks.block[x+gamestate.blocks.numx*y].type &&
 						check_coll_ball_rect(&gamestate.physics.ball[n],10,10,
-						gamestate.blocks.block[x+gamestate.blocks.numx*y].x,
-						gamestate.blocks.block[x+gamestate.blocks.numx*y].y,40,20))
+						(double)(gamestate.blocks.block[x+gamestate.blocks.numx*y].x),
+						(double)(gamestate.blocks.block[x+gamestate.blocks.numx*y].y),40,20))
 					{
 						if (block_ishit(
 							&gamestate.blocks.block[x+gamestate.blocks.numx*y],
@@ -935,19 +935,20 @@ int gameloop(void)
 
 		for(n1 = 0; n1 < gamestate.sprites.numballs; n1++) {
 			for(n2 = n1 + 1; n2 < gamestate.sprites.numballs;n2++) {
-				check_coll_ball_ball(&gamestate.physics.ball[n1],&gamestate.physics.ball[n2],10);
+				check_coll_ball_ball(&gamestate.physics.ball[n1],
+						&gamestate.physics.ball[n2],10.0);
 			}	/* for */
 		}	/* for */
 		}
 
 		ggiBseMove(gamestate.sprites.racket.sprite,
-				gamestate.physics.racket.x,
-				gamestate.physics.racket.y);
+				(int)(gamestate.physics.racket.x),
+				(int)(gamestate.physics.racket.y));
 
 		for(n = 0; n <gamestate.sprites.numballs; n++) {
 			ggiBseMove(gamestate.sprites.ball[n].sprite,
-				gamestate.physics.ball[n].x,
-				gamestate.physics.ball[n].y);
+				(int)(gamestate.physics.ball[n].x),
+				(int)(gamestate.physics.ball[n].y));
 
 			if (gamestate.physics.ball[n].y > gamestate.physics.maxy-1-20+6) {
 				gamestate.physics.ball[n] =
@@ -1008,7 +1009,6 @@ int main(void)
 		}	/* switch */
 	}	/* for */
 
-  cleanup:
 	cleanup_sprites(&gamestate.sprites);
 	cleanup_visual(&gamestate.vis);
 	return 0;

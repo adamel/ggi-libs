@@ -1,4 +1,4 @@
-/* $Id: bsetest.c,v 1.1.1.1 2001/05/01 18:45:16 cegger Exp $
+/* $Id: bsetest.c,v 1.2 2003/05/05 14:17:51 cegger Exp $
 ******************************************************************************
 
    Test program for the "BSE" i.e. BobSpriteEmusprite extension.
@@ -35,7 +35,7 @@
 
 #include <ggi/bse.h>
 
-void make_alphahardcircle(unsigned char *alpha, int width, int height)
+static void make_alphahardcircle(unsigned char *alpha, int width, int height)
 {
 	int x,y;
 
@@ -51,7 +51,7 @@ void make_alphahardcircle(unsigned char *alpha, int width, int height)
 }	/* make_alphahardcircle */
 
 
-void make_alphasoftcircle(unsigned char *alpha, int width, int height)
+static void make_alphasoftcircle(unsigned char *alpha, int width, int height)
 {
 	int x,y;
 
