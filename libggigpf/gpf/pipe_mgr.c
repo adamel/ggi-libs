@@ -46,16 +46,16 @@ static int _gpfCompareRGBA(const struct gpf_pixelformat_t *pf_src,
 	LIB_ASSERT(pf_sink != NULL);
 
 
-	GPFDPRINT_PIPEMGR("compare two RGBA pixelformats now:\n");
+	DPRINT_PIPEMGR("compare two RGBA pixelformats now:\n");
 
 	if (pf_src->depth != pf_sink->depth) {
-		GPFDPRINT_PIPEMGR(" bitdepth doesn't fit: %i != %i\n",
+		DPRINT_PIPEMGR(" bitdepth doesn't fit: %i != %i\n",
 				pf_src->depth, pf_sink->depth);
 		return 0;
 	}	/* if */
 
 	if (pf_src->size != pf_sink->size) {
-		GPFDPRINT_PIPEMGR(" size per pixel doesn't fit: %i != %i\n",
+		DPRINT_PIPEMGR(" size per pixel doesn't fit: %i != %i\n",
 				pf_src->size, pf_sink->size);
 		return 0;
 	}	/* if */
@@ -67,7 +67,7 @@ static int _gpfCompareRGBA(const struct gpf_pixelformat_t *pf_src,
 	|| (LIBGPF_PF_RGBA(pf_src).blue_mask !=
 		LIBGPF_PF_RGBA(pf_sink).blue_mask))
 	{
-		GPFDPRINT_PIPEMGR(" rgb bitmask doesn't fit\n");
+		DPRINT_PIPEMGR(" rgb bitmask doesn't fit\n");
 		return 0;
 	}	/* if */
 
@@ -77,13 +77,13 @@ static int _gpfCompareRGBA(const struct gpf_pixelformat_t *pf_src,
 		if (LIBGPF_PF_RGBA(pf_src).alpha_mask
 		   != LIBGPF_PF_RGBA(pf_sink).alpha_mask)
 		{
-			GPFDPRINT_PIPEMGR(" alpha bitmask doesn't fit\n");
+			DPRINT_PIPEMGR(" alpha bitmask doesn't fit\n");
 			return 0;
 		}	/* if */
 	}	/* if */
 
 
-	GPFDPRINT_PIPEMGR(" pf_src and pf_sink fits together\n");
+	DPRINT_PIPEMGR(" pf_src and pf_sink fits together\n");
 	return 1;
 }	/* _gpfCompareRGBA */
 
@@ -95,7 +95,7 @@ static int _gpfCompareHSV(const struct gpf_pixelformat_t *pf_src,
 	LIB_ASSERT(pf_src != NULL);
 	LIB_ASSERT(pf_sink != NULL);
 
-	GPFDPRINT_PIPEMGR("compare two HSV pixelformats now:\n");
+	DPRINT_PIPEMGR("compare two HSV pixelformats now:\n");
 
 	fprintf(stderr, "fixme: implement _gpfCompareHSV()\n");
 
@@ -109,7 +109,7 @@ static int _gpfCompareYUV(const struct gpf_pixelformat_t *pf_src,
 	LIB_ASSERT(pf_src != NULL);
 	LIB_ASSERT(pf_sink != NULL);
 
-	GPFDPRINT_PIPEMGR("compare two YUV pixelformats now:\n");
+	DPRINT_PIPEMGR("compare two YUV pixelformats now:\n");
 
 	fprintf(stderr, "fixme: implement _gpfCompareYUV()\n");
 
@@ -124,7 +124,7 @@ static int _gpfCompareYIQ(const struct gpf_pixelformat_t *pf_src,
 	LIB_ASSERT(pf_src != NULL);
 	LIB_ASSERT(pf_sink != NULL);
 
-	GPFDPRINT_PIPEMGR("compare two YIQ pixelformats now:\n");
+	DPRINT_PIPEMGR("compare two YIQ pixelformats now:\n");
 
 	fprintf(stderr, "fixme: implement _gpfCompareYIQ()\n");
 
@@ -139,7 +139,7 @@ static int _gpfCompareYCBCR(const struct gpf_pixelformat_t *pf_src,
 	LIB_ASSERT(pf_src != NULL);
 	LIB_ASSERT(pf_sink != NULL);
 
-	GPFDPRINT_PIPEMGR("compare two YCBCR pixelformats now:\n");
+	DPRINT_PIPEMGR("compare two YCBCR pixelformats now:\n");
 
 	fprintf(stderr, "fixme: implement _gpfCompareYCBCR()\n");
 
@@ -162,7 +162,7 @@ static int _gpfCompareEntries(struct gpf_infolist_t *input,
 	if ((input->pf.flags & GPF_PIPE_DF_ALLVARIANTS)
 	   == GPF_PIPE_DF_ALLVARIANTS)
 	{
-		GPFDPRINT_PIPEMGR("input (%p) accepts all variants\n",
+		DPRINT_PIPEMGR("input (%p) accepts all variants\n",
 				input);
 		return 1;
 	}	/* if */
@@ -170,7 +170,7 @@ static int _gpfCompareEntries(struct gpf_infolist_t *input,
 	if ((output->pf.flags & GPF_PIPE_DF_ALLVARIANTS)
 	   == GPF_PIPE_DF_ALLVARIANTS)
 	{
-		GPFDPRINT_PIPEMGR("output (%p) accepts all variants\n",
+		DPRINT_PIPEMGR("output (%p) accepts all variants\n",
 				output);
 		return 1;
 	}	/* if */
@@ -665,7 +665,7 @@ int _gpfPipelineItemIsEqual(struct gpf_pipeline_item_t *pipe1,
 		{
 			equal = _gpfCompareEntries(pipe1_idx, pipe2_idx);
 			if (!equal) {
-				GPFDPRINT_PIPEMGR("%s:%s:%i: input don't equals\n",
+				DPRINT_PIPEMGR("%s:%s:%i: input don't equals\n",
 						DEBUG_INFO);
 				return 0;
 			}	/* if */
@@ -683,7 +683,7 @@ int _gpfPipelineItemIsEqual(struct gpf_pipeline_item_t *pipe1,
 		{
 			equal = _gpfCompareEntries(pipe1_idx, pipe2_idx);
 			if (!equal) {
-				GPFDPRINT_PIPEMGR("%s:%s:%i: output don't equals\n",
+				DPRINT_PIPEMGR("%s:%s:%i: output don't equals\n",
 						DEBUG_INFO);
 				return 0;
 			}	/* if */
@@ -691,7 +691,7 @@ int _gpfPipelineItemIsEqual(struct gpf_pipeline_item_t *pipe1,
 		}	/* for */
 	}	/* if */
 
-	GPFDPRINT_PIPEMGR("%s:%s:%i: items are equal\n",
+	DPRINT_PIPEMGR("%s:%s:%i: items are equal\n",
 			DEBUG_INFO);
 	return 1;
 }	/* _gpfPipelineItemIsEqual */
@@ -747,7 +747,7 @@ static int _gpfPipelineItemHasAllVariants(struct gpf_pipeline_item_t *pipeitem, 
 	}	/* switch */
 
 	if (flags & GPF_PIPE_DF_ALLVARIANTS) {
-		GPFDPRINT_PIPEMGR("pipe: %p on chain %i has allvariants\n",
+		DPRINT_PIPEMGR("pipe: %p on chain %i has allvariants\n",
 				pipeitem, chain);
 		return 1;
 	}	/* if */
@@ -775,7 +775,7 @@ static int _gpfPipelineItemMakesSense(struct gpf_pipeline_item_t *source,
 		/* That equals to a raw transfer through
 		 * additional pipe sublib
 		 */
-		GPFDPRINT_PIPEMGR("%s:%s:%i: this pipe item makes no sense!\n",
+		DPRINT_PIPEMGR("%s:%s:%i: this pipe item makes no sense!\n",
 				DEBUG_INFO);
 		return 0;
 	}	/* if */
@@ -787,7 +787,7 @@ static int _gpfPipelineItemMakesSense(struct gpf_pipeline_item_t *source,
 		/* That equals to a raw transfer through
 		 * additional pipe sublib
 		 */
-		GPFDPRINT_PIPEMGR("%s:%s:%i: this pipe item makes no sense!\n",
+		DPRINT_PIPEMGR("%s:%s:%i: this pipe item makes no sense!\n",
 				DEBUG_INFO);
 		return 0;
 	}	/* if */
@@ -841,7 +841,7 @@ static int  _gpfPipelineItemFits(struct gpf_pipeline_item_t *source,
 				_gpfInfoListSetMarkPos(sink, index_sink,
 						PIPELINEITEM_FITS,
 						INFOLIST_OUTPUT);
-				GPFDPRINT_PIPEMGR("items fits together\n");
+				DPRINT_PIPEMGR("items fits together\n");
 
 				if (_gpfPipelineItemMakesSense(source, sink)) {
 					/* items fits together */
@@ -972,7 +972,7 @@ static int _gpfPipelineItemFindString(char *pipe_string,
 
 			if (input_sublib == output_sublib) {
 				if (_gpfCompareEntries(next_idx, prev_idx)) {
-					GPFDPRINT_PIPEMGR("using found pipe "
+					DPRINT_PIPEMGR("using found pipe "
 						"sublib would result in raw "
 						"transfer ==> through away\n");
 
@@ -1007,7 +1007,7 @@ static int _gpfPipelineItemFindString(char *pipe_string,
 					INFOLIST_OUTPUT);
 
 
-			GPFDPRINT_PIPEMGR("pipe string = %s\n",
+			DPRINT_PIPEMGR("pipe string = %s\n",
 					pipe_string);
 			return 1;
 		}	/* while */
@@ -1016,7 +1016,7 @@ static int _gpfPipelineItemFindString(char *pipe_string,
 
 	}	/* while */
 
-	GPFDPRINT_PIPEMGR("no (more) suitable string found\n");
+	DPRINT_PIPEMGR("no (more) suitable string found\n");
 
 	_gpfInfoListClearMarkPos(prev,
 			PIPELINEITEM_FINDSTRING, INFOLIST_INPUT);
@@ -1203,7 +1203,7 @@ int _gpfPipelineIsEqual(struct gpf_pipeline_t *pipeline1,
 	LIB_ASSERT(pipeline2 != NULL);
 
 	if (pipeline1 == pipeline2) {
-		GPFDPRINT_PIPEMGR("%s:%s:%i: pointer equals\n",
+		DPRINT_PIPEMGR("%s:%s:%i: pointer equals\n",
 			DEBUG_INFO);
 		return 1;
 	}	/* if */
@@ -1214,7 +1214,7 @@ int _gpfPipelineIsEqual(struct gpf_pipeline_t *pipeline1,
 	while ((_index1 != NULL) && (_index2 != NULL)) {
 
 		if (!_gpfPipelineItemIsEqual(_index1, _index2)) {
-			GPFDPRINT_PIPEMGR("%s:%s:%i: don't equals\n",
+			DPRINT_PIPEMGR("%s:%s:%i: don't equals\n",
 					DEBUG_INFO);
 			return 0;
 		}	/* if */
@@ -1224,23 +1224,23 @@ int _gpfPipelineIsEqual(struct gpf_pipeline_t *pipeline1,
 	}	/* while */
 
 	if ((_index1 == NULL) && (_index2 == NULL)) {
-		GPFDPRINT_PIPEMGR("%s:%s:%i: equals\n",
+		DPRINT_PIPEMGR("%s:%s:%i: equals\n",
 				DEBUG_INFO);
 		return 1;
 	}	/* if */
 
 	if (_index1 == NULL) {
-		GPFDPRINT_PIPEMGR("%s:%s:%i: don't equals\n",
+		DPRINT_PIPEMGR("%s:%s:%i: don't equals\n",
 				DEBUG_INFO);
 		return 0;
 	}	/* if */
 	if (_index2 == NULL) {
-		GPFDPRINT_PIPEMGR("%s:%s:%i: don't equals\n",
+		DPRINT_PIPEMGR("%s:%s:%i: don't equals\n",
 				DEBUG_INFO);
 		return 0;
 	}	/* if */
 
-	GPFDPRINT_PIPEMGR("%s:%s:%i: equals\n", DEBUG_INFO);
+	DPRINT_PIPEMGR("%s:%s:%i: equals\n", DEBUG_INFO);
 	return 1;
 }	/* _gpfPipelineIsEqual */
 
@@ -1257,7 +1257,7 @@ int _gpfPipelineIsUnique(struct gpf_pipeline_t *pipeline_head,
 		 * is the first pipeline being created.
 		 * So it's always unique.
 		 */
-		GPFDPRINT_PIPEMGR("first pipeline (%p) is always unique :)\n");
+		DPRINT_PIPEMGR("first pipeline (%p) is always unique :)\n");
 		return 1;
 	}	/* if */
 
@@ -1269,13 +1269,13 @@ int _gpfPipelineIsUnique(struct gpf_pipeline_t *pipeline_head,
 
 		/* compare pipelines */
 		if (_gpfPipelineIsEqual(pipeline, _index)) {
-			GPFDPRINT_PIPEMGR("pipeline (%p) is not unique\n",
+			DPRINT_PIPEMGR("pipeline (%p) is not unique\n",
 					pipeline);
 			return 0;
 		}	/* if */
 	}	/* for */
 
-	GPFDPRINT_PIPEMGR("pipeline (%p) is unique\n", pipeline);
+	DPRINT_PIPEMGR("pipeline (%p) is unique\n", pipeline);
 	return 1;
 }	/* _gpfPipelineIsUnique */
 
@@ -1290,7 +1290,7 @@ static double _gpfPipelineComputeRuntime(struct gpf_pipeline_t *pipeline)
 		runtime += _gpfPipelineItemGetRuntime(_index);
 	}	/* for */
 
-	GPFDPRINT_PIPEMGR("pipeline (%p) has a runtime of %lf\n",
+	DPRINT_PIPEMGR("pipeline (%p) has a runtime of %lf\n",
 			pipeline, runtime);
 
 	return runtime;
@@ -1306,7 +1306,7 @@ static size_t _gpfPipelineGetMemoryUsage(struct gpf_pipeline_t *pipeline)
 		memory_usage += _gpfPipelineItemGetMemoryUsage(_index);
 	}	/* for */
 
-	GPFDPRINT_PIPEMGR("pipeline (%p) requires %i bytes memory\n",
+	DPRINT_PIPEMGR("pipeline (%p) requires %i bytes memory\n",
 			pipeline, memory_usage);
 
 	return memory_usage;
@@ -1340,7 +1340,7 @@ struct gpf_pipeline_t *_gpfPipelineSelect(struct gpf_pipeline_t *pipeline_head,
 	switch (props->flags & GPF_PIPE_MASK) {
 	case (GPF_PIPE_OPT4MEMORY | GPF_PIPE_OPT4SPEED):
 
-		GPFDPRINT_PIPEMGR("searching for proper speed<->memory ratio\n");
+		DPRINT_PIPEMGR("searching for proper speed<->memory ratio\n");
 		if (props->speed_memory_ratio < 1E-5) {
 			fprintf(stderr, "%s:%s:%i: no proper speed<->memory"
 				"optimization ratio given\n",
@@ -1367,7 +1367,7 @@ struct gpf_pipeline_t *_gpfPipelineSelect(struct gpf_pipeline_t *pipeline_head,
 
 	case (GPF_PIPE_OPT4MEMORY):
 
-		GPFDPRINT_PIPEMGR("searching for pipeline requiring the less memory\n");
+		DPRINT_PIPEMGR("searching for pipeline requiring the less memory\n");
 		for_each_pipeline(pipeline_head, _index) {
 
 			runtime = _gpfPipelineComputeRuntime(_index);
@@ -1383,7 +1383,7 @@ struct gpf_pipeline_t *_gpfPipelineSelect(struct gpf_pipeline_t *pipeline_head,
 
 	case (GPF_PIPE_OPT4SPEED):
 
-		GPFDPRINT_PIPEMGR("searching for the fastest pipeline\n");
+		DPRINT_PIPEMGR("searching for the fastest pipeline\n");
 		for_each_pipeline(pipeline_head, _index) {
 
 			runtime = _gpfPipelineComputeRuntime(_index);
@@ -1430,7 +1430,7 @@ struct gpf_pipeline_item_t *_gpfPipelineFindSuitableItem(
 		goto err0;
 	}	/* if */
 
-	GPFDPRINT_PIPEMGR("opening pipe = %s\n", pipe_string);
+	DPRINT_PIPEMGR("opening pipe = %s\n", pipe_string);
 	pipeitem = _gpfOpenPipe(pipe_string);
 	if (!pipeitem) {
 		goto err0;
@@ -1497,8 +1497,8 @@ struct gpf_pipeline_t *_gpfPipelineFind(
 	LIB_ASSERT(hnd_pipeline != NULL);
 
 	if (head == NULL) {
-		GPFDPRINT_PIPEMGR("Try to build the first pipeline\n");
-		GPFDPRINT_PIPEMGR("First step is to clone the targets\n");
+		DPRINT_PIPEMGR("Try to build the first pipeline\n");
+		DPRINT_PIPEMGR("First step is to clone the targets\n");
 
 		/* ah - we create the first pipeline at all
 		 */
@@ -1555,7 +1555,7 @@ struct gpf_pipeline_t *_gpfPipelineFind(
 	} else {
 		struct gpf_pipeline_t *_index = NULL;
 
-		GPFDPRINT_PIPEMGR("Clone previous found pipeline\n");
+		DPRINT_PIPEMGR("Clone previous found pipeline\n");
 
 		/* We clone the last created pipeline, so that
 		 * we can continue searching for another pipeline
@@ -1580,7 +1580,7 @@ struct gpf_pipeline_t *_gpfPipelineFind(
 	item_idx = pipeline->item_head;
 	while (item_idx->next != NULL) {
 
-		GPFDPRINT_PIPEMGR("compare items %p with %p\n",
+		DPRINT_PIPEMGR("compare items %p with %p\n",
 				item_idx, item_idx->next);
 		found = _gpfPipelineItemFits(item_idx, item_idx->next);
 		if (found) {
@@ -1588,12 +1588,12 @@ struct gpf_pipeline_t *_gpfPipelineFind(
 			continue;
 		}	/* if */
 
-		GPFDPRINT_PIPEMGR("need to find a suitable pipeitem\n");
+		DPRINT_PIPEMGR("need to find a suitable pipeitem\n");
 		pipeitem = _gpfPipelineFindSuitableItem(pipeline,
 						item_idx, item_idx->next);
 		if (!pipeitem) {
 			/* no suitable pipe item found */
-			GPFDPRINT_PIPEMGR("no suitable pipeitem found\n");
+			DPRINT_PIPEMGR("no suitable pipeitem found\n");
 			break;
 		}	/* if */
 
@@ -1616,7 +1616,7 @@ struct gpf_pipeline_t *_gpfPipelineFind(
 
 		if (!_gpfPipelineIsUnique(head, pipeline)) {
 			_gpfPipelineItemRemove(item_idx, pipeitem);
-			GPFDPRINT_PIPEMGR("pipeline (%p) is not unique - retry\n",
+			DPRINT_PIPEMGR("pipeline (%p) is not unique - retry\n",
 					pipeline);
 
 			_gpfPipelineItemDestroy(&pipeitem);
@@ -1641,7 +1641,7 @@ struct gpf_pipeline_t *_gpfPipelineFind(
 
 	if (!found) goto err1;
 
-	GPFDPRINT_PIPEMGR("  found pipeline = %p\n", pipeline);
+	DPRINT_PIPEMGR("  found pipeline = %p\n", pipeline);
 	LIB_ASSERT(found != 0);
 	return pipeline;
 
@@ -1652,7 +1652,7 @@ err2:
 err1:
 	_gpfPipelineDestroy(&pipeline, NULL);
 err0:
-	GPFDPRINT_PIPEMGR("no (more) pipeline found\n");
+	DPRINT_PIPEMGR("no (more) pipeline found\n");
 	LIB_ASSERT(pipeline == NULL);
 	return NULL;
 }	/* _gpfPipelineFind */
@@ -1671,7 +1671,7 @@ struct gpf_pipeline_t *_gpfPipelineFindOptimal(gpf_handle_t handle,
 
 	head = _gpfPipelineFind(hnd_pipeline, NULL);
 	if (head == NULL) {
-		GPFDPRINT_PIPEMGR("no pipeline found! Transfer impossible!\n");
+		DPRINT_PIPEMGR("no pipeline found! Transfer impossible!\n");
 		/* very bad: absolutely no pipeline found
 		 * => no transfer possible
 		 */
@@ -1687,7 +1687,7 @@ struct gpf_pipeline_t *_gpfPipelineFindOptimal(gpf_handle_t handle,
 	} while (pipeline != NULL);
 
 
-	GPFDPRINT_PIPEMGR("select proper pipeline\n");
+	DPRINT_PIPEMGR("select proper pipeline\n");
 	/* Select the right pipeline in dependence of some flags
 	 * being set.
 	 */
@@ -1695,9 +1695,9 @@ struct gpf_pipeline_t *_gpfPipelineFindOptimal(gpf_handle_t handle,
 	pipeline = _gpfPipelineSelect(head, &(LIBGPF_PROPS(handle)));
 	LIB_ASSERT(pipeline != NULL);
 
-	GPFDPRINT_PIPEMGR("optimal pipeline = %p - this one will be used\n",
+	DPRINT_PIPEMGR("optimal pipeline = %p - this one will be used\n",
 			pipeline);
-	GPFDPRINT_PIPEMGR("destroy all other pipelines\n");
+	DPRINT_PIPEMGR("destroy all other pipelines\n");
 
 	/* Destroy all pipelines, except 'pipeline' */
 	rc = _gpfPipelineDestroy(&head, pipeline);
@@ -1738,7 +1738,7 @@ int gpfPipelineSetup(gpf_handle_t handle)
 		if ((hnd_pipeline->opio_output == NULL)
 		   || (hnd_pipeline->opio_input == NULL))
 		{
-			GPFDPRINT_PIPEMGR("pipeline %i incorrectly prepared\n",
+			DPRINT_PIPEMGR("pipeline %i incorrectly prepared\n",
 					idx);
 			rc = GGI_ENOMATCH;
 			goto err1;
@@ -1759,7 +1759,7 @@ int gpfPipelineSetup(gpf_handle_t handle)
 		hnd_pipeline->pipeline = pipeline;
 		hnd_pipeline->pipe_index = hnd_pipeline->pipeline->item_head;
 
-		GPFDPRINT_PIPEMGR("initialize pipeline\n");
+		DPRINT_PIPEMGR("initialize pipeline\n");
 		for_each_pipeline_item(pipeline, _index) {
 			rc = _index->setup(handle, hnd_pipeline, _index, idx);
 			if (rc < 0) {
@@ -1783,7 +1783,7 @@ int gpfPipelineSetup(gpf_handle_t handle)
 
 	LIB_ASSERT(LIBGPF_TS_ISSET(&LIBGPF_TS_TOTAL(handle)));
 
-	GPFDPRINT_PIPEMGR("total playtime (in seconds) to transfer: "
+	DPRINT_PIPEMGR("total playtime (in seconds) to transfer: "
 			"%.02f\n",
 			(float)(LIBGPF_TS_TOTAL(handle).tv_sec +
 			(LIBGPF_TS_TOTAL(handle).tv_usec / 1000000)));
@@ -1818,7 +1818,7 @@ int _gpfPipelineShutdown(gpf_handle_t handle)
 		LIB_ASSERT(handle->pipeline == NULL);
 	}	/* for */
 
-	GPFDPRINT_PIPEMGR("%s:%s:%i: pipeline management shutdown finished\n",
+	DPRINT_PIPEMGR("%s:%s:%i: pipeline management shutdown finished\n",
 			DEBUG_INFO);
 	return rc;
 }	/* _gpfPipelineShutdown */

@@ -36,7 +36,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 {
 	struct rawgpf_priv *priv;
 
-	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for raw sublib\n",
+	DPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for raw sublib\n",
 		opio, pipeitem, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIBGPF_IO_PRIVATE(opio) = malloc(sizeof(struct rawgpf_priv));
@@ -83,7 +83,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 static int GPFclose(struct gpf_pipeline_item_t *pipeitem,
 		    struct gpf_dlhandle *dlh)
 {
-	GPFDPRINT_LIBS("GPFclose(%p, %p) called for raw sublib\n",
+	DPRINT_LIBS("GPFclose(%p, %p) called for raw sublib\n",
 			pipeitem, dlh);
 
 	free(LIBGPF_PIPE_PRIVATE(pipeitem));

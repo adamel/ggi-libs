@@ -43,7 +43,7 @@ int GPF_<sample>_setup(gpf_handle_t handle,
 	priv = <sample>_PRIV(pipe);
 
 
-	GPFDPRINT("pipe-<sample>: setup conversion\n");
+	DPRINT("pipe-<sample>: setup conversion\n");
 
 
 #warning Initialize your pipe here

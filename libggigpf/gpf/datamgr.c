@@ -71,9 +71,9 @@ ssize_t gpfDataMgrPipeSetup(struct gpf_handle_pipeline_t *hnd_pipeline,
 		LIMIT_TRANSFERSIZE(pipeitem, (size_t)transfer_size);
 		REALLOC_BUFCONVSIZE(pipeitem, (size_t)transfer_size);
 
-		GPFDPRINT_TRANSFER("gpfDataMgrPipeSetup (output): try to transfer %i bytes, %i bytes are cached\n",
+		DPRINT_TRANSFER("gpfDataMgrPipeSetup (output): try to transfer %i bytes, %i bytes are cached\n",
 			transfer_size, PIPE_READCACHESIZE(pipeitem));
-		GPFDPRINT_TRANSFER("gpfDataMgrPipeSetup (output): %i bytes in read buffer (minus cached bytes)\n",
+		DPRINT_TRANSFER("gpfDataMgrPipeSetup (output): %i bytes in read buffer (minus cached bytes)\n",
 			PIPE_WRITEBUFPOS(pipeitem->prev));
 
 		FIXME("%s:%s:%i: When interframe delay not exceeded,"
@@ -100,7 +100,7 @@ ssize_t gpfDataMgrPipeFinish(struct gpf_handle_pipeline_t *hnd_pipeline,
 		/* input target */
 		ret = pipeitem->writebytes = wrote_bytes;
 
-		GPFDPRINT_TRANSFER("gpfDataMgrPipeFinish (input): %i bytes finally written, %i bytes to cache\n",
+		DPRINT_TRANSFER("gpfDataMgrPipeFinish (input): %i bytes finally written, %i bytes to cache\n",
 			pipeitem->writebytes, pipeitem->readbytes - pipeitem->writebytes);
     
 		if (pipeitem->readbytes > pipeitem->writebytes) {
@@ -115,7 +115,7 @@ ssize_t gpfDataMgrPipeFinish(struct gpf_handle_pipeline_t *hnd_pipeline,
 		/* output target */
 		ret = pipeitem->writebytes;
 
-		GPFDPRINT_TRANSFER("gpfDataMgrPipeFinish (output): %i bytes transfered, %i bytes must be cached\n",
+		DPRINT_TRANSFER("gpfDataMgrPipeFinish (output): %i bytes transfered, %i bytes must be cached\n",
 			pipeitem->writebytes, PIPE_WRITEBUFPOS(pipeitem->prev) - pipeitem->writebytes);
     
 		if (PIPE_WRITEBUFPOS(pipeitem->prev) < pipeitem->writebytes) {
@@ -133,7 +133,7 @@ ssize_t gpfDataMgrPipeFinish(struct gpf_handle_pipeline_t *hnd_pipeline,
 			pipeitem->readbytes = pipeitem->writebytes = 0;
 		}	/* if */
 
-		GPFDPRINT_TRANSFER("gpfDataMgrPipeFinish (output): %i bytes cached\n",
+		DPRINT_TRANSFER("gpfDataMgrPipeFinish (output): %i bytes cached\n",
 			PIPE_READCACHESIZE(pipeitem));
 		break;
 	}	/* switch */
@@ -158,7 +158,7 @@ ssize_t gpfDataMgrProducer(struct gpf_handle_pipeline_t *hnd_pipeline,
 	switch (type) {
 	case GPF_PIPE_INPUT: 
 		opio = hnd_pipeline->opio_input;
-		GPFDPRINT_TRANSFER("gpfDataMgrProducer (input): try to read %i bytes, %i bytes are cached\n",
+		DPRINT_TRANSFER("gpfDataMgrProducer (input): try to read %i bytes, %i bytes are cached\n",
 			transfer_size - PIPE_READCACHESIZE(pipeitem), PIPE_READCACHESIZE(pipeitem));
 		rc = opio->read(opio, ((char *)PIPE_READBUF(pipeitem) + PIPE_READCACHESIZE(pipeitem)),
 			transfer_size - PIPE_READCACHESIZE(pipeitem));
@@ -187,7 +187,7 @@ ssize_t gpfDataMgrConsumer(struct gpf_handle_pipeline_t *hnd_pipeline,
 	switch (type) {
 	case GPF_PIPE_INPUT: 
 		PIPE_WRITEBUFPOS(pipeitem) = PIPE_WRITECACHESIZE(pipeitem);
-		GPFDPRINT_TRANSFER("gpfDataMgrConsumer: %i bytes read, %i bytes are cached, try %i bytes to write\n",
+		DPRINT_TRANSFER("gpfDataMgrConsumer: %i bytes read, %i bytes are cached, try %i bytes to write\n",
 				pipeitem->readbytes, PIPE_READCACHESIZE(pipeitem),
 				pipeitem->readbytes + PIPE_READCACHESIZE(pipeitem));
 		rc = pipeline->write(pipeitem,

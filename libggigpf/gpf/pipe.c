@@ -57,7 +57,7 @@ struct gpf_pipeline_item_t *_gpfOpenPipe(const char *pipe_string)
 
 	LIB_ASSERT(pipe_string != NULL);
 
-	GPFDPRINT_CORE("%s:%s:%i: load pipe\n", DEBUG_INFO);
+	DPRINT_CORE("%s:%s:%i: load pipe\n", DEBUG_INFO);
 
 	pipeitem = _gpfPipelineItemCreate();
 	if (!pipeitem) {
@@ -93,7 +93,7 @@ int _gpfClosePipe(struct gpf_pipeline_item_t **pipeitem)
 	LIB_ASSERT(pipeitem != NULL);
 	LIB_ASSERT(pipeitem[0] != NULL);
 
-	GPFDPRINT_CORE("%s:%s:%i: close pipe\n", DEBUG_INFO);
+	DPRINT_CORE("%s:%s:%i: close pipe\n", DEBUG_INFO);
 
 	do {
 		rc = _gpfCloseDL(pipeitem[0]);

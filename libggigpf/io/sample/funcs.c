@@ -61,7 +61,7 @@ static int open4output(struct gpf_handle_opio_t *opio,
 err0:
 	opio->opproto->close(opio);
 
-	GPFDPRINT_TARGET("%s:%s:%i: leave with rc: %i\n",
+	DPRINT_TARGET("%s:%s:%i: leave with rc: %i\n",
 			DEBUG_INFO, rc);
 	return rc;
 }	/* open4output */
@@ -74,7 +74,7 @@ int GPF_<sample>_open(struct gpf_handle_opio_t *opio)
 	struct <sample>gpf_priv *priv;
 
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 	priv = <sample>_PRIV(opio);
 
@@ -146,7 +146,7 @@ write:
 err1:
 	opio->opproto->close(opio);
 err0:
-	GPFDPRINT_TARGET("%s:%s:%i: leave with rc: %i\n",
+	DPRINT_TARGET("%s:%s:%i: leave with rc: %i\n",
 			DEBUG_INFO, rc);
 	return rc;
 }	/* GPF_<sample>_open */
@@ -154,7 +154,7 @@ err0:
 
 int GPF_<sample>_close(struct gpf_handle_opio_t *opio)
 {
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 	return opio->opproto->close(opio);
 }	/* GPF_<sample>_close */
@@ -166,7 +166,7 @@ int GPF_<sample>_timestamp(struct gpf_handle_opio_t *opio,
 {
 	struct <sample>gpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = <sample>_PRIV(opio);
 
 	switch (whence & GPF_SEEK_OPMASK) {
@@ -248,7 +248,7 @@ ssize_t GPF_<sample>_read(struct gpf_handle_opio_t *opio,
 	ssize_t rc;
 	struct <sample>gpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: opio: %p, buf: %p, size: %i\n",
+	DPRINT_TARGET("%s:%s:%i: opio: %p, buf: %p, size: %i\n",
 			DEBUG_INFO, opio, buf, size);
 	priv = <sample>_PRIV(opio);
 
@@ -308,7 +308,7 @@ ssize_t GPF_<sample>_write(struct gpf_handle_opio_t *opio,
 	ssize_t rc;
 	struct <sample>gpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = <sample>_PRIV(opio);
 
 	if (priv->doconv) {
@@ -399,7 +399,7 @@ int GPF_<sample>_setup_input(gpf_handle_t handle,
 	LIB_ASSERT(PIPE_READBUF(pipe) == NULL);
 	LIB_ASSERT(PIPE_WRITEBUF(pipe) == NULL);
 
-	GPFDPRINT("io-<sample> (input): setting it up to act as input target\n");
+	DPRINT("io-<sample> (input): setting it up to act as input target\n");
 
 #warning Tell the pipeline the resolution of the image here
 
@@ -437,14 +437,14 @@ int GPF_<sample>_setup_input(gpf_handle_t handle,
 	/* the amount of memory, that we have to transfer */
 	rc = _gpf_alloc_readbuf(pipeitem, data_size);
 	if (rc != GGI_OK) {
-		GPFDPRINT("%s:%s:%i: io-<sample> (input): memory allocation failed\n",
+		DPRINT("%s:%s:%i: io-<sample> (input): memory allocation failed\n",
 			DEBUG_INFO);
 		goto err0;
 	}	/* if */
 
 	rc = _gpf_alloc_writebuf(pipeitem, data_size);
 	if (rc != GGI_OK) {
-		GPFDPRINT("%s:%s:%i: io-<sample> (input): memory allocation failed\n",
+		DPRINT("%s:%s:%i: io-<sample> (input): memory allocation failed\n",
 			DEBUG_INFO);
 		goto err1;
 	}	/* if */
@@ -489,7 +489,7 @@ int GPF_<sample>_setup_output(gpf_handle_t handle,
 	pipeline = hnd_pipeline->pipeline;
 	priv = <sample>_PRIV(hnd_pipeline->opio_output);
 
-	GPFDPRINT("io-<sample> (output): setting it up to act as output target\n");
+	DPRINT("io-<sample> (output): setting it up to act as output target\n");
 
 	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) == NULL);
 	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) != NULL);
@@ -502,10 +502,10 @@ int GPF_<sample>_setup_output(gpf_handle_t handle,
 	 */
 
 	if (!GPF_PPM_perform_conversion(priv)) {
-		GPFDPRINT("io-<sample> (output): performs no conversion\n");
+		DPRINT("io-<sample> (output): performs no conversion\n");
 		priv->doconv = 0;
 	} else {
-		GPFDPRINT("io-<sample> (output): conversion enabled\n");
+		DPRINT("io-<sample> (output): conversion enabled\n");
 		priv->doconv = 1;
 	}	/* if */
 
@@ -517,7 +517,7 @@ int GPF_<sample>_getformat(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_pipeline_item_t *from_pipe,
 			int chain)
 {
-	GPFDPRINT_PIPEMGR("io-<sample>: <replace me: Either it relies on foreign format descriptions or not>\n");
+	DPRINT_PIPEMGR("io-<sample>: <replace me: Either it relies on foreign format descriptions or not>\n");
 
 	return GGI_OK;
 }	/* GPF_<sample>_getformat */

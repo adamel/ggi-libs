@@ -45,7 +45,7 @@ int GPF_PPM_transfernextstreamblock_input(
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(pipeitem != NULL);
 
-	GPFDPRINT_TRANSFER("io-ppm (input): used in handle %p, pipe: %p\n",
+	DPRINT_TRANSFER("io-ppm (input): used in handle %p, pipe: %p\n",
 			handle, pipeitem);
 
 	pipeline = hnd_pipeline->pipeline;
@@ -93,19 +93,19 @@ int GPF_PPM_transfernextstreamblock_input(
 				GPF_PIPE_INPUT);
 
 	if ((rc == 0) && (PIPE_READCACHESIZE(pipeitem) == 0)) {
-		GPFDPRINT_TRANSFER("io-ppm (input): There's no more data to read\n");
+		DPRINT_TRANSFER("io-ppm (input): There's no more data to read\n");
 		hnd_pipeline->pipe_index = NULL;
 		goto exit;
 	}	/* if */
 	if (rc < 0) {
-		GPFDPRINT("io-ppm (input): error %i occured during reading\n", rc);
+		DPRINT("io-ppm (input): error %i occured during reading\n", rc);
 		goto exit;
 	}	/* if */
 
 	/* Check here, if there's another frame */
 	if (priv->is_frame_finished(priv, pipeitem)) {
 		priv->max_frames++;
-		GPFDPRINT_TRANSFER("io-ppm (input): there's another frame (%i)\n",
+		DPRINT_TRANSFER("io-ppm (input): there's another frame (%i)\n",
 				priv->max_frames);
 	}	/* if */
 
@@ -115,7 +115,7 @@ int GPF_PPM_transfernextstreamblock_input(
 			(ssize_t)pipeitem->readbytes, (ssize_t)pipeitem->readbytes,
 			GPF_PIPE_INPUT);
 	if (rc < 0) {
-		GPFDPRINT("io-ppm (input): error %i occured during write\n", rc);
+		DPRINT("io-ppm (input): error %i occured during write\n", rc);
 		goto exit;
 	}	/* if */
 
@@ -148,7 +148,7 @@ int GPF_PPM_transfernextstreamblock_output(
 	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipeitem != NULL);
 
-	GPFDPRINT_TRANSFER("io-ppm (output): uses handle: %p, pipeitem: %p\n",
+	DPRINT_TRANSFER("io-ppm (output): uses handle: %p, pipeitem: %p\n",
 			handle, pipeitem);
 
 	pipeline = hnd_pipeline->pipeline;
@@ -187,12 +187,12 @@ int GPF_PPM_transfernextstreamblock_output(
 		if (rc == 0) break;	/* ready? */
 
 		pipeitem->readbytes += rc;
-		GPFDPRINT_TRANSFER("io-ppm (output): %i bytes were read, now try to write them\n", rc);
+		DPRINT_TRANSFER("io-ppm (output): %i bytes were read, now try to write them\n", rc);
 
 		/* Check here, if there's another frame */
 		if (priv->is_frame_finished(priv, pipeitem)) {
 			priv->max_frames++;
-			GPFDPRINT_TRANSFER("io-ppm (input): there's another frame (%i)\n",
+			DPRINT_TRANSFER("io-ppm (input): there's another frame (%i)\n",
 					priv->max_frames);
 		}	/* if */
 
@@ -205,7 +205,7 @@ int GPF_PPM_transfernextstreamblock_output(
 			return rc;
 		}	/* if */
 
-		GPFDPRINT_TRANSFER("io-ppm (output): %i bytes written\n", rc);
+		DPRINT_TRANSFER("io-ppm (output): %i bytes written\n", rc);
 
 		pipeitem->writebytes += rc;
 		tmp_size -= rc;
@@ -246,7 +246,7 @@ ssize_t GPF_PPM_conv_8to16(struct ppmgpf_priv *priv,
 		if ((size_out == 0) && (conv_bytes > 0)) {
 			rc = size_in - conv_bytes;
 
-			GPFDPRINT_TARGET("%s:%s:%i: output buffer not large"
+			DPRINT_TARGET("%s:%s:%i: output buffer not large"
 					" enough to complete conversion (%u,%i)\n",
 					DEBUG_INFO, size_in, rc);
 			return rc;
@@ -284,7 +284,7 @@ ssize_t GPF_PPM_conv_16to8(struct ppmgpf_priv *priv,
 		if ((size_out == 0) && (conv_bytes > 0)) {
 			rc = size_in - conv_bytes;
 
-			GPFDPRINT_TARGET("%s:%s:%i: output buffer not large"
+			DPRINT_TARGET("%s:%s:%i: output buffer not large"
 					" enough to complete conversion (%u,%i)\n",
 					DEBUG_INFO, size_in, rc);
 			return rc;

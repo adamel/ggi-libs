@@ -36,7 +36,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 	char *location;
 
 
-	GPFDPRINT_PROTO("%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
+	DPRINT_PROTO("%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
 
 	if (!args || !args[0]) {
 		fprintf(stderr, "display-file: Missing filename.\n");
@@ -46,7 +46,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 	location = FILE_PRIV(opio)->location;
 	memcpy(location, args, strlen(args)+1);
 
-	GPFDPRINT_PROTO("%s:%s:%i: location (%s)\n",
+	DPRINT_PROTO("%s:%s:%i: location (%s)\n",
 		DEBUG_INFO, FILE_PRIV(opio)->location);
 
 	return GGI_OK;
@@ -63,7 +63,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	struct filegpf_priv *priv;
 
 
-	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for file sublib\n",
+	DPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for file sublib\n",
 		opio, pipeitem, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIBGPF_PROTO_PRIVATE(opio) = malloc(sizeof(struct filegpf_priv));
@@ -95,7 +95,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 static int GPFclose(struct gpf_pipeline_item_t *pipeitem,
 		    struct gpf_dlhandle *dlh)
 {
-	GPFDPRINT_LIBS("GPFclose(%p, %p) called for file sublib\n",
+	DPRINT_LIBS("GPFclose(%p, %p) called for file sublib\n",
 			pipeitem, dlh);
 
 	free(LIBGPF_PIPE_PRIVATE(pipeitem));

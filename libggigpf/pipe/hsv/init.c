@@ -52,7 +52,7 @@ static int GPFinit(struct gpf_pipeline_item_t *pipeitem,
 	gg_option options[NUM_OPTS];
 	struct hsvgpf_priv *priv = NULL;
 
-	GPFDPRINT_LIBS("%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
+	DPRINT_LIBS("%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
 
 
 #if 0
@@ -71,7 +71,7 @@ static int GPFinit(struct gpf_pipeline_item_t *pipeitem,
 
 	priv = HSV_PRIV(pipeitem);
 
-	GPFDPRINT_LIBS("%s:%s:%i: leaving\n", DEBUG_INFO);
+	DPRINT_LIBS("%s:%s:%i: leaving\n", DEBUG_INFO);
 
 	return GGI_OK;
 }	/* GPFinit */
@@ -84,7 +84,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	int rc;
 	struct hsvgpf_priv *priv;
 
-	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for hsv sublib\n",
+	DPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for hsv sublib\n",
 		opio, pipeitem, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIBGPF_PIPE_PRIVATE(pipeitem) = malloc(sizeof(struct hsvgpf_priv));
@@ -112,7 +112,7 @@ exit:
 static int GPFclose(struct gpf_pipeline_item_t *pipeitem,
 		    struct gpf_dlhandle *dlh)
 {
-	GPFDPRINT_LIBS("GPFclose(%p, %p) called for hsv sublib\n",
+	DPRINT_LIBS("GPFclose(%p, %p) called for hsv sublib\n",
 			pipeitem, dlh);
 
 	free(LIBGPF_PIPE_PRIVATE(pipeitem));

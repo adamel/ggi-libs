@@ -45,7 +45,7 @@ ssize_t GPF_RAW_transfernextstreamblock_input(
 	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipeitem != NULL);
 
-	GPFDPRINT_TRANSFER("io-raw (input): used in handle: %p, pipeitem: %p\n",
+	DPRINT_TRANSFER("io-raw (input): used in handle: %p, pipeitem: %p\n",
 			handle, pipeitem);
 
 	pipeline = hnd_pipeline->pipeline;
@@ -97,7 +97,7 @@ ssize_t GPF_RAW_transfernextstreamblock_input(
 			(ssize_t)pipeitem->readbytes, (ssize_t)pipeitem->readbytes,
 			GPF_PIPE_INPUT);
 	if (rc < 0) {
-		GPFDPRINT("io-raw (input): error %i occured during write\n", rc);
+		DPRINT("io-raw (input): error %i occured during write\n", rc);
 		goto exit;
 	}	/* if */
 
@@ -131,7 +131,7 @@ ssize_t GPF_RAW_transfernextstreamblock_output(
 	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipeitem != NULL);
 
-	GPFDPRINT_TRANSFER("io-raw (output): used in handle: %p, pipeitem: %p\n",
+	DPRINT_TRANSFER("io-raw (output): used in handle: %p, pipeitem: %p\n",
 			handle, pipeitem);
 
 	pipeline = hnd_pipeline->pipeline;
@@ -167,7 +167,7 @@ ssize_t GPF_RAW_transfernextstreamblock_output(
 		if (rc == 0) break;     /* ready? */
 
 		pipeitem->readbytes += rc;
-		GPFDPRINT_TRANSFER("io-raw (output): %i bytes were read, now try to write them\n", rc);
+		DPRINT_TRANSFER("io-raw (output): %i bytes were read, now try to write them\n", rc);
 
 		/* performs conversion if needed */
 		rc = gpfDataMgrConsumer(hnd_pipeline, pipeitem, rc, rc,
@@ -178,7 +178,7 @@ ssize_t GPF_RAW_transfernextstreamblock_output(
 			return rc;
 		}	/* if */
 
-		GPFDPRINT_TRANSFER("io-raw (output): %i bytes written\n", rc);
+		DPRINT_TRANSFER("io-raw (output): %i bytes written\n", rc);
 
 		pipeitem->writebytes += rc;
 		tmp_size -= rc;

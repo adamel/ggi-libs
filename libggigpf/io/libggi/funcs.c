@@ -33,7 +33,7 @@ int GPF_LIBGGI_open(struct gpf_handle_opio_t *opio)
 	int rc;
 	struct libggigpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 
@@ -54,7 +54,7 @@ int GPF_LIBGGI_open(struct gpf_handle_opio_t *opio)
 
 int GPF_LIBGGI_close(struct gpf_handle_opio_t *opio)
 {
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 	return opio->opproto->close(opio);
 }	/* GPF_LIBGGI_close */
@@ -69,7 +69,7 @@ int GPF_LIBGGI_timestamp(struct gpf_handle_opio_t *opio,
 	struct timeval tmp;
 
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 	LIBGPF_TS_CLEAR(&tmp);
@@ -188,7 +188,7 @@ int GPF_LIBGGI_setcurrframe(struct gpf_handle_opio_t *opio,
 {
 	struct libggigpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 
@@ -219,7 +219,7 @@ int GPF_LIBGGI_getcurrframe(struct gpf_handle_opio_t *opio,
 {
 	struct libggigpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 
@@ -246,7 +246,7 @@ ssize_t GPF_LIBGGI_read(struct gpf_handle_opio_t *opio,
 {
 	struct libggigpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 	return opio->opproto->read(opio, buf, size);
@@ -258,7 +258,7 @@ ssize_t GPF_LIBGGI_write(struct gpf_handle_opio_t *opio,
 {
 	struct libggigpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 	return opio->opproto->write(opio, buf, size);
@@ -318,7 +318,7 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	pipeline = hnd_pipeline->pipeline;
 	priv = LIBGGI_PRIV(hnd_pipeline->opio_input);
 
-	GPFDPRINT("io-libggi (input): setting it up to act as input target\n");
+	DPRINT("io-libggi (input): setting it up to act as input target\n");
 
 
 	LIB_ASSERT(PIPE_READBUF(pipeitem) == NULL);
@@ -352,14 +352,14 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	/* the amount of memory, that we have to transfer */
 	rc = _gpf_alloc_readbuf(pipeitem, data_size);
 	if (rc != GGI_OK) {
-		GPFDPRINT_PIPEMGR("%s:%s:%i: io-libggi (input): memory allocation failed\n",
+		DPRINT_PIPEMGR("%s:%s:%i: io-libggi (input): memory allocation failed\n",
 			DEBUG_INFO);
 		goto err0;
 	}	/* if */
 
 	rc = _gpf_alloc_writebuf(pipeitem, data_size);
 	if (rc != GGI_OK) {
-		GPFDPRINT_PIPEMGR("%s:%s:%i: io-libggi (input): memory allocation failed\n",
+		DPRINT_PIPEMGR("%s:%s:%i: io-libggi (input): memory allocation failed\n",
 			DEBUG_INFO);
 		goto err1;
 	}	/* if */
@@ -368,12 +368,12 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	LIB_ASSERT(pipeitem->buf_conv_size == 0);
 
 	if (!GPF_LIBGGI_perform_conversion(priv)) {
-		GPFDPRINT("io-libggi (input): performs no conversion\n");
+		DPRINT("io-libggi (input): performs no conversion\n");
 		priv->doconv = 0;
 		return GGI_OK;
 	}	/* if */
 
-	GPFDPRINT("io-libggi (input): conversion enabled\n");
+	DPRINT("io-libggi (input): conversion enabled\n");
 	priv->doconv = 1;
 	return GGI_OK;
 
@@ -402,7 +402,7 @@ int GPF_LIBGGI_setup_output(gpf_handle_t handle,
 	pipeline = hnd_pipeline->pipeline;
 	priv = LIBGGI_PRIV(hnd_pipeline->opio_output);
 
-	GPFDPRINT("io-libggi (output): setting it up to act as output target\n");
+	DPRINT("io-libggi (output): setting it up to act as output target\n");
 
 
 	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) == NULL);
@@ -416,12 +416,12 @@ int GPF_LIBGGI_setup_output(gpf_handle_t handle,
 	 */
 
 	if (!GPF_LIBGGI_perform_conversion(priv)) {
-		GPFDPRINT("io-libggi (output): performs no conversion\n");
+		DPRINT("io-libggi (output): performs no conversion\n");
 		priv->doconv = 0;
 		return GGI_OK;
 	}	/* if */
 
-	GPFDPRINT("io-libggi (output): conversion enabled\n");
+	DPRINT("io-libggi (output): conversion enabled\n");
 	priv->doconv = 1;
 
 	return GGI_OK;
@@ -433,7 +433,7 @@ int GPF_LIBGGI_getformat(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_pipeline_item_t *from_pipe,
 			int chain)
 {
-	GPFDPRINT_PIPEMGR("io-libggi: no rely on \"foreign\" format descriptions\n");
+	DPRINT_PIPEMGR("io-libggi: no rely on \"foreign\" format descriptions\n");
 
 	/* the libggi target is no GPF_PIPE_DF_ALLVARIANTS flag.
 	 * So we only implement this as a dummy function to avoid

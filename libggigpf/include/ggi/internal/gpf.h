@@ -25,8 +25,8 @@
  ******************************************************************************
  */
 
-#ifndef _GPF_INT_H
-#define _GPF_INT_H
+#ifndef _GGI_INTERNAL_GPF_H
+#define _GGI_INTERNAL_GPF_H
 
 
 /* Forward declaration */
@@ -334,5 +334,4 @@ struct gpf_handle {
 };
 
 
-
-#endif	/* _GPF_INT_H */
+#endif	/* _GGI_INTERNAL_GPF_H */

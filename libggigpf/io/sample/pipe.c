@@ -60,7 +60,7 @@ static void _<sample>_fillinfo_input(struct gpf_handle_opio_t *opio,
 {
 	struct <sample>gpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = <sample>_PRIV(opio);
 
 
@@ -132,7 +132,7 @@ static void _<sample>_fillinfo_output(struct gpf_handle_opio_t *opio,
 {
 	struct <sample>gpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = <sample>_PRIV(opio);
 
 

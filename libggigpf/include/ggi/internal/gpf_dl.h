@@ -26,8 +26,8 @@
  */
 
 
-#ifndef _GPF_INTERNAL_DL_H
-#define _GPF_INTERNAL_DL_H
+#ifndef _GGI_INTERNAL_GPF_DL_H
+#define _GGI_INTERNAL_GPF_DL_H
 
 
 #include <ggi/gg.h>
@@ -130,5 +130,4 @@ int _gpfOpenDL(struct gpf_handle_opio_t *opio,
 int _gpfCloseDL(struct gpf_pipeline_item_t *pipeitem);
 
 
-#endif	/* _GPF_INTERNAL_DL_H */
-
+#endif	/* _GGI_INTERNAL_GPF_DL_H */

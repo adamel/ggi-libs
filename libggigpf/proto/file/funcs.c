@@ -43,7 +43,7 @@ int GPF_FILE_open(struct gpf_handle_opio_t *opio, int flags)
 		perror("file-protocol: Unable to open file");
 	}	/* if */
 
-	GPFDPRINT_PROTO("%s:%s:%i: opened file (%s, %i) - rc (%i)\n",
+	DPRINT_PROTO("%s:%s:%i: opened file (%s, %i) - rc (%i)\n",
 			DEBUG_INFO, priv->location, priv->fd, rc);
 	opio->opproto->is_eos = 0;
 
@@ -70,7 +70,7 @@ int GPF_FILE_close(struct gpf_handle_opio_t *opio)
 	rc = close(priv->fd);
 	if (rc == -1) rc = errno;
 
-	GPFDPRINT_PROTO("%s:%s:%i: closed file (%i) - rc (%i)\n",
+	DPRINT_PROTO("%s:%s:%i: closed file (%i) - rc (%i)\n",
 			DEBUG_INFO, priv->fd, rc);
 
 	priv->fd = -1;
@@ -151,21 +151,21 @@ ssize_t GPF_FILE_read(struct gpf_handle_opio_t *opio,
 
 	priv = FILE_PRIV(opio);
 
-	GPFDPRINT_PROTO("%s:%s:%i: called (fd: %i, buf: %p, size: %lu)\n",
+	DPRINT_PROTO("%s:%s:%i: called (fd: %i, buf: %p, size: %lu)\n",
 			DEBUG_INFO, priv->fd, bufread, size);
 
 	maxsize = size;
 	while (size--) {
 		rc = read_byte(priv, bufread++);
 		if (rc == 0) {
-			GPFDPRINT_PROTO("%s:%s:%i: end of stream\n",
+			DPRINT_PROTO("%s:%s:%i: end of stream\n",
 					DEBUG_INFO);
 			opio->opproto->is_eos = 1;
 			break;
 		}	/* if */
 
 		if (rc < 0) {
-			GPFDPRINT_PROTO("%s:%s:%i: error occured: %li\n",
+			DPRINT_PROTO("%s:%s:%i: error occured: %li\n",
 					DEBUG_INFO, rc);
 			/* error occured */
 			size--;
@@ -175,7 +175,7 @@ ssize_t GPF_FILE_read(struct gpf_handle_opio_t *opio,
 
 	size++;		/* add 1 to not underflow */
 
-	GPFDPRINT_PROTO("%s:%s:%i: read data (%i, %p, %lu) - rc (%li)\n",
+	DPRINT_PROTO("%s:%s:%i: read data (%i, %p, %lu) - rc (%li)\n",
 			DEBUG_INFO, priv->fd, bufread, size, rc);
 
 	return (rc < 0) ? rc : (ssize_t)(maxsize - size);
@@ -191,7 +191,7 @@ static int write_byte(struct gpf_handle_opio_t *opio,
 
 	priv = FILE_PRIV(opio);
 
-	GPFDPRINT_PROTO("%s:%s:%i: called (fd: %i, val: %u)\n",
+	DPRINT_PROTO("%s:%s:%i: called (fd: %i, val: %u)\n",
 			DEBUG_INFO, priv->fd, val);
 
 	if (priv->write_buf_len >= FILE_BUFFER_SIZE) {
@@ -215,7 +215,7 @@ ssize_t GPF_FILE_write(struct gpf_handle_opio_t *opio,
 
 	priv = FILE_PRIV(opio);
 
-	GPFDPRINT_PROTO("%s:%s:%i: called (fd: %i, buf: %p, size: %lu)\n",
+	DPRINT_PROTO("%s:%s:%i: called (fd: %i, buf: %p, size: %lu)\n",
 			DEBUG_INFO, priv->fd, buf, size);
 
 	maxsize = size;
@@ -231,7 +231,7 @@ ssize_t GPF_FILE_write(struct gpf_handle_opio_t *opio,
 
 	size++;		/* add 1 to not underflow */
 
-	GPFDPRINT_PROTO("%s:%s:%i: wrote data (%i, %p, %lu) - rc (%i)\n",
+	DPRINT_PROTO("%s:%s:%i: wrote data (%i, %p, %lu) - rc (%i)\n",
 			DEBUG_INFO, priv->fd, buf, size, rc);
 
 	return (rc < 0) ? rc : (ssize_t)(maxsize - size);

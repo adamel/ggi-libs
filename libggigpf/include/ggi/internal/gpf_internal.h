@@ -25,8 +25,8 @@
  ******************************************************************************
  */
 
-#ifndef _GPF_INTERNAL_INTERNAL_H
-#define _GPF_INTERNAL_INTERNAL_H
+#ifndef _GGI_INTERNAL_GPF_INTERNAL_H
+#define _GGI_INTERNAL_GPF_INTERNAL_H
 
 
 #include <ggi/internal/gpf.h>
@@ -103,4 +103,4 @@ int _gpfDestroyHandle(gpf_handle_t hnd);
 	for (idx = 0; idx < handle->num_outputs; idx++)
 
 
-#endif	/* _GPF_INTERNAL_INTERNAL_H */
+#endif	/* _GGI_INTERNAL_GPF_INTERNAL_H */

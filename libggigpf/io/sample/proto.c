@@ -34,7 +34,7 @@ static int GPF_proto_open(struct gpf_handle_opio_t *opio,
 	int rc = GGI_OK;
 	struct <sample>gpf_priv *priv;
 
-	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = <sample>_PRIV(opio);
 
 #warning Open your physical device/data stream here
@@ -47,7 +47,7 @@ static int GPF_proto_close(struct gpf_handle_opio_t *opio)
 {
 	struct <sample>gpf_priv *priv;
 
-	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = <sample>_PRIV(opio);
 
 #warning Close your physical device/data stream here
@@ -63,7 +63,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 	int rc = GGI_OK;
 	struct <sample>gpf_priv *priv;
 
-	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = <sample>_PRIV(opio);
 
 #warning Read the data from the stream here
@@ -84,7 +84,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 	int rc = GGI_OK;
 	struct <sample>gpf_priv *priv;
 
-	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = <sample>_PRIV(opio);
 
 #warning Write the data to the stream here
@@ -104,7 +104,7 @@ static off_t GPF_proto_lseek(struct gpf_handle_opio_t *opio,
 	off_t rc;
 	struct <sample>gpf_priv *priv;
 
-	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = <sample>_PRIV(opio);
 
 	LIBGPF_IO_UNMARK_EOS(io);
@@ -162,7 +162,7 @@ static int GPF_proto_flush(struct gpf_handle_opio_t *opio)
 	int rc;
 	struct <sample>gpf_priv *priv;
 
-	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = <sample>_PRIV(opio);
 
 #warning Flush your data here...
@@ -174,7 +174,7 @@ static int GPF_proto_flush(struct gpf_handle_opio_t *opio)
 
 static int GPF_proto_eos(struct gpf_handle_opio_t *opio)
 {
-	GPFDPRINT_TARGET("%s:%s:%i: is_eos (%i)\n",
+	DPRINT_TARGET("%s:%s:%i: is_eos (%i)\n",
 			DEBUG_INFO, opio->opproto->is_eos);
 
 	return LIBGPF_IO_IS_EOS(opio);
@@ -186,7 +186,7 @@ static int GPF_proto_eos(struct gpf_handle_opio_t *opio)
 int GPF_<sample>_doio(struct gpf_handle_opio_t *opio,
 		const char *args, va_list ap)
 {
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning You can read arguments given to the protocol here
 

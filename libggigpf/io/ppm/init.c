@@ -50,7 +50,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 	enum ppm_opmode_t opmode;
 	enum ppm_format_t format;
 
-	GPFDPRINT_TARGET("%s:%s:%i: entered - args (%s)\n",
+	DPRINT_TARGET("%s:%s:%i: entered - args (%s)\n",
 			DEBUG_INFO, args);
 
 	if (!args) {
@@ -65,11 +65,11 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 		return GGI_EARGINVAL;
 	}	/* if */
 
-	GPFDPRINT_TARGET("%s:%s:%i: io-ppm has args.\n",
+	DPRINT_TARGET("%s:%s:%i: io-ppm has args.\n",
 			DEBUG_INFO);
 
 	if (options[OPT_OPMODE].result) {
-		GPFDPRINT_TARGET("io-ppm: opmode=\"%s\"\n",
+		DPRINT_TARGET("io-ppm: opmode=\"%s\"\n",
 				options[OPT_OPMODE].result);
 
 		_gpfParseArgs(options[OPT_OPMODE].result, &ap, &str);
@@ -90,7 +90,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 
 
 	if (options[OPT_FORMAT].result) {
-		GPFDPRINT_TARGET("io-ppm: format=\"%s\"\n",
+		DPRINT_TARGET("io-ppm: format=\"%s\"\n",
 				options[OPT_FORMAT].result);
 
 		_gpfParseArgs(options[OPT_FORMAT].result, &ap, &str);
@@ -107,7 +107,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 		PPM_PRIV(opio)->format = format;
 	}	/* if */
 
-	GPFDPRINT_TARGET("%s:%s:%i: leaving\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: leaving\n", DEBUG_INFO);
 
 	return GGI_OK;
 }	/* GPFinit */
@@ -122,7 +122,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	int rc;
 	struct ppmgpf_priv *priv;
 
-	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for ppm sublib\n",
+	DPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for ppm sublib\n",
 		opio, pipeitem, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIBGPF_IO_PRIVATE(opio) = malloc(sizeof(struct ppmgpf_priv));
@@ -169,7 +169,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 static int GPFclose(struct gpf_pipeline_item_t *pipeitem,
 		    struct gpf_dlhandle *dlh)
 {
-	GPFDPRINT_LIBS("GPFclose(%p, %p) called for ppm sublib\n",
+	DPRINT_LIBS("GPFclose(%p, %p) called for ppm sublib\n",
 			pipeitem, dlh);
 
 	if (pipeitem->buf_conv_size > 0) {

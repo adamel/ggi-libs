@@ -29,8 +29,8 @@
 
 
 
-#ifndef _GPF_INT_DATAMGR_H
-#define _GPF_INT_DATAMGR_H
+#ifndef _GGI_INTERNAL_GPF_DATAMGR_H
+#define _GGI_INTERNAL_GPF_DATAMGR_H
 
 #include <ggi/internal/gpf.h>
 
@@ -67,4 +67,4 @@ ssize_t gpfDataMgrConsumer(struct gpf_handle_pipeline_t *hnd_pipeline,
 			ssize_t transfer_size, ssize_t transfer_maxsize,
 			enum gpf_pipeline_item_type_t type);
 
-#endif
+#endif /* _GGI_INTERNAL_GPF_DATAMGR_H */

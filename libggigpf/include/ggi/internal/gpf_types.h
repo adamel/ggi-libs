@@ -25,8 +25,8 @@
  ******************************************************************************
  */
 
-#ifndef _GPF_INTERNAL_TYPES_H
-#define _GPF_INTERNAL_TYPES_H
+#ifndef _GGI_INTERNAL_GFP_TYPES_H
+#define _GGI_INTERNAL_GPF_TYPES_H
 
 
 #include <ggi/internal/gpf.h>
@@ -258,4 +258,4 @@ enum gpf_pipe_dataformats_t {
 	pipeitem->mark[PIPELINEITEM_FINDSTRING][chain]
 
 
-#endif	/* _GPF_INTERNAL_TYPES_H */
+#endif	/* _GGI_INTERNAL_GPF_TYPES_H */

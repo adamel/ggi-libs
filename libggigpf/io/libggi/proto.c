@@ -34,7 +34,7 @@ static int GPF_proto_open(struct gpf_handle_opio_t *opio,
 	int rc = GGI_OK;
 	struct libggigpf_priv *priv;
 
-	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 	LIB_ASSERT(priv->vis != NULL);
@@ -87,7 +87,7 @@ static int GPF_proto_close(struct gpf_handle_opio_t *opio)
 {
 	struct libggigpf_priv *priv;
 
-	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 	LIB_ASSERT(priv->vis != NULL);
@@ -128,7 +128,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 	size_t size_bypp;	/* size in bytes per pixel */
 	size_t stride;		/* bytes per line */
 
-	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 	if (LIBGPF_IO_IS_EOS(opio)) return 0;
@@ -253,7 +253,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 				(int)width, read_buf);
 			size_bypp -= width;
 			LIB_ASSERT(size_bypp == 0);
-			GPFDPRINT_PROTO("%s:%s:%i: size_bypp: %i, width: %i\n",
+			DPRINT_PROTO("%s:%s:%i: size_bypp: %i, width: %i\n",
 					DEBUG_INFO, size_bypp, width);
 
 			priv->read_xoffset += width;
@@ -468,7 +468,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 	}	/* switch */
 
 	rc = (size_bypp_total - size_bypp) * PF_ByPP(priv->pf.size);
-	GPFDPRINT_PROTO("%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+	DPRINT_PROTO("%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 
 	if (priv->doconv) {
 		size_t conv_size;
@@ -477,7 +477,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		size_bypp = PF_ByPP(priv->pf.size);
 		conv_size = size_bypp_total;
 
-		GPFDPRINT_PROTO("%s:%s:%i: priv->pf.size: %i, size_bypp: %i\n",
+		DPRINT_PROTO("%s:%s:%i: priv->pf.size: %i, size_bypp: %i\n",
 			DEBUG_INFO, priv->pf.size, size_bypp);
 
 		while (conv_size > size_bypp || conv_size == size_bypp) {
@@ -493,7 +493,7 @@ static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 		free(base_buf);
 	}	/* if */
 
-	GPFDPRINT_PROTO("%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
+	DPRINT_PROTO("%s:%s:%i: rc: %i\n", DEBUG_INFO, rc);
 	return rc;
 }	/* GPF_proto_read */
 
@@ -512,7 +512,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 	size_t size_bypp;	/* size in bytes per pixel */
 	size_t stride;		/* bytes per line */
 
-	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 	size_bypp_total = size / GT_ByPP(priv->mode.graphtype);
@@ -530,7 +530,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 		size_bypp = PF_ByPP(priv->pf.size);
 		conv_size = size_bypp_total;
 
-		GPFDPRINT_PROTO("%s:%s:%i: priv->pf.size: %i, size_bypp: %i\n",
+		DPRINT_PROTO("%s:%s:%i: priv->pf.size: %i, size_bypp: %i\n",
 				DEBUG_INFO, priv->pf.size, size_bypp);
 
 		while (conv_size > size_bypp || conv_size == size_bypp) {
@@ -634,7 +634,7 @@ static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 				(int)width, write_buf);
 			size_bypp -= width;
 			LIB_ASSERT(size_bypp == 0);
-			GPFDPRINT_PROTO("%s:%s:%i: size_bypp: %i, width: %i\n",
+			DPRINT_PROTO("%s:%s:%i: size_bypp: %i, width: %i\n",
 					DEBUG_INFO, size_bypp, width);
 
 			priv->write_xoffset += width;
@@ -904,7 +904,7 @@ static off_t GPF_proto_lseek(struct gpf_handle_opio_t *opio,
 	int x,y;
 	struct libggigpf_priv *priv;
 
-	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 	rc = offset;
@@ -1005,7 +1005,7 @@ static int GPF_proto_flush(struct gpf_handle_opio_t *opio)
 	int rc;
 	struct libggigpf_priv *priv;
 
-	GPFDPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_PROTO("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
 	rc = ggiFlush(priv->vis);
@@ -1017,7 +1017,7 @@ static int GPF_proto_flush(struct gpf_handle_opio_t *opio)
 
 static int GPF_proto_eos(struct gpf_handle_opio_t *opio)
 {
-	GPFDPRINT_TARGET("%s:%s:%i: is_eos (%i)\n",
+	DPRINT_TARGET("%s:%s:%i: is_eos (%i)\n",
 			DEBUG_INFO, LIBGPF_IO_IS_EOS(opio));
 
 	return LIBGPF_IO_IS_EOS(opio);
@@ -1029,7 +1029,7 @@ static int GPF_proto_eos(struct gpf_handle_opio_t *opio)
 int GPF_LIBGGI_doio(struct gpf_handle_opio_t *opio,
 		const char *args, va_list ap)
 {
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 	opio->opproto->open = GPF_proto_open;
 	opio->opproto->close = GPF_proto_close;

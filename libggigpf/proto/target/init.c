@@ -36,7 +36,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 {
 	int rc;
 
-	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for target sublib\n",
+	DPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for target sublib\n",
 		opio, pipeitem, dlh, args ? (strlen(args) ? args : "\"\"") : "(NULL)",
 		ap, dlret);
 
@@ -63,7 +63,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 
 	rc = opio->doio(opio, args, ap);
 
-	GPFDPRINT_LIBS("leave target sublib\n");
+	DPRINT_LIBS("leave target sublib\n");
 
 	*dlret = (GPF_DL_OPPROTO);
 	return rc;
@@ -73,7 +73,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 static int GPFclose(struct gpf_pipeline_item_t *pipeitem,
 		    struct gpf_dlhandle *dlh)
 {
-	GPFDPRINT_LIBS("GPFclose(%p, %p) called for libggi sublib\n",
+	DPRINT_LIBS("GPFclose(%p, %p) called for libggi sublib\n",
 			pipeitem, dlh);
 
 	free(LIBGPF_PIPE_PRIVATE(pipeitem));

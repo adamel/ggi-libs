@@ -47,7 +47,7 @@ static int _gpfLoadDL(const char *filename, const char *symprefix,
 	gpf_dlhandle hand;
 	char symname[GPF_SYMNAME_MAX+1], *nameptr;
 
-	GPFDPRINT_LIBS("_gpfLoadDL(\"%s\", 0x%x) called \n", filename);
+	DPRINT_LIBS("_gpfLoadDL(\"%s\", 0x%x) called \n", filename);
 
 	hand.name = NULL;
 	hand.usecnt = 0;
@@ -58,9 +58,9 @@ static int _gpfLoadDL(const char *filename, const char *symprefix,
 		hand.handle = ggLoadModule(filename, 0);
 	}	/* if */
 
-	GPFDPRINT_LIBS("hand.handle=%p\n", hand.handle);
+	DPRINT_LIBS("hand.handle=%p\n", hand.handle);
 	if (hand.handle == NULL) {
-		GPFDPRINT_LIBS("Error loading module %s\n", filename);
+		DPRINT_LIBS("Error loading module %s\n", filename);
 		return GGI_ENOFILE;
 	}	/* if */
 
@@ -78,7 +78,7 @@ static int _gpfLoadDL(const char *filename, const char *symprefix,
 	}	/* if */
 
 	hand.entry = ggGetSymbolAddress(hand.handle, symname);
-	GPFDPRINT_LIBS("&(%s) = %p\n", symname, hand.entry);
+	DPRINT_LIBS("&(%s) = %p\n", symname, hand.entry);
 	if (hand.entry == NULL) {
 		ggFreeModule(hand.handle);
 		return GGI_ENOFUNC;
@@ -88,9 +88,9 @@ static int _gpfLoadDL(const char *filename, const char *symprefix,
 	hand.entry(GPFFUNC_open, (void**)&hand.open);
 	hand.entry(GPFFUNC_exit, (void**)&hand.exit);
 	hand.entry(GPFFUNC_close, (void**)&hand.close);
-	GPFDPRINT_LIBS("hand.open = %p\n", hand.open);
-	GPFDPRINT_LIBS("hand.exit = %p\n", hand.exit);
-	GPFDPRINT_LIBS("hand.close = %p\n", hand.close);
+	DPRINT_LIBS("hand.open = %p\n", hand.open);
+	DPRINT_LIBS("hand.exit = %p\n", hand.exit);
+	DPRINT_LIBS("hand.close = %p\n", hand.close);
 
 	*dlh = malloc(sizeof(**dlh));
 	if (*dlh == NULL) {
@@ -113,17 +113,17 @@ static int _gpfAddDL(struct gpf_handle_opio_t *opio, struct gpf_pipeline_item_t 
 	uint32 dlret = GGI_OK;
 	int err;
 
-	GPFDPRINT_LIBS("_gpfAddDL(%p, \"%s\", \"%s\", 0x%x) called\n",
+	DPRINT_LIBS("_gpfAddDL(%p, \"%s\", \"%s\", 0x%x) called\n",
 			pipeitem, name, args ? args : "(null)", type);
 
 	if ((filename = ggMatchConfig(_gpfConfigHandle, name, NULL)) == NULL) {
-		GPFDPRINT_LIBS("no config entry for sublib: %s\n",
+		DPRINT_LIBS("no config entry for sublib: %s\n",
 				name);
 		return GGI_ENOMATCH;
 	}	/* if */
 
 	err = _gpfLoadDL(filename, GPF_SYMNAME_PREFIX, type, &dlh);
-	GPFDPRINT_LIBS("_gpfLoadDL returned %d (%p)\n", err, dlh);
+	DPRINT_LIBS("_gpfLoadDL returned %d (%p)\n", err, dlh);
 	if (err) return err;
 
 	dlh->pipeitem = pipeitem;
@@ -134,7 +134,7 @@ static int _gpfAddDL(struct gpf_handle_opio_t *opio, struct gpf_pipeline_item_t 
 	}	/* if */
 
 	err = dlh->open(opio, pipeitem, dlh, args, ap, &dlret);
-	GPFDPRINT_LIBS("%d = dlh->open(%p, %p, %p, \"%s\", %p, %d) - %s\n",
+	DPRINT_LIBS("%d = dlh->open(%p, %p, %p, \"%s\", %p, %d) - %s\n",
 			err, opio, pipeitem, dlh, args ? args : "(null)",
 			ap, dlret, filename);
 	if (err) {
@@ -205,7 +205,7 @@ static void _gpfRemoveDL(struct gpf_pipeline_item_t *pipeitem,
 		libnext = libtmp->next;
 		if (libtmp->handle->usecnt <= 0) {
 
-			GPFDPRINT_LIBS("Disposing \"%s\"\n",
+			DPRINT_LIBS("Disposing \"%s\"\n",
 					libtmp->handle->name);
 			*libprev = libtmp->next;
 			if (libtmp->handle->close) {
@@ -213,7 +213,7 @@ static void _gpfRemoveDL(struct gpf_pipeline_item_t *pipeitem,
 						libtmp->handle);
 			}	/* if */
 
-			GPFDPRINT_LIBS("Closing handle: 0x%x\n",
+			DPRINT_LIBS("Closing handle: 0x%x\n",
 					libtmp->handle->handle);
 			ggFreeModule(libtmp->handle->handle);
 
@@ -227,7 +227,7 @@ static void _gpfRemoveDL(struct gpf_pipeline_item_t *pipeitem,
 				prev = &tmp->next;
 			}	/* for */
 			if (!tmp) {
-				GPFDPRINT_LIBS("Error: handle not in master list.\n");
+				DPRINT_LIBS("Error: handle not in master list.\n");
 			}	/* if */
 			*prev = tmp->next;
 			free(tmp);
@@ -246,7 +246,7 @@ static void _gpfZapDL(struct gpf_pipeline_item_t *pipeitem, gpf_dlhandle_l **lib
 {
 	gpf_dlhandle_l *tmp, *next;
 
-	GPFDPRINT_LIBS("_gpfZapDL(%p, %p) called\n", pipeitem, lib);
+	DPRINT_LIBS("_gpfZapDL(%p, %p) called\n", pipeitem, lib);
 
 	for (tmp = *lib; tmp; tmp = tmp->next) {
 		tmp->handle->usecnt--;

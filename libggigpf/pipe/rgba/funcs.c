@@ -47,7 +47,7 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 
 	pipeline = hnd_pipeline->pipeline;
 
-	GPFDPRINT_TRANSFER("pipe-rgba: transfer next chunk\n");
+	DPRINT_TRANSFER("pipe-rgba: transfer next chunk\n");
 	priv = RGBA_PRIV(pipeitem);
 
 
@@ -86,7 +86,7 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 		goto err0;
 	}	/* if */
 
-	GPFDPRINT_TRANSFER("pipe-rgba: input/output buf-size (%lu, %lu), "
+	DPRINT_TRANSFER("pipe-rgba: input/output buf-size (%lu, %lu), "
 			"priv->io_data_size (%lu, %lu), transfer_size (%i)\n",
 			PIPE_READBUFSIZE(pipeitem),PIPE_WRITEBUFSIZE(pipeitem),
 			priv->input_data_size, priv->output_data_size,
@@ -95,7 +95,7 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 	PIPE_WRITEBUFPOS(pipeitem) = PIPE_WRITECACHESIZE(pipeitem);
 	PIPE_READBUFPOS(pipeitem) = 0;
 
-	GPFDPRINT_TRANSFER("pipe-rgba: %i bytes cached in the next pipe, "
+	DPRINT_TRANSFER("pipe-rgba: %i bytes cached in the next pipe, "
 			" %i bytes cached in pipe-rgba, "
 			"set write position to %i\n",
 			PIPE_WRITECACHESIZE(pipeitem), PIPE_READCACHESIZE(pipeitem),
@@ -104,7 +104,7 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 	rc = priv->doconversion(pipeline, pipeitem, transfer_size);
 
 	if (rc < 0) {
-		GPFDPRINT("%s:%s:%i: error after conversion - rc: %i\n",
+		DPRINT("%s:%s:%i: error after conversion - rc: %i\n",
 				DEBUG_INFO, rc);
 		goto err1;
 	}	/* if */
@@ -142,7 +142,7 @@ int GPF_RGBA_getformat(struct gpf_pipeline_item_t *pipeitem,
 
 	switch (chain) {
 	case INFOLIST_INPUT:
-		GPFDPRINT_PIPEMGR("pipe-rgba: get format description for the output\n");
+		DPRINT_PIPEMGR("pipe-rgba: get format description for the output\n");
 
 		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT) == NULL);
 		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT) != NULL);
@@ -157,7 +157,7 @@ int GPF_RGBA_getformat(struct gpf_pipeline_item_t *pipeitem,
 		return GGI_OK;
 
 	case INFOLIST_OUTPUT:
-		GPFDPRINT_PIPEMGR("pipe-rgba: get format description for the input\n");
+		DPRINT_PIPEMGR("pipe-rgba: get format description for the input\n");
 
 		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT) != NULL);
 		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT) == NULL);

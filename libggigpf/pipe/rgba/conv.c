@@ -55,7 +55,7 @@ static ssize_t _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 		if (readbytes == 0) break;	/* ready ? */
 
 		if (readbytes < PF_ByPP(priv->pf_input.size)) {
-			GPFDPRINT_TRANSFER("pipe-rgba: (after reading) read position at %i, "
+			DPRINT_TRANSFER("pipe-rgba: (after reading) read position at %i, "
 					"write position at %i, cache %i byte(s)\n",
 				PIPE_READBUFPOS(pipeitem), PIPE_WRITEBUFPOS(pipeitem), conv_bytes);
 			PIPE_READCACHEDATA(pipeitem, conv_bytes);
@@ -77,7 +77,7 @@ static ssize_t _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 				PF_ByPP(priv->pf_output.size),
 				PIPE_WRITEBUFSIZE(pipeitem));
 		if (writebytes < PF_ByPP(priv->pf_output.size)) {
-			GPFDPRINT_TRANSFER("pipe-rgba: (after reading) read position at %lu, "
+			DPRINT_TRANSFER("pipe-rgba: (after reading) read position at %lu, "
 					"write position at %lu, cache %i byte(s)\n",
 				PIPE_READBUFPOS(pipeitem), PIPE_WRITEBUFPOS(pipeitem), conv_bytes);
 			PIPE_READCACHEDATA(pipeitem, conv_bytes);
@@ -91,12 +91,12 @@ static ssize_t _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 	}	/* while */
 
 	PIPE_READCACHESIZE(pipeitem) = 0;
-	GPFDPRINT_TRANSFER("pipe-rgba: (after reading) read position at %li, "
+	DPRINT_TRANSFER("pipe-rgba: (after reading) read position at %li, "
 			"write position at %li, 0 bytes cached\n",
 			PIPE_READBUFPOS(pipeitem), PIPE_WRITEBUFPOS(pipeitem));
 
 exit:
-	GPFDPRINT_TRANSFER("pipe-rgba: %lu bytes transfered\n",
+	DPRINT_TRANSFER("pipe-rgba: %lu bytes transfered\n",
 			pipeitem->writebytes);
 
 	rc = pipeitem->writebytes;
@@ -112,7 +112,7 @@ static int GPF_color_TRUE_mapcolor_gte16(struct rgbagpf_priv *rgba, char *buf_ma
 	LIB_ASSERT(input_size == sizeof(ggi_color));
 	LIB_ASSERT(output_size == sizeof(ggi_color));
 
-	GPFDPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
+	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
 
 	/* nothing to do here as the values are already in the right
@@ -133,7 +133,7 @@ static int GPF_color_TRUE_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
 	LIB_ASSERT(input_size == sizeof(ggi_color));
 	LIB_ASSERT(output_size <= sizeof(pix));
 
-	GPFDPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
+	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
 
 	memcpy(&col, buf_map, input_size);
@@ -147,7 +147,7 @@ static int GPF_color_TRUE_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
 
 	memcpy(buf_map, &pix, output_size);
 
-	GPFDPRINT_CONV("TRUE_mapcolor(%p, {r=0x%X, g=0x%X, b=0x%X}) returning {pixel = 0x%X}\n",
+	DPRINT_CONV("TRUE_mapcolor(%p, {r=0x%X, g=0x%X, b=0x%X}) returning {pixel = 0x%X}\n",
 			rgba, col.r, col.g, col.b, pix);
 
 	return GGI_OK;
@@ -164,7 +164,7 @@ static int GPF_color_GREY_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
 	LIB_ASSERT(input_size == sizeof(ggi_color));
 	LIB_ASSERT(output_size <= sizeof(pix));
 
-	GPFDPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
+	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
 
 	col = (ggi_color *)buf_map;
@@ -175,7 +175,7 @@ static int GPF_color_GREY_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
 
 	memcpy(buf_map, &pix, output_size);
 
-	GPFDPRINT_CONV("GREY_mapcolor(%p, {r=0x%X, g=0x%X, b=0x%X}) returning {pixel = 0x%X}\n",
+	DPRINT_CONV("GREY_mapcolor(%p, {r=0x%X, g=0x%X, b=0x%X}) returning {pixel = 0x%X}\n",
 			rgba, col->r, col->g, col->b, pix);
 
 	return GGI_OK;
@@ -189,7 +189,7 @@ static int GPF_color_TRUE_unmappixel_gte16(struct rgbagpf_priv *rgba, char *buf_
 	LIB_ASSERT(input_size == sizeof(ggi_color));
 	LIB_ASSERT(output_size == sizeof(ggi_color));
 
-	GPFDPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
+	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
 
 	/* nothing to do here as the values are already in the right
@@ -210,7 +210,7 @@ static int GPF_color_TRUE_unmappixel_gte8(struct rgbagpf_priv *rgba, char *buf_u
 	LIB_ASSERT(input_size <= sizeof(ggi_pixel));
 	LIB_ASSERT(output_size == sizeof(ggi_color));
 
-	GPFDPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
+	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
 
 	memcpy(&pixel, buf_unmap, input_size);
@@ -228,7 +228,7 @@ static int GPF_color_TRUE_unmappixel_gte8(struct rgbagpf_priv *rgba, char *buf_u
 
 	memcpy(buf_unmap, &col, output_size);
 
-	GPFDPRINT_CONV("TRUE_unmappixel_gte8 (%p, {pixel = 0x%X}) returning {r=0x%X, g=0x%X, b=0x%X}\n",
+	DPRINT_CONV("TRUE_unmappixel_gte8 (%p, {pixel = 0x%X}) returning {r=0x%X, g=0x%X, b=0x%X}\n",
 			rgba, pixel, col.r, col.g, col.b );
 
 	return GGI_OK;
@@ -248,7 +248,7 @@ static int GPF_color_TRUE_unmappixel_gte4(struct rgbagpf_priv *rgba, char *buf_u
 
 	memcpy(&pixel, buf_unmap, input_size);
 
-	GPFDPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i, pixel: 0x%X\n",
+	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i, pixel: 0x%X\n",
 			DEBUG_INFO, input_size, output_size, pixel);
 
 
@@ -269,7 +269,7 @@ static int GPF_color_TRUE_unmappixel_gte4(struct rgbagpf_priv *rgba, char *buf_u
 
 	memcpy(buf_unmap, &col, output_size);
 
-	GPFDPRINT_CONV("TRUE_unmappixel_gte4 (%p, {pixel = 0x%X}) returning {r=0x%X, g=0x%X, b=0x%X}\n",
+	DPRINT_CONV("TRUE_unmappixel_gte4 (%p, {pixel = 0x%X}) returning {r=0x%X, g=0x%X, b=0x%X}\n",
 			rgba, pixel, col.r, col.g, col.b );
 
 	return GGI_OK;
@@ -287,7 +287,7 @@ static int GPF_color_TRUE_unmappixel_gte2(struct rgbagpf_priv *rgba, char *buf_u
 	LIB_ASSERT(input_size <= sizeof(ggi_pixel));
 	LIB_ASSERT(output_size == sizeof(ggi_color));
 
-	GPFDPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
+	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
 
 	memcpy(&pixel, buf_unmap, input_size);
@@ -311,7 +311,7 @@ static int GPF_color_TRUE_unmappixel_gte2(struct rgbagpf_priv *rgba, char *buf_u
 
 	memcpy(buf_unmap, &col, output_size);
 
-	GPFDPRINT_CONV("TRUE_unmappixel_gte2 (%p, {pixel = 0x%X}) returning {r=0x%X, g=0x%X, b=0x%X}\n",
+	DPRINT_CONV("TRUE_unmappixel_gte2 (%p, {pixel = 0x%X}) returning {r=0x%X, g=0x%X, b=0x%X}\n",
 			rgba, pixel, col.r, col.g, col.b );
 
 	return GGI_OK;
@@ -330,7 +330,7 @@ static int GPF_color_TRUE_unmappixel_gte1(struct rgbagpf_priv *rgba, char *buf_u
 	LIB_ASSERT(input_size <= sizeof(ggi_pixel));
 	LIB_ASSERT(output_size == sizeof(ggi_color));
 
-	GPFDPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
+	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
 
 	memcpy(&pixel, buf_unmap, input_size);
@@ -362,7 +362,7 @@ static int GPF_color_TRUE_unmappixel_gte1(struct rgbagpf_priv *rgba, char *buf_u
 
 	memcpy(buf_unmap, &col, output_size);
 
-	GPFDPRINT_CONV("TRUE_unmappixel_gte1 (%p, {pixel = 0x%X}) returning {r=0x%X, g=0x%X, b=0x%X}\n",
+	DPRINT_CONV("TRUE_unmappixel_gte1 (%p, {pixel = 0x%X}) returning {r=0x%X, g=0x%X, b=0x%X}\n",
 			rgba, pixel, col.r, col.g, col.b );
 
 	return GGI_OK;
@@ -379,7 +379,7 @@ static int GPF_color_GREY_unmappixel(struct rgbagpf_priv *rgba, char *buf_unmap,
 	LIB_ASSERT(input_size <= sizeof(ggi_pixel));
 	LIB_ASSERT(output_size == sizeof(ggi_color));
 
-	GPFDPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
+	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
 
 	memcpy(&pixel, buf_unmap, input_size);
@@ -389,7 +389,7 @@ static int GPF_color_GREY_unmappixel(struct rgbagpf_priv *rgba, char *buf_unmap,
 
 	memcpy(buf_unmap, &col, output_size);
 
-	GPFDPRINT_CONV("GREY_unmappixel (%p, {pixel = 0x%X}) returning {r=0x%X, g=0x%X, b=0x%X}\n",
+	DPRINT_CONV("GREY_unmappixel (%p, {pixel = 0x%X}) returning {r=0x%X, g=0x%X, b=0x%X}\n",
 			rgba, pixel, col.r, col.g, col.b );
 
 	return GGI_OK;
@@ -461,14 +461,14 @@ int GPF_RGBA_setup(gpf_handle_t handle,
 	col_truepriv = COLOR_TRUEPRIV(priv);
 
 
-	GPFDPRINT("pipe-rgba: setup conversion (0x%X -> 0x%X)\n",
+	DPRINT("pipe-rgba: setup conversion (0x%X -> 0x%X)\n",
 		priv->pf_input.flags, priv->pf_output.flags);
 
-	GPFDPRINT_CONV("  input mask (r: %X, g: %X, b: %X)\n",
+	DPRINT_CONV("  input mask (r: %X, g: %X, b: %X)\n",
 			priv->pf_input.type.rgba.red_mask,
 			priv->pf_input.type.rgba.green_mask,
 			priv->pf_input.type.rgba.blue_mask);
-	GPFDPRINT_CONV("  output mask (r: %X, g: %X, b: %X)\n",
+	DPRINT_CONV("  output mask (r: %X, g: %X, b: %X)\n",
 			priv->pf_output.type.rgba.red_mask,
 			priv->pf_output.type.rgba.green_mask,
 			priv->pf_output.type.rgba.blue_mask);
@@ -481,7 +481,7 @@ int GPF_RGBA_setup(gpf_handle_t handle,
 		col_greypriv->shift_input = 24 - priv->pf_input.depth;
 		priv->dounmap = GPF_color_GREY_unmappixel;
 
-		GPFDPRINT_CONV("  input: shift_input: %i\n",
+		DPRINT_CONV("  input: shift_input: %i\n",
 			col_greypriv->shift_input);
 
 	} else {
@@ -501,7 +501,7 @@ int GPF_RGBA_setup(gpf_handle_t handle,
 		col_truepriv->blue_mask_input	= priv->pf_input.type.rgba.blue_mask;
 		col_truepriv->blue_nbits_input	= calc_nbits(priv->pf_input.type.rgba.blue_mask);
 
-		GPFDPRINT_CONV("  input: tot (r: 0x%X, g: 0x%X, b: 0x%X), "
+		DPRINT_CONV("  input: tot (r: 0x%X, g: 0x%X, b: 0x%X), "
 			"unmap (r: 0x%X, g: 0x%X, b: 0x%X), "
 			"mask (r: 0x%X, g: 0x%X, b: 0x%X), "
 			"nbits (r: 0x%X, g: 0x%X, b: 0x%X)\n",
@@ -552,7 +552,7 @@ int GPF_RGBA_setup(gpf_handle_t handle,
 		col_greypriv->shift_output = 24 - priv->pf_output.depth;
 		priv->domap = GPF_color_GREY_mapcolor;
 
-		GPFDPRINT_CONV("  output: shift_output: %i\n",
+		DPRINT_CONV("  output: shift_output: %i\n",
 			col_greypriv->shift_output);
 	} else {
 		redtot_output   = calc_total(priv->pf_output.type.rgba.red_mask);
@@ -571,7 +571,7 @@ int GPF_RGBA_setup(gpf_handle_t handle,
 		col_truepriv->blue_mask_output	= priv->pf_output.type.rgba.blue_mask;
 		col_truepriv->blue_nbits_output	= calc_nbits(priv->pf_output.type.rgba.blue_mask);
 
-		GPFDPRINT_CONV("  output: tot (r: 0x%X, g: 0x%X, b: 0x%X), "
+		DPRINT_CONV("  output: tot (r: 0x%X, g: 0x%X, b: 0x%X), "
 			"map (r: 0x%X, g: 0x%X, b: 0x%X), "
 			"mask (r: 0x%X, g: 0x%X, b: 0x%X)\n",
 			redtot_output, greentot_output, bluetot_output,

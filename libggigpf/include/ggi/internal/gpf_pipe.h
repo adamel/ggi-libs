@@ -25,8 +25,8 @@
  ******************************************************************************
  */
 
-#ifndef _GPF_INT_PIPE_H
-#define _GPF_INT_PIPE_H
+#ifndef _GGI_INTERNAL_GPF_PIPE_H
+#define _GGI_INTERNAL_GPF_PIPE_H
 
 
 #include <ggi/internal/gpf.h>
@@ -206,4 +206,4 @@ struct gpf_pipeline_t *_gpfPipelineClone(struct gpf_pipeline_t *pipeline);
 
 
 
-#endif	/* _GPF_INT_PIPE_H */
+#endif	/* _GGI_INTERNAL_GPF_PIPE_H */

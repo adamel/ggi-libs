@@ -93,7 +93,7 @@ static int read_byte(struct <sample>gpf_priv *priv, uint8 *val)
 {
 	int rc = 1;
 
-	GPFDPRINT_PROTO("%s:%s:%i: called (fd: %i, val: %p)\n",
+	DPRINT_PROTO("%s:%s:%i: called (fd: %i, val: %p)\n",
 			DEBUG_INFO, priv->fd, val);
 
 #warning Read and return _exactly_ only one byte here
@@ -116,7 +116,7 @@ ssize_t GPF_<sample>_read(struct gpf_handle_opio_t *opio,
 
 	priv = <sample>_PRIV(opio);
 
-	GPFDPRINT_PROTO("%s:%s:%i: called (buf: %p, size: %i)\n",
+	DPRINT_PROTO("%s:%s:%i: called (buf: %p, size: %i)\n",
 			DEBUG_INFO, buf, size);
 
 	maxsize = size;
@@ -133,7 +133,7 @@ ssize_t GPF_<sample>_read(struct gpf_handle_opio_t *opio,
 		}	/* if */
 	}	/* while */
 
-	GPFDPRINT_PROTO("%s:%s:%i: read data (%p, %i) - rc (%i)\n",
+	DPRINT_PROTO("%s:%s:%i: read data (%p, %i) - rc (%i)\n",
 			DEBUG_INFO, buf, size, rc);
 
 	return (rc < 0) ? rc : (maxsize - size);
@@ -171,7 +171,7 @@ ssize_t GPF_<sample>_write(struct gpf_handle_opio_t *opio,
 
 	priv = <sample>_PRIV(opio);
 
-	GPFDPRINT_PROTO("%s:%s:%i: called (buf: %p, size: %i)\n",
+	DPRINT_PROTO("%s:%s:%i: called (buf: %p, size: %i)\n",
 			DEBUG_INFO, buf, size);
 
 	maxsize = size;
@@ -183,7 +183,7 @@ ssize_t GPF_<sample>_write(struct gpf_handle_opio_t *opio,
 		}	/* if */
 	}	/* while */
 
-	GPFDPRINT_PROTO("%s:%s:%i: wrote data (%i, %p, %i) - rc (%i)\n",
+	DPRINT_PROTO("%s:%s:%i: wrote data (%i, %p, %i) - rc (%i)\n",
 			DEBUG_INFO, priv->fd, buf, size, rc);
 
 	return (rc < 0) ? rc : (maxsize - size);

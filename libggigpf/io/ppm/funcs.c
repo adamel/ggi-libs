@@ -46,7 +46,7 @@ static ssize_t read_str(struct gpf_handle_opio_t *opio,
 
 	priv = PPM_PRIV(opio);
 
-	GPFDPRINT_TARGET("%s:%s:%i: called (buf: %p, size: %lu)\n",
+	DPRINT_TARGET("%s:%s:%i: called (buf: %p, size: %lu)\n",
 			DEBUG_INFO, buf, size);
 	maxsize = size;
 	buf_str = (unsigned char *)buf;
@@ -59,7 +59,7 @@ static ssize_t read_str(struct gpf_handle_opio_t *opio,
 	}	/* while */
 
 
-	GPFDPRINT_TARGET("%s:%s:%i: read data (%p, %lu) - rc (%li)\n",
+	DPRINT_TARGET("%s:%s:%i: read data (%p, %lu) - rc (%li)\n",
 			DEBUG_INFO, buf, size, rc);
 
 	return (rc < 0) ? rc : (ssize_t)(maxsize - size);
@@ -76,7 +76,7 @@ static ssize_t write_str(struct gpf_handle_opio_t *opio,
 
 	priv = PPM_PRIV(opio);
 
-	GPFDPRINT_TARGET("%s:%s:%i: called (buf: %p, size: %lu)\n",
+	DPRINT_TARGET("%s:%s:%i: called (buf: %p, size: %lu)\n",
 			DEBUG_INFO, buf, size);
 
 	maxsize = size;
@@ -86,7 +86,7 @@ static ssize_t write_str(struct gpf_handle_opio_t *opio,
 		if (rc <= 0) break;
 	}	/* for */
 
-	GPFDPRINT_TARGET("%s:%s:%i: write data (%p, %lu) - rc (%li)\n",
+	DPRINT_TARGET("%s:%s:%i: write data (%p, %lu) - rc (%li)\n",
 			DEBUG_INFO, buf, size, rc);
 
 	return (rc < 0) ? rc : (ssize_t)(maxsize - size);
@@ -117,12 +117,12 @@ static int open4output(struct gpf_handle_opio_t *opio,
 	switch (priv->bypp) {
 	case 3:
 		priv->depth = 255;
-		GPFDPRINT_TARGET("%s:%s:%i: bypp: %i, depth: %i\n",
+		DPRINT_TARGET("%s:%s:%i: bypp: %i, depth: %i\n",
 				DEBUG_INFO, priv->bypp, priv->depth);
 		break;
 	case 6:
 		priv->depth = 65535;
-		GPFDPRINT_TARGET("%s:%s:%i: bypp: %i, depth: %i\n",
+		DPRINT_TARGET("%s:%s:%i: bypp: %i, depth: %i\n",
 				DEBUG_INFO, priv->bypp, priv->depth);
 		break;
 	default:
@@ -188,7 +188,7 @@ err0:
 	fprintf(stderr, "%s:%s:%i: err0\n", DEBUG_INFO);
 	opio->opproto->close(opio);
 
-	GPFDPRINT_TARGET("%s:%s:%i: leave with rc: %i\n",
+	DPRINT_TARGET("%s:%s:%i: leave with rc: %i\n",
 			DEBUG_INFO, rc);
 	return rc;
 }	/* open4output */
@@ -205,7 +205,7 @@ int GPF_PPM_open(struct gpf_handle_opio_t *opio)
 	char buf[MAX_LINELEN];
 
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 	priv = PPM_PRIV(opio);
 	memset(buf, 0, MAX_LINELEN);
@@ -244,7 +244,7 @@ read:
 		rc = read_str(opio, buf, MAX_LINELEN);			\
 		if (rc < 0) {						\
 			/* read error occured */			\
-			GPFDPRINT_TARGET("%s:%s:%i: read error: %s\n",	\
+			DPRINT_TARGET("%s:%s:%i: read error: %s\n",	\
 					DEBUG_INFO, strerror(rc));	\
 			goto err1;					\
 		}	/* if */					\
@@ -253,13 +253,13 @@ read:
 
 	READSTR;
 
-	GPFDPRINT_TARGET("%s:%s:%i: buf: %s\n", DEBUG_INFO, buf);
+	DPRINT_TARGET("%s:%s:%i: buf: %s\n", DEBUG_INFO, buf);
 
 	if (strncmp(buf, "P6", 2) == 0) {
-		GPFDPRINT_TARGET("%s:%s:%i: format: P6\n", DEBUG_INFO);
+		DPRINT_TARGET("%s:%s:%i: format: P6\n", DEBUG_INFO);
 		priv->format = PPM_FORMAT_P6;
 	} else if (strncmp(buf, "P3", 2) == 0) {
-		GPFDPRINT_TARGET("%s:%s:%i: format: P3\n", DEBUG_INFO);
+		DPRINT_TARGET("%s:%s:%i: format: P3\n", DEBUG_INFO);
 		priv->format = PPM_FORMAT_P3;
 	} else {
 		fprintf(stderr, "io-ppm (input): %c%c: Unknown file format!\n",
@@ -282,7 +282,7 @@ read:
 		goto err1;
 	}	/* if */
 
-	GPFDPRINT_TARGET("%s:%s:%i: width: %i, height: %i, depth: %i, bypp: %i\n",
+	DPRINT_TARGET("%s:%s:%i: width: %i, height: %i, depth: %i, bypp: %i\n",
 		DEBUG_INFO, priv->width, priv->height, priv->depth, priv->bypp);
 
 	opio->pipeitem->width = priv->width;
@@ -321,7 +321,7 @@ exit:
 err1:
 	opio->opproto->close(opio);
 err0:
-	GPFDPRINT_TARGET("%s:%s:%i: leave with rc: %i\n",
+	DPRINT_TARGET("%s:%s:%i: leave with rc: %i\n",
 			DEBUG_INFO, rc);
 	return rc;
 }	/* GPF_PPM_open */
@@ -331,7 +331,7 @@ int GPF_PPM_close(struct gpf_handle_opio_t *opio)
 {
 	struct ppmgpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = PPM_PRIV(opio);
 
 	if (priv->doconv) {
@@ -351,7 +351,7 @@ int GPF_PPM_timestamp(struct gpf_handle_opio_t *opio,
 {
 	struct ppmgpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = PPM_PRIV(opio);
 
 	switch (whence & GPF_SEEK_OPMASK) {
@@ -421,7 +421,7 @@ ssize_t GPF_PPM_read(struct gpf_handle_opio_t *opio,
 	ssize_t rc;
 	struct ppmgpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: opio: %p, buf: %p, size: %lu\n",
+	DPRINT_TARGET("%s:%s:%i: opio: %p, buf: %p, size: %lu\n",
 			DEBUG_INFO, opio, buf, size);
 	priv = PPM_PRIV(opio);
 
@@ -431,7 +431,7 @@ ssize_t GPF_PPM_read(struct gpf_handle_opio_t *opio,
 
 		rc = opio->opproto->read(opio, priv->buf,
 					priv->bufsize);
-		GPFDPRINT_TARGET("%s:%s:%i: read data: %li\n",
+		DPRINT_TARGET("%s:%s:%i: read data: %li\n",
 				DEBUG_INFO, rc);
 
 		if (rc < 0) {
@@ -444,7 +444,7 @@ ssize_t GPF_PPM_read(struct gpf_handle_opio_t *opio,
 	} else {
 		rc = opio->opproto->read(opio, buf, size);
 
-		GPFDPRINT_TARGET("%s:%s:%i: read data: %li\n",
+		DPRINT_TARGET("%s:%s:%i: read data: %li\n",
 				DEBUG_INFO, rc);
 		if (rc < 0) {
 			/* error occured */
@@ -465,7 +465,7 @@ ssize_t GPF_PPM_write(struct gpf_handle_opio_t *opio,
 	ssize_t rc;
 	struct ppmgpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = PPM_PRIV(opio);
 
 	if (priv->doconv) {
@@ -549,7 +549,7 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	LIB_ASSERT(PIPE_READBUF(pipeitem) == NULL);
 	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) == NULL);
 
-	GPFDPRINT("io-ppm (input): setting it up to act as input target\n");
+	DPRINT("io-ppm (input): setting it up to act as input target\n");
 
 	LIB_ASSERT(pipeitem->width > 0);
 	LIB_ASSERT(pipeitem->height > 0);
@@ -580,14 +580,14 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	/* the amount of memory, that we have to transfer */
 	rc = _gpf_alloc_readbuf(pipeitem, data_size);
 	if (rc != GGI_OK) {
-		GPFDPRINT("%s:%s:%i: io-ppm (input): memory allocation failed\n",
+		DPRINT("%s:%s:%i: io-ppm (input): memory allocation failed\n",
 			DEBUG_INFO);
 		goto err0;
 	}	/* if */
 
 	rc = _gpf_alloc_writebuf(pipeitem, data_size);
 	if (rc != GGI_OK) {
-		GPFDPRINT("%s:%s:%i: io-ppm (input): memory allocation failed\n",
+		DPRINT("%s:%s:%i: io-ppm (input): memory allocation failed\n",
 			DEBUG_INFO);
 		goto err1;
 	}	/* if */
@@ -596,7 +596,7 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	LIB_ASSERT(pipeitem->buf_conv_size == 0);
 
 	if (!GPF_PPM_perform_conversion(priv)) {
-		GPFDPRINT("io-ppm (input): performs no conversion\n");
+		DPRINT("io-ppm (input): performs no conversion\n");
 		priv->doconv = 0;
 		priv->func_conv = NULL;
 		priv->buf = NULL;
@@ -604,7 +604,7 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 		return GGI_OK;
 	}	/* if */
 
-	GPFDPRINT("io-ppm (input): conversion enabled\n");
+	DPRINT("io-ppm (input): conversion enabled\n");
 	priv->doconv = 1;
 
 	LIB_ASSERT(priv->width > 0);
@@ -654,7 +654,7 @@ int GPF_PPM_setup_output(gpf_handle_t handle,
 
 	priv = PPM_PRIV(hnd_pipeline->opio_output);
 
-	GPFDPRINT("io-ppm (output): setting it up to act as output target\n");
+	DPRINT("io-ppm (output): setting it up to act as output target\n");
 
 	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) == NULL);
 	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) != NULL);
@@ -668,10 +668,10 @@ int GPF_PPM_setup_output(gpf_handle_t handle,
 	priv->is_frame_finished = _ppm_output_is_frame_finished;
 
 	if (!GPF_PPM_perform_conversion(priv)) {
-		GPFDPRINT("io-ppm (output): performs no conversion\n");
+		DPRINT("io-ppm (output): performs no conversion\n");
 		priv->doconv = 0;
 	} else {
-		GPFDPRINT("io-ppm (output): conversion enabled\n");
+		DPRINT("io-ppm (output): conversion enabled\n");
 		priv->doconv = 1;
 	}	/* if */
 
@@ -687,7 +687,7 @@ int GPF_PPM_getformat(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_pipeline_item_t *from_pipe,
 			int chain)
 {
-	GPFDPRINT_PIPEMGR("io-ppm: no rely on \"foreign\" format descriptions\n");
+	DPRINT_PIPEMGR("io-ppm: no rely on \"foreign\" format descriptions\n");
 
 	/* the ppm target has no GPF_PIPE_DF_ALLVARIANTS flag.
 	 * So we only implement this as a dummy function to avoid

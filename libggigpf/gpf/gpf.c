@@ -35,7 +35,7 @@
 
 int gpfIsStopped(gpf_handle_t handle)
 {
-	GPF_APPASSERT(handle != NULL, "Invalid handle! Please gpfOpen() it properly.\n");
+	APP_ASSERT(handle != NULL, "Invalid handle! Please gpfOpen() it properly.\n");
 
 	return (!handle->started) ? 1 : 0;
 }	/* gpfIsStopped */
@@ -46,11 +46,11 @@ int gpfStartStream(gpf_handle_t handle)
 {
 	int idx;
 
-	GPF_APPASSERT(handle != NULL,
+	APP_ASSERT(handle != NULL,
 			"Invalid handle! Please gpfOpen() it properly.\n");
 
 	if (gpfIsEOS(handle)) {
-		GPFDPRINT("gpfStartStream: End Of Stream reached - stop transfer!\n");
+		DPRINT("gpfStartStream: End Of Stream reached - stop transfer!\n");
 		gpfStopStream(handle);
 	} else {
 		handle->started = 1;
@@ -65,7 +65,7 @@ int gpfStartStream(gpf_handle_t handle)
 			  && (handle->props.flags & GPF_TIMESTAMP_CONTINUE))
 			{
 				/* we continue here and do not restart */
-				GPFDPRINT("gpfStreamStart: stream transfer continues on pipeline %i\n",
+				DPRINT("gpfStreamStart: stream transfer continues on pipeline %i\n",
 					idx);
 				continue;
 			}	/* if */
@@ -74,7 +74,7 @@ int gpfStartStream(gpf_handle_t handle)
 			LIBGPF_PIPELINE(handle, idx)->pipe_index
 			   = LIBGPF_PIPELINE(handle, idx)->pipeline->item_head;
 
-			GPFDPRINT("gpfStreamStart: stream transfer (re)started on pipeline %i\n",
+			DPRINT("gpfStreamStart: stream transfer (re)started on pipeline %i\n",
 				idx);
 		}	/* for */
 
@@ -86,10 +86,10 @@ int gpfStartStream(gpf_handle_t handle)
 
 int gpfStopStream(gpf_handle_t handle)
 {
-	GPF_APPASSERT(handle != NULL, "Invalid handle! Please gpfOpen() it properly.\n");
+	APP_ASSERT(handle != NULL, "Invalid handle! Please gpfOpen() it properly.\n");
 
 	handle->started = 0;
-	GPFDPRINT_CORE("gpfStopStream: stream transfer stopped\n");
+	DPRINT_CORE("gpfStopStream: stream transfer stopped\n");
 	return GGI_OK;
 }	/* gpfStopStream */
 
@@ -99,7 +99,7 @@ int gpfIsEOS(gpf_handle_t handle)
 	int is_eos;
 	int idx;
 
-	GPF_APPASSERT(handle != NULL,
+	APP_ASSERT(handle != NULL,
 		"Invalid handle! Please gpfOpen() it properly.\n");
 
 	for_each_handle_input(handle, idx) {
@@ -107,7 +107,7 @@ int gpfIsEOS(gpf_handle_t handle)
 		LIBGPF_SKIP_CLOSED_INPUT(handle, idx);
 
 		is_eos = LIBGPF_INPUT(handle, idx)->opproto->eos(LIBGPF_INPUT(handle, idx));
-		GPFDPRINT_CORE("gpfIsEOS: input stream (%i) %s\n",
+		DPRINT_CORE("gpfIsEOS: input stream (%i) %s\n",
 			idx, (is_eos) ? "reached End Of Stream" : "can continue");
 
 		if (is_eos) return is_eos;
@@ -118,7 +118,7 @@ int gpfIsEOS(gpf_handle_t handle)
 		LIBGPF_SKIP_CLOSED_OUTPUT(handle, idx);
 
 		is_eos = LIBGPF_OUTPUT(handle, idx)->opproto->eos(LIBGPF_OUTPUT(handle, idx));
-		GPFDPRINT_CORE("gpfIsEOS: output stream (%i) %s\n",
+		DPRINT_CORE("gpfIsEOS: output stream (%i) %s\n",
 			idx, (is_eos) ? "reached End Of Stream" : "can continue");
 
 		if (is_eos) return is_eos;
@@ -377,11 +377,11 @@ int gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
 	int idx;
 
 
-	GPFDPRINT_TRANSFER("gpfTransferNextStreamBlock(%p, %p) called\n",
+	DPRINT_TRANSFER("gpfTransferNextStreamBlock(%p, %p) called\n",
 			handle, cbI);
 
 	if (gpfIsStopped(handle)) {
-		GPFDPRINT("stream transfer is stopped - abort\n");
+		DPRINT("stream transfer is stopped - abort\n");
 
 		/* stream is stopped/hasn't been started */
 		return 0;
@@ -396,7 +396,7 @@ int gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
 	ggCurTime(&newtv);
 	_gpf_ts_sub(&diff, &newtv, &LIBGPF_TS_MARK(handle));
 
-	GPFDPRINT("The application spent %.03f seconds\n",
+	DPRINT("The application spent %.03f seconds\n",
 		diff.tv_sec + (diff.tv_usec / 1000000.0F));
 
 
@@ -416,7 +416,7 @@ int gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
 	transfer_timestamps.tv_sec = 0;
 	transfer_timestamps.tv_usec = 1000;
 #endif
-	GPFDPRINT("try to transfer %.03f timestamps\n",
+	DPRINT("try to transfer %.03f timestamps\n",
 		transfer_timestamps.tv_sec
 		+ (transfer_timestamps.tv_usec / 1000000.0F));
 
@@ -470,13 +470,13 @@ int gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
 				&LIBGPF_TS_TOTAL(handle));
 		}	/* if */
 
-		GPFDPRINT_TRANSFER("%.03f timestamps totally transferd here\n",
+		DPRINT_TRANSFER("%.03f timestamps totally transferd here\n",
 			LIBGPF_TS_CURRENT(handle).tv_sec
 			+ (LIBGPF_TS_CURRENT(handle).tv_usec / 1000000.0F));
 	}	/* while */
 
 	ggCurTime(&LIBGPF_TS_MARK(handle));
-	GPFDPRINT_TRANSFER("gpfDoNextStreamDataBlock(): leave this function and let the app do something\n");
+	DPRINT_TRANSFER("gpfDoNextStreamDataBlock(): leave this function and let the app do something\n");
 
 exit:
 	_gpf_ts_add(&LIBGPF_TS_CURRENT(handle),

@@ -91,7 +91,7 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 		/* native RGB format
 		 */
 
-		GPFDPRINT_TARGET("%s:%s:%i: native format\n", DEBUG_INFO);
+		DPRINT_TARGET("%s:%s:%i: native format\n", DEBUG_INFO);
 
 		item->pf.depth = GT_DEPTH(priv->mode.graphtype);
 		item->pf.size = GT_SIZE(priv->mode.graphtype);
@@ -121,7 +121,7 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 		/* RGB: r16g16b16a16
 		 */
 palette_only:
-		GPFDPRINT_TARGET("%s:%s:%i: unmapped format\n", DEBUG_INFO);
+		DPRINT_TARGET("%s:%s:%i: unmapped format\n", DEBUG_INFO);
 
 		item->pf.depth = sizeof(ggi_color) * 8;
 		item->pf.size = sizeof(ggi_color) * 8;
@@ -242,7 +242,7 @@ int GPF_LIBGGI_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 	case GPF_DLTYPE_INPUT:
 		LIB_ASSERT(pipeitem->output_head == NULL);
 
-		GPFDPRINT_TARGET("%s:%s:%i: get infolist of the input target\n",
+		DPRINT_TARGET("%s:%s:%i: get infolist of the input target\n",
 				DEBUG_INFO);
 
 		/* This target interacts as an input, so we need the
@@ -259,7 +259,7 @@ int GPF_LIBGGI_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 	case GPF_DLTYPE_OUTPUT:
 		LIB_ASSERT(pipeitem->input_head == NULL);
 
-		GPFDPRINT_TARGET("%s:%s:%i: get infolist of the output target\n",
+		DPRINT_TARGET("%s:%s:%i: get infolist of the output target\n",
 				DEBUG_INFO);
 
 		/* This target interacts as an output, so we need the

@@ -27,8 +27,8 @@
 */
 
 
-#ifndef _GPF_H
-#define _GPF_H
+#ifndef _GGI_GPF_H
+#define _GGI_GPF_H
 
 
 #include <stdio.h>
@@ -185,4 +185,4 @@ enum gpf_flags gpfGetFlags(const struct gpf_properties_t *props);
 
 
 
-#endif	/* _GPF_H */
+#endif	/* _GGI_GPF_H */

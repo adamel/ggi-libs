@@ -51,7 +51,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 	char str[GPF_MAXPARAM_LEN];
 
 
-	GPFDPRINT_TARGET("%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
+	DPRINT_TARGET("%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
 
 
 	if (!args) {
@@ -67,11 +67,11 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 		return GGI_EARGINVAL;
 	}	/* if */
 
-	GPFDPRINT_TARGET("%s:%s:%i: io-<sample> has args.\n",
+	DPRINT_TARGET("%s:%s:%i: io-<sample> has args.\n",
 			DEBUG_INFO);
 
 	if (options[OPT_SAMPLEOPTION].result) {
-		GPFDPRINT_TARGET("io-<sample>: sampleoption=\"%s\"\n",
+		DPRINT_TARGET("io-<sample>: sampleoption=\"%s\"\n",
 				options[OPT_SAMPLEOPTION].result);
 
 		_gpfParseArgs(options[OPT_SAMPLEOPTION].result, &ap, &str);
@@ -83,7 +83,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 
 
 	if (options[OPT_SAMPLEOPTION2].result) {
-		GPFDPRINT_TARGET("io-<sample>: sampleoption2=\"%s\"\n",
+		DPRINT_TARGET("io-<sample>: sampleoption2=\"%s\"\n",
 				options[OPT_SAMPLEOPTION2].result);
 
 		_gpfParseArgs(options[OPT_SAMPLEOPTION2].result, &ap, &str);
@@ -92,7 +92,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 		 */
 	}	/* if */
 
-	GPFDPRINT_TARGET("%s:%s:%i: leaving\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: leaving\n", DEBUG_INFO);
 
 	return GGI_OK;
 }	/* GPFinit */
@@ -107,7 +107,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	int rc;
 	struct <sample>gpf_priv *priv;
 
-	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for <sample> sublib\n",
+	DPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for <sample> sublib\n",
 		opio, pipeitem, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIBGPF_IO_PRIVATE(opio) = malloc(sizeof(struct <sample>gpf_priv));
@@ -159,7 +159,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 static int GPFclose(struct gpf_pipeline_item_t *pipeitem,
 		    struct gpf_dlhandle *dlh)
 {
-	GPFDPRINT_LIBS("GPFclose(%p, %p) called for <sample> sublib\n",
+	DPRINT_LIBS("GPFclose(%p, %p) called for <sample> sublib\n",
 			pipeitem, dlh);
 
 	free(LIBGPF_PIPE_PRIVATE(pipeitem));

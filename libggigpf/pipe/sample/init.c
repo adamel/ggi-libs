@@ -52,8 +52,8 @@ static int GPFinit(struct gpf_pipeline_item_t *pipeitem,
 	gg_option options[NUM_OPTS];
 	struct <sample>gpf_priv *priv = NULL;
 
-	GPFDPRINT_PIPE("%s:%s:%i: entered\n", DEBUG_INFO);
-	GPFDPRINT_PIPE("%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
+	DPRINT_PIPE("%s:%s:%i: entered\n", DEBUG_INFO);
+	DPRINT_PIPE("%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
 
 
 #if 0
@@ -72,7 +72,7 @@ static int GPFinit(struct gpf_pipeline_item_t *pipeitem,
 
 	priv = <sample>_PRIV(pipeitem);
 
-	GPFDPRINT_PIPE("%s:%s:%i: leaving\n", DEBUG_INFO);
+	DPRINT_PIPE("%s:%s:%i: leaving\n", DEBUG_INFO);
 
 	return GGI_OK;
 }	/* GPFinit */
@@ -87,7 +87,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	int rc;
 	struct <sample>gpf_priv *priv;
 
-	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for <sample> sublib\n",
+	DPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for <sample> sublib\n",
 		opio, pipeitem, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIBGPF_PIPE_PRIVATE(pipeitem) = malloc(sizeof(struct <sample>gpf_priv));
@@ -115,7 +115,7 @@ exit:
 static int GPFclose(struct gpf_pipeline_item_t *pipeitem,
 		    struct gpf_dlhandle *dlh)
 {
-	GPFDPRINT_LIBS("GPFclose(%p, %p) called for <sample> sublib\n",
+	DPRINT_LIBS("GPFclose(%p, %p) called for <sample> sublib\n",
 			pipeitem, dlh);
 
 	free(LIBGPF_PIPE_PRIVATE(pipeitem));

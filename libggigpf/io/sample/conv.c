@@ -45,7 +45,7 @@ ssize_t GPF_<sample>_transfernextstreamblock_input(
 	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipeitem != NULL);
 
-	GPFDPRINT_TRANSFER("io-<sample> (input): used in handle: %p, pipeitem: %p\n",
+	DPRINT_TRANSFER("io-<sample> (input): used in handle: %p, pipeitem: %p\n",
 			handle, pipeitem);
 
 	pipeline = hnd_pipeline->pipeline;
@@ -98,7 +98,7 @@ ssize_t GPF_<sample>_transfernextstreamblock_input(
 			pipeitem->readbytes, pipeitem->readbytes,
 			GPF_PIPE_INPUT);
 	if (rc < 0) {
-		GPFDPRINT("io-<sample> (input): error %i occured during write\n", rc);
+		DPRINT("io-<sample> (input): error %i occured during write\n", rc);
 		goto exit;
 	}	/* if */
 
@@ -131,7 +131,7 @@ ssize_t GPF_<sample>_transfernextstreamblock_output(
 	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipeitem != NULL);
 
-	GPFDPRINT_TRANSFER("io-<sample> (output): used in handle: %p, pipeitem: %p\n",
+	DPRINT_TRANSFER("io-<sample> (output): used in handle: %p, pipeitem: %p\n",
 			handle, pipeitem);
 
 	pipeline = hnd_pipeline->pipeline;
@@ -167,7 +167,7 @@ ssize_t GPF_<sample>_transfernextstreamblock_output(
 		if (rc == 0) break;     /* ready? */
 
 		pipe->readbytes += rc;
-		GPFDPRINT_TRANSFER("io-<sample> (output): %i bytes were read, now try to write them\n", rc);
+		DPRINT_TRANSFER("io-<sample> (output): %i bytes were read, now try to write them\n", rc);
 
 		/* performs conversion if needed */
 		rc = gpfDataMgrConsumer(hnd_pipeline, pipeitem, rc, rc,
@@ -178,7 +178,7 @@ ssize_t GPF_<sample>_transfernextstreamblock_output(
 			return rc;
 		}	/* if */
 
-		GPFDPRINT_TRANSFER("io-<sample> (output): %i bytes written\n", rc);
+		DPRINT_TRANSFER("io-<sample> (output): %i bytes written\n", rc);
 
 		pipe->writebytes += rc;
 		tmp_size -= rc;
@@ -226,7 +226,7 @@ ssize_t GPF_<sample>_conv_<func1>(struct <sample>gpf_priv *priv,
 		if ((size_out == 0) && (conv_bytes > 0)) {
 			rc = size_in - conv_bytes;
 
-			GPFDPRINT_TARGET("%s:%s:%i: output buffer not large"
+			DPRINT_TARGET("%s:%s:%i: output buffer not large"
 					" enough to complete conversion (%u,%i)\n",
 					DEBUG_INFO, size_in, rc);
 			return rc;
@@ -263,7 +263,7 @@ ssize_t GPF_<sample>_conv_<func2>(struct <sample>gpf_priv *priv,
 		if ((size_out == 0) && (conv_bytes > 0)) {
 			rc = size_in - conv_bytes;
 
-			GPFDPRINT_TARGET("%s:%s:%i: output buffer not large"
+			DPRINT_TARGET("%s:%s:%i: output buffer not large"
 					" enough to complete conversion (%u,%i)\n",
 					DEBUG_INFO, size_in, rc);
 			return rc;

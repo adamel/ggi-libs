@@ -43,7 +43,7 @@ int _gpfParseArgs(const char *args, va_list *argptr, ...)
 	int **integer, *argptr_int;
 	long **longint, *argptr_long;
 
-	GPFDPRINT_CORE("_gpfParseArgs(%s) called\n", args);
+	DPRINT_CORE("_gpfParseArgs(%s) called\n", args);
 
 	va_start(ap, argptr);
 
@@ -59,7 +59,7 @@ int _gpfParseArgs(const char *args, va_list *argptr, ...)
 
 			memcpy(ptr, &argptr_ptr, sizeof(void *));
 
-			GPFDPRINT_CORE("pointer: (%p)\n", ptr[0]);
+			DPRINT_CORE("pointer: (%p)\n", ptr[0]);
 			continue;
 
 		case 's':	/* string */
@@ -68,7 +68,7 @@ int _gpfParseArgs(const char *args, va_list *argptr, ...)
 
 			strncpy(str[0], argptr_str, strlen(argptr_str)+1);
 
-			GPFDPRINT_CORE("string: (%s)\n", str[0]);
+			DPRINT_CORE("string: (%s)\n", str[0]);
 			continue;
 
 		case 'i':	/* integer */
@@ -83,7 +83,7 @@ int _gpfParseArgs(const char *args, va_list *argptr, ...)
 
 			memcpy(integer, &argptr_int, sizeof(int *));
 
-			GPFDPRINT_CORE("integer: (%i)\n", integer[0]);
+			DPRINT_CORE("integer: (%i)\n", integer[0]);
 			continue;
 
 		case 'l':	/* long int */
@@ -92,7 +92,7 @@ int _gpfParseArgs(const char *args, va_list *argptr, ...)
 
 			memcpy(longint, &argptr_long, sizeof(long *));
 
-			GPFDPRINT_CORE("longint: (%i)\n", longint[0]);
+			DPRINT_CORE("longint: (%i)\n", longint[0]);
 			continue;
 
 		}	/* switch */
@@ -100,7 +100,7 @@ int _gpfParseArgs(const char *args, va_list *argptr, ...)
 
 	va_end(ap);
 
-	GPFDPRINT_CORE("_gpfParseArgs: leave\n");
+	DPRINT_CORE("_gpfParseArgs: leave\n");
 
 	return GGI_OK;
 }	/* _gpfParseArgs */
@@ -146,7 +146,7 @@ int _gpfParseProtocol(const char *argf, va_list argptr,
 	LIB_ASSERT(proto_argptr != NULL);
 
 
-	GPFDPRINT_CORE("_gpfParseProtocol(%s, %p, %s, %s) called\n",
+	DPRINT_CORE("_gpfParseProtocol(%s, %p, %s, %s) called\n",
 			argf, argptr, protocol, proto_argf);
 
 	do {
@@ -167,7 +167,7 @@ int _gpfParseProtocol(const char *argf, va_list argptr,
 
 			memcpy(proto_argf, str, strlen(str) + 1);
 
-			GPFDPRINT_CORE("%s:%s:%i: Protocol (%s, %s)\n",
+			DPRINT_CORE("%s:%s:%i: Protocol (%s, %s)\n",
 				DEBUG_INFO, protocol, proto_argf);
 		}	/* if */
 

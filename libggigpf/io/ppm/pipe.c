@@ -52,7 +52,7 @@ static void _PPM_fillinfo_input(struct gpf_handle_opio_t *opio,
 {
 	struct ppmgpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = PPM_PRIV(opio);
 
 
@@ -164,7 +164,7 @@ static void _PPM_fillinfo_output(struct gpf_handle_opio_t *opio,
 {
 	struct ppmgpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = PPM_PRIV(opio);
 
 

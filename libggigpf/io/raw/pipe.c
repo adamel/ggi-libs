@@ -56,7 +56,7 @@ static void _raw_fillinfo_input(struct gpf_handle_opio_t *opio,
 {
 	struct rawgpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = RAW_PRIV(opio);
 
 	/* Initizalize everything with zero */
@@ -90,7 +90,7 @@ static void _raw_fillinfo_output(struct gpf_handle_opio_t *opio,
 {
 	struct rawgpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = RAW_PRIV(opio);
 
 

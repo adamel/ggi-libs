@@ -41,7 +41,7 @@ int GPF_NULL_open(struct gpf_handle_opio_t *opio)
 	struct nullgpf_priv *priv;
 
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 	priv = NULL_PRIV(opio);
 
@@ -86,7 +86,7 @@ write:
 	return rc;
 
 err0:
-	GPFDPRINT_TARGET("%s:%s:%i: leave with rc: %i\n",
+	DPRINT_TARGET("%s:%s:%i: leave with rc: %i\n",
 			DEBUG_INFO, rc);
 	return rc;
 }	/* GPF_NULL_open */
@@ -94,7 +94,7 @@ err0:
 
 int GPF_NULL_close(struct gpf_handle_opio_t *opio)
 {
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 	return opio->opproto->close(opio);
 }	/* GPF_NULL_close */
@@ -106,7 +106,7 @@ int GPF_NULL_timestamp(struct gpf_handle_opio_t *opio,
 {
 	struct nullgpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = NULL_PRIV(opio);
 
 	switch (whence & GPF_SEEK_OPMASK) {
@@ -188,7 +188,7 @@ ssize_t GPF_NULL_read(struct gpf_handle_opio_t *opio,
 	ssize_t rc;
 	struct nullgpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: opio: %p, buf: %p, size: %i\n",
+	DPRINT_TARGET("%s:%s:%i: opio: %p, buf: %p, size: %i\n",
 			DEBUG_INFO, opio, buf, size);
 	priv = NULL_PRIV(opio);
 
@@ -200,7 +200,7 @@ ssize_t GPF_NULL_read(struct gpf_handle_opio_t *opio,
 
 	rc = opio->opproto->read(opio, buf, size);
 
-	GPFDPRINT_TARGET("%s:%s:%i: read data: %i\n",
+	DPRINT_TARGET("%s:%s:%i: read data: %i\n",
 			DEBUG_INFO, rc);
 	if (rc < 0) {
 		/* error occured */
@@ -218,7 +218,7 @@ ssize_t GPF_NULL_write(struct gpf_handle_opio_t *opio,
 	ssize_t rc;
 	struct nullgpf_priv *priv;
 
-	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = NULL_PRIV(opio);
 
 	rc = opio->opproto->write(opio, buf, size);
@@ -247,7 +247,7 @@ int GPF_NULL_setup_input(gpf_handle_t handle,
 	LIB_ASSERT(PIPE_READBUF(pipeitem) == NULL);
 	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) == NULL);
 
-	GPFDPRINT("io-null (input): setting it up to act as input target\n");
+	DPRINT("io-null (input): setting it up to act as input target\n");
 
 	LIB_ASSERT(pipeitem->width > 0);
 	LIB_ASSERT(pipeitem->height > 0);
@@ -279,14 +279,14 @@ int GPF_NULL_setup_input(gpf_handle_t handle,
 	/* the amount of memory, that we have to transfer */
 	rc = _gpf_alloc_readbuf(pipeitem, data_size);
 	if (rc != GGI_OK) {
-		GPFDPRINT("%s:%s:%i: io-null (input): memory allocation failed\n",
+		DPRINT("%s:%s:%i: io-null (input): memory allocation failed\n",
 			DEBUG_INFO);
 		goto err0;
 	}	/* if */
 
 	rc = _gpf_alloc_writebuf(pipeitem, data_size);
 	if (rc != GGI_OK) {
-		GPFDPRINT("%s:%s:%i: io-null (input): memory allocation failed\n",
+		DPRINT("%s:%s:%i: io-null (input): memory allocation failed\n",
 			DEBUG_INFO);
 		goto err1;
 	}	/* if */
@@ -320,7 +320,7 @@ int GPF_NULL_setup_output(gpf_handle_t handle,
 	pipeline = hnd_pipeline->pipeline;
 	priv = NULL_PRIV(hnd_pipeline->opio_output);
 
-	GPFDPRINT("io-null (output): setting it up to act as output target\n");
+	DPRINT("io-null (output): setting it up to act as output target\n");
 
 	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) == NULL);
 	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) != NULL);
@@ -332,7 +332,7 @@ int GPF_NULL_setup_output(gpf_handle_t handle,
 	/* Set up some internal function pointers, if necessary
 	 */
 
-	GPFDPRINT("io-null (output): performs no conversion\n");
+	DPRINT("io-null (output): performs no conversion\n");
 
 	return GGI_OK;
 }	/* GPF_NULL_setup_output */
@@ -347,7 +347,7 @@ int GPF_NULL_getformat(struct gpf_pipeline_item_t *pipeitem,
 
 	switch (chain) {
 	case INFOLIST_INPUT:
-		GPFDPRINT_PIPEMGR("io-null: get needed memory size for the output\n");
+		DPRINT_PIPEMGR("io-null: get needed memory size for the output\n");
 
 		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT) == NULL);
 		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT) != NULL);
@@ -359,7 +359,7 @@ int GPF_NULL_getformat(struct gpf_pipeline_item_t *pipeitem,
 		return GGI_OK;
 
 	case INFOLIST_OUTPUT:
-		GPFDPRINT_PIPEMGR("io-null: get needed memory size for the input\n");
+		DPRINT_PIPEMGR("io-null: get needed memory size for the input\n");
 
 		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT)->memory_usage > 0);
 		priv->input_data_size =

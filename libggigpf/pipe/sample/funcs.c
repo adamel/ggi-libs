@@ -49,7 +49,7 @@ ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 
 	pipeline = hnd->pipeline;
 
-	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = <sample>_PRIV(pipeitem);
 
 
@@ -91,7 +91,7 @@ ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 		goto err0;
 	}	/* if */
 
-	GPFDPRINT_TRANSFER("pipe-rgba: input/output buf-size (%i, %i), "
+	DPRINT_TRANSFER("pipe-rgba: input/output buf-size (%i, %i), "
 			"priv->io_data_size (%lu, %lu), transfer_size (%li)\n",
 			PIPE_READBUFSIZE(pipeitem),PIPE_WRITEBUFSIZE(pipeitem),
 			priv->input_data_size, priv->output_data_size,
@@ -102,7 +102,7 @@ ssize_t GPF_<sample>_transfernextstreamblock(gpf_handle_t handle,
 	rc = priv->doconversion(pipeline, pipeitem, writesize);
 
 	if (rc < 0) {
-		GPFDPRINT("%s:%s:%i: error after conversion - rc: %i\n",
+		DPRINT("%s:%s:%i: error after conversion - rc: %i\n",
 			DEBUG_INFO, rc);
 		goto err1;
 	}	/* if */
@@ -157,7 +157,7 @@ int GPF_<sample>_getformat(struct gpf_pipeline_item_t *pipeitem,
 
 	switch (chain) {
 	case INFOLIST_INPUT:
-		GPFDPRINT_PIPE("%s:%s:%i: get the format description for the output\n",
+		DPRINT_PIPE("%s:%s:%i: get the format description for the output\n",
 				DEBUG_INFO);
 
 		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT) == NULL);
@@ -173,7 +173,7 @@ int GPF_<sample>_getformat(struct gpf_pipeline_item_t *pipeitem,
 		return GGI_OK;
 
 	case INFOLIST_OUTPUT:
-		GPFDPRINT_PIPE("%s:%s:%i: get the format description for the input\n",
+		DPRINT_PIPE("%s:%s:%i: get the format description for the input\n",
 				DEBUG_INFO);
 
 		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT) != NULL);

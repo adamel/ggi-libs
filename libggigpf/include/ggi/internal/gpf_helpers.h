@@ -25,8 +25,8 @@
  ******************************************************************************
  */
 
-#ifndef _GPF_INTERNAL_HELPERS_H
-#define _GPF_INTERNAL_HELPERS_H
+#ifndef _GGI_INTERNAL_GPF_HELPERS_H
+#define _GGI_INTERNAL_GPF_HELPERS_H
 
 
 #include <ggi/internal/gpf.h>
@@ -79,4 +79,4 @@ int _gpf_ts_limit(struct timeval *result, const struct timeval *ts,
 int _gpf_ts_seekend_is_known(const struct timeval *seekend);
 
 
-#endif	/* _GPF_INTERNAL_HELPERS_H */
+#endif	/* _GGI_INTERNAL_GPF_HELPERS_H */

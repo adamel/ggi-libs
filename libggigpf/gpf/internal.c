@@ -41,7 +41,7 @@
 
 static int _default_error(void)
 {
-	GPFDPRINT_CORE("_default_error() called\n");
+	DPRINT_CORE("_default_error() called\n");
 	return GGI_ENOFUNC;
 }	/* _default_error */
 
@@ -262,7 +262,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, int *idx, const char *target,
 	}	/* if */
 
 
-	GPFDPRINT_CORE("_gpfOpenTarget: Loading target %s\n", target);
+	DPRINT_CORE("_gpfOpenTarget: Loading target %s\n", target);
 
 	do {
 		char *tmp;
@@ -364,7 +364,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, int *idx, const char *target,
 	}	/* if */
 
 
-	GPFDPRINT_CORE("target %p successful loaded\n", io);
+	DPRINT_CORE("target %p successful loaded\n", io);
 	LIB_ASSERT(rc == GGI_OK);
 	return GGI_OK;
 
@@ -427,13 +427,13 @@ int _gpfCloseTarget(gpf_handle_t hnd, int idx, int type)
 	opio[0]->close(opio[0]);
 
 	do {
-		GPFDPRINT_CORE("Close protocol\n");
+		DPRINT_CORE("Close protocol\n");
 		rc = _gpfCloseProtocol(opio[0]);
 		if (rc != GGI_OK) {
 			break;
 		}	/* if */
 
-		GPFDPRINT_CORE("Close target %p\n", opio);
+		DPRINT_CORE("Close target %p\n", opio);
 		rc = _gpfCloseDL(opio[0]->pipeitem);
 		if (rc != GGI_OK) {
 			break;
@@ -484,7 +484,7 @@ int _gpfOpenProtocol(struct gpf_handle_opio_t *opio,
 	opio->opproto = proto;
 
 
-	GPFDPRINT_CORE("Loading protocol: %s\n", protocol);
+	DPRINT_CORE("Loading protocol: %s\n", protocol);
 
 	do {
 		char *tmp;
@@ -518,7 +518,7 @@ int _gpfOpenProtocol(struct gpf_handle_opio_t *opio,
 	} while (0);
 
 
-	GPFDPRINT_CORE("protocol %p successful loaded\n", opio->opproto);
+	DPRINT_CORE("protocol %p successful loaded\n", opio->opproto);
 
 	LIB_ASSERT(rc == GGI_OK);
 	return GGI_OK;
@@ -541,7 +541,7 @@ int _gpfCloseProtocol(struct gpf_handle_opio_t *opio)
 	LIB_ASSERT(opio->opproto != NULL);
 
 
-	GPFDPRINT_CORE("Close protocol %p\n", opio->opproto);
+	DPRINT_CORE("Close protocol %p\n", opio->opproto);
 
 	do {
 		rc = _gpfCloseDL(opio->opproto->pipeitem);

@@ -47,7 +47,7 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(
 	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipeitem != NULL);
 
-	GPFDPRINT_TRANSFER("io-libggi (input): used in handle: %p, pipeitem: %p\n",
+	DPRINT_TRANSFER("io-libggi (input): used in handle: %p, pipeitem: %p\n",
 			handle, pipeitem);
 
 	pipeline = hnd_pipeline->pipeline;
@@ -107,7 +107,7 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(
 			(ssize_t)pipeitem->readbytes, (ssize_t)pipeitem->readbytes,
 			GPF_PIPE_INPUT);
 	if (rc < 0) {
-		GPFDPRINT("io-libggi (input): error %i occured during write\n", rc);
+		DPRINT("io-libggi (input): error %i occured during write\n", rc);
 		goto exit;
 	}	/* if */
 
@@ -142,7 +142,7 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(
 	LIB_ASSERT(hnd_pipeline != NULL);
 	LIB_ASSERT(pipeitem != NULL);
 
-	GPFDPRINT_TRANSFER("io-libggi (output): used in handle: %p, pipeitem: %p\n",
+	DPRINT_TRANSFER("io-libggi (output): used in handle: %p, pipeitem: %p\n",
 			handle, pipeitem);
 
 	pipeline = hnd_pipeline->pipeline;
@@ -182,9 +182,9 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(
 
 	REALLOC_BUFCONVSIZE(pipeitem, write_size);
 
-	GPFDPRINT_TRANSFER("io-libggi (output): try to transfer %i bytes, %i bytes are cached\n",
+	DPRINT_TRANSFER("io-libggi (output): try to transfer %i bytes, %i bytes are cached\n",
 			transfer_size, PIPE_READCACHESIZE(pipeitem));
-	GPFDPRINT_TRANSFER("io-libggi (output): %i bytes in read buffer (minus cached bytes)\n",
+	DPRINT_TRANSFER("io-libggi (output): %i bytes in read buffer (minus cached bytes)\n",
 			PIPE_WRITEBUFPOS(pipeitem->prev));
 
 	FIXME("%s:%s:%i: When interframe delay not exceeded,"
@@ -222,7 +222,7 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(
 		if (rc == 0) break;	/* ready? */
 
 		pipeitem->readbytes += rc;
-		GPFDPRINT_TRANSFER("io-libggi (output): %i bytes were read, now try to write them\n", rc);
+		DPRINT_TRANSFER("io-libggi (output): %i bytes were read, now try to write them\n", rc);
 
 		/* performs conversion if needed */
 		rc = gpfDataMgrConsumer(hnd_pipeline, pipeitem, rc, rc,
@@ -233,7 +233,7 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(
 			return rc;
 		}	/* if */
 
-		GPFDPRINT_TRANSFER("io-libggi (output): %i bytes written\n", rc);
+		DPRINT_TRANSFER("io-libggi (output): %i bytes written\n", rc);
 
 		pipeitem->writebytes += rc;
 		tmp_size -= rc;

@@ -59,8 +59,8 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 
 	priv = LIBGGI_PRIV(opio);
 
-	GPFDPRINT_TARGET("%s:%s:%i: entered\n", DEBUG_INFO);
-	GPFDPRINT_TARGET("%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
+	DPRINT_TARGET("%s:%s:%i: entered\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: args (%s)\n", DEBUG_INFO, args);
 
 
 	if (!args) {
@@ -75,11 +75,11 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 		return GGI_EARGINVAL;
 	}	/* if */
 
-	GPFDPRINT_TARGET("%s:%s:%i: io-libggi has args: options[OPT_VIS].result (%s)\n",
+	DPRINT_TARGET("%s:%s:%i: io-libggi has args: options[OPT_VIS].result (%s)\n",
 		DEBUG_INFO, options[OPT_VIS].result);
 
 	if (options[OPT_VIS].result) {
-		GPFDPRINT_TARGET("io-libggi: vis=\"%s\"\n",
+		DPRINT_TARGET("io-libggi: vis=\"%s\"\n",
 				options[OPT_VIS].result);
 
 		_gpfParseArgs(options[OPT_VIS].result, &ap, &vis);
@@ -88,7 +88,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 	}	/* if */
 
 	if (options[OPT_OPMODE].result) {
-		GPFDPRINT_TARGET("io-libggi: opmode=\"%s\"\n",
+		DPRINT_TARGET("io-libggi: opmode=\"%s\"\n",
 				options[OPT_OPMODE].result);
 
 #if 0
@@ -112,7 +112,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 	}	/* if */
 
 	if (options[OPT_NEWVIS].result) {
-		GPFDPRINT_TARGET("io-libggi: newvis=\"%s\"\n",
+		DPRINT_TARGET("io-libggi: newvis=\"%s\"\n",
 				options[OPT_NEWVIS].result);
 
 #if 0
@@ -134,7 +134,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 	}	/* if */
 
 	if (options[OPT_MODE].result) {
-		GPFDPRINT_TARGET("io-libggi: newvis=\"%s\"\n",
+		DPRINT_TARGET("io-libggi: newvis=\"%s\"\n",
 				options[OPT_MODE].result);
 
 #if 0
@@ -154,8 +154,8 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 		priv->flush = 1;
 	}	/* if */
 
-	GPFDPRINT_TARGET("%s:%s:%i: visual (%p)\n", DEBUG_INFO, vis);
-	GPFDPRINT_TARGET("%s:%s:%i: leaving\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: visual (%p)\n", DEBUG_INFO, vis);
+	DPRINT_TARGET("%s:%s:%i: leaving\n", DEBUG_INFO);
 
 	return GGI_OK;
 }	/* GPFinit */
@@ -170,7 +170,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	int rc;
 	struct libggigpf_priv *priv;
 
-	GPFDPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for libggi sublib\n",
+	DPRINT_LIBS("GPFopen(%p, %p, %p, %s, %p, %p) called for libggi sublib\n",
 			opio, pipeitem, dlh, args ? args : "(NULL)", ap, dlret);
 
 	LIBGPF_IO_PRIVATE(opio) = malloc(sizeof(struct libggigpf_priv));
@@ -219,7 +219,7 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 static int GPFclose(struct gpf_pipeline_item_t *pipeitem,
 		    struct gpf_dlhandle *dlh)
 {
-	GPFDPRINT_LIBS("GPFclose(%p, %p) called for libggi sublib\n",
+	DPRINT_LIBS("GPFclose(%p, %p) called for libggi sublib\n",
 			pipeitem, dlh);
 
 	if (pipeitem->buf_conv_size > 0) {

@@ -50,7 +50,7 @@ static ssize_t _gpfHSV_conv(struct gpf_pipeline_t *pipeline,
 		if (readbytes == 0) break;	/* ready ? */
 
 		if (readbytes < PF_ByPP(priv->pf_input.size)) {
-		  GPFDPRINT_TRANSFER("pipe-hsv: (after reading) read position at %lu, "
+		  DPRINT_TRANSFER("pipe-hsv: (after reading) read position at %lu, "
 				     "write position at %lu, cache %lu byte(s)\n",
 				     PIPE_READBUFPOS(pipeitem), PIPE_WRITEBUFPOS(pipeitem), conv_bytes);
 		  PIPE_READCACHEDATA(pipeitem, conv_bytes);
@@ -73,7 +73,7 @@ static ssize_t _gpfHSV_conv(struct gpf_pipeline_t *pipeline,
 					     PIPE_WRITEBUFSIZE(pipeitem));
 	
 		if (writebytes < PF_ByPP(priv->pf_output.size)) {
-		  GPFDPRINT_TRANSFER("pipe-hsv: (after reading) read position at %i, "
+		  DPRINT_TRANSFER("pipe-hsv: (after reading) read position at %i, "
 				     "write position at %i, cache %i byte(s)\n",
 				     PIPE_READBUFPOS(pipeitem), PIPE_WRITEBUFPOS(pipeitem), conv_bytes);
 		  PIPE_READCACHEDATA(pipeitem, conv_bytes);
@@ -87,12 +87,12 @@ static ssize_t _gpfHSV_conv(struct gpf_pipeline_t *pipeline,
 	}	/* while */
 	
 	PIPE_READCACHESIZE(pipeitem) = 0;
-	GPFDPRINT_TRANSFER("pipe-hsv: (after reading) read position at %i, "
+	DPRINT_TRANSFER("pipe-hsv: (after reading) read position at %i, "
 			   "write position at %i, 0 bytes cached\n",
 			   PIPE_READBUFPOS(pipeitem), PIPE_WRITEBUFPOS(pipeitem));
 	
 exit:
-	GPFDPRINT_TRANSFER("pipe-hsv: %i bytes transfered\n",
+	DPRINT_TRANSFER("pipe-hsv: %i bytes transfered\n",
 			   pipeitem->writebytes);
 
 	rc = pipeitem->writebytes;
@@ -107,7 +107,7 @@ static int GPF_color_hsv_mapcolor (struct hsvgpf_priv *hsv, char *buf_map,
 	LIB_ASSERT(input_size  == sizeof(ggi_float[3]));
 	LIB_ASSERT(output_size == sizeof(ggi_float[3]));
 
-	GPFDPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
+	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 		DEBUG_INFO, input_size, output_size);
 
 	/* nothing to do here as the values are already in the right
@@ -128,7 +128,7 @@ static int GPF_color_rgba_mapcolor (struct hsvgpf_priv *hsv, char *buf_map,
 	LIB_ASSERT(input_size  == sizeof(ggi_color));
 	LIB_ASSERT(output_size == sizeof(ggi_float[3]));
   
-	GPFDPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
+	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 		DEBUG_INFO, input_size, output_size);
 
 	memcpy(&col, buf_map, input_size);
@@ -175,7 +175,7 @@ static int GPF_color_rgba_mapcolor (struct hsvgpf_priv *hsv, char *buf_map,
   
 	memcpy(buf_map, &pix, output_size);
 
-	GPFDPRINT_CONV("hsv_mapcolor(%p, {r=0x%X, g=0x%X, b=0x%X}) returning {h=%f,s=%f,v=%f}\n",
+	DPRINT_CONV("hsv_mapcolor(%p, {r=0x%X, g=0x%X, b=0x%X}) returning {h=%f,s=%f,v=%f}\n",
 		hsv, col.r, col.g, col.b, pix[0], pix[1], pix[2]);
   
 	return GGI_OK;
@@ -188,7 +188,7 @@ static int GPF_color_hsv_unmappixel(struct hsvgpf_priv *hsv, char *buf_map,
 	LIB_ASSERT(input_size  == sizeof(ggi_float[3]));
 	LIB_ASSERT(output_size == sizeof(ggi_float[3]));
   
-	GPFDPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
+	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 		 DEBUG_INFO, input_size, output_size);
   
 	/* nothing to do here as the values are already in the right
@@ -213,7 +213,7 @@ static int GPF_color_rgba_unmappixel(struct hsvgpf_priv *hsv, char *buf_unmap,
 	LIB_ASSERT(input_size  == sizeof(ggi_float[3]));
 	LIB_ASSERT(output_size == sizeof(ggi_color));
   
-	GPFDPRINT_CONV("%s:%s:%i: input_size: %lu, output_size: %lu\n",
+	DPRINT_CONV("%s:%s:%i: input_size: %lu, output_size: %lu\n",
 		DEBUG_INFO, input_size, output_size);
   
 	memcpy(&hsv, buf_unmap, input_size);
@@ -290,7 +290,7 @@ int GPF_HSV_setup(gpf_handle_t handle,
 
 	priv = HSV_PRIV(pipeitem);
 
-	GPFDPRINT("pipe-hsv: setup conversion\n");
+	DPRINT("pipe-hsv: setup conversion\n");
 
 	if (priv->pf_input.flags & GPF_PIPE_DF_HSV) {
 	  priv->dounmap = GPF_color_hsv_unmappixel;
