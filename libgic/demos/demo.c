@@ -79,7 +79,7 @@ void training(void)
 	gic_feature	*bla;
 
 	trainresult=NULL;
-	error=gicRecognizerTrain(&trainresult,NULL);
+	error=gicRecognizerTrainStart(&trainresult);
 	printf("gicRecognizerTrain init returned: %d,%p.\n",error,trainresult);
 
 	event.any.type=evKeyPress;
@@ -98,7 +98,7 @@ void training(void)
 	error=gicFeatureAttachRecognizer(bla,trainresult);
 	printf("Attached found recognizer to prev: %d.\n",error);
 
-	error=gicRecognizerTrain(&trainremain,NULL);
+	error=gicRecognizerTrainStop(&trainremain);
 	printf("gicRecognizerTrain init (freeing unused entries ...) returned: %d,%p.\n",error,trainremain);
 
 }

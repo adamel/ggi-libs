@@ -120,7 +120,7 @@ int main(void)
 	gicContextHandleEvent(menu, &event);
 	
 	trainresult=NULL;
-	error=gicRecognizerTrain(&trainresult,NULL);
+	error=gicRecognizerTrainStart(&trainresult);
 	printf("gicRecognizerTrain init returned: %d,%p.\n",error,trainresult);
 
 	event.any.type=evKeyPress;
@@ -139,8 +139,8 @@ int main(void)
 	printf("Attached found recognizer to prev: %d.\n",error);
 	trainresult->privdata=NULL;	/* Prevent it from being free()ed. */
 
-	error=gicRecognizerTrain(&trainresult,NULL);
-	printf("gicRecognizerTrain init returned: %d,%p.\n",error,trainresult);
+	error=gicRecognizerTrainStop(&trainresult);
+	printf("gicRecognizerTrain exit returned: %d,%p.\n",error,trainresult);
 	
 	config=fopen("test.cfg","w+");
 	gicHeadWrite(head,config);

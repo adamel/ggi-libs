@@ -132,7 +132,7 @@ void training(gic_context *context,char *Control,char *Feature)
 
 	trainresult=NULL;
 	retrain:
-	error=gicRecognizerTrain(&trainresult,NULL);
+	error=gicRecognizerTrainStart(&trainresult);
 	ggiFlush(vis);
 
 	do {
@@ -159,7 +159,7 @@ void training(gic_context *context,char *Control,char *Feature)
 
 		trainremain=trainresult->next;
 		error=gicFeatureAttachRecognizer(feature,trainresult);
-		error=gicRecognizerTrain(&trainremain,NULL);
+		error=gicRecognizerTrainStop(&trainremain);
 	}
 
 	ggiPuts(vis,10,50,"Training o.k. ...         ");
