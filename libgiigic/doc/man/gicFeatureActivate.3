@@ -1,4 +1,4 @@
-.TH "gicFeatureActivate" 3 "2004-11-15" "libgiigic-1.0.x" GGI
+.TH "gicFeatureActivate" 3 "2004-11-17" "libgiigic-1.0.x" GGI
 .SH NAME
 \fBgicFeatureActivate\fR, \fBgicFeatureHandleEvent\fR : Event handling
 .SH SYNOPSIS
@@ -14,11 +14,11 @@ int gicFeatureHandleEvent(gic_handle_t hand,
 .fi
 
 .SH DESCRIPTION
-To manually activate a feature, call \fBgicFeatureActivate()\fR. This will 
+To manually activate a feature, call \fBgicFeatureActivate\fR. This will 
 activate the relevant callbacks.
 
-You can feed events to \fBgicFeatureHandleEvent()\fR to activate the relevant
-callbacks. However, usually one uses \fBgicContextHandleEvent()\fR.
+You can feed events to \fBgicFeatureHandleEvent\fR to activate the relevant
+callbacks. However, usually one uses \fBgicContextHandleEvent(3)\fR.
 .SH RETURN VALUE
 .SH SEE ALSO
 \fBgicContextHandleEvent(3)\fR

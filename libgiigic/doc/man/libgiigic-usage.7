@@ -1,4 +1,4 @@
-.TH "libgiigic-usage" 7 "2004-11-19" "libgiigic-current" GGI
+.TH "libgiigic-usage" 7 "2004-11-17" "libgiigic-1.0.x" GGI
 .SH NAME
 \fBlibgiigic-usage\fR : LibGIIGIC Overview
 .SH PURPOSE
@@ -92,7 +92,7 @@ the hierarchy of objects in there.
 Now what you got back is an object "head" which is of type \fBgic_head(3)\fR.
 
 However, you will usually work with contexts, as the application will
-normally enter different states associated with \fBgic_context(3)\fR's.
+normally enter different states associated with \fBgic_context\fR's.
 
 You can extract the contexts from the head like this:
 
@@ -101,7 +101,7 @@ You can extract the contexts from the head like this:
 menu = gicHeadLookupContext(handle, head, "Menu context");
 .fi
 
-Now we have one point that needs to be cleaned up: the file also stores
+Now we have one point at needs to be cleaned up: The file also stores
 actions, which are basically callbacks. However how does one store function
 pointers in a config file in a way that does not break when moving the
 config file between platforms etc. ?
@@ -144,7 +144,7 @@ and find any actions attached. If the action names match a name in the
 actionmapping list, the respective callbacks are set up.
 
 From then on, LibGIIGIC is ready to receive events. You just receive a
-gii_event from LibGII (or LibGGI which uses LibGII for input), or build
+gii_event from LibGII (oder LibGGI which uses LibGII for input), or build
 one yourself, if you insist not to use LibGII.
 
 You can then feed the event to LibGIIGIC using:

@@ -1,4 +1,4 @@
-.TH "gicFeatureWrite" 3 "2004-11-15" "libgiigic-1.0.x" GGI
+.TH "gicFeatureWrite" 3 "2004-11-17" "libgiigic-1.0.x" GGI
 .SH NAME
 \fBgicFeatureWrite\fR, \fBgicFeatureRead\fR : Load and Save Feature
 .SH SYNOPSIS
@@ -13,9 +13,9 @@ gic_feature *gicFeatureRead(gic_handle_t hand,
 .fi
 
 .SH DESCRIPTION
-\fBgicFeatureWrite()\fR writes a description of the feature given to the given
-file. It can be read back with \fBgicFeatureRead()\fR which will allocate and
-return a feature if successful. Afterwards \fBgicFeatureMapActions()\fR should be
+\fBgicFeatureWrite\fR writes a description of the feature given to the given
+file. It can be read back with \fBgicFeatureRead\fR which will allocate and
+return a feature if successful. Afterwards \fBgicFeatureMapActions(3)\fR should be
 called to reestablish the mapping between actions and callbacks.
 .SH RETURN VALUE
 .SH SEE ALSO

@@ -1,4 +1,4 @@
-.TH "gicContextAllocate" 3 "2004-11-15" "libgiigic-1.0.x" GGI
+.TH "gicContextAllocate" 3 "2004-11-17" "libgiigic-1.0.x" GGI
 .SH NAME
 \fBgicContextAllocate\fR, \fBgicContextFree\fR, \fBgicContextAttachControl\fR, \fBgicContextDetachControl\fR, \fBgicContextLookupControl\fR, \fBgicContextGetControl\fR, \fBgicContextNumControls\fR, \fBgicContextGetName\fR, \fBgicContextWrite\fR, \fBgicContextRead\fR, \fBgicContextMapActions\fR, \fBgicContextFindConflict\fR, \fBgicContextHandleEvent\fR : Contexts
 .SH SYNOPSIS
@@ -40,40 +40,40 @@ object that usually describes a type of motion (e.g. sliding).
 It can have multiple subobjects (called features) that can further
 break that down (e.g. into up/down/left/right).
 
-Most applications will not need to handle that themselves. \fBgicHeadRead()\fR
+Most applications will not need to handle that themselves. \fBgicHeadRead(3)\fR
 will provide all they need. For those that want to build up contexts
 themselves, the following functions are provided:
 
-To allocate a new gic_context, call \fBgicContextAllocate()\fR. To free a
-context that is not needed anymore, call \fBgicContextFree()\fR.
+To allocate a new gic_context, call \fBgicContextAllocate\fR. To free a
+context that is not needed anymore, call \fBgicContextFree\fR.
 
-\fBgicContextAttachControl()\fR and \fBgicContextDetachControl()\fR are used to 
+\fBgicContextAttachControl\fR and \fBgicContextDetachControl\fR are used to 
 attach and detach controls from a context. A control refers to a 
 collection of features that describe a common motion. Most contexts 
 will have multiple such controls, like one for sliding and one for
 turning a player.
 
-\fBgicContextLookupControl()\fR and \fBgicContextGetControl()\fR can be used to get 
+\fBgicContextLookupControl\fR and \fBgicContextGetControl\fR can be used to get 
 access to controls attached to a context. The former accesses the controls 
 by name, the latter by number. You can use \fBgicContextNumControls()\fR to 
 query for the number of controls.
 
-\fBgicContextGetName()\fR can be used to query for the name of a context.
+\fBgicContextGetName\fR can be used to query for the name of a context.
 
-\fBgicContextWrite()\fR writes a description of the context given to the given
-file. It can be read back with \fBgicContextRead()\fR which will allocate and
+\fBgicContextWrite\fR writes a description of the context given to the given
+file. It can be read back with \fBgicContextRead\fR which will allocate and
 return context if successful. Afterwards \fBgicContextMapActions()\fR should be
 called to reestablish the mapping between actions and callbacks.
 
-In learning-mode, \fBgicContextFindConflict()\fR is useful to check, if there are
+In learning-mode, \fBgicContextFindConflict\fR is useful to check, if there are
 conflicting controls.
 
 When the context is active, you feed it with events using
-\fBgicContextHandleEvent()\fR which will cause it to activate the relevant
+\fBgicContextHandleEvent\fR which will cause it to activate the relevant
 callbacks.
 
 When an application is in a context, you should feed the events to 
-\fBgicContextHandleEvent()\fR to activate the relevant
+\fBgicContextHandleEvent\fR to activate the relevant
 callbacks.
 .SH RETURN VALUE
 \fBgicContextRead()\fR and \fBgicContextAllocate()\fR return the read/allocated 
@@ -89,4 +89,4 @@ control or NULL on failure.
 \fBgicContextNumControls()\fR return the number of controls attached to the 
 context.
 .SH SEE ALSO
-\fBgicHeadRead(3)\fR
+\fBgicHeadRead(3)\fR, \fBgic_context(3)\fR
