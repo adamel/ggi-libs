@@ -45,7 +45,7 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 
 	GPFDPRINT_TRANSFER("io-libggi (input): used in handle: %p, pipeitem: %p\n",
 			handle, pipeitem);

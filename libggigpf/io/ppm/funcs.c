@@ -102,7 +102,7 @@ static int open4output(struct gpf_handle_opio_t *opio,
 	int rc = GGI_OK;
 	char buf[MAX_LINELEN];
 
-	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(pipeitem != NULL);
 	LIB_ASSERT(priv != NULL);
 
 	memset(buf, 0, MAX_LINELEN);
