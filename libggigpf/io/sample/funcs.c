@@ -380,6 +380,14 @@ int GPF_<sample>_getformat(struct gpf_pipeline_item_t *pipe,
 			int chain)
 {
 
+	/* A target has always to descripe exactly the
+	 * formats it can handle. So a target should
+	 * never use the GPF_PIPE_DF_ALLVARIANTS flag.
+	 * This function is just there to simplify
+	 * the pipeline management implementation
+	 * and to not crash it. :P
+	 */
+
 	return GGI_OK;
 }	/* GPF_<sample>_getformat */
 
