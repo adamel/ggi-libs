@@ -35,7 +35,7 @@
 
 int GPF_PPM_open(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
 {
-	int rc;
+	int rc = GGI_OK;
 	int flags = 0;
 	struct ppmgpf_priv *priv;
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
@@ -61,7 +61,7 @@ read:
 
 	rc = opio->opproto->open(handle, opio, flags);
 	if (rc != GGI_OK) {
-		goto exit;
+		goto err0;
 	}	/* if */
 
 
@@ -75,7 +75,7 @@ read:
 	rc = opio->opproto->read(handle, opio, priv->buf, 8);
 	if (rc != GGI_OK) {
 		/* read error occured */
-		goto exit;
+		goto err1;
 	}	/* if */
 
 	buf = priv->buf;
@@ -88,7 +88,7 @@ read:
 		priv->format = PPM_FORMAT_P3;
 	} else {
 		rc = GGI_ENODEVICE;
-		goto exit;
+		goto err1;
 	}	/* if */
 
 	buf += 2;
@@ -121,7 +121,7 @@ read:
 	priv->bypp = (priv->depth > 255) ? 2 : 1;
 	if (priv->depth > 65535) {
 		rc = GGI_ENODEVICE;
-		goto exit;
+		goto err1;
 	}	/* if */
 	}
 	goto exit;
@@ -132,7 +132,7 @@ write:
 
 	rc = opio->opproto->open(handle, opio, flags);
 	if (rc != GGI_OK) {
-		goto exit;
+		goto err0;
 	}	/* if */
 
 	{
@@ -158,6 +158,14 @@ write:
 
 
 exit:
+	LIB_ASSERT(rc == GGI_OK);
+	return GGI_OK;
+
+err1:
+	opio->opproto->close(handle, opio);
+err0:
+	GPFDPRINT_TARGET("%s:%s:%i: leave with rc: %i\n",
+			DEBUG_INFO, rc);
 	return rc;
 }	/* GPF_PPM_open */
 

@@ -37,12 +37,17 @@ static int GPFopen(gpf_handle_t hnd, struct gpf_handle_opio_t *opio,
 	GPFDPRINT_LIBS("GPFopen(%p, %p, %s, %p, %p) called for target sublib\n",
 		hnd, dlh, args ? args : "(NULL)", ap, dlret);
 
+	LIB_ASSERT(opio->opproto != NULL);
+	LIB_ASSERT(opio->doio != NULL);
+
 	LIBGPF_PROTO_PRIVATE(opio) = malloc(sizeof(struct targetgpf_priv));
 	if (LIBGPF_PROTO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
 
 	opio->opproto->is_eos = 0;
 
 	rc = opio->doio(hnd, opio, args, ap);
+
+	GPFDPRINT_LIBS("leave target sublib\n");
 
 	*dlret = (GPF_DL_OPPROTO);
 	return rc;

@@ -277,10 +277,13 @@ int _gpfOpenTarget(gpf_handle_t hnd, const char *target,
 	LIB_ASSERT(io->opproto != NULL);
 
 
-	io->open(hnd, io);
-
+	rc = io->open(hnd, io);
+	if (rc != GGI_OK) {
+		goto err2;
+	}	/* if */
 
 	GPFDPRINT_CORE("target %p\n", io);
+	LIB_ASSERT(rc == GGI_OK);
 	return GGI_OK;
 
 
@@ -296,9 +299,17 @@ err0:
 
 int _gpfCloseTarget(gpf_handle_t hnd, int type)
 {
-	int rc;
+	int rc = GGI_OK;
 	struct gpf_handle_opio_t **target = NULL;
 	gpf_dlhandle_l *dlh = NULL;
+
+
+	if (hnd == NULL) {
+		/* happens, when trying to close an
+		 * already closed target
+		 */
+		return GGI_OK;
+	}	/* if */
 
 	if (type & GPF_DLTYPE_INPUT) {
 		if (hnd->opio_input == NULL) {
@@ -318,21 +329,23 @@ int _gpfCloseTarget(gpf_handle_t hnd, int type)
 		dlh = LIBGPF_IO_DLHANDLE(hnd->opio_output);
 		target = &(hnd->opio_output);
 	}	/* if */
-	if (dlh == NULL) return GGI_EARGINVAL;
+
+	if (dlh == NULL) {
+		/* happens, when opening a target failed */
+		return GGI_OK;
+	}	/* if */
 
 	LIB_ASSERT(target[0] != NULL);
-
 	target[0]->close(hnd, target[0]);
 
-
-	GPFDPRINT_CORE("Close target %p\n", target);
-
 	do {
+		GPFDPRINT_CORE("Close protocol\n");
 		rc = _gpfCloseProtocol(hnd, target[0]);
 		if (rc != GGI_OK) {
 			break;
 		}	/* if */
 
+		GPFDPRINT_CORE("Close target %p\n", target);
 		rc = _gpfCloseDL(hnd, target[0], type);
 		if (rc != GGI_OK) {
 			break;

@@ -41,7 +41,7 @@ int GPF_FILE_open(gpf_handle_t handle,
 
 	priv->fd = open(priv->location, flags);
 	if (priv->fd == -1) {
-		rc = errno;		
+		rc = errno;
 	}	/* if */
 
 	GPFDPRINT_PROTO("%s:%s:%i: opened file (%s, %i) - rc (%i)\n",
