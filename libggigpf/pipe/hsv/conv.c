@@ -278,7 +278,7 @@ int GPF_color_rgba_unmappixel (struct hsvgpf_priv *hsv, char *buf_unmap,
   return GGI_OK;
 } /* GPF_color_rgba_unmappixel */
 
-int GPF_hsv_setup(gpf_handle_t handle,
+int GPF_HSV_setup(gpf_handle_t handle,
 		  struct gpf_handle_pipeline_t *hnd_pipeline,
 		  struct gpf_pipeline_item_t *pipe,
 		  int pipeline_channel)
