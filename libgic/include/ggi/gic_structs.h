@@ -1,0 +1,106 @@
+/*
+ *  Generic Input Configuration library for GII.
+ *
+ *  Copyright (C) 1999 Andreas Beck
+ *
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <ggi/gii.h>
+
+struct gic_recognizerlist;
+
+typedef struct gic_recognizer {
+
+	const  char *drivername;	/* DLL responsible for this control */
+	int    (*check)         (struct gic_recognizerlist *ctrl,gii_event *event);
+	int    (*get_name)      (struct gic_recognizerlist *ctrl,char *string,int maxlen);
+
+	int    (*write_pvtdata) (struct gic_recognizerlist *ctrl,char *string,int maxlen);
+	int    (*read_pvtdata)  (struct gic_recognizerlist *ctrl,const char *string);
+	void   (*free_pvtdata)  (struct gic_recognizerlist *ctrl);
+
+	int    (*detect)        (struct gic_recognizerlist *ctrl,gii_event *event);
+
+} gic_recognizer;
+
+typedef struct gic_recognizerlist {
+	struct gic_recognizerlist	*next;
+	gic_recognizer	*recognizer;
+	void *privdata;
+} gic_recognizerlist;
+
+struct gic_feature;	/* forward declaration */
+
+typedef struct gic_actionlist {
+	struct gic_actionlist	*next;
+	void (*action)(struct gic_feature *feature,int newstate,void *privdata);
+	void *privdata;
+} gic_actionlist;
+
+/*
+ * Stage 4: Features.
+ * Features are individual "moves" that control something. They can have multiple
+ * actions and recognizers attached.
+ */
+
+typedef struct gic_feature {
+	char 	name[64];			/* name of the feature */
+	char 	shortname[4];			/* name of the feature */
+	int	state;				/* current state*/
+	gic_recognizerlist	*recognizers;	/* list of attached recognizers */
+	gic_actionlist		*actions;	/* list of attached actions */
+} gic_feature;
+
+typedef struct gic_featurelist {
+	struct gic_featurelist	*next;
+	gic_feature	*feature;
+} gic_featurelist;
+
+/*
+ * Stage 3: Controls.
+ * Contexts contain all "Features" that make up a given set like all things
+ * you might need to do for navigating a menu.
+ */
+
+typedef struct gic_control {
+	char 	name[64];			/* name of the control */
+	char 	shortname[4];			/* name of the control */
+	gic_featurelist		*features;	/* list of attached features */
+} gic_control;
+
+typedef struct gic_controllist {
+	struct gic_controllist	*next;
+	gic_control	*control;
+} gic_controllist;
+
+/*
+ * Stage 2: Contexts.
+ * Contexts describe _all_ "Controls" that are applicable in a given state of
+ * an application.
+ */
+
+typedef struct gic_context {
+	struct gic_context	*next;	/* linked list of all available contexts for auto-destroy */
+	char 	name[64];			/* name of the context */
+	gic_controllist		*controls;	/* list of attached controls */
+} gic_context;
+
+typedef struct gic_contextlist {
+	struct gic_contextlist	*next;
+	gic_context	*context;
+} gic_contextlist;
+
+/*
+ * Stage 1: Heads.
+ * This is a convenience structure that can be used to group contexts.
+ * There are some convenience functions that will load/restore complete heads
+ * allowing to save configuration with a single call.
+ */
+
+typedef struct gic_head {
+	char 		 name[64];	/* name of the context */
+	gic_contextlist	*contexts;	/* list of attached controls */
+} gic_head;
+

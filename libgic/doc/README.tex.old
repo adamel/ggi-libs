@@ -1,0 +1,316 @@
+\documentstyle{article}
+\begin{document}
+
+\begin{center}
+
+{\Huge GII}
+
+\bigskip
+
+{\Large General Input Interface}
+
+\bigskip
+
+by 
+
+\bigskip
+
+{\Large Andreas Beck and Jason McMullan}
+
+\medskip
+
+for
+
+\medskip
+
+{\Huge The GGI-Project}
+
+\bigskip
+
+\end{center}
+
+\newpage
+
+\section{Preface}
+
+\subsection{Motivation}
+
+GII has been developed, because with GGI games and other graphical
+applications with complex input requirements became feasible with
+Linux/Unix.
+
+We noticed that the traditional console scheme was not well suited to
+support portable programs with more than a keyboard providing input.
+
+For this reason we have taken a look at XIE and found the basic idea
+to be pretty o.k. . As we wanted a simple device-interface, we decided
+to use events, as it seemed the most extensible and easy-to-use system.
+
+However only using raw events would be somewhat programming-intensive on 
+the application side and prone to produce missing, silly, unflexible or
+in some other way crippled configuration interface.
+
+So we decided to "Do The Right Thing"$ ^{TM}$ and start yet another project
+called GII to deal with the details of convenient input management
+
+\subsection{And so it came to be ...}
+
+{\it "The basic idea developed in me long before GGI was mature enough to
+think about input extensions. It was while trying out that famous new 3D
+game from Parallax called Descent. I was impressed by the highspeed 3D
+graphics in there, but the thing that impressed me most was the configuration
+interface. You simply select a function from a menu, wiggle the control you
+want to use for it and voila - function configured.
+
+I was really stunned by the simplicity of this concept and the truely 
+intuitive idea. This must have been when I decided that something like this
+should go into later programs I'd write."}
+
+\hfill Andreas Beck
+\medskip
+
+This was the starting point of an evolutionary process which led to many
+enhancements which where most time derived from deficiencies in other
+similar implementations or our own one.
+
+\subsection{Required auxiliary materials}
+
+This is not only a theoretical account of what one could do, this is real 
+development done for the GII Project.
+
+Thus this document should be accompanied by a directory of files which are a
+reference implementation of the system described here.
+We will refer to these files from time to time, so be sure you have them.
+
+Moreover you are expected to be familiar with the EvStack system described
+in the appropriate directory of the GGI distribution. It is not strictly
+necessary to go into the deepest details, but you should realize that
+EvStack is a way of communicating Events between different subsystems and
+that such EvStacks can be used to generate Events from other events (i.e. to
+convert Events).
+
+\subsection{Joining development}
+
+If you feel like contributing to the effort of EvStack, 
+please talk to the current developers first, which are :
+
+\begin{itemize}
+\item {Andreas Beck $<$becka@sunserver1.rz.uni-duesseldorf.de$>$}
+\item {Jason McMullan $<$jmcc@m5.vi.ri.cmu.edu$>$}
+\end{itemize}
+
+For joining the GGI project, please read the documentation available at
+{\it http://synergy.foo.net/\~{}ggi/}. It describes the basic priciples behind
+GGI as well the the mailing list and all other relevant ressources.
+
+GII ist {\bf not} split from GGI but an integral part of it. Thus no
+separate mailing-lists etc. exist.
+
+\section{Basic concepts}
+
+\subsection{Passing Events as a means of communication}
+
+In the conventional console scheme, you receive input as a series of
+characters from /dev/tty. If you want to use anything more, there are
+several possibilities :
+
+\begin{itemize}
+
+\item { XTERM sends mouse-actions via ESC Sequences. Nasty to parse and it
+disables ESC as an ordinary key. Wild constructs (like select()ing for the
+next character) have to be done to distinguish ESC from such a sequence.}
+
+\item { You have to open additional devices and read their data. E.g.
+/dev/mouse or /dev/joystick. This lead to problems regarding permissions,
+device sharing, and most important - all applications have to know about all
+possible devices and their protocols ... }
+
+\end{itemize}
+
+Of course this is not convenient. There are many other drawbacks :
+
+\begin{itemize}
+
+\item { You can't see some keys which do mode-shifts rather than generating 
+characters. }
+
+\item { Setting something like rawmode ain't no good either ... you might
+have a messed up console if the program crashes. }
+
+\item { The application has to be able to parse a lot of protocols (at least
+5 for mice alone). }
+
+\item { The protocols are nonstandard. }
+
+\item { Newer input devices cannot be used, as the application will not know
+about their special files and/or protocols. }
+
+\item { select()ing for multiple sources is definitely more complex than
+simply read()ing a single file. }
+
+\end{itemize}
+
+\subsection{The solution}
+
+The solution to this problem is to use events (i.e. asynchronous messages
+notifying to program of something) and to do this in a way that
+
+\begin{itemize}
+
+\item { carries {\bf all} relevant input events. }
+\item { provides a standard protocol. }
+\item { allows for extension should need arise. }
+
+\end{itemize}
+
+\subsection{Why a library ?}
+
+Well - events are nice - but not yet nice enough. It is realtively easy to
+extract and parse an event, once you got it (and thanks to EvStack getting
+at it is easy), but configuring the application on what to do if which event
+is received is still left open.
+
+This is unsatisfactory, as Unix programmers tend to build "hey - it works 
+for me" programs leaving out configuration, if it would be complex.
+
+Where configuration is easy, it is done. Almost any mail-client will let you
+choose your editor, while none yet provide navigating the mailbox with a
+joystick ;-).
+
+\subsection{ What does it do ? }
+
+The idea is to have descriptors for several common classes of functionality
+like
+
+\begin{itemize}
+\item{ Menu-selection }
+\item{ Axis of motion (turning,sliding) }
+\item{ Moving cursors (mice, aiming) }
+\item{ Whole gestures (?) }
+\end{itemize}
+
+These can be set up automatically as described in the preface and can
+lateron be queried, if one of the possible actions has been triggered by a
+particular event.
+
+For example :
+
+\begin{itemize}
+\item{ We need an axis of motion. }
+\item{ Thus we allocate a gii\_motion\_axis object X and initialize it to
+reasonable defaults or load them from a file or query the user to wiggle the
+control he wants to use for it. }
+\item{ When we lateron have received an event, we send it to all objects
+applicable in the current context and see what they return. They will give
+you a return code which says what to do and how much of it.}
+\end{itemize}
+
+\section{Programmers Guide}
+
+\subsection{ General guidelines }
+
+You should {\it \#include $<$ggi/gii.h$>$} which takes care of declaring all
+the functions and structures.
+
+The general idea is to have a gii\_descriptor which is associated with the
+action the program wants to perform. GII then associates (multiple) events 
+with such an action. The main loop of your program will be
+
+while(1)\\
+{  get\_event(event);\\
+   switch( ( rc=gii\_check(event,rotatex\_descriptor) ) \& FEATURE\_MASK )\\
+   { \\
+     case NEG\_DIR: rotate(x\_axis,- (rc \& FORCE\_MASK) );break;\\
+     case POS\_DIR: rotate(x\_axis,  (rc \& FORCE\_MASK) );break;\\
+   }\\
+   switch( ( rc=gii\_check(event,callmenu\_descriptor) ) \& FEATURE\_MASK )\\
+   { \\
+     case PUSHED: menu();break;\\
+   }\\
+}\\
+
+\subsection{ The structure and typedefs }
+
+\begin{itemize}
+\item {gii\_descriptor} A union which holds together all basic gii descriptor
+types. If you want to, you can add your own gii class. It is basically as
+with OOP - you simply inherit the common features.
+
+\item {}
+
+\end{itemize}
+
+\subsection{ The functions }
+
+int gii\_alloc\_descriptor(gii\_descriptor *desc,enum desctype dt) \\
+int gii\_free\_descriptor(gii\_descriptor *desc,enum desctype dt) \\
+
+These two are used to allocate and free descriptors. Allocating a descriptor
+includes initializing it with reasonable defaults which are read from a file
+called $\tilde{}$/.giirc . Thus you will get persistent configuration for
+really common functions like menu navigation by simply changing the bindings
+in this file.
+
+However you will probably want to override defaults on a per-program basis.
+Thus the functions
+
+int gii\_write\_descriptor(FILE *file,gii\_descriptor *desc) \\
+int gii\_read\_descriptor (FILE *file,gii\_descriptor *desc) \\
+
+are exported (they are used internally to get the defaults, too) to allow
+you for easily loading/saving your configuration.
+
+To make the setup of any given descriptor visible, the following functions
+are available :
+
+char *gii\_get\_feature\_name(gii\_descriptor *desc,int featurenumber) \\
+char *gii\_get\_control\_name(gii\_descriptor *desc,int featurenumber,int controlnumber) \\
+
+You can cycle through all the "features" of a descriptor by counting up
+featurenumber, until the call returns NULL. The strings returned are
+shorthands for the particular action e.g. "Up","Down","Enter".
+
+The attached controls can be found using the second function. Remember there
+can be an arbitrary number of controls attached to a single feature, as
+you might want to move the pointer with keyboard, mouse and joystick
+simultaneously, or have several alternate bindings for the same function.
+
+The controls bound can be changed using:
+
+int gii\_autoconfig\_control(gii\_descriptor *desc,int featurenumber,int controlnumber) \\
+
+This call assumes the user has been asked to move the control he wishes to
+be bound to "gii\_get\_feature\_name(), gii\_get\_feature\_control\_name()".
+
+The GII library will now analyze its input and try to find out which control
+has been moved. It uses some AI to select the "most probable" one in case
+multiple events were recognized. For this purpose the amplitude and
+frequency of the move is checked (for moving axis). 
+
+void gii\_delete\_control(gii\_descriptor *desc,int featurenumber,int controlnumber) \\
+
+To remove a control from a descriptor call this function. The chain will be
+tightened accordingly - i.e. the next control (controlnumber+1) will now be
+the current one (controlnumber).
+
+Now that you have configured everything, you might want to use the
+descriptors, too :
+
+uint32 gii\_check(ggi\_event *event,gii\_descriptor *desc) \\
+The returncode is made up of two parts :
+
+The function/feature which has been engaged in the upper 16 bits and the
+extent to which this has happened in the lower ones. 
+
+\subsection{Implementation notes}
+
+\section{Concluding remarks and acknowledgements}
+
+The authors wish to thank the GGI team for all the valueable input they
+provided and the framework which gave us a nice environment to work on.
+
+If you feel like commenting on this paper or the implementation, please do so. 
+Send mail to the authors, the address can be found in the introduction or in
+case of the implementation in the source file.
+
+\end{document}
