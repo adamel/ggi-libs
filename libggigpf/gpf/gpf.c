@@ -84,10 +84,11 @@ int gpfStartStream(gpf_handle_t handle)
 {
 	if (gpfIsEOS(handle)) {
 		GPFDPRINT_CORE("%s:%s:%i: stream is at the end - don't start it\n",
-			DEBUG_INFO);
+				DEBUG_INFO);
 		gpfStopStream(handle);
 	} else {
 		handle->started = 1;
+		ggCurTime(&handle->tv);
 
 		if ((handle->pipe_index != NULL)
 		  && (handle->props.flags & GPF_FRAME_CONTINUE))
@@ -207,6 +208,8 @@ int gpfGetProperties(gpf_handle_t handle, struct gpf_properties_t *props)
 ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
 				gpfIndicatorCallback cbI)
 {
+	struct timeval newtv, diff;
+	size_t transfer_size, transfer_time;
 	ssize_t bytes_transfered, sum_bytes_transfered;
 
 
@@ -222,8 +225,24 @@ ssize_t gpfTransferNextStreamBlock(gpf_handle_t handle,
 	}	/* if */
 
 
+	ggCurTime(&newtv);
+	diff.tv_sec = newtv.tv_sec - handle->tv.tv_sec;
+	diff.tv_usec = newtv.tv_usec - handle->tv.tv_usec;
+	if (diff.tv_usec < 0) {
+		diff.tv_usec += 1000000;
+		diff.tv_sec--;
+	}	/* if */
+	transfer_time = diff.tv_sec * 1000 + diff.tv_usec / 1000;
+	if (transfer_time == 0) transfer_time = 1;	/* CPU too fast? */
+
+	transfer_size = transfer_time * 1000;
+	/* BTW: frames_per_second = 1000 / transfer_time; */
+
+	memcpy(&handle->tv, &newtv, sizeof(struct timeval));
+
 	sum_bytes_transfered = 0;
-	GPFDPRINT_CORE("%s:%s:%i: do transfer\n", DEBUG_INFO);
+	GPFDPRINT_CORE("%s:%s:%i: transfer_size: %u\n",
+			DEBUG_INFO, transfer_size);
 
 	bytes_transfered = handle->pipe_index->transfernextstreamblock(
 				handle, handle->pipe_index);

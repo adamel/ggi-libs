@@ -293,6 +293,7 @@ struct gpf_handle {
 
 	/* true, when started, false, when stopped */
 	int started;
+	struct timeval tv;
 
 	struct gpf_handle_opio_t *opio_input;
 	struct gpf_handle_opio_t *opio_output;
