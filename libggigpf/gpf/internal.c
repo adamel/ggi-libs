@@ -396,9 +396,6 @@ gpf_handle_t _gpfNewHandle(void)
 
 	LIBGPF_FLAGS(handle) = 0;
 
-	LIBGPF_IO_DLHANDLE(handle->opio_input) = NULL;
-	LIBGPF_IO_DLHANDLE(handle->opio_output) = NULL;
-
 	_gpf_init_allops(handle, 0);
 
 
