@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.7 1999/05/13 19:20:42 becka Exp $
+/* $Id: init.c,v 1.8 1999/05/14 15:47:20 becka Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -125,16 +125,17 @@ int gicExit(void)
 
 #define GIC_DLINIT_SYM         "GICdlinit"
 
-const char *recognizers[]={"key","relmouse","mousebutton","valuator","cheat",NULL};
-
 gic_handle	*gicOpen(const char *drivers,...)
 {
 	gic_handle *rc;
-	int x;
+	char expbuf[1024],resbuf[1024],*current;
 	
 	GICDPRINT_LIBS("_gicOpen(\"%s\",...) called \n", drivers ? drivers : "(null)" );
 
 	if (!drivers) drivers="default";
+	ggConfigExpandAlias(_gicconfhandle, drivers, expbuf, sizeof(expbuf));
+	GICDPRINT_LIBS("expn is: %s.\n",expbuf);
+	current=expbuf;
 
 	rc=malloc(sizeof(gic_handle));
 	if (rc) {
@@ -143,17 +144,21 @@ gic_handle	*gicOpen(const char *drivers,...)
 
 		GICDPRINT_LIBS("_gicOpen(\"%s\",...) called \n", drivers ? drivers : "(null)" );
 
-		for (x=0;recognizers[x];x++) {	/* walk the list */
+		while(*current) {
 			void *handle;
 			gic_recognizerdriver *(*init)();
 			gic_recognizerdriver *driver;
+
+			if (*current==':') {current++;continue;}
+			current=ggParseTarget(current,resbuf,sizeof(resbuf));
+			if (!current) break;
 			
 			GICDPRINT_LIBS("match says: %s\n",
-				ggMatchConfig(_gicconfhandle, drivers, NULL));
+				ggMatchConfig(_gicconfhandle, resbuf, NULL));
 
-			handle=ggMLoadModule(_gicconfhandle, recognizers[x], NULL, 0);
+			handle=ggMLoadModule(_gicconfhandle, resbuf, NULL, 0);
 
-			GICDPRINT_LIBS("handle(%s)=%p\n", recognizers[x], handle);
+			GICDPRINT_LIBS("handle(%s)=%p\n", resbuf, handle);
 			if (handle==NULL) 
 				continue;
 
@@ -174,13 +179,6 @@ gic_handle	*gicOpen(const char *drivers,...)
 			
 			_gicRecognizerDriverRegister(rc, driver, handle );
 		}
-#if 0
-		key_init(rc);
-		relmouse_init(rc);
-		mousebutton_init(rc);
-		cheat_init(rc);
-		valuator_init(rc);
-#endif
 	}
 	return rc;
 }

@@ -10,4 +10,16 @@ relmouse			relmouse.@DLLEXT@
 valuator			valuator.@DLLEXT@
 cheat				cheat.@DLLEXT@
 
+#
 # Aliases
+#
+# LibGG config handling treats a root of "*" (which is nonsense on all
+# filesystems I know) as an alias expansion section.
+#
+.root:	*
+#
+# alias name			expands to
+#
+all				(default):(cheat)
+default				(key):(mousebutton):(relmouse):(valuator)
+#nomouse				default:-mousebutton:-relmouse
