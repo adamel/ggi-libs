@@ -1,4 +1,4 @@
-/* $Id: stubs.c,v 1.2 1999/01/12 20:06:30 becka Exp $
+/* $Id: bse.c,v 1.1.1.1 2001/05/01 18:45:15 cegger Exp $
 ******************************************************************************
 
    Bse extension stubs.
@@ -102,14 +102,10 @@ ggiBse_t ggiBseCreateSprite(ggi_visual_t vis, int width, int height,
 	newsprite->hidecount = 1;
 	newsprite->type = type;
 
-	printf("%s:%s:%i: %s allocation successful!\n",
-		DEBUG_INFO, (type == BSE_SPRITE) ? "sprite" : "emusprite");
-
-	printf("before calling add_new_bse\n");
-
 	ADD_NEW_BSE(bse_index, cur_res->first, newsprite);
 
-	printf("after calling add_new_bse\n");
+	printf("%s:%s:%i: %s allocation successful!\n",
+		DEBUG_INFO, (type == BSE_SPRITE) ? "sprite" : "emusprite");
 
 	return newsprite;
 }	/* ggiBseCreateSprite */
@@ -410,8 +406,6 @@ int ggiBseHide(ggiBse_t bse)
 		return GGI_EARGINVAL;
 	}	/* if */
 
-	bse->hidecount++;
-
 	switch(bse->type) {
 	case BSE_BOB:
 		/* A BOB cannot be hidden. */
@@ -420,19 +414,24 @@ int ggiBseHide(ggiBse_t bse)
 	case BSE_SPRITE:
 		/* Hide it. */
 		rc = ggiOvlHide(bse->subtype.sprite);
-		return rc;
+		break;
 
 	case BSE_EMUSPRITE:
 		if (bse->hidecount) {	/* It's already hidden. */
-			return GALLOC_OK;
+			rc = GALLOC_OK;
+			goto exit;
 		}	/* if */
 
 		ggiBseHideAboveCollide(bse, bse->x,bse->y);
 		rc = ggiPutBox(bse->vis, bse->x,bse->y, bse->cw,bse->ch,
 				bse->subtype.emusprite.backgr);
+
 		ggiBseShowAboveCollide(bse, bse->x,bse->y);
 		break;
 	}	/* switch */
+
+exit:
+	bse->hidecount++;
 
 	return rc;
 }	/* ggiBseHide */
@@ -498,6 +497,8 @@ int ggiBseShow(ggiBse_t bse)
 
 		ggiBseShowAboveCollide(bse, bse->x,bse->y);
 
+		printf("%s:%s:%i: cw,ch (%i,%i)\n",
+			DEBUG_INFO, bse->cw, bse->ch);
 		ggiFlushRegion(bse->vis, bse->x,bse->y, bse->cw, bse->ch);
 		break;
 		}
