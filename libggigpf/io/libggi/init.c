@@ -164,21 +164,17 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 	LIBGPF_IO_PRIVATE(opio) = malloc(sizeof(struct libggigpf_priv));
 	if (LIBGPF_IO_PRIVATE(opio) == NULL) return GGI_ENOMEM;
 
-	fprintf(stderr, "check point A\n");
-
 	priv = LIBGGI_PRIV(opio);
-
-	fprintf(stderr, "check point B\n");
 
 	memset(priv, 0, sizeof(struct libggigpf_priv));
 	priv->opmode = OPMODE_FRAME;
 	memset(&(priv->mode), GGI_AUTO, sizeof(ggi_mode));
 
-	fprintf(stderr, "check point C\n");
+	fprintf(stderr, "check point A\n");
 
 	rc = GPFinit(pipe, args, ap);
 
-	fprintf(stderr, "check point D\n");
+	fprintf(stderr, "check point B\n");
 
 	if (rc == GGI_OK) {
 		opio->open = GPF_LIBGGI_open;

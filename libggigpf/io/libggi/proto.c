@@ -28,8 +28,7 @@
 #include "libggi_gpf.h"
 
 
-static int GPF_proto_open(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
+static int GPF_proto_open(struct gpf_handle_opio_t *opio,
 			int flags)
 {
 	int rc = GGI_OK;
@@ -74,8 +73,7 @@ err0:
 }	/* GPF_proto_open */
 
 
-static int GPF_proto_close(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio)
+static int GPF_proto_close(struct gpf_handle_opio_t *opio)
 {
 	struct libggigpf_priv *priv;
 
@@ -97,8 +95,7 @@ static int GPF_proto_close(gpf_handle_t handle,
 
 
 
-static ssize_t GPF_proto_read(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
+static ssize_t GPF_proto_read(struct gpf_handle_opio_t *opio,
 			void *buf, size_t size)
 {
 	int rc = GGI_OK;
@@ -377,17 +374,15 @@ static ssize_t GPF_proto_read(gpf_handle_t handle,
 }	/* GPF_proto_read */
 
 
-static ssize_t GPF_proto_read_str(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
+static ssize_t GPF_proto_read_str(struct gpf_handle_opio_t *opio,
 			void *buf, size_t size)
 {
-	return opio->opproto->read(handle, opio, buf, size);
+	return opio->opproto->read(opio, buf, size);
 }	/* GPF_proto_read_str */
 
 
 
-static ssize_t GPF_proto_write(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
+static ssize_t GPF_proto_write(struct gpf_handle_opio_t *opio,
 			void *buf, size_t size)
 {
 	int rc = GGI_OK;
@@ -671,17 +666,15 @@ static ssize_t GPF_proto_write(gpf_handle_t handle,
 }	/* GPF_proto_write */
 
 
-static ssize_t GPF_proto_write_str(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
+static ssize_t GPF_proto_write_str(struct gpf_handle_opio_t *opio,
 			void *buf, size_t size)
 {
-	return opio->opproto->write(handle, opio, buf, size);
+	return opio->opproto->write(opio, buf, size);
 }	/* GPF_proto_write_str */
 
 
 
-static off_t GPF_proto_lseek(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
+static off_t GPF_proto_lseek(struct gpf_handle_opio_t *opio,
 			off_t offset, int whence)
 {
 	off_t rc;
@@ -808,8 +801,7 @@ static off_t GPF_proto_lseek(gpf_handle_t handle,
 }	/* GPF_proto_lseek */
 
 
-static int GPF_proto_flush(gpf_handle_t handle,
-		struct gpf_handle_opio_t *opio)
+static int GPF_proto_flush(struct gpf_handle_opio_t *opio)
 {
 	int rc;
 	struct libggigpf_priv *priv;
@@ -824,8 +816,7 @@ static int GPF_proto_flush(gpf_handle_t handle,
 
 
 
-static int GPF_proto_eos(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio)
+static int GPF_proto_eos(struct gpf_handle_opio_t *opio)
 {
 	GPFDPRINT_TARGET("%s:%s:%i: is_eos (%i)\n",
 			DEBUG_INFO, opio->opproto->is_eos);
@@ -836,8 +827,7 @@ static int GPF_proto_eos(gpf_handle_t handle,
 
 
 
-int GPF_LIBGGI_doio(gpf_handle_t handle,
-		struct gpf_handle_opio_t *opio,
+int GPF_LIBGGI_doio(struct gpf_handle_opio_t *opio,
 		const char *args, va_list ap)
 {
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);

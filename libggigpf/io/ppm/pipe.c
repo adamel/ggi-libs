@@ -415,8 +415,10 @@ int GPF_PPM_pipe_getinfolist(struct gpf_pipeline_item_t *pipe)
 		goto err1;
 	}	/* if */
 
+#if 0
 	rc = _PPM_connectinfolist(pipe->input_head, pipe->output_head);
 	LIB_ASSERT(rc == GGI_OK);
+#endif
 
 	return rc;
 

@@ -63,34 +63,25 @@ enum gpf_protocol_type {
 /* Data types for the API functions
  */
 
-typedef int (GPFproto_open)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
+typedef int (GPFproto_open)(struct gpf_handle_opio_t *opio,
 			int flags);
-typedef int (GPFproto_close)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio);
+typedef int (GPFproto_close)(struct gpf_handle_opio_t *opio);
 
-typedef ssize_t (GPFproto_read)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
+typedef ssize_t (GPFproto_read)(struct gpf_handle_opio_t *opio,
 			void *buf, size_t size);
-typedef ssize_t (GPFproto_read_str)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
+typedef ssize_t (GPFproto_read_str)(struct gpf_handle_opio_t *opio,
 			void *buf, size_t size);
 
-typedef ssize_t (GPFproto_write)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
+typedef ssize_t (GPFproto_write)(struct gpf_handle_opio_t *opio,
 			void *buf, size_t size);
-typedef ssize_t (GPFproto_write_str)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
+typedef ssize_t (GPFproto_write_str)(struct gpf_handle_opio_t *opio,
 			void *buf, size_t size);
 
 
-typedef off_t (GPFproto_lseek)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
+typedef off_t (GPFproto_lseek)(struct gpf_handle_opio_t *opio,
 			off_t offset, int whence);
-typedef int (GPFproto_flush)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio);
-typedef int (GPFproto_eos)(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio);
+typedef int (GPFproto_flush)(struct gpf_handle_opio_t *opio);
+typedef int (GPFproto_eos)(struct gpf_handle_opio_t *opio);
 
 
 #define GPF_VERSION_HANDLE_OPPROTO	GPF_VERSION_MK(1)
@@ -194,9 +185,6 @@ struct gpf_pipeline_t {
 	/* resolution in pixels */
 	int width, height;
 
-	/* current frame-number */
-	int cur_frame;
-
 	/* tranfer state */
 	size_t current_transfer;
 	size_t total_transfer;
@@ -241,8 +229,13 @@ struct gpf_handle_opio_t {
 	struct gpf_handle_opproto_t	*opproto;
 	struct gpf_pipeline_item_t	*pipe;
 
+	/* This type field allows the sublib to identify themself,
+	 * if they interact as input or output target
+	 */
 	int type;
 
+	/* current frame-number */
+	int cur_frame;
 
 	/* open/close are called _after_ parsing is done
 	 */

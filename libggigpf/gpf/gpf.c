@@ -112,14 +112,12 @@ int gpfIsEOS(gpf_handle_t handle)
 
 	GPFDPRINT_PIPE("%s:%s:%i: called\n", DEBUG_INFO);
 
-	is_eos = handle->opio_input->opproto->eos(handle,
-					handle->opio_input);
+	is_eos = handle->opio_input->opproto->eos(handle->opio_input);
 	GPFDPRINT_CORE("%s:%s:%i: input stream is %s\n",
 			DEBUG_INFO, (is_eos) ? "eos" : "not eos");
 	if (is_eos) return is_eos;
 
-	is_eos = handle->opio_output->opproto->eos(handle,
-					handle->opio_output);
+	is_eos = handle->opio_output->opproto->eos(handle->opio_output);
 	GPFDPRINT_CORE("%s:%s:%i: output stream is %s\n",
 			DEBUG_INFO, (is_eos) ? "eos" : "not eos");
 	if (is_eos) return is_eos;

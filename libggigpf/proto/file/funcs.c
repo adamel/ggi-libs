@@ -29,8 +29,7 @@
 #include <string.h>
 
 
-int GPF_FILE_open(gpf_handle_t handle,
-		struct gpf_handle_opio_t *opio, int flags)
+int GPF_FILE_open(struct gpf_handle_opio_t *opio, int flags)
 {
 	int rc = GGI_OK;
 	struct filegpf_priv *priv;
@@ -54,15 +53,14 @@ int GPF_FILE_open(gpf_handle_t handle,
 }	/* GPF_FILE_open */
 
 
-int GPF_FILE_close(gpf_handle_t handle,
-		struct gpf_handle_opio_t *opio)
+int GPF_FILE_close(struct gpf_handle_opio_t *opio)
 {
 	int rc;
 	struct filegpf_priv *priv;
 
 	priv = FILE_PRIV(opio);
 
-	rc = opio->opproto->flush(handle, opio);
+	rc = opio->opproto->flush(opio);
 	LIB_ASSERT(rc == GGI_OK);
 #warning Handle rc < 0 appropriately
 
@@ -78,7 +76,7 @@ int GPF_FILE_close(gpf_handle_t handle,
 }	/* GPF_FILE_close */
 
 
-off_t GPF_FILE_lseek(gpf_handle_t handle, struct gpf_handle_opio_t *opio,
+off_t GPF_FILE_lseek(struct gpf_handle_opio_t *opio,
 			off_t offset, int whence)
 {
 	off_t rc;
@@ -92,7 +90,7 @@ off_t GPF_FILE_lseek(gpf_handle_t handle, struct gpf_handle_opio_t *opio,
 }	/* GPF_FILE_lseek */
 
 
-int GPF_FILE_flush(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
+int GPF_FILE_flush(struct gpf_handle_opio_t *opio)
 {
 	int rc;
 	struct filegpf_priv *priv;
@@ -142,8 +140,7 @@ static int read_byte(struct filegpf_priv *priv, uint8 *val)
 
 
 
-ssize_t GPF_FILE_read(gpf_handle_t handle,
-		struct gpf_handle_opio_t *opio,
+ssize_t GPF_FILE_read(struct gpf_handle_opio_t *opio,
 		void *buf, size_t size)
 {
 	ssize_t rc = 0;
@@ -176,8 +173,7 @@ ssize_t GPF_FILE_read(gpf_handle_t handle,
 }	/* GPF_FILE_read */
 
 
-ssize_t GPF_FILE_read_str(gpf_handle_t handle,
-		struct gpf_handle_opio_t *opio,
+ssize_t GPF_FILE_read_str(struct gpf_handle_opio_t *opio,
 		void *buf, size_t size)
 {
 	ssize_t rc = 0;
@@ -192,7 +188,7 @@ ssize_t GPF_FILE_read_str(gpf_handle_t handle,
 	maxsize = size;
 	buf_str = (unsigned char *)buf;
 	while (size--) {
-		rc = opio->opproto->read(handle, opio, buf_str, 1);
+		rc = opio->opproto->read(opio, buf_str, 1);
 		if (rc <= 0) break;
 
 		if (buf_str[0] == '\n') break;
@@ -208,7 +204,7 @@ ssize_t GPF_FILE_read_str(gpf_handle_t handle,
 
 
 
-static int write_byte(gpf_handle_t handle, struct gpf_handle_opio_t *opio,
+static int write_byte(struct gpf_handle_opio_t *opio,
 			uint8 val)
 {
 	int rc = 1;
@@ -220,7 +216,7 @@ static int write_byte(gpf_handle_t handle, struct gpf_handle_opio_t *opio,
 			DEBUG_INFO, priv->fd, val);
 
 	if (priv->write_buf_len >= FILE_BUFFER_SIZE) {
-		rc = opio->opproto->flush(handle, opio);
+		rc = opio->opproto->flush(opio);
 	}	/* if */
 
 	priv->write_buffer[priv->write_buf_len] = val;
@@ -231,8 +227,7 @@ static int write_byte(gpf_handle_t handle, struct gpf_handle_opio_t *opio,
 
 
 
-ssize_t GPF_FILE_write(gpf_handle_t handle,
-		struct gpf_handle_opio_t *opio,
+ssize_t GPF_FILE_write(struct gpf_handle_opio_t *opio,
 		void *buf, size_t size)
 {
 	ssize_t rc = 0;
@@ -246,7 +241,7 @@ ssize_t GPF_FILE_write(gpf_handle_t handle,
 
 	maxsize = size;
 	while (size--) {
-		rc = write_byte(handle, opio, ((uint8 *)buf)[0]++);
+		rc = write_byte(opio, ((uint8 *)buf)[0]++);
 		if (rc < 0) {
 			/* error occured */
 			break;
@@ -260,8 +255,7 @@ ssize_t GPF_FILE_write(gpf_handle_t handle,
 }	/* GPF_FILE_write */
 
 
-ssize_t GPF_FILE_write_str(gpf_handle_t handle,
-		struct gpf_handle_opio_t *opio,
+ssize_t GPF_FILE_write_str(struct gpf_handle_opio_t *opio,
 		void *buf, size_t size)
 {
 	ssize_t rc = 0;
@@ -277,7 +271,7 @@ ssize_t GPF_FILE_write_str(gpf_handle_t handle,
 	maxsize = size;
 	str = (unsigned char *)buf;
 	for (; (size > 0) || (*str); str++, size--) {
-		rc = opio->opproto->write(handle, opio, str, 1);
+		rc = opio->opproto->write(opio, str, 1);
 		if (rc <= 0) break;
 	}	/* for */
 
@@ -288,8 +282,7 @@ ssize_t GPF_FILE_write_str(gpf_handle_t handle,
 }	/* GPF_FILE_write_str */
 
 
-int GPF_FILE_eos(gpf_handle_t handle,
-		struct gpf_handle_opio_t *opio)
+int GPF_FILE_eos(struct gpf_handle_opio_t *opio)
 {
 	return opio->opproto->is_eos;
 }	/* GPF_FILE_eos */

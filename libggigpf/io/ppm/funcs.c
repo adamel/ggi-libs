@@ -177,13 +177,13 @@ int GPF_PPM_setcurrframe(struct gpf_handle_opio_t *opio, int num_frame)
 
 	if (opio->type & GPF_DLTYPE_INPUT) {
 		if (num_frame != 1) return GGI_ENODEVICE;
-		handle->cur_frame = num_frame;
+		opio->cur_frame = num_frame;
 		return GGI_OK;
 	}	/* if */
 
 	if (opio->type & GPF_DLTYPE_OUTPUT) {
 		if (num_frame != 1) return GGI_ENODEVICE;
-		handle->cur_frame = num_frame;
+		opio->cur_frame = num_frame;
 		return GGI_OK;
 	}	/* if */
 
@@ -191,8 +191,7 @@ int GPF_PPM_setcurrframe(struct gpf_handle_opio_t *opio, int num_frame)
 }	/* GPF_PPM_setcurrframe */
 
 
-int GPF_PPM_getcurrframe(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio, int *num_frame)
+int GPF_PPM_getcurrframe(struct gpf_handle_opio_t *opio, int *num_frame)
 {
 	struct ppmgpf_priv *priv;
 
@@ -202,13 +201,13 @@ int GPF_PPM_getcurrframe(gpf_handle_t handle,
 
 	if (opio->type & GPF_DLTYPE_INPUT) {
 		*num_frame = 1;
-		LIB_ASSERT(*num_frame == handle->cur_frame);
+		LIB_ASSERT(*num_frame == opio->cur_frame);
 		return (*num_frame > 0) ? GGI_OK : GGI_ENODEVICE;
 	}	/* if */
 
 	if (opio->type & GPF_DLTYPE_OUTPUT) {
 		*num_frame = 1;
-		LIB_ASSERT(*num_frame == handle->cur_frame);
+		LIB_ASSERT(*num_frame == opio->cur_frame);
 		return (*num_frame > 0) ? GGI_OK : GGI_ENODEVICE;
 	}	/* if */
 
@@ -216,13 +215,14 @@ int GPF_PPM_getcurrframe(gpf_handle_t handle,
 }	/* GPF_PPM_getcurrframe */
 
 
-int GPF_PPM_getnumframes(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio, int *num_frames)
+int GPF_PPM_getnumframes(struct gpf_handle_opio_t *opio, int *num_frames)
 {
 	struct ppmgpf_priv *priv;
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = PPM_PRIV(opio);
+
+#warning Implement
 
 	return 1;
 }	/* GPF_PPM_getnumframes */
@@ -230,8 +230,7 @@ int GPF_PPM_getnumframes(gpf_handle_t handle,
 
 
 
-ssize_t GPF_PPM_read(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
+ssize_t GPF_PPM_read(struct gpf_handle_opio_t *opio,
 			void *buf, size_t size)
 {
 	ssize_t rc;
@@ -243,7 +242,7 @@ ssize_t GPF_PPM_read(gpf_handle_t handle,
 	if (priv->doconv) {
 		LIB_ASSERT(priv->buf != NULL);
 
-		rc = opio->opproto->read(handle, opio, priv->buf, size);
+		rc = opio->opproto->read(opio, priv->buf, size);
 		if (rc < 0) {
 			/* error occured */
 			goto exit;
@@ -251,7 +250,7 @@ ssize_t GPF_PPM_read(gpf_handle_t handle,
 
 #warning perform conversion here
 	} else {
-		rc = opio->opproto->read(handle, opio, buf, size);
+		rc = opio->opproto->read(opio, buf, size);
 		if (rc < 0) {
 			/* error occured */
 			goto exit;
@@ -264,8 +263,7 @@ exit:
 }	/* GPF_PPM_read */
 
 
-ssize_t GPF_PPM_write(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio,
+ssize_t GPF_PPM_write(struct gpf_handle_opio_t *opio,
 			void *buf, size_t size)
 {
 	ssize_t rc;
@@ -278,9 +276,9 @@ ssize_t GPF_PPM_write(gpf_handle_t handle,
 		LIB_ASSERT(priv->buf != NULL);
 
 #warning perform conversion here
-		rc = opio->opproto->write(handle, opio, priv->buf, size);
+		rc = opio->opproto->write(opio, priv->buf, size);
 	} else {
-		rc = opio->opproto->write(handle, opio, buf, size);
+		rc = opio->opproto->write(opio, buf, size);
 	}	/* if */
 
 	return rc;

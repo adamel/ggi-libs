@@ -28,26 +28,26 @@
 #include "libggi_gpf.h"
 
 
-int GPF_LIBGGI_open(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
+int GPF_LIBGGI_open( struct gpf_handle_opio_t *opio)
 {
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
-	return opio->opproto->open(handle, opio, 0);
+	return opio->opproto->open(opio, 0);
 }	/* GPF_LIBGGI_open */
 
 
-int GPF_LIBGGI_close(gpf_handle_t handle, struct gpf_handle_opio_t *opio)
+int GPF_LIBGGI_close(struct gpf_handle_opio_t *opio)
 {
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
-	return opio->opproto->close(handle, opio);
+	return opio->opproto->close(opio);
 }	/* GPF_LIBGGI_close */
 
 
 
 
-int GPF_LIBGGI_setcurrframe(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio, int num_frame)
+int GPF_LIBGGI_setcurrframe(struct gpf_handle_opio_t *opio,
+				int num_frame)
 {
 	struct libggigpf_priv *priv;
 
@@ -60,7 +60,7 @@ int GPF_LIBGGI_setcurrframe(gpf_handle_t handle,
 
 		rc = ggiSetReadFrame(priv->vis, num_frame);
 		ggiSetDisplayFrame(priv->vis, num_frame);
-		if (rc == GGI_OK) handle->cur_frame = num_frame;
+		if (rc == GGI_OK) opio->cur_frame = num_frame;
 		return rc;
 	}	/* if */
 
@@ -69,7 +69,7 @@ int GPF_LIBGGI_setcurrframe(gpf_handle_t handle,
 
 		rc = ggiSetWriteFrame(priv->vis, num_frame);
 		ggiSetDisplayFrame(priv->vis, num_frame);
-		if (rc == GGI_OK) handle->cur_frame = num_frame;
+		if (rc == GGI_OK) opio->cur_frame = num_frame;
 		return rc;
 	}	/* if */
 
@@ -77,8 +77,8 @@ int GPF_LIBGGI_setcurrframe(gpf_handle_t handle,
 }	/* GPF_LIBGGI_setcurrframe */
 
 
-int GPF_LIBGGI_getcurrframe(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio, int *num_frame)
+int GPF_LIBGGI_getcurrframe(struct gpf_handle_opio_t *opio,
+				int *num_frame)
 {
 	struct libggigpf_priv *priv;
 
@@ -88,13 +88,13 @@ int GPF_LIBGGI_getcurrframe(gpf_handle_t handle,
 
 	if (opio->type & GPF_DLTYPE_INPUT) {
 		*num_frame = ggiGetReadFrame(priv->vis);
-		LIB_ASSERT(*num_frame == handle->cur_frame);
+		LIB_ASSERT(*num_frame == opio->cur_frame);
 		return (*num_frame > 0) ? GGI_OK : GGI_ENODEVICE;
 	}	/* if */
 
 	if (opio->type & GPF_DLTYPE_OUTPUT) {
 		*num_frame = ggiGetWriteFrame(priv->vis);
-		LIB_ASSERT(*num_frame == handle->cur_frame);
+		LIB_ASSERT(*num_frame == opio->cur_frame);
 		return (*num_frame > 0) ? GGI_OK : GGI_ENODEVICE;
 	}	/* if */
 
@@ -102,8 +102,8 @@ int GPF_LIBGGI_getcurrframe(gpf_handle_t handle,
 }	/* GPF_LIBGGI_getcurrframe */
 
 
-int GPF_LIBGGI_getnumframes(gpf_handle_t handle,
-			struct gpf_handle_opio_t *opio, int *num_frames)
+int GPF_LIBGGI_getnumframes(struct gpf_handle_opio_t *opio,
+				int *num_frames)
 {
 	struct libggigpf_priv *priv;
 
@@ -116,27 +116,25 @@ int GPF_LIBGGI_getnumframes(gpf_handle_t handle,
 
 
 
-ssize_t GPF_LIBGGI_read(gpf_handle_t handle,
-                        struct gpf_handle_opio_t *opio,
-                        void *buf, size_t size)
+ssize_t GPF_LIBGGI_read(struct gpf_handle_opio_t *opio,
+			void *buf, size_t size)
 {
 	struct libggigpf_priv *priv;
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
-	return opio->opproto->read(handle, opio, buf, size);
+	return opio->opproto->read(opio, buf, size);
 }	/* GPF_LIBGGI_read */
 
 
-ssize_t GPF_LIBGGI_write(gpf_handle_t handle,
-                        struct gpf_handle_opio_t *opio,
-                        void *buf, size_t size)
+ssize_t GPF_LIBGGI_write(struct gpf_handle_opio_t *opio,
+			void *buf, size_t size)
 {
 	struct libggigpf_priv *priv;
 
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 	priv = LIBGGI_PRIV(opio);
 
-	return opio->opproto->write(handle, opio, buf, size);
+	return opio->opproto->write(opio, buf, size);
 }	/* GPF_LIBGGI_write */
