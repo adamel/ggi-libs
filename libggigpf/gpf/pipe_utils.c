@@ -999,13 +999,13 @@ struct gpf_pipeline_t *_gpfPipelineFind(gpf_handle_t handle,
 	source = handle->opio_input->pipe;
 	sink = handle->opio_output->pipe;
 
-	rc = handle->opio_input->pipe_getinfolist(source);
+	rc = handle->opio_input->pipe_getinfolist(handle->opio_input);
 	LIB_ASSERT(rc == GGI_OK);
 	if (rc != GGI_OK) {
 		goto err1;
 	}	/* if */
 
-	rc = handle->opio_output->pipe_getinfolist(sink);
+	rc = handle->opio_output->pipe_getinfolist(handle->opio_output);
 	LIB_ASSERT(rc == GGI_OK);
 	if (rc != GGI_OK) {
 		goto err1;

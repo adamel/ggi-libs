@@ -76,8 +76,6 @@ enum ppm_format_t {
 /* Structure holding private data.
  */
 struct ppmgpf_priv {
-	int colorquery_count;
-
 	enum ppm_opmode_t opmode;
 	enum ppm_format_t format;
 

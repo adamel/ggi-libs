@@ -61,8 +61,6 @@ enum libggi_opmode_t {
 /* Structure holding private data.
  */
 struct libggigpf_priv {
-	int colorquery_count;
-
 	ggi_visual_t vis;
 	enum libggi_opmode_t opmode;
 	ggi_mode mode;

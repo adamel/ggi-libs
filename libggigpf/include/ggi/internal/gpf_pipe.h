@@ -55,8 +55,8 @@ struct gpf_infolist_t {
 
 	uint32 nr;	/* counting number */
 
-	/* Buffer information, required for this format */
-	size_t buf_size;
+	/* The memory required to hold the data */
+	size_t memory_usage;
 
 	/* The runtime needed for this algorithm */
 	double runtime;

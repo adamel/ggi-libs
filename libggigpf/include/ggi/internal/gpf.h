@@ -219,7 +219,7 @@ typedef int (GPFio_doio)(struct gpf_handle_opio_t *opio,
 
 
 
-typedef int (GPFio_pipe_getinfolist)(struct gpf_pipeline_item_t *pipe);
+typedef int (GPFio_pipe_getinfolist)(struct gpf_handle_opio_t *opio);
 
 
 #define GPF_VERSION_HANDLE_OPIO		GPF_VERSION_MK(1)
