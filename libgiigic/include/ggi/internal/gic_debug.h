@@ -1,4 +1,4 @@
-/* $Id: gic_debug.h,v 1.3 1999/05/04 19:59:27 marcus Exp $
+/* $Id: gic_debug.h,v 1.1.1.1 2001/04/22 19:02:58 cegger Exp $
 ******************************************************************************
 
    LibGIC debugging macros
@@ -49,17 +49,17 @@ extern int _gicDebugSync;
 #ifdef __GNUC__
 
 #ifdef DEBUG
-#define GICDPRINT(form,args...)	    if (_gicDebugState) { ggDPrintf(_gicDebugSync,"LibGIC",form, ##args); }
-#define GICDPRINT_CORE(form,args...)   if (_gicDebugState & GICDEBUG_CORE) { ggDPrintf(_gicDebugSync,"LibGIC",form, ##args); }
-#define GICDPRINT_MISC(form,args...)   if (_gicDebugState & GICDEBUG_MISC) { ggDPrintf(_gicDebugSync,"LibGIC",form, ##args); }
-#define GICDPRINT_LIBS(form,args...)   if (_gicDebugState & GICDEBUG_LIBS) { ggDPrintf(_gicDebugSync,"LibGIC",form, ##args); }
-#define GICDPRINT_EVENTS(form,args...) if (_gicDebugState & GICDEBUG_EVENTS) { ggDPrintf(_gicDebugSync,"LibGIC",form, ##args); }
+#define GICDPRINT(args...)	  if (_gicDebugState) { ggDPrintf(_gicDebugSync,"LibGIC",args); }
+#define GICDPRINT_CORE(args...)   if (_gicDebugState & GICDEBUG_CORE) { ggDPrintf(_gicDebugSync,"LibGIC",args); }
+#define GICDPRINT_MISC(args...)   if (_gicDebugState & GICDEBUG_MISC) { ggDPrintf(_gicDebugSync,"LibGIC",args); }
+#define GICDPRINT_LIBS(args...)	  if (_gicDebugState & GICDEBUG_LIBS) { ggDPrintf(_gicDebugSync,"LibGIC",args); }
+#define GICDPRINT_EVENTS(args...) if (_gicDebugState & GICDEBUG_EVENTS) { ggDPrintf(_gicDebugSync,"LibGIC",args); }
 #else /* DEBUG */
-#define GICDPRINT(form,args...)		do{}while(0)
-#define GICDPRINT_CORE(form,args...)	do{}while(0)
-#define GICDPRINT_MISC(form,args...)	do{}while(0)
-#define GICDPRINT_LIBS(form,args...)	do{}while(0)
-#define GICDPRINT_EVENTS(form,args...)	do{}while(0)
+#define GICDPRINT(args...)		do{}while(0)
+#define GICDPRINT_CORE(args...)		do{}while(0)
+#define GICDPRINT_MISC(args...)		do{}while(0)
+#define GICDPRINT_LIBS(args...)		do{}while(0)
+#define GICDPRINT_EVENTS(args...)	do{}while(0)
 #endif /* DEBUG */
 
 #else /* __GNUC__ */
