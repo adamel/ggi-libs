@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.5 2002/01/12 16:44:53 cegger Exp $
+dnl $Id: configure.in,v 1.6 2002/11/27 21:15:42 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -6,7 +6,7 @@ AC_PREREQ(2.13)
 AC_INIT(include/ggi/bse.h)
 
 dnl Put the name and version of the package here
-AM_INIT_AUTOMAKE(libbse,1.0,-)
+AM_INIT_AUTOMAKE(libggibse,1.0,-)
 
 AM_MAINTAINER_MODE
 AM_DISABLE_STATIC
@@ -90,9 +90,9 @@ ovl_missing_part=no
 blt_missing_part=no
 
 AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
-AC_CHECK_LIB(galloc,ggiGAInit,LIBS="$LIBS -lgalloc",galloc_missing_part=yes)
-AC_CHECK_LIB(ovl,ggiOvlInit,foo=bar,ovl_missing_part=yes)
-AC_CHECK_LIB(blt,ggiBltInit,foo=bar,blt_missing_part=yes)
+AC_CHECK_LIB(ggigalloc,ggiGAInit,LIBS="$LIBS -lggigalloc",galloc_missing_part=yes)
+AC_CHECK_LIB(ggiovl,ggiOvlInit,foo=bar,ovl_missing_part=yes)
+AC_CHECK_LIB(ggiblt,ggiBltInit,foo=bar,blt_missing_part=yes)
 
 if test "$ac_cv_header_ggi_ggi_h" != "yes" -o \
 	"$ac_cv_header_ggi_gii_h" != "yes"; then
