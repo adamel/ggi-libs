@@ -137,7 +137,7 @@ int _gpfGetLastArg(const char *fmt, va_list *ap)
 
 
 int _gpfParseProtocol(const char *argf, void *argptr,
-		char *protocol, char *proto_argf, void **proto_argptr)
+		char *protocol, char *proto_argf, va_list *proto_argptr)
 {
 	char *str = NULL;
 
