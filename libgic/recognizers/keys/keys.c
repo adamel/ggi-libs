@@ -55,6 +55,22 @@ static int keys_register(gic_recognizer **ctrl,struct keypress *kp,gic_state sta
 	gic_recognizer *rl;
 	struct keypress *mkp;
 	
+	for (rl=*ctrl; rl != NULL; rl=rl->next) {
+
+		struct keypress *cur = (struct keypress *) rl->privdata;
+
+		if ((cur->mode == kp->mode) && (cur->value == kp->value)) {
+			/* Duplicate entry -- just update the confidence
+			 * value.
+			 */
+			 if (state > rl->confidence) {
+			 	rl->confidence = state;
+				/* !!! MOVE UP */
+			}
+			return 1;
+		}
+	}
+
 	if (NULL==(rl =malloc(sizeof(gic_recognizer)))) return -1;
 	if (NULL==(mkp=malloc(sizeof(struct keypress   )))) { free(rl); return -1;}
 	
@@ -69,6 +85,9 @@ static int keys_register(gic_recognizer **ctrl,struct keypress *kp,gic_state sta
 static struct trainingstate {
 	int label,button,sym;
 } trainingstate;
+
+#define CONFIDENCE(percent)  \
+	(GIC_STATE_MIN + (GIC_STATE_MAX-GIC_STATE_MIN)/100 * (percent))
 
 static int    key_train(gic_recognizer **ctrl,gii_event *event)
 {
@@ -93,21 +112,21 @@ static int    key_train(gic_recognizer **ctrl,gii_event *event)
 				    trainingstate.label != GIIK_VOID) {
 					kp.mode=LABEL;
 					kp.value=event->key.label;
-					rc+=keys_register(ctrl,&kp,GIC_STATE_MAX);
+					rc+=keys_register(ctrl,&kp,CONFIDENCE(100));
 					DPRINT_LIBS("Keys: Would register label mode ...\n");
 				}
 				if (trainingstate.sym == event->key.sym &&
 				    trainingstate.sym != GIIK_VOID) {
 					kp.mode=SYMBOL;
 					kp.value=event->key.sym;
-					rc+=keys_register(ctrl,&kp,GIC_STATE_MAX-1);
+					rc+=keys_register(ctrl,&kp,CONFIDENCE(90));
 					DPRINT_LIBS("Keys: Would register symbol mode ...\n");
 				}
 				if (trainingstate.button == event->key.button &&
 				    trainingstate.button != GIIK_VOID) {
 					kp.mode=BUTTON;
 					kp.value=event->key.button;
-					rc+=keys_register(ctrl,&kp,GIC_STATE_MAX-2);
+					rc+=keys_register(ctrl,&kp,CONFIDENCE(80));
 					DPRINT_LIBS("Keys: Would register button mode ...\n");
 				}
 		}

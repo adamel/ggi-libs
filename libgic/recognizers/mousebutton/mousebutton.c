@@ -47,9 +47,27 @@ static gic_state mbutton_check(gic_recognizer *ctrl,gii_event *event)
 
 static int mbutton_register(gic_recognizer **ctrl,MouseButtonData *but,gic_state state)
 {
-	gic_recognizer *new_rec;
+	gic_recognizer *new_rec, *rl;
 	MouseButtonData *new_but;
 	
+	for (rl=*ctrl; rl != NULL; rl=rl->next) {
+
+		MouseButtonData *cur = (MouseButtonData *) rl->privdata;
+
+		if (cur->button == but->button) {
+
+			/* Duplicate entry -- just update the confidence
+			 * value.
+			 */
+			 if (state > rl->confidence) {
+			 	rl->confidence = state;
+				/* !!! MOVE UP */
+			}
+
+			return 1;
+		}
+	}
+
 	if (NULL==(new_rec=malloc(sizeof(gic_recognizer )))) return -1;
 	if (NULL==(new_but=malloc(sizeof(MouseButtonData)))) { free(new_rec); return -1;}
 	
