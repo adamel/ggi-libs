@@ -7,6 +7,8 @@ else
 libggi_progs =
 endif
 
+EXTRA_PROGRAMS = snazzymgr
+
 noinst_PROGRAMS = $(libggi_progs)
 
 snazzymgr_SOURCES = bigfont.c ggitex.c main.c roughtex.c \
