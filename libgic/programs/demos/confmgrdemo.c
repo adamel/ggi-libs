@@ -122,6 +122,7 @@ static void my_draw_box(configmanager_info *info,
 	my_set_color(style, 1);
 
 	ggiDrawBox(vis, x, y, w, h);
+	ggiFlush(vis);
 }
 
 static void my_draw_text(configmanager_info *info,
@@ -131,6 +132,7 @@ static void my_draw_text(configmanager_info *info,
 	my_set_color(style, 0);
 
 	ggiPuts(vis, x, y, text);
+	ggiFlush(vis);
 }
 
 static void my_draw_bar(configmanager_info *info,
@@ -140,6 +142,7 @@ static void my_draw_bar(configmanager_info *info,
 	if (state == GIC_NOACTION) {
 		ggiSetGCForeground(vis, ggiMapColor(vis, &blue));
 		ggiDrawBox(vis, x, y, w, h);
+		ggiFlush(vis);
 		return;
 	}
 
@@ -157,6 +160,7 @@ static void my_draw_bar(configmanager_info *info,
 		ggiDrawBox(vis, x, y, part, h);
 	}
     }
+	ggiFlush(vis);
 }
 
 static void my_make_sound(configmanager_info *info,
