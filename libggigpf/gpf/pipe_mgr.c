@@ -1233,7 +1233,9 @@ struct gpf_pipeline_t *_gpfPipelineSelect(struct gpf_pipeline_t *pipeline_head,
 
 	default:
 		/* Unknown flags */
-		fprintf(stderr, "%s:%s:%i: Unknown flags\n", DEBUG_INFO);
+		fprintf(stderr, "%s:%s:%i: Unknown flags: %X (%X)\n",
+			DEBUG_INFO, props->flags & GPF_PIPE_MASK,
+			props->flags);
 		return NULL;
 	}	/* switch */
 
