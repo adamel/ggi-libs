@@ -1,4 +1,4 @@
-/* $Id$
+/* $Id: manager.c,v 1.1 1999/02/02 05:27:23 ajapted Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -734,8 +734,8 @@ static void draw_training(configmanager_info *info, gic_recognizer *T)
 		char buf[20];
 		int len;
 #if 1
-		sprintf(buf, "%1.3e", (float) T->confidence /
-			(float) GIC_STATE_MAX);
+		sprintf(buf, "%d%%", (int) (100.0 * (float) T->confidence /
+			(float) GIC_STATE_MAX));
 
 		(* info->draw_text)(info,
 			CONFIGMANAGER_STYLE_MESSAGE,
