@@ -52,10 +52,10 @@ static void _RGBA_fillinfo_input(struct gpf_pipeline_item_t *pipe,
 	LIB_ASSERT(pipe != NULL);
 	LIB_ASSERT(item != NULL);
 
+	memset(&item->pf, 0, sizeof(struct gpf_pixelformat_t));
+
 	switch (nr) {
 	case 0:
-		memset(&item->pf, 0,
-			sizeof(struct gpf_pixelformat_t));
 		item->pf.cf = GPF_CF_RGBA;
 		item->pf.flags = GPF_PIPE_DF_RGBA | GPF_PIPE_DF_ALLVARIANTS;
 
@@ -81,10 +81,10 @@ static void _RGBA_fillinfo_output(struct gpf_pipeline_item_t *pipe,
 	LIB_ASSERT(pipe != NULL);
 	LIB_ASSERT(item != NULL);
 
+	memset(&item->pf, 0, sizeof(struct gpf_pixelformat_t));
+
 	switch (nr) {
 	case 0:
-		memset(&item->pf, 0,
-			sizeof(struct gpf_pixelformat_t));
 		item->pf.cf = GPF_CF_RGBA;
 		item->pf.flags = GPF_PIPE_DF_RGBA | GPF_PIPE_DF_ALLVARIANTS;
 
