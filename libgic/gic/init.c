@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.4 1998/12/15 03:04:20 marcus Exp $
+/* $Id: init.c,v 1.1 1999/01/24 17:39:01 becka Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -34,6 +34,7 @@ static int	 _gicLibIsUp = 0;
 
 gic_recognizer *key_init(void);
 gic_recognizer *relmouse_init(void);
+gic_recognizer *mousebutton_init(void);
 
 int gicInit(void)
 {
@@ -45,6 +46,7 @@ int gicInit(void)
 
 	key_init();
 	relmouse_init();
+	mousebutton_init();
 
 	_gicLibIsUp++;
 	return 0;
