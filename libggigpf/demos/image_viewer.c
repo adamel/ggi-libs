@@ -113,6 +113,10 @@ int main(int argc, char **argv)
 		ggiPanic("Unable to set default mode\n");
 	}	/* if */
 	
+	/* This fails on non palletted modes, but we ignore this here.
+	 */
+	ggiSetColorfulPalette(vis);
+
 	/* Turn on asynchronous mode (which should always be used) */
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
 	

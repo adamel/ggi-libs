@@ -129,6 +129,10 @@ int main(void)
 	if (ggiSetSimpleMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO) < 0) {
 		ggiPanic("Unable to set default mode\n");
 	}	/* if */
+
+	/* This fails on non palletted modes, but we ignore this here.
+	 */
+	ggiSetColorfulPalette(vis);
 	
 	/* Turn on asynchronous mode (which should always be used) */
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
