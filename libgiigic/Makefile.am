@@ -7,4 +7,4 @@ gicconfdata_DATA = libggigic.conf
 
 DISTCLEANFILES = libggigic.conf
 
-EXTRA_DIST = autogen.sh
+EXTRA_DIST = autogen.sh checkversion.sh
