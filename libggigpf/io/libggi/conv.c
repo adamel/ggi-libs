@@ -165,7 +165,7 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(
 	GET_TARGET_TRANSFERSIZE;
 	LIMIT_TRANSFERSIZE;
 
-	if ((GT_ByPP(priv->mode.graphtype) == PF_ByPP(priv->pf.size))
+	if ((GT_ByPP(priv->mode.graphtype) == (unsigned)PF_ByPP(priv->pf.size))
 	  || (PF_ByPP(priv->pf.size) == sizeof(ggi_color)))
 	{
 		write_size = transfer_size;
