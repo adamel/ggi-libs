@@ -65,7 +65,7 @@ __END_DECLS
 #ifdef DEBUG
 #define LIB_ASSERT(x)   \
         if (!(x))       \
-                fprintf(stderr,"LIBGALLOC:%s:%s:%d: assertion \"%s\" failed.\n", DEBUG_INFO, #x);
+                fprintf(stderr,"LIBGPF:%s:%s:%d: assertion \"%s\" failed.\n", DEBUG_INFO, #x);
 
 #else
 #define LIB_ASSERT(x)	do{}while(0)
