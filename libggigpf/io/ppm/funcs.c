@@ -81,7 +81,7 @@ static ssize_t write_str(struct gpf_handle_opio_t *opio,
 
 	maxsize = size;
 	str = (unsigned char *)buf;
-	for (; (size > 0) || (*str); str++, size--) {
+	for (; (size > 0) && (*str != '\0'); str++, size--) {
 		rc = opio->opproto->write(opio, str, 1);
 		if (rc <= 0) break;
 	}	/* for */
@@ -91,6 +91,74 @@ static ssize_t write_str(struct gpf_handle_opio_t *opio,
 
 	return (rc < 0) ? rc : (maxsize - size);
 }	/* write_str */
+
+
+
+
+static int open4output(struct gpf_handle_opio_t *opio,
+			struct gpf_pipeline_item_t *pipe,
+			struct ppmgpf_priv *priv)
+{
+	int rc = GGI_OK;
+	char buf[MAX_LINELEN];
+
+	LIB_ASSERT(pipe != NULL);
+	LIB_ASSERT(priv != NULL);
+
+	memset(buf, 0, MAX_LINELEN);
+
+
+	LIB_ASSERT(pipe->prev != NULL);
+
+	priv->width = opio->pipe->width = pipe->prev->width;
+	priv->height = opio->pipe->height = pipe->prev->height;
+	priv->bypp = ByPP(priv->pf.size);
+
+
+	switch (priv->bypp) {
+	case 3:
+		priv->depth = 255;
+		GPFDPRINT_TARGET("%s:%s:%i: bypp: %i, depth: %i\n",
+				DEBUG_INFO, priv->bypp, priv->depth);
+		break;
+	case 6:
+		priv->depth = 65535;
+		GPFDPRINT_TARGET("%s:%s:%i: bypp: %i, depth: %i\n",
+				DEBUG_INFO, priv->bypp, priv->depth);
+		break;
+	default:
+		fprintf(stderr, "unsupported pixel format (bypp = %i)\n",
+			priv->bypp);
+		rc = GGI_ENOMATCH;
+		goto err0;
+	}	/* switch */
+
+	if (priv->format == PPM_FORMAT_P6) {
+		snprintf(buf, MAX_LINELEN, "P6\n%d %d\n%d\n",
+			priv->width, priv->height, priv->depth);
+	}	/* if */
+	if (priv->format == PPM_FORMAT_P3) {
+		snprintf(buf, MAX_LINELEN, "P3\n%d %d\n%d\n",
+			priv->width, priv->height, priv->depth);
+	}	/* if */
+
+	rc = write_str(opio, buf, MAX_LINELEN);
+	if (rc < 0) {
+		goto err0;
+	}	/* if */
+
+	LIB_ASSERT(rc == GGI_OK);
+	return GGI_OK;
+
+
+err0:
+	fprintf(stderr, "%s:%s:%i: err0\n", DEBUG_INFO);
+	opio->opproto->close(opio);
+
+	GPFDPRINT_TARGET("%s:%s:%i: leave with rc: %i\n",
+			DEBUG_INFO, rc);
+	return rc;
+}	/* open4output */
 
 
 
@@ -107,6 +175,7 @@ int GPF_PPM_open(struct gpf_handle_opio_t *opio)
 	GPFDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 	priv = PPM_PRIV(opio);
+	memset(buf, 0, MAX_LINELEN);
 
 
 	if (LIBGPF_IO_ISINPUT(opio)) {
@@ -184,28 +253,21 @@ read:
 
 
 write:
+	if ((opio->pipe->width == 0) || (opio->pipe->height == 0)) {
+		/* Ooops! This target is probably opened _before_
+		 * the input one. Fail!
+		 */
+		rc = GGI_ENOMATCH;
+		goto err0;
+	}	/* if */
+
 	rc = opio->opproto->open(opio, flags);
 	if (rc != GGI_OK) {
 		goto err0;
 	}	/* if */
 
-	priv->width = ((int *)priv->buf)[0];
-	priv->height = ((int *)priv->buf)[1];
-	priv->depth = ((int *)priv->buf)[2];
-
-	if (priv->format == PPM_FORMAT_P6) {
-		snprintf(buf, MAX_LINELEN, "P6\n%d %d\n%d\n",
-			priv->width, priv->height, priv->depth);
-	}	/* if */
-	if (priv->format == PPM_FORMAT_P3) {
-		snprintf(buf, MAX_LINELEN, "P3\n%d %d\n%d\n",
-			priv->width, priv->height, priv->depth);
-	}	/* if */
-
-	rc = write_str(opio, buf, MAX_LINELEN);
-
-	goto exit;
-
+	priv->width = opio->pipe->width;
+	priv->height = opio->pipe->height;
 
 exit:
 	LIB_ASSERT(rc == GGI_OK);
@@ -505,9 +567,11 @@ err0:
 
 
 
+
 int GPF_PPM_setup_output(gpf_handle_t handle,
 			struct gpf_pipeline_item_t *pipe)
 {
+	int rc;
 	struct ppmgpf_priv *priv = NULL;
 	struct gpf_pipeline_t *pipeline = NULL;
 
@@ -526,19 +590,21 @@ int GPF_PPM_setup_output(gpf_handle_t handle,
 	priv->nr = PIPELINEITEM_MARK(pipe, INFOLIST_OUTPUT)->nr;
 
 
-
 	if (!GPF_PPM_perform_conversion(priv)) {
 		GPFDPRINT_TARGET("%s:%s:%i: perform no conversion\n",
 			DEBUG_INFO);
 		priv->doconv = 0;
-		return GGI_OK;
+	} else {
+		GPFDPRINT_TARGET("%s:%s:%i: conversion enabled\n",
+				DEBUG_INFO);
+		priv->doconv = 1;
 	}	/* if */
 
-	GPFDPRINT_TARGET("%s:%s:%i: conversion enabled\n",
-			DEBUG_INFO);
-	priv->doconv = 1;
 
-	return GGI_OK;
+	rc = open4output(handle->opio_output, pipe, priv);
+
+
+	return rc;
 }	/* GPF_PPM_setup_output */
 
 
