@@ -1,4 +1,4 @@
-.TH "libgiigic-usage" 7 "2004-11-20" "libgiigic-1.0.x" GGI
+.TH "libgiigic-usage" 7 "2004-11-19" "libgiigic-1.0.x" GGI
 .SH NAME
 \fBlibgiigic-usage\fR : LibGIIGIC Overview
 .SH PURPOSE
@@ -81,7 +81,7 @@ fclose(config);
 
 Simple - right?
 
-You can of course stuff your other data there, too. \fBgicHeadRead(3)\fR is aware
+You can of course stuff your other data there, too. \f(CWgicHeadRead(3)\fR is aware
 of where to stop, so you can store your data before and after the LibGIIGIC
 data to your liking.
 
@@ -89,10 +89,10 @@ If you are interested in rehearsing the terminoloy chapter, you may want to
 look at the demo.gic file yourself. It is human readable and you will find
 the hierarchy of objects in there.
 
-Now what you got back is an object "head" which is of type \fBgic_head(3)\fR.
+Now what you got back is an object "head" which is of type \f(CWgic_head(3)\fR.
 
 However, you will usually work with contexts, as the application will
-normally enter different states associated with \fBgic_context(3)\fR's.
+normally enter different states associated with \f(CWgic_context(3)\fR's.
 
 You can extract the contexts from the head like this:
 
@@ -191,7 +191,7 @@ action->name and action->privdata, which will commonly be used to find out
 which action triggered and to point to some common data structure that will
 be modified by the actions.
 
-The \fBgic_feature(3)\fR points to the feature that this action is bound to
+The \f(CWgic_feature(3)\fR points to the feature that this action is bound to
 and can as well be used to differentiate when binding a single action function
 to multiple features.
 
@@ -227,9 +227,9 @@ Many simple programs will prefer not to use their own action callbacks, but
 rather just use this predefined callback system.
 
 For this to work, you have to bind all relevant actions you do not want to
-handle yourself to \fBgicActionLazyAction(3)\fR.
+handle yourself to \f(CWgicActionLazyAction(3)\fR.
 
-The privdata field must point to a \fBgicActionLazyData(3)\fR variable.
+The privdata field must point to a \f(CWgicActionLazyData(3)\fR variable.
 
 When using the Lazy action helpers, you usually do something like this:
 
@@ -240,11 +240,11 @@ ggiEventRead(vis,&event,emAll);               /* get an event. */
 gicContextHandleEvent(hand, menucon, &event);
 .fi
 
-Now the \fBgicActionLazyAction(3)\fR callbacks are run, and you can check how much
-the individual \fBgicActionLazyData(3)\fR elements are active.
+Now the \f(CWgicActionLazyAction(3)\fR callbacks are run, and you can check how much
+the individual \f(CWgicActionLazyData(3)\fR elements are active.
 
 For this, you do: gicActionLazyGetstate(&lazydata) which will return a
-gic_state you can evaluate. (The \fBgicActionLazyAction(3)\fR callback
+gic_state you can evaluate. (The \f(CWgicActionLazyAction(3)\fR callback
 implement a "max activation is returned" policy with respect to multiple
 active recognizers).
 
@@ -253,10 +253,10 @@ and then deleted.
 
 If you are unsure about the state of the variables (e.g. at startup or
 after retraining the mappings), you can reset the variables using 
-\fBgicActionLazyReset(3)\fR.
+\f(CWgicActionLazyReset(3)\fR.
 .SH TRAINING
 TODO
 .SH CONFLICTS
 TODO
 .SH SEE ALSO
-\fBlibgiigic(7)\fR
+\f(CWlibgiigic(7)\fR
