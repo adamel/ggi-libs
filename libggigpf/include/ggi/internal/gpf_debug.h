@@ -1,4 +1,4 @@
-/* $Id: gpf_debug.h,v 1.6 2004/11/27 22:01:00 soyt Exp $
+/* $Id: gpf_debug.h,v 1.10 2004/11/27 23:52:43 soyt Exp $
 ******************************************************************************
 
    LibGPF debugging macros
@@ -34,13 +34,13 @@
 
 #define DEBUG_ISSYNC   (_gpfDebug&DEBUG_SYNC)
 
-#define GPFDEBUG_CORE      (1<<1)  /*   2 */
-#define GPFDEBUG_PIPEMGR   (1<<2)  /*   4 */
-#define GPFDEBUG_TRANSFER  (1<<3)  /*   8 */
-#define GPFDEBUG_TARGET    (1<<4)  /*  16 */
-#define GPFDEBUG_PROTO     (1<<5)  /*  32 */
-#define GPFDEBUG_LIBS      (1<<6)  /*  64 */
-#define GPFDEBUG_CONV      (1<<7)  /* 128 */
+#define DEBUG_CORE      (1<<1)  /*   2 */
+#define DEBUG_PIPEMGR   (1<<2)  /*   4 */
+#define DEBUG_TRANSFER  (1<<3)  /*   8 */
+#define DEBUG_TARGET    (1<<4)  /*  16 */
+#define DEBUG_PROTO     (1<<5)  /*  32 */
+#define DEBUG_LIBS      (1<<6)  /*  64 */
+#define DEBUG_CONV      (1<<7)  /* 128 */
 
 __BEGIN_DECLS
 
