@@ -80,11 +80,12 @@ enum gpf_pipe_dataformats_t {
 
 
 	/* pipe communication bits */
-	GPF_PIPE_DF_COMM_MASK		= 0xFF000000,
+	/* ISO C limits enum values to range int */
+	GPF_PIPE_DF_COMM_MASK		= 0x7F000000,
 	GPF_PIPE_DF_NOTHING		= 0x01000000,
 	GPF_PIPE_DF_GIVEMEINFORMATION	= 0x02000000,
 	GPF_PIPE_DF_NOMOREALTERNATIVES	= 0x04000000,
-	GPF_PIPE_DF_UNKNOWN		= 0x80000000,
+	GPF_PIPE_DF_UNKNOWN		= 0x40000000,
 };
 
 
