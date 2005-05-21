@@ -26,13 +26,14 @@
  */
 
 
+#include <string.h>
+
+#include "config.h"
 #include <ggi/internal/gpf.h>
 #include <ggi/internal/gpf_internal.h>
 #include <ggi/internal/gpf_helpers.h>
 #include <ggi/internal/gpf_dl.h>
 #include <ggi/internal/gpf_debug.h>
-
-#include <string.h>
 
 
 #define GPF_SYMNAME_MAX         255
@@ -147,7 +148,7 @@ static int _gpfAddDL(struct gpf_handle_opio_t *opio, struct gpf_pipeline_item_t 
 	tmp = (gpf_dlhandle_l *)_gpf_malloc(sizeof(gpf_dlhandle_l));
 	tmp->handle = dlh;
 
-	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
 	tmp->next = pipeitem->head.dlhandle;
 	pipeitem->head.dlhandle = tmp;
 

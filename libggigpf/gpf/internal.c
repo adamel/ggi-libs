@@ -25,12 +25,14 @@
  ******************************************************************************
  */
 
-#include <ggi/internal/gpf.h>
-#include <ggi/internal/gpf_internal.h>
-#include <ggi/internal/gpf_debug.h>
 
 #include <stdlib.h>
 #include <string.h>
+
+#include "config.h"
+#include <ggi/internal/gpf.h>
+#include <ggi/internal/gpf_internal.h>
+#include <ggi/internal/gpf_debug.h>
 
 
 /*
@@ -170,7 +172,7 @@ static int _gpf_handle_opio_realloc(gpf_handle_t hnd, int type, int *idx)
 
 	if (type & GPF_DLTYPE_INPUT) {
 		if (hnd->opio_input == NULL) {
-			LIB_ASSERT(hnd->num_inputs == 0);
+			LIB_ASSERT(hnd->num_inputs == 0, "num_inputs != 0\n");
 			hnd->opio_input =
 				calloc(1, sizeof(struct gpf_handle_opio_t *));
 			if (!hnd->opio_input) {
@@ -180,7 +182,7 @@ static int _gpf_handle_opio_realloc(gpf_handle_t hnd, int type, int *idx)
 		} else {
 			struct gpf_handle_opio_t **tmp;
 
-			LIB_ASSERT(hnd->num_inputs > 0);
+			LIB_ASSERT(hnd->num_inputs > 0, "num_inputs <= 0\n");
 
 			tmp = realloc(hnd->opio_input,
 				(hnd->num_inputs+1) *
@@ -201,7 +203,7 @@ static int _gpf_handle_opio_realloc(gpf_handle_t hnd, int type, int *idx)
 
 	if (type & GPF_DLTYPE_OUTPUT) {
 		if (hnd->opio_output == NULL) {
-			LIB_ASSERT(hnd->num_outputs == 0);
+			LIB_ASSERT(hnd->num_outputs == 0, "num_outputs != 0\n");
 			hnd->opio_output =
 				calloc(1, sizeof(struct gpf_handle_opio_t *));
 			if (!hnd->opio_output) {
@@ -211,7 +213,7 @@ static int _gpf_handle_opio_realloc(gpf_handle_t hnd, int type, int *idx)
 		} else {
 			struct gpf_handle_opio_t **tmp;
 
-			LIB_ASSERT(hnd->num_outputs > 0);
+			LIB_ASSERT(hnd->num_outputs > 0, "num_outputs <= 0\n");
 
 			tmp = realloc(hnd->opio_output,
 				(hnd->num_outputs+1) *
@@ -314,14 +316,14 @@ int _gpfOpenTarget(gpf_handle_t hnd, int *idx, const char *target,
 
 	io->type = type;
 
-	LIB_ASSERT(io != NULL);
-	LIB_ASSERT(io->opproto != NULL);
+	LIB_ASSERT(io != NULL, "io == NULL\n");
+	LIB_ASSERT(io->opproto != NULL, "opproto == NULL\n");
 
 	if (LIBGPF_IO_ISOUTPUT(io)) {
 		if (hnd->opio_input != NULL) {
 			/* Ah - input target is already open
 			 */
-			LIB_ASSERT(LIBGPF_INPUT(hnd, 0)->pipeitem != NULL);
+			LIB_ASSERT(LIBGPF_INPUT(hnd, 0)->pipeitem != NULL, "pipeitem == NULL\n");
 			io->pipeitem->width = LIBGPF_INPUT(hnd, 0)->pipeitem->width;
 			io->pipeitem->height = LIBGPF_INPUT(hnd, 0)->pipeitem->height;
 			io->pipeitem->depth = LIBGPF_INPUT(hnd, 0)->pipeitem->depth;
@@ -346,7 +348,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, int *idx, const char *target,
 		if (hnd->opio_output != NULL) {
 			/* Ah - output target is already open
 			 */
-			LIB_ASSERT(LIBGPF_OUTPUT(hnd, 0)->pipeitem != NULL);
+			LIB_ASSERT(LIBGPF_OUTPUT(hnd, 0)->pipeitem != NULL, "pipeitem == NULL\n");
 			LIBGPF_OUTPUT(hnd, 0)->pipeitem->width = io->pipeitem->width;
 			LIBGPF_OUTPUT(hnd, 0)->pipeitem->height = io->pipeitem->height;
 			LIBGPF_OUTPUT(hnd, 0)->pipeitem->depth = io->pipeitem->depth;
@@ -365,7 +367,7 @@ int _gpfOpenTarget(gpf_handle_t hnd, int *idx, const char *target,
 
 
 	DPRINT_CORE("target %p successful loaded\n", io);
-	LIB_ASSERT(rc == GGI_OK);
+	LIB_ASSERT(rc == GGI_OK, "don't return successful on error\n");
 	return GGI_OK;
 
 err3:
@@ -423,7 +425,7 @@ int _gpfCloseTarget(gpf_handle_t hnd, int idx, int type)
 		return GGI_OK;
 	}	/* if */
 
-	LIB_ASSERT(opio[0] != NULL);
+	LIB_ASSERT(opio[0] != NULL, "opio[0] == NULL\n");
 	opio[0]->close(opio[0]);
 
 	do {
@@ -461,14 +463,14 @@ int _gpfOpenProtocol(struct gpf_handle_opio_t *opio,
 	struct gpf_handle_opproto_t *proto = NULL;
 	int rc;
 
-	LIB_ASSERT(opio != NULL);
+	LIB_ASSERT(opio != NULL, "opio == NULL\n");
 
 	if (protocol == NULL) {
 		rc = GGI_ENOMATCH;
 		goto err0;
 	}	/* if */
 
-	LIB_ASSERT(protocol != NULL);
+	LIB_ASSERT(protocol != NULL, "protocol == NULL\n");
 
 	proto = calloc(1, sizeof(struct gpf_handle_opproto_t));
 	if (!proto) {
@@ -520,7 +522,7 @@ int _gpfOpenProtocol(struct gpf_handle_opio_t *opio,
 
 	DPRINT_CORE("protocol %p successful loaded\n", opio->opproto);
 
-	LIB_ASSERT(rc == GGI_OK);
+	LIB_ASSERT(rc == GGI_OK, "do not return successful on failure\n");
 	return GGI_OK;
 
 err2:
@@ -537,8 +539,8 @@ int _gpfCloseProtocol(struct gpf_handle_opio_t *opio)
 {
 	int rc = GGI_OK;
 
-	LIB_ASSERT(opio != NULL);
-	LIB_ASSERT(opio->opproto != NULL);
+	LIB_ASSERT(opio != NULL, "opio == NULL\n");
+	LIB_ASSERT(opio->opproto != NULL, "opproto == NULL\n");
 
 
 	DPRINT_CORE("Close protocol %p\n", opio->opproto);
@@ -610,12 +612,12 @@ int _gpfDestroyHandle(gpf_handle_t handle)
 
 	for_each_handle_input(handle, i) {
 		rc = _gpfCloseTarget(handle, i, GPF_DLTYPE_INPUT);
-		LIB_ASSERT(rc == GGI_OK);
+		LIB_ASSERT(rc == GGI_OK, "_gpfCloseTarget(INPUT) failed\n");
 	}	/* for */
 
 	for_each_handle_output(handle, i) {
 		rc = _gpfCloseTarget(handle, i, GPF_DLTYPE_OUTPUT);
-		LIB_ASSERT(rc == GGI_OK);
+		LIB_ASSERT(rc == GGI_OK, "_gpfCloseTarget(OUTPUT) failed\n");
 	}	/* for */
 
 	free(handle->opio_input);

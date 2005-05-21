@@ -30,16 +30,15 @@
 #include <string.h>
 #include <stdarg.h>
 
+#include "config.h"
 #include <ggi/internal/gpf.h>
 #include <ggi/internal/gpf_internal.h>
 #include <ggi/internal/gpf_debug.h>
 #include <ggi/gg.h> /* We use LibGG to manage config files */
-#include "config.h"
 
 
 /* Exported variables */
-uint32			_gpfDebugState = 0;
-int			_gpfDebugSync = 0;
+uint32			_gpfDebug = 0;
 void			*_gpf_global_lock = NULL;
 
 /* Global variables */
@@ -104,15 +103,17 @@ int gpfInit(void)
 	_gpfHandles.handle = NULL;
 
 
-	str = getenv("GPF_DEBUG");
-	if (str != NULL) {
-		_gpfDebugState = atoi(str);
-		DPRINT_CORE("Debugging=%d\n", _gpfDebugState);
-	}	/* if */
-
 	str = getenv("GPF_DEBUGSYNC");
 	if (str != NULL) {
-		_gpfDebugSync = 1;
+		_gpfDebug |= DEBUG_SYNC;
+	}	/* if */
+
+	str = getenv("GPF_DEBUG");
+	if (str != NULL) {
+		_gpfDebug = atoi(str);
+		DPRINT_CORE("%s Debugging=%d\n",
+			DEBUG_ISSYNC ? "sync" : "async",
+			_gpfDebug);
 	}	/* if */
 
 
@@ -261,7 +262,7 @@ static int vgpfOpenInput(gpf_handle_t *handle, int *idx, const char *input,
 	DPRINT_CORE("vgpfOpenInput returns successful (handle: %p)\n",
 			hnd);
 
-	LIB_ASSERT(rc == GGI_OK);
+	LIB_ASSERT(rc == GGI_OK, "vgpfOpenInput() failed\n");
 	return GGI_OK;
 
 err1:
@@ -370,7 +371,7 @@ static int vgpfOpenOutput(gpf_handle_t *handle, int *idx, const char *output,
 
 	DPRINT_CORE("vgpfOpenOutput returns successful (handle: %p)\n",
 			hnd);
-	LIB_ASSERT(rc == GGI_OK);
+	LIB_ASSERT(rc == GGI_OK, "vgpfOpenOutput() failed\n");
 	return GGI_OK;
 
 err1:
@@ -435,7 +436,7 @@ gpf_handle_t gpfOpen(const char *input, const char *inputargf,
 		goto err0;
 	}	/* if */
 
-	LIB_ASSERT(idx1 == 0);
+	LIB_ASSERT(idx1 == 0, "idx1 must be zero\n");
 
 	_gpfGetLastArg(inputargf, &ap);
 
@@ -444,7 +445,7 @@ gpf_handle_t gpfOpen(const char *input, const char *inputargf,
 		goto err1;
 	}	/* if */
 
-	LIB_ASSERT(idx2 == 0);
+	LIB_ASSERT(idx2 == 0, "idx2 must be zero\n");
 
 	va_end(ap);
 
@@ -462,10 +463,10 @@ gpf_handle_t gpfOpen(const char *input, const char *inputargf,
 
 err2:
 	rc = _gpfCloseTarget(hnd, idx2, GPF_DLTYPE_OUTPUT);
-	LIB_ASSERT(rc == GGI_OK);
+	LIB_ASSERT(rc == GGI_OK, "_gpfCloseTarget(OUTPUT) failed in error code\n");
 err1:
 	rc = _gpfCloseTarget(hnd, idx1, GPF_DLTYPE_INPUT);
-	LIB_ASSERT(rc == GGI_OK);
+	LIB_ASSERT(rc == GGI_OK, "_gpfCloseTarget(INPUT) failed in error code\n");
 err0:
 	DPRINT_CORE("gpfOpen: failure\n");
 	return NULL;
@@ -486,11 +487,11 @@ int gpfCloseInput(gpf_handle_t handle, int idx)
 	}	/* if */
 
 	rc =_gpfCloseTarget(handle, idx, GPF_DLTYPE_INPUT);
-	LIB_ASSERT(rc == GGI_OK);
+	LIB_ASSERT(rc == GGI_OK, "_gpfCloseTarget(INPUT) failed\n");
 
 	if (!gpfIsOpened(handle, GPF_DLTYPE_OUTPUT)) {
 		rc = gpfClose(handle);
-		LIB_ASSERT(rc == GGI_OK);
+		LIB_ASSERT(rc == GGI_OK, "gpfClose() failed\n");
 	}	/* if */
 
 exit:
@@ -509,11 +510,11 @@ int gpfCloseOutput(gpf_handle_t handle, int idx)
 	}	/* if */
 
         rc = _gpfCloseTarget(handle, idx, GPF_DLTYPE_OUTPUT);
-        LIB_ASSERT(rc == GGI_OK);
+        LIB_ASSERT(rc == GGI_OK, "_gpfCloseTarget(OUTPUT) failed\n");
 
 	if (!gpfIsOpened(handle, GPF_DLTYPE_INPUT)) {
 		rc = gpfClose(handle);
-		LIB_ASSERT(rc == GGI_OK);
+		LIB_ASSERT(rc == GGI_OK, "gpfClose() failed\n");
 	}	/* if */
 
 exit:
@@ -523,7 +524,7 @@ exit:
 
 int gpfIsOpened(gpf_handle_t handle, int type)
 {
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	if (type & GPF_DLTYPE_INPUT) {
 		return (handle->opio_input != NULL) ? 1 : 0;

@@ -25,13 +25,14 @@
  ******************************************************************************
  */
 
-#include <ggi/internal/gpf.h>
-#include <ggi/internal/gpf_internal.h>
-#include <ggi/internal/gpf_debug.h>
-
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+
+#include "config.h"
+#include <ggi/internal/gpf.h>
+#include <ggi/internal/gpf_internal.h>
+#include <ggi/internal/gpf_debug.h>
 
 
 int _gpfParseArgs(const char *args, va_list *argptr, ...)
@@ -141,9 +142,9 @@ int _gpfParseProtocol(const char *argf, va_list argptr,
 {
 	char *str = NULL;
 
-	LIB_ASSERT(protocol != NULL);
-	LIB_ASSERT(proto_argf != NULL);
-	LIB_ASSERT(proto_argptr != NULL);
+	LIB_ASSERT(protocol != NULL, "protocol == NULL\n");
+	LIB_ASSERT(proto_argf != NULL, "proto_argf == NULL\n");
+	LIB_ASSERT(proto_argptr != NULL, "proto_argptr == NULL\n");
 
 
 	DPRINT_CORE("_gpfParseProtocol(%s, %p, %s, %s) called\n",

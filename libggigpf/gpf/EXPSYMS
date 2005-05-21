@@ -1,5 +1,4 @@
-_gpfDebugState
-_gpfDebugSync
+_gpfDebug
 _gpfParseArgs
 _gpf_gettransfersize
 _gpf_alloc_writebuf

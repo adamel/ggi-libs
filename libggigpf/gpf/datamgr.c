@@ -26,16 +26,16 @@
  ******************************************************************************
  */
 
+#include <stdlib.h>
+#include <string.h>
+
+#include "config.h"
 #include <ggi/internal/gpf.h>
 #include <ggi/internal/gpf_pipe.h>
 #include <ggi/internal/gpf_internal.h>
 #include <ggi/internal/gpf_debug.h>
 #include <ggi/internal/gpf_helpers.h>
 #include <ggi/internal/gpf_datamgr.h>
-
-#include <stdlib.h>
-#include <string.h>
-
 
 
 ssize_t gpfDataMgrPipeSetup(struct gpf_handle_pipeline_t *hnd_pipeline,
@@ -50,8 +50,8 @@ ssize_t gpfDataMgrPipeSetup(struct gpf_handle_pipeline_t *hnd_pipeline,
 	case GPF_PIPE_INPUT:
 
 		/* input target */
-		LIB_ASSERT(pipeitem->buf_conv == NULL);
-		LIB_ASSERT(pipeitem->buf_conv_size == 0);
+		LIB_ASSERT(pipeitem->buf_conv == NULL, "buf_conv != NULL\n");
+		LIB_ASSERT(pipeitem->buf_conv_size == 0, "buf_conv_size != 0\n");
 		pipeitem->buf_conv = PIPE_READBUF(pipeitem);
 		pipeitem->buf_conv_size = PIPE_READBUFSIZE(pipeitem);
 
@@ -76,9 +76,12 @@ ssize_t gpfDataMgrPipeSetup(struct gpf_handle_pipeline_t *hnd_pipeline,
 		DPRINT_TRANSFER("gpfDataMgrPipeSetup (output): %i bytes in read buffer (minus cached bytes)\n",
 			PIPE_WRITEBUFPOS(pipeitem->prev));
 
-		FIXME("%s:%s:%i: When interframe delay not exceeded,"
+		/* XXX: When interframe delay not exceeds, then give control back to application here */
+#if 0
+		FIXME("%s:%s:%i: When interframe delay not exceeds,"
 			" then give control back to application here\n",
 			DEBUG_INFO);
+#endif
 
 		PIPE_READBUFPOS(pipeitem) = 0;
 		break;

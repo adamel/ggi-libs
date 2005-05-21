@@ -25,6 +25,7 @@
  ******************************************************************************
  */
 
+#include "config.h"
 #include <ggi/internal/gpf.h>
 #include <ggi/internal/gpf_debug.h>
 #include <ggi/internal/gpf_helpers.h>
@@ -87,8 +88,8 @@ void *_gpf_realloc(void *ptr, size_t siz)
 
 int _gpf_alloc_readbuf(struct gpf_pipeline_item_t *pipeitem, size_t siz)
 {
-	LIB_ASSERT(PIPE_READBUF(pipeitem) == NULL);
-	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) == 0);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) == NULL, "PIPE_READBUF != NULL\n");
+	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) == 0, "PIPE_READBUFSIZE != 0\n");
 
 	PIPE_READBUF(pipeitem) = calloc(1, siz);
 	if (PIPE_READBUF(pipeitem) == NULL) goto err0;
@@ -124,8 +125,8 @@ err0:
 
 int _gpf_free_readbuf(struct gpf_pipeline_item_t *pipeitem)
 {
-	LIB_ASSERT(PIPE_READBUF(pipeitem) != NULL);
-	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) > 0);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) != NULL, "PIPE_READBUF == NULL\n");
+	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) > 0, "PIPE_READBUFSIZE == 0\n");
 
 	free(PIPE_READBUF(pipeitem));
 
@@ -146,8 +147,8 @@ int _gpf_free_readbuf(struct gpf_pipeline_item_t *pipeitem)
 
 int _gpf_alloc_writebuf(struct gpf_pipeline_item_t *pipeitem, size_t siz)
 {
-	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) == NULL);
-	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipeitem) == 0);
+	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) == NULL, "PIPE_WRITEBUF != NULL\n");
+	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipeitem) == 0, "PIPE_WRITEBUFSIZE != 0\n");
 
 	PIPE_WRITEBUF(pipeitem) = calloc(1, siz);
 	if (PIPE_WRITEBUF(pipeitem) == NULL) goto err0;
@@ -184,8 +185,8 @@ err0:
 
 int _gpf_free_writebuf(struct gpf_pipeline_item_t *pipeitem)
 {
-	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) != NULL);
-	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipeitem) > 0);
+	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) != NULL, "PIPE_WRITEBUF == NULL\n");
+	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipeitem) > 0, "PIPE_WRITEBUFSIZE == 0\n");
 
 	free(PIPE_WRITEBUF(pipeitem));
 

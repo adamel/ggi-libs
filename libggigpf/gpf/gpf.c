@@ -25,12 +25,14 @@
  ******************************************************************************
  */
 
+#include <string.h>
+
+#include "config.h"
 #include <ggi/internal/gpf.h>
 #include <ggi/internal/gpf_debug.h>
 #include <ggi/internal/gpf_helpers.h>
 #include <ggi/internal/gpf_internal.h>
 
-#include <string.h>
 
 
 int gpfIsStopped(gpf_handle_t handle)
@@ -134,7 +136,7 @@ enum gpf_flags gpfSetFlags(struct gpf_properties_t *props,
 {
 	enum gpf_flags tmp;
 
-	LIB_ASSERT(props != NULL);
+	LIB_ASSERT(props != NULL, "props == NULL\n");
 
 	tmp = (props->flags & GPF_RESPONSE_MASK);
 	flags &= GPF_REQUEST_MASK;
@@ -148,7 +150,7 @@ enum gpf_flags gpfSetFlags(struct gpf_properties_t *props,
 
 enum gpf_flags gpfGetFlags(const struct gpf_properties_t *props)
 {
-	LIB_ASSERT(props != NULL);
+	LIB_ASSERT(props != NULL, "props == NULL\n");
 
 	return (props->flags & GPF_RESPONSE_MASK);
 }	/* gpfGetFlags */
@@ -157,7 +159,7 @@ enum gpf_flags gpfGetFlags(const struct gpf_properties_t *props)
 
 int gpfClearProperties(struct gpf_properties_t *props)
 {
-	LIB_ASSERT(props != NULL);
+	LIB_ASSERT(props != NULL, "props == NULL\n");
 	memset(props, GPF_AUTO, sizeof(struct gpf_properties_t));
 
 	props->flags = GPF_TIMESTAMP_CONTINUE;
@@ -170,8 +172,8 @@ int gpfClearProperties(struct gpf_properties_t *props)
 int gpfSetProperties(gpf_handle_t handle, const struct gpf_properties_t *props)
 {
 	int flags;
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(props != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL\n");
+	LIB_ASSERT(props != NULL, "props == NULL\n");
 
 	if (!gpfIsStopped(handle)) {
 		return GGI_EBUSY;
@@ -193,8 +195,8 @@ int gpfSetProperties(gpf_handle_t handle, const struct gpf_properties_t *props)
 
 int gpfGetProperties(gpf_handle_t handle, struct gpf_properties_t *props)
 {
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(props != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL\n");
+	LIB_ASSERT(props != NULL, "props == NULL\n");
 
 	memcpy(props, &(LIBGPF_PROPS(handle)), sizeof(struct gpf_properties_t));
 
@@ -388,7 +390,8 @@ int gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
 	}	/* if */
 
 
-	LIB_ASSERT(LIBGPF_TS_ISSET(&LIBGPF_TS_TRANSFER(handle)));
+	LIB_ASSERT(LIBGPF_TS_ISSET(&LIBGPF_TS_TRANSFER(handle)),
+		"LIBGPF_TS_ISSET() failed\n");
 	transfer_timestamps = LIBGPF_TS_TRANSFER(handle);
 
 
@@ -457,8 +460,11 @@ int gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
 		}	/* for */
 
 
+		/* XXX: use correct transfer_timestamps value here */
+#if 0
 		FIXME("%s:%s:%i: use correct transfer_timestamps value here\n",
 			DEBUG_INFO);
+#endif
 
 		_gpf_ts_add(&sum, &sum, &tmp);
 		_gpf_ts_sub(&transfer_timestamps,

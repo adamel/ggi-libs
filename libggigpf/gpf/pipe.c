@@ -25,12 +25,13 @@
  ******************************************************************************
  */
 
+#include <stdlib.h>
+#include <string.h>
+
+#include "config.h"
 #include <ggi/internal/gpf.h>
 #include <ggi/internal/gpf_internal.h>
 #include <ggi/internal/gpf_debug.h>
-
-#include <stdlib.h>
-#include <string.h>
 
 
 /* Currently, the pipe sublib currently don't need any args passed by the
@@ -55,7 +56,7 @@ struct gpf_pipeline_item_t *_gpfOpenPipe(const char *pipe_string)
 
 	int rc;
 
-	LIB_ASSERT(pipe_string != NULL);
+	LIB_ASSERT(pipe_string != NULL, "pipe_string == NULL\n");
 
 	DPRINT_CORE("%s:%s:%i: load pipe\n", DEBUG_INFO);
 
@@ -76,7 +77,7 @@ struct gpf_pipeline_item_t *_gpfOpenPipe(const char *pipe_string)
 
 	strncpy(pipeitem->pipe_string, pipe_string, GGI_MAX_APILEN);
 
-	LIB_ASSERT(rc == GGI_OK);
+	LIB_ASSERT(rc == GGI_OK, "do not return successful on error\n");
 	return pipeitem;
 
 err1:
@@ -90,8 +91,8 @@ int _gpfClosePipe(struct gpf_pipeline_item_t **pipeitem)
 {
 	int rc;
 
-	LIB_ASSERT(pipeitem != NULL);
-	LIB_ASSERT(pipeitem[0] != NULL);
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
+	LIB_ASSERT(pipeitem[0] != NULL, "pipeitem[0] == NULL\n");
 
 	DPRINT_CORE("%s:%s:%i: close pipe\n", DEBUG_INFO);
 
@@ -119,17 +120,22 @@ int _gpfHandlePipelineBind(gpf_handle_t hnd, int src_idx, int dst_idx,
 	struct gpf_handle_pipeline_t *hnd_pipeline = NULL;
 
 
-	LIB_ASSERT(hnd != NULL);
-	LIB_ASSERT(src_idx >= 0 && src_idx < hnd->num_inputs);
-	LIB_ASSERT(dst_idx >= 0 && dst_idx < hnd->num_outputs);
-	LIB_ASSERT(pipeline_idx >= 0 && pipeline_idx < hnd->num_pipelines);
-	LIB_ASSERT(LIBGPF_INPUT(hnd, src_idx) != NULL);
-	LIB_ASSERT(LIBGPF_OUTPUT(hnd, dst_idx) != NULL);
+	LIB_ASSERT(hnd != NULL, "hdn == NULL\n");
+	LIB_ASSERT(src_idx >= 0 && src_idx < hnd->num_inputs,
+		"src/input condition failed\n");
+	LIB_ASSERT(dst_idx >= 0 && dst_idx < hnd->num_outputs,
+		"dst/output condition failed\n");
+	LIB_ASSERT(pipeline_idx >= 0 && pipeline_idx < hnd->num_pipelines,
+		"num_pipelines condition failed\n");
+	LIB_ASSERT(LIBGPF_INPUT(hnd, src_idx) != NULL,
+		"LIBGPF_INPUT() == NULL\n");
+	LIB_ASSERT(LIBGPF_OUTPUT(hnd, dst_idx) != NULL,
+		"LIBGPF_OUTPUT() == NULL\n");
 
 
 	hnd_pipeline = LIBGPF_PIPELINE(hnd, pipeline_idx);
 
-	LIB_ASSERT(hnd_pipeline != NULL);
+	LIB_ASSERT(hnd_pipeline != NULL, "hnd_pipeline == NULL\n");
 
 	hnd_pipeline->opio_input = LIBGPF_INPUT(hnd, src_idx);
 	hnd_pipeline->opio_output = LIBGPF_OUTPUT(hnd, dst_idx);
@@ -143,12 +149,13 @@ int _gpfHandlePipelineUnbind(gpf_handle_t hnd, int pipeline_idx)
 	struct gpf_handle_pipeline_t *hnd_pipeline = NULL;
 
 
-	LIB_ASSERT(hnd != NULL);
-	LIB_ASSERT(pipeline_idx >= 0 && pipeline_idx < hnd->num_pipelines);
+	LIB_ASSERT(hnd != NULL, "hnd == NULL\n");
+	LIB_ASSERT(pipeline_idx >= 0 && pipeline_idx < hnd->num_pipelines,
+		"num_pipeline condition failed\n");
 
 	hnd_pipeline = LIBGPF_PIPELINE(hnd, pipeline_idx);
 
-	LIB_ASSERT(hnd_pipeline != NULL);
+	LIB_ASSERT(hnd_pipeline != NULL, "hnd_pipeline == NULL\n");
 
 	hnd_pipeline->opio_input = NULL;
 	hnd_pipeline->opio_output = NULL;
@@ -164,7 +171,7 @@ int _gpfHandlePipelineCreate(gpf_handle_t hnd)
 	struct gpf_handle_pipeline_t *tmp = NULL;
 
 
-	LIB_ASSERT(hnd != NULL);
+	LIB_ASSERT(hnd != NULL, "hnd == NULL\n");
 
 	tmp = realloc(hnd->pipeline,
 			(hnd->num_pipelines+1) *
@@ -194,7 +201,7 @@ int _gpfHandlePipelineDestroy(gpf_handle_t hnd)
 {
 	int idx;
 
-	LIB_ASSERT(hnd != NULL);
+	LIB_ASSERT(hnd != NULL, "hnd == NULL\n");
 
 	for_each_handle_pipeline(hnd, idx) {
 
