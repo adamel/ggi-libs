@@ -36,6 +36,8 @@
 #include <ggi/internal/gpf_internal.h>
 #include <ggi/internal/gpf_debug.h>
 
+#include <ggi/internal/gg_replace.h>	/* for snprintf() */
+
 
 /*******************************
  * Pipline Item Helpers
@@ -991,15 +993,9 @@ static int _gpfPipelineItemFindString(char *pipe_string,
 
 
 			/* add "pipe-" prefix to string */
-#ifdef HAVE_SNPRINTF
 			snprintf(pipe_string, GGI_MAX_APILEN, "pipe-%s2%s",
 				sublibname[input_sublib],
 				sublibname[output_sublib]);
-#else
-			sprintf(pipe_string, "pipe-%s2%s",
-				sublibname[input_sublib],
-				sublibname[output_sublib]);
-#endif
 
 			_gpfInfoListSetMarkPos(prev, prev_idx,
 					PIPELINEITEM_FINDSTRING,
