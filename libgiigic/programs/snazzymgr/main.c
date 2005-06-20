@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.3 2004/11/14 22:56:08 cegger Exp $
+/* $Id: main.c,v 1.4 2005/06/20 07:03:43 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -35,6 +35,8 @@
 #include <ggi/ggi.h>
 
 #include "snazzy.h"
+
+#include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 
 #define SNAZ0  "Snaz Man"		/* len = 08 */
@@ -462,13 +464,7 @@ static void setup_filename(const char *filename)
 
 	ggi_pixel filecols[2];
 
-#ifdef HAVE_SNPRINTF
 	snprintf(buf, 512, "Config file: %s", filename);
-#else
-	if (strlen(filename) < 512) {
-		sprintf(buf, "Config file: %s", filename);
-	}
-#endif
 
 	filecols[0] = lookup[BLACK];
 	filecols[1] = lookup[WHITE];

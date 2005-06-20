@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.9 2004/11/27 22:01:01 soyt Exp $
+/* $Id: keys.c,v 1.10 2005/06/20 06:51:13 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -31,6 +31,9 @@
 
 #include <ggi/internal/gic.h>
 #include <ggi/internal/gic_debug.h>
+
+#include <ggi/internal/gg_replace.h>	/* for snprintf() */
+
 
 struct keypress {
 	enum mode {
@@ -289,30 +292,19 @@ static const char *name_of_key(uint32 value, int is_label, int want_short)
 		}
 
 		if (c < 32) {
-#ifdef HAVE_SNPRINTF
 			snprintf(namebuf, 40, " ^%c", c+64);
-#else
-			sprintf(namebuf, " ^%c", c+64);
-#endif
 			return namebuf;
 		}
 
 		if (((0x21 <= c) && (c <= 0x7e)) ||
-		    ((0xA1 <= c) && (c <= 0xff))) {
-#ifdef HAVE_SNPRINTF
+		    ((0xA1 <= c) && (c <= 0xff)))
+		{
 			snprintf(namebuf, 40, " %c", c);
-#else
-			sprintf(namebuf, " %c", c);
-#endif
 			return namebuf;
 		}
 
 	} else if (GII_KTYP(value) == GII_KT_FN) {
-#ifdef HAVE_SNPRINTF
 		snprintf(namebuf, 40, "<F%d>", GII_KVAL(value));
-#else
-		sprintf(namebuf, "<F%d>", GII_KVAL(value));
-#endif
 		return namebuf;
 	
 	} else if (GII_KTYP(value) == GII_KT_MOD) {
@@ -437,11 +429,7 @@ static const char *name_of_key(uint32 value, int is_label, int want_short)
 
 	/* Last resort, use hex value... */
 
-#ifdef HAVE_SNPRINTF
 	snprintf(namebuf, 40, "_%4x", value);
-#else
-	sprintf(namebuf, "_%4x", value);
-#endif
 
 	return namebuf;
 }
@@ -455,35 +443,19 @@ static int key_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string,siz
 	switch(keyp->mode) {
 
 	    case LABEL:  
-#ifdef HAVE_SNPRINTF
 		snprintf(hlpstr, 30, "L%s", name_of_key(keyp->value, 1, shrt));
-#else
-		sprintf(hlpstr, "L%s", name_of_key(keyp->value, 1, shrt));
-#endif
 		break;
 
 	    case SYMBOL: 
 		*hlpstr='S'; 
-#ifdef HAVE_SNPRINTF
 		snprintf(hlpstr, 30, "S%s", name_of_key(keyp->value, 0, shrt));
-#else
-		sprintf(hlpstr, "S%s", name_of_key(keyp->value, 0, shrt));
-#endif
 		break;
 
 	    case BUTTON:
 		if (shrt) {
-#ifdef HAVE_SNPRINTF
 			snprintf(hlpstr, 30, "B%d", keyp->value);
-#else
-			sprintf(hlpstr, "B%d", keyp->value);
-#endif
 		} else {
-#ifdef HAVE_SNPRINTF
 			snprintf(hlpstr, 30, "Button%d", keyp->value);
-#else
-			sprintf(hlpstr, "Button%d", keyp->value);
-#endif
 		}
 		break;
 

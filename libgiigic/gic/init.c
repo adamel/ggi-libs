@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.13 2004/11/27 22:00:59 soyt Exp $
+/* $Id: init.c,v 1.14 2005/06/20 06:49:34 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -32,6 +32,8 @@
 #include <ggi/gg.h>
 #include <ggi/internal/gic.h>
 #include <ggi/internal/gic_debug.h>
+
+#include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 
 /* Exported variables */
@@ -104,13 +106,10 @@ int gicInit(void)
 		fprintf(stderr,
 			"LibGIC: unable to allocate memory for config filename.\n");
 	} else {
-#ifdef HAVE_SNPRINTF
 		snprintf(conffile,
 			 strlen(confdir) + strlen(GICCONFFILE) + 2,
 			 "%s/%s", confdir, GICCONFFILE);
-#else
-		sprintf(conffile, "%s/%s", confdir, GICCONFFILE);
-#endif
+
 		err = ggLoadConfig(conffile, &_gicconfhandle);
 		if (err == GGI_OK) {
 			free(conffile);

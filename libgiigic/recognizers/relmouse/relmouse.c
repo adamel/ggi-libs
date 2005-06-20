@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.8 2004/11/14 22:56:09 cegger Exp $
+/* $Id: relmouse.c,v 1.9 2004/11/27 22:01:03 soyt Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -32,6 +32,7 @@
 #include <ggi/internal/gic.h>
 #include <ggi/internal/gic_debug.h>
 
+#include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 struct relmouse
 { enum mode { MX, MY, MZ, MWHEEL, NUM_MODES} mode;
@@ -281,40 +282,20 @@ static int relmouse_get_name(gic_handle_t hand, gic_recognizer *ctrl,
 	struct relmouse *relmousep=ctrl->privdata;
 	char hlpstr[30];
 
-#ifdef HAVE_SNPRINTF
 	snprintf(hlpstr, 30, "Mouse.%c", (sign(relmousep->max)<0) ? '-' : '+');
-#else
-	sprintf(hlpstr, "Mouse.%c", (sign(relmousep->max)<0) ? '-' : '+');
-#endif
 
 	switch(relmousep->mode) {
 	case MX:
-#ifdef HAVE_SNPRINTF
 		snprintf(hlpstr+7, 30, "X");
-#else
-		sprintf(hlpstr+7, "X");
-#endif
 		break;
 	case MY:
-#ifdef HAVE_SNPRINTF
 		snprintf(hlpstr+7, 30, "Y");
-#else
-		sprintf(hlpstr+7, "Y");
-#endif
 		break;
 	case MZ:
-#ifdef HAVE_SNPRINTF
 		snprintf(hlpstr+7, 30, "Z");
-#else
-		sprintf(hlpstr+7, "Z");
-#endif
 		break;
 	case MWHEEL:
-#ifdef HAVE_SNPRINTF
 		snprintf(hlpstr+7, 30, "W");
-#else
-		sprintf(hlpstr+7, "W");
-#endif
 		break;
 	default:
 		break;
