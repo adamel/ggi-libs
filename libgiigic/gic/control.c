@@ -1,4 +1,4 @@
-/* $Id: control.c,v 1.5 2004/10/16 21:16:39 cegger Exp $
+/* $Id: control.c,v 1.6 2004/11/14 22:30:27 cegger Exp $
 ******************************************************************************
 
    LibGIC - Controls
@@ -29,6 +29,7 @@
 #include <string.h>
 
 #include <ggi/internal/gic.h>
+#include <ggi/gg.h>
 
 
 gic_control *gicControlAllocate(gic_handle_t hand, char *name,
@@ -37,10 +38,8 @@ gic_control *gicControlAllocate(gic_handle_t hand, char *name,
 	gic_control *ret;
 
 	if ((ret = malloc(sizeof(gic_control)))) {
-		strncpy(ret->name, name, (size_t)(65));
-		ret->name[65 - 1] = 0;
-		strncpy(ret->shortname, shortname, (size_t)(5));
-		ret->shortname[5 - 1] = 0;
+		ggstrlcpy(ret->name, name, (size_t)(65));
+		ggstrlcpy(ret->shortname, shortname, (size_t)(5));
 		ret->features = NULL;
 	}
 	return ret;
@@ -232,8 +231,7 @@ int gicControlFindConflict(gic_handle_t hand, gic_control * control,
 int gicControlGetName(gic_handle_t hand, gic_control * control,
 		      char *string, size_t maxlen)
 {
-	strncpy(string, control->name, maxlen);
-	string[maxlen - 1] = 0;
+	ggstrlcpy(string, control->name, maxlen);
 
 	return 0;
 }

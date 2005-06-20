@@ -1,4 +1,4 @@
-/* $Id: feature.c,v 1.7 2004/11/27 22:00:59 soyt Exp $
+/* $Id: feature.c,v 1.8 2005/06/20 06:49:33 cegger Exp $
 ******************************************************************************
 
    LibGIC - Features
@@ -31,6 +31,7 @@
 
 #include <ggi/internal/gic.h>
 #include <ggi/internal/gic_debug.h>
+#include <ggi/gg.h>
 
 gic_feature *gicFeatureAllocate(gic_handle_t hand, const char *name,
 				const char *shortname)
@@ -38,10 +39,8 @@ gic_feature *gicFeatureAllocate(gic_handle_t hand, const char *name,
 	gic_feature *ret;
 
 	if ((ret = malloc(sizeof(gic_feature)))) {
-		strncpy(ret->name, name, (size_t)(65));
-		ret->name[65 - 1] = 0;
-		strncpy(ret->shortname, shortname, (size_t)(5));
-		ret->shortname[5 - 1] = 0;
+		ggstrlcpy(ret->name, name, (size_t)(65));
+		ggstrlcpy(ret->shortname, shortname, (size_t)(5));
 		ret->recognizers = NULL;
 		ret->actions = NULL;
 	}
@@ -381,8 +380,7 @@ int gicFeatureMapActions(gic_handle_t hand, gic_feature * feature,
 int gicFeatureGetName(gic_handle_t hand, gic_feature * feature,
 		      char *string, size_t maxlen)
 {
-	strncpy(string, feature->name, maxlen);
-	string[maxlen - 1] = 0;
+	ggstrlcpy(string, feature->name, maxlen);
 
 	return 0;
 }

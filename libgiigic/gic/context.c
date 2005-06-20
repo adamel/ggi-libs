@@ -1,4 +1,4 @@
-/* $Id: context.c,v 1.4 2004/10/16 21:16:39 cegger Exp $
+/* $Id: context.c,v 1.5 2004/11/14 22:30:27 cegger Exp $
 ******************************************************************************
 
    LibGIC - Contexts
@@ -29,6 +29,7 @@
 #include <string.h>
 
 #include <ggi/internal/gic.h>
+#include <ggi/gg.h>
 
 
 gic_context *gicContextAllocate(gic_handle_t hand, char *name)
@@ -36,8 +37,7 @@ gic_context *gicContextAllocate(gic_handle_t hand, char *name)
 	gic_context *ret;
 
 	if ((ret = malloc(sizeof(gic_context)))) {
-		strncpy(ret->name, name, (size_t) 65);
-		ret->name[65 - 1] = 0;
+		ggstrlcpy(ret->name, name, (size_t) 65);
 		ret->controls = NULL;
 	}
 	return ret;
@@ -220,8 +220,7 @@ int gicContextFindConflict(gic_handle_t hand, gic_context * context,
 int gicContextGetName(gic_handle_t hand, gic_context * context,
 		      char *string, size_t maxlen)
 {
-	strncpy(string, context->name, maxlen);
-	string[maxlen - 1] = 0;
+	ggstrlcpy(string, context->name, maxlen);
 
 	return 0;
 }

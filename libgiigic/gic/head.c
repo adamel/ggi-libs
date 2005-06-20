@@ -1,4 +1,4 @@
-/* $Id: head.c,v 1.3 2004/10/16 21:16:39 cegger Exp $
+/* $Id: head.c,v 1.4 2004/11/14 22:30:27 cegger Exp $
 ******************************************************************************
 
    LibGIC - Heads
@@ -30,6 +30,7 @@
 #include <string.h>
 
 #include <ggi/internal/gic.h>
+#include <ggi/gg.h>
 
 
 gic_head *gicHeadAllocate(gic_handle_t hand, char *name)
@@ -37,8 +38,7 @@ gic_head *gicHeadAllocate(gic_handle_t hand, char *name)
 	gic_head *ret;
 
 	if ((ret = malloc(sizeof(gic_head)))) {
-		strncpy(ret->name, name, (size_t)(65));
-		ret->name[65 - 1] = 0;
+		ggstrlcpy(ret->name, name, (size_t)(65));
 		ret->contexts = NULL;
 	}
 	return ret;
