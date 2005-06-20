@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.7 2004/11/14 22:30:27 cegger Exp $
+/* $Id: cheat.c,v 1.8 2004/11/27 22:01:01 soyt Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.
@@ -31,6 +31,9 @@
 
 #include <ggi/internal/gic.h>
 #include <ggi/internal/gic_debug.h>
+
+#include <ggi/gg.h>
+
 
 /* The first poly is CRC-32, which is AFAIK known good.
  * The second is its bitreverse. Does that raise a simple method to
@@ -264,7 +267,7 @@ static int cheat_get_name(gic_handle_t hand, gic_recognizer *ctrl,
 {
 /*	struct cheatpress *cheatp=ctrl->privdata;*/
 
-	strncpy(string,"CHEAT",maxlen);
+	ggstrlcpy(string,"CHEAT",maxlen);
 	return 0;
 }
 

@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.10 2005/06/20 06:51:13 cegger Exp $
+/* $Id: keys.c,v 1.11 2005/06/20 07:29:11 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -32,6 +32,7 @@
 #include <ggi/internal/gic.h>
 #include <ggi/internal/gic_debug.h>
 
+#include <ggi/gg.h>
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 
@@ -463,7 +464,7 @@ static int key_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string,siz
 	    	return GGI_ENOMATCH;
 	}
 
-	strncpy(string, hlpstr, maxlen);
+	ggstrlcpy(string, hlpstr, maxlen);
 	return 0;
 }
 

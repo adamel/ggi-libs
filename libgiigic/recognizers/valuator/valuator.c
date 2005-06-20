@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.10 2004/11/27 22:01:04 soyt Exp $
+/* $Id: valuator.c,v 1.11 2005/06/20 07:36:03 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -32,6 +32,7 @@
 #include <ggi/internal/gic.h>
 #include <ggi/internal/gic_debug.h>
 
+#include <ggi/gg.h>
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 
@@ -348,7 +349,7 @@ static int valuator_get_name(gic_handle_t hand, gic_recognizer *ctrl,
 			valuatorp->min,valuatorp->max);
 	}
 
-	strncpy(string,hlpstr,maxlen);
+	ggstrlcpy(string,hlpstr,maxlen);
 	return 0;
 }
 

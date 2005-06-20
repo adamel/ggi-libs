@@ -1,4 +1,4 @@
-/* $Id: mousebutton.c,v 1.9 2004/11/27 22:01:02 soyt Exp $
+/* $Id: mousebutton.c,v 1.10 2005/06/20 07:32:40 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrButtonPress Events.
@@ -32,6 +32,7 @@
 #include <ggi/internal/gic.h>
 #include <ggi/internal/gic_debug.h>
 
+#include <ggi/gg.h>
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 
@@ -261,7 +262,7 @@ static int mbutton_get_name(gic_handle_t hand, gic_recognizer *ctrl,
 		snprintf(namebuf, 40, "Mouse%.*s%d", (int)(maxlen-6), "Button", but->button);
 	}
 	
-	strncpy(string, namebuf, maxlen);
+	ggstrlcpy(string, namebuf, maxlen);
 
 	return 0;
 }
