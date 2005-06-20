@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: snazzy.h,v 1.2 2004/09/18 12:06:58 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -82,7 +82,7 @@ void draw_char (ggi_visual_t vis, int x, int y, int c,
  *  charset) at the given coordinates (x, y) and with the given font and
  *  colors.
  */
-void draw_string(ggi_visual_t vis, int x, int y, unsigned char *s, 
+void draw_string(ggi_visual_t vis, int x, int y, const unsigned char *s, 
 		 unsigned char *font, int fw, int fh, int step,
 		 ggi_pixel *colors); 
 
@@ -93,7 +93,7 @@ void draw_string(ggi_visual_t vis, int x, int y, unsigned char *s,
  */
 void draw_snazzy_string(ggi_visual_t vis, int x, int y, 
 			int x_scale, int y_scale,
-			unsigned char *s, unsigned char *font, 
+			const unsigned char *s, unsigned char *font, 
 			int fw, int fh, unsigned char *img,
                         int iw, int ih, ggi_pixel *colors);
 

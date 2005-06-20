@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.2 2003/07/14 19:14:07 cegger Exp $
+/* $Id: main.c,v 1.3 2004/11/14 22:56:08 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -164,7 +164,7 @@ static void my_draw_box(confmgr_info *info,
 static void my_draw_text(confmgr_info *info,
                          confmgr_style style,
                          confmgr_font font,
-			 int x, int y, char *text)
+			 int x, int y, const char *text)
 {
 	ggi_pixel colors[2];
 
@@ -220,7 +220,7 @@ static void my_draw_text(confmgr_info *info,
 	x += M.left;
 	y += M.top;
 
-	draw_string(vis, x, y, (unsigned char *) text, 
+	draw_string(vis, x, y, (const unsigned char *) text, 
 		    font_tex, font_w, font_h, font_step, colors);
 }
 
@@ -401,7 +401,7 @@ static void setup_textures(void)
 
 static void setup_title(void)
 {
-	char *title;
+	const char *title;
 	float y_0, y_1, y_2;
 	float f_0, f_1, f_2;
 	int x_scale, y_scale;
@@ -451,12 +451,12 @@ static void setup_title(void)
 
 	draw_snazzy_string(vis, (T.left+T.right)/2 - x_scale*12,
 			   (int)((T.top + T.bottom - strlen(title)*17*y_scale)/2), 
-			   x_scale, y_scale, (unsigned char *) title, 
+			   x_scale, y_scale, (const unsigned char *) title, 
 			   big_font, 17, 26, smooth_tex, 128, 128, 
 			   lookup + TITLE_IMG + 0);
 }
 
-static void setup_filename(char *filename)
+static void setup_filename(const char *filename)
 {
 	char buf[512];
 
@@ -485,7 +485,7 @@ static void setup_filename(char *filename)
 	ggiSetGCClipping(vis, F.left, F.top, F.right, F.bottom);
 
 	draw_string(vis, F.left+12, (F.top+F.bottom)/2-14, 
-		    (unsigned char *) buf, small_font, 14, 20, 1, 
+		    (const unsigned char *) buf, small_font, 14, 20, 1, 
 		    filecols);
 }
 
@@ -533,7 +533,7 @@ int main(int argc, char *argv[])
 
 	int result;
 
-	char *filename = "configmanager.gic";
+	const char *filename = "configmanager.gic";
 	
 	gic_handle_t handle;
 
