@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.12 2004/10/27 10:02:41 pekberg Exp $
+/* $Id: init.c,v 1.13 2004/11/27 22:00:59 soyt Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -156,7 +156,8 @@ int gicExit(void)
 gic_handle *gicOpen(const char *drivers, ...)
 {
 	gic_handle *rc;
-	char expbuf[1024], resbuf[1024], *current;
+	char expbuf[1024], resbuf[1024];
+	const char *current;
 
 	DPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
 		       drivers ? drivers : "(null)");

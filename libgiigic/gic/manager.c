@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.4 2003/08/03 22:31:46 cegger Exp $
+/* $Id: manager.c,v 1.5 2004/10/16 21:16:39 cegger Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -1127,7 +1127,7 @@ static void do_testing(confmgr_info * info)
 /* ---------------------------------------------------------------------- */
 
 
-static void setup_action(gic_actionlist * cur, char *name, int *data)
+static void setup_action(gic_actionlist * cur, const char *name, int *data)
 {
 	cur->next = NULL;
 	cur->name = name;
@@ -1161,7 +1161,7 @@ static void setup_all_actions(confmgr_info * info)
 	gicHeadMapActions(info->handle, priv->head, actionmap);
 }
 
-static int setup_confmgr_config(confmgr_info * info, char *filename)
+static int setup_confmgr_config(confmgr_info * info, const char *filename)
 {
 	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
 

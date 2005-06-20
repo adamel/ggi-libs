@@ -1,4 +1,4 @@
-/* $Id: gic_confmgr.h,v 1.3 2004/05/07 11:49:23 pekberg Exp $
+/* $Id: gic_confmgr.h,v 1.4 2004/10/16 20:11:01 cegger Exp $
 ******************************************************************************
 
    Config Manager for LibGIC.
@@ -287,7 +287,7 @@ typedef struct confmgr_info
 	void (* draw_text)(struct confmgr_info *info,
 	                   confmgr_style style,
 			   confmgr_font font,
-	                   int x, int y, char *text);
+	                   int x, int y, const char *text);
 
 	/* Draw a status-like bar, which shows the user visually the
 	 * given state (from GIC_STATE_MIN to GIC_STATE_MAX).  The bar

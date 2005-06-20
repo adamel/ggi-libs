@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: confmgrdemo.c,v 1.2 2004/09/18 12:06:58 cegger Exp $
  * confmgrdemo.c
  *
  * 1999 Andrew Apted  <andrew@ggi-project.org>
@@ -132,7 +132,7 @@ static void my_draw_box(confmgr_info *info,
 static void my_draw_text(confmgr_info *info,
                          confmgr_style style,
                          confmgr_font font,
-			 int x, int y, char *text)
+			 int x, int y, const char *text)
 {
 	my_set_color(style, 0);
 
@@ -228,7 +228,7 @@ int main(int argc, char **argv)
 
 	int err;
 
-	char *filename = "confmgrdemo.gic";
+	const char *filename = "confmgrdemo.gic";
 	gic_handle_t handle;
 
 	

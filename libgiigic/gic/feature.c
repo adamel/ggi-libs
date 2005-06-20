@@ -1,4 +1,4 @@
-/* $Id: feature.c,v 1.6 2004/11/14 22:30:27 cegger Exp $
+/* $Id: feature.c,v 1.7 2004/11/27 22:00:59 soyt Exp $
 ******************************************************************************
 
    LibGIC - Features
@@ -32,8 +32,8 @@
 #include <ggi/internal/gic.h>
 #include <ggi/internal/gic_debug.h>
 
-gic_feature *gicFeatureAllocate(gic_handle_t hand, char *name,
-				char *shortname)
+gic_feature *gicFeatureAllocate(gic_handle_t hand, const char *name,
+				const char *shortname)
 {
 	gic_feature *ret;
 
@@ -183,7 +183,7 @@ int gicFeatureAttachAction(gic_handle_t hand, gic_feature * feature,
 					   gic_feature * feature,
 					   gic_state newstate,
 					   gic_flag flag, int recnum),
-			   void *privdata, char *name)
+			   void *privdata, const char *name)
 {
 	gic_actionlist *listitem;
 

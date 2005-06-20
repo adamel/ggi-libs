@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.3 2004/11/16 22:18:00 cegger Exp $
+/* $Id: gic_structs.h,v 1.4 2004/11/16 22:35:28 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -105,7 +105,7 @@ typedef struct gic_recognizer {
 
 typedef struct gic_actionlist {
 	struct gic_actionlist	*next;
-	char *name;
+	const char *name;
 	void (*action)(gic_handle_t hand, struct gic_actionlist *action,
 			struct gic_feature *feature, gic_state newstate,gic_flag flag,int recnum);
 	void *privdata;
@@ -118,8 +118,8 @@ typedef struct gic_actionlist {
  */
 
 typedef struct gic_feature {
-	char 		 name[65];		/* name of the feature */
-	char 		 shortname[5];		/* name of the feature */
+	char name[65];				/* name of the feature */
+	char shortname[5];			/* name of the feature */
 	gic_recognizer	*recognizers;		/* list of attached recognizers */
 	gic_actionlist	*actions;		/* list of attached actions */
 } gic_feature;

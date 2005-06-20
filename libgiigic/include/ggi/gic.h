@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.5 2004/10/16 21:06:18 cegger Exp $
+/* $Id: gic.h,v 1.6 2004/10/16 21:26:42 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -117,7 +117,7 @@ GGIGICAPIFUNC int gicActionMapActions(gic_handle_t hand,
  */
 
 GGIGICAPIFUNC gic_feature *gicFeatureAllocate(gic_handle_t hand,
-	char *name,char *shortname);
+	const char *name,const char *shortname);
 GGIGICAPIFUNC void gicFeatureFree            (gic_handle_t hand,
 	gic_feature *feature);
 
@@ -139,7 +139,7 @@ GGIGICAPIFUNC int gicFeatureAttachAction(gic_handle_t hand,
 	void (*action)(gic_handle_t hand, gic_actionlist *action,
 		gic_feature *feature,gic_state newstate,
 		gic_flag flag,int recnum),
-	void *privdata, char *name);
+	void *privdata, const char *name);
 GGIGICAPIFUNC int gicFeatureDetachAction(gic_handle_t hand,
 	gic_feature *feature,
 	void (*action)(gic_handle_t hand, gic_actionlist *action,

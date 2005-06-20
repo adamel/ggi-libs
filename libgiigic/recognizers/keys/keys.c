@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.8 2004/11/14 22:56:09 cegger Exp $
+/* $Id: keys.c,v 1.9 2004/11/27 22:01:01 soyt Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -269,7 +269,7 @@ static void key_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
 	return;
 }
 
-static char *name_of_key(uint32 value, int is_label, int want_short)
+static const char *name_of_key(uint32 value, int is_label, int want_short)
 {
 	static char namebuf[40];
 
