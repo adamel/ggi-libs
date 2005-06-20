@@ -34,8 +34,9 @@
 #include <ggi/internal/gpf.h>
 #include <ggi/internal/gpf_internal.h>
 #include <ggi/internal/gpf_debug.h>
-#include <ggi/gg.h> /* We use LibGG to manage config files */
 
+#include <ggi/gg.h> /* We use LibGG to manage config files */
+#include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 /* Exported variables */
 uint32			_gpfDebug = 0;
@@ -122,12 +123,9 @@ int gpfInit(void)
 	if (!conffile) {
 		fprintf(stderr, "LibGPF: unable to allocate memory for config filename.\n");
 	} else {
-#ifdef HAVE_SNPRINTF
 		snprintf(conffile, strlen(confdir) + strlen(GPFCONFFILE) + 2,
 			"%s/%s", confdir, GPFCONFFILE);
-#else
-		sprintf(conffile, "%s/%s", confdir, GPFCONFFILE);
-#endif
+
 		err = ggLoadConfig(conffile, &_gpfConfigHandle);
 		if (err == GGI_OK) {
 			free(conffile);
