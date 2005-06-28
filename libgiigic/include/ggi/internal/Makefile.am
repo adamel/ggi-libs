@@ -1,4 +1,4 @@
 internincludedir = ${includedir}/ggi/internal
 interninclude_HEADERS =
 
-noinst_HEADERS = gic.h gic_debug.h
+noinst_HEADERS = debug_macros.h gic_debug.h gic.h
