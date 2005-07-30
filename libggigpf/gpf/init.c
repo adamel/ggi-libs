@@ -39,7 +39,7 @@
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 /* Exported variables */
-uint32			_gpfDebug = 0;
+uint32_t			_gpfDebug = 0;
 void			*_gpf_global_lock = NULL;
 
 /* Global variables */

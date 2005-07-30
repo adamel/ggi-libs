@@ -1,4 +1,4 @@
-/* $Id: gpf_debug.h,v 1.10 2004/11/27 23:52:43 soyt Exp $
+/* $Id: gpf_debug.h,v 1.11 2005/05/21 18:51:39 cegger Exp $
 ******************************************************************************
 
    LibGPF debugging macros
@@ -44,7 +44,7 @@
 
 __BEGIN_DECLS
 
-GGIGPFAPIVAR uint32   _gpfDebug;
+GGIGPFAPIVAR uint32_t   _gpfDebug;
 
 static inline void DPRINT(const char *form,...)        { DPRINTIF(_gpfDebug,DEBUG_ALL);    }
 static inline void DPRINT_CORE(const char *form,...)   { DPRINTIF(_gpfDebug,DEBUG_CORE);   }

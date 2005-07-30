@@ -111,7 +111,7 @@ static int _gpfAddDL(struct gpf_handle_opio_t *opio, struct gpf_pipeline_item_t 
 	gpf_dlhandle_l *tmp;
 	gpf_dlhandle *dlh;
 	const char *filename;
-	uint32 dlret = GGI_OK;
+	uint32_t dlret = GGI_OK;
 	int err;
 
 	DPRINT_LIBS("_gpfAddDL(%p, \"%s\", \"%s\", 0x%x) called\n",

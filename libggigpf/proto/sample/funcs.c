@@ -89,7 +89,7 @@ int GPF_<sample>_flush(struct gpf_handle_opio_t *opio)
 
 
 
-static int read_byte(struct <sample>gpf_priv *priv, uint8 *val)
+static int read_byte(struct <sample>gpf_priv *priv, uint8_t *val)
 {
 	int rc = 1;
 
@@ -121,7 +121,7 @@ ssize_t GPF_<sample>_read(struct gpf_handle_opio_t *opio,
 
 	maxsize = size;
 	while (size--) {
-		rc = read_byte(priv, (uint8 *)buf++);
+		rc = read_byte(priv, (uint8_t *)buf++);
 		if (rc == 0) {
 			opio->opproto->is_eos = 1;
 			break;
@@ -142,7 +142,7 @@ ssize_t GPF_<sample>_read(struct gpf_handle_opio_t *opio,
 
 
 static int write_byte(struct gpf_handle_opio_t *opio,
-			uint8 val)
+			uint8_t val)
 {
 	int rc = 1;
 	struct <sample>gpf_priv *priv;
@@ -176,7 +176,7 @@ ssize_t GPF_<sample>_write(struct gpf_handle_opio_t *opio,
 
 	maxsize = size;
 	while (size--) {
-		rc = write_byte(opio, ((uint8 *)buf)[0]++);
+		rc = write_byte(opio, ((uint8_t *)buf)[0]++);
 		if (rc < 0) {
 			/* error occured */
 			break;

@@ -116,7 +116,7 @@ int GPF_FILE_flush(struct gpf_handle_opio_t *opio)
 
 
 
-static int read_byte(struct filegpf_priv *priv, uint8 *val)
+static int read_byte(struct filegpf_priv *priv, uint8_t *val)
 {
 	int rc = 1;
 
@@ -147,7 +147,7 @@ ssize_t GPF_FILE_read(struct gpf_handle_opio_t *opio,
 	ssize_t rc = 0;
 	size_t maxsize;
 	struct filegpf_priv *priv;
-	uint8 *bufread = (uint8 *)buf;
+	uint8_t *bufread = (uint8_t *)buf;
 
 	priv = FILE_PRIV(opio);
 
@@ -184,7 +184,7 @@ ssize_t GPF_FILE_read(struct gpf_handle_opio_t *opio,
 
 
 static int write_byte(struct gpf_handle_opio_t *opio,
-			uint8 val)
+			uint8_t val)
 {
 	int rc = 1;
 	struct filegpf_priv *priv;
@@ -220,8 +220,8 @@ ssize_t GPF_FILE_write(struct gpf_handle_opio_t *opio,
 
 	maxsize = size;
 	while (size--) {
-		rc = write_byte(opio, ((uint8 *)buf)[0]);
-		((uint8 *)buf)++;
+		rc = write_byte(opio, ((uint8_t *)buf)[0]);
+		((uint8_t *)buf)++;
 		if (rc < 0) {
 			/* error occured */
 			size--;

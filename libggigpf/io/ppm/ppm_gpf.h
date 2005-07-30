@@ -88,9 +88,9 @@ enum ppm_format_t {
 #define COMMENT_CHAR    '#'
 #define QUOTE_CHARS     "'\""
 
-#define SKIPWHITE(str)  {while (isspace((uint8)*(str)) && *(str) != '\0' \
+#define SKIPWHITE(str)  {while (isspace((uint8_t)*(str)) && *(str) != '\0' \
 				&& *(str) != COMMENT_CHAR) { (str)++; }}
-#define SKIPNONWHITE(str) {while (!isspace((uint8)*(str)) && *(str) != '\0' \
+#define SKIPNONWHITE(str) {while (!isspace((uint8_t)*(str)) && *(str) != '\0' \
 				&& *(str) != COMMENT_CHAR) { (str)++; }}
 #define SKIPTOEND(str)  {while (*(str) != '\0' && *(str) != '\n' \
 				&& *(str) != COMMENT_CHAR) { (str)++; }}
@@ -120,8 +120,8 @@ struct ppmgpf_priv {
 	PPM_is_frame_finished	*is_frame_finished;
 	PPM_conv		*func_conv;
 
-	uint32 nr;
-	uint32 doconv;
+	uint32_t nr;
+	uint32_t doconv;
 
 	void *buf;
 	size_t bufsize;

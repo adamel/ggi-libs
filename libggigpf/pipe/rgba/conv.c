@@ -400,7 +400,7 @@ static int GPF_color_GREY_unmappixel(struct rgbagpf_priv *rgba, char *buf_unmap,
 
 
 #if 0	/* Defined, but unused */
-static int _gpf_mask2shift(uint32 mask)
+static int _gpf_mask2shift(uint32_t mask)
 {
 	int shift;
 	for (shift = 32; mask != 0; mask >>= 1) {

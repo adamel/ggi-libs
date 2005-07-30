@@ -61,7 +61,7 @@ struct nullgpf_priv;
 /* Structure holding private data.
  */
 struct nullgpf_priv {
-	uint32 nr;
+	uint32_t nr;
 
 	struct gpf_pixelformat_t pf;
 

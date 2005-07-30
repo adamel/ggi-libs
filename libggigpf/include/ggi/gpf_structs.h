@@ -86,7 +86,7 @@ enum gpf_flags {
 
 
 struct gpf_properties_t {
-	uint32 flags;
+	uint32_t flags;
 
 	/* how many timestamps to play per
 	 * second. Lower value means slower

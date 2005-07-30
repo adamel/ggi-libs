@@ -61,11 +61,11 @@ struct filegpf_priv {
 	/* input buffering */
 	size_t read_buf_idx;
 	size_t read_buf_len;
-	uint8 read_buffer[FILE_BUFFER_SIZE];
+	uint8_t read_buffer[FILE_BUFFER_SIZE];
 
 	/* output buffering */
 	size_t write_buf_len;
-	uint8 write_buffer[FILE_BUFFER_SIZE];
+	uint8_t write_buffer[FILE_BUFFER_SIZE];
 };
 
 #define FILE_PRIV(io)		\

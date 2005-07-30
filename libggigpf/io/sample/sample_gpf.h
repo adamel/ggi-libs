@@ -78,8 +78,8 @@ typedef ssize_t (<sample>_conv)(struct <sample>gpf_priv *priv,
 /* Structure holding private data.
  */
 struct <sample>gpf_priv {
-	uint32 nr;
-	uint32 doconv;
+	uint32_t nr;
+	uint32_t doconv;
 	<sample>_conv	*func_conv;
 
 	/* Put in your target specific stuff */

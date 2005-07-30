@@ -42,7 +42,7 @@
  * for (ABI compatability)
  */
 #define GPF_VERSION_MK(st_rev)          ((GPF_VERSION_DLL<<16)|st_rev)
-#define GPF_LIBRARY_REVISION(vers)      (((uint32)vers)>>16)
+#define GPF_LIBRARY_REVISION(vers)      (((uint32_t)vers)>>16)
 #define GPF_STRUCTURE_REVISION(vers)    ((vers) & 0xFFFF)
 
 
@@ -66,7 +66,7 @@ typedef int (gpffunc_dlentry)(int func, void **funcptr);
 typedef int (gpffunc_open)(struct gpf_handle_opio_t *opio,
 			struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_dlhandle *dlh,
-			const char *arg, va_list ap, uint32 *dlret);
+			const char *arg, va_list ap, uint32_t *dlret);
 typedef int (gpffunc_exit)(struct gpf_pipeline_item_t *pipeitem,
 			struct gpf_dlhandle *dlh);
 typedef int (gpffunc_close)(struct gpf_pipeline_item_t *pipeitem,

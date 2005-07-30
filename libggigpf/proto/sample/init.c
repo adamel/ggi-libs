@@ -59,7 +59,7 @@ static int GPFinit(struct gpf_handle_opio_t *opio,
 static int GPFopen(struct gpf_handle_opio_t *opio,
 		   struct gpf_pipeline_item_t *pipeitem,
 		   struct gpf_dlhandle *dlh, const char *args,
-		   va_list ap, uint32 *dlret)
+		   va_list ap, uint32_t *dlret)
 {
 	int rc;
 	struct <sample>gpf_priv *priv;

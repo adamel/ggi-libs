@@ -53,7 +53,7 @@ struct gpf_infolist_t {
 	 */
 	struct gpf_infolist_link_t *linkto_head;
 
-	uint32 nr;	/* counting number */
+	uint32_t nr;	/* counting number */
 
 	/* The memory required to hold the data */
 	size_t memory_usage;

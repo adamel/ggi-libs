@@ -79,8 +79,8 @@ struct libggigpf_priv {
 
 	struct gpf_pixelformat_t pf;
 
-	uint32 nr;
-	uint32 doconv;
+	uint32_t nr;
+	uint32_t doconv;
 
 	int openvis;
 	char target[GPF_MAXPARAM_LEN];
