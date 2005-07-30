@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.4 2004/11/16 22:35:28 cegger Exp $
+/* $Id: gic_structs.h,v 1.5 2005/06/20 06:49:34 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -32,13 +32,13 @@
 #include <stdlib.h>
 #include <ggi/gii.h>
 
-typedef sint32 gic_state;
+typedef int32_t gic_state;
 #define GIC_STATE_MIN (0)
 #define GIC_STATE_MAX (0x7fffffff)
 #define GIC_STATE_MIDDLE ((GIC_STATE_MIN+GIC_STATE_MAX)/2)
 #define GIC_NOACTION  (-1)
 
-typedef uint32 gic_flag;
+typedef uint32_t gic_flag;
 #define GIC_FLAG_MUSTKNOWMASK	0x0000ffff
 #define GIC_FLAG_PULSE		0x00000001	/* This event is "pulsed" */
 

@@ -1,3 +1,5 @@
+MAINTAINERCLEANFILES = Makefile.in
+
 man_MANS = \
            libgiigic-usage.7 \
            gicInit.3 \

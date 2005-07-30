@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.11 2005/06/20 07:36:03 cegger Exp $
+/* $Id: valuator.c,v 1.12 2005/06/20 07:42:26 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -38,9 +38,9 @@
 
 struct valuator
 { 
-  uint32 device;
-  uint32 axisnum;
-  sint32 min,max;
+  uint32_t device;
+  uint32_t axisnum;
+  int32_t min,max;
 };
 
 
@@ -94,9 +94,9 @@ enum rangeret {
 	EQUAL
 };
 
-static enum rangeret rangecomp(sint32 mi1,sint32 ma1,sint32 mi2,sint32 ma2)
+static enum rangeret rangecomp(int32_t mi1,int32_t ma1,int32_t mi2,int32_t ma2)
 {
-	sint32 hlp;
+	int32_t hlp;
 
 	/* first reorder all the stuff */
 	if (ma1<mi1) { hlp=mi1;mi1=ma1;ma1=hlp; }
@@ -113,7 +113,7 @@ static enum rangeret rangecomp(sint32 mi1,sint32 ma1,sint32 mi2,sint32 ma2)
 static int getvaluator(gic_handle_t hand, struct valuator *kp,gii_event *event,
 			gic_feature *feature,int recnum)
 {
-	sint32 myval;
+	int32_t myval;
 	gic_state state;
 
 	DPRINT_LIBS("Valuator: valuatorEvent dev=%08x,first=%08x,count=%08x",
@@ -273,13 +273,13 @@ static int valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 {
 	struct valuator *valuatorp;
 	char _devname[20],axisname[20];
-	uint32 devfallback,axisfallback;
-	uint32 x,y,device;
+	uint32_t devfallback,axisfallback;
+	uint32_t x,y,device;
 
 	valuatorp=ctrl->privdata=malloc(sizeof(struct valuator));
 	sscanf(string,"%x %x (%[^)]) (%[^)]) %x %x",
-		(uint32 *)&valuatorp->min,
-		(uint32 *)&valuatorp->max,
+		(uint32_t *)&valuatorp->min,
+		(uint32_t *)&valuatorp->max,
 		_devname,
 		axisname,
 		&devfallback,

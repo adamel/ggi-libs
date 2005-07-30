@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.11 2005/06/20 07:29:11 cegger Exp $
+/* $Id: keys.c,v 1.12 2005/06/20 07:42:25 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -43,7 +43,7 @@ struct keypress {
 		SYMBOL,
 		NUM_MODES
 	} mode;
-	uint32 value;
+	uint32_t value;
 };
 
 static char modemap[NUM_MODES] = "LBS";
@@ -273,7 +273,7 @@ static void key_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
 	return;
 }
 
-static const char *name_of_key(uint32 value, int is_label, int want_short)
+static const char *name_of_key(uint32_t value, int is_label, int want_short)
 {
 	static char namebuf[40];
 

@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.8 2004/11/27 22:01:01 soyt Exp $
+/* $Id: cheat.c,v 1.9 2005/06/20 07:42:25 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.
@@ -50,9 +50,9 @@
 struct cheatpress
 { 
 	int numkeys;
-	uint32 seed;
-	uint32 check1;
-	uint32 keybuf[MAXKEYS];
+	uint32_t seed;
+	uint32_t check1;
+	uint32_t keybuf[MAXKEYS];
 };
 
 static int cheat_check(gic_handle_t hand, gic_recognizer *ctrl,
@@ -93,7 +93,7 @@ static gic_recognizerdriver mycontrols = {
 };
 
 
-static uint32 crc_add(uint32 oldval,uint32 add,uint32 poly)
+static uint32_t crc_add(uint32_t oldval,uint32_t add,uint32_t poly)
 {
 	int x;
 
@@ -109,9 +109,9 @@ static uint32 crc_add(uint32 oldval,uint32 add,uint32 poly)
 }
 
 static int chkcheat(gic_handle_t hand, struct cheatpress *kp,
-		uint32 newlabel,gic_feature *feature,int recnum)
+		uint32_t newlabel,gic_feature *feature,int recnum)
 {
-	uint32 crc1,crc2;
+	uint32_t crc1,crc2;
 	int x;
 
 #if 0 /* Foo? */

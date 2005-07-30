@@ -1,4 +1,4 @@
-/* $Id: util.c,v 1.3 2004/09/18 12:06:58 cegger Exp $
+/* $Id: util.c,v 1.4 2005/06/20 07:03:43 cegger Exp $
 ******************************************************************************
 
    Utility functions for the Snazzy Config Manager.
@@ -75,7 +75,7 @@ unsigned char *decode_image(unsigned char *img, int width, int height)
 /* ---------------------------------------------------------------------- */
 
 
-static uint8 line_buffer[8192];
+static uint8_t line_buffer[8192];
 
 void draw_image(ggi_visual_t vis, int x, int y, int w, int h,
 		unsigned char *img, int ix, int iy, int iw, int ih,
@@ -92,9 +92,9 @@ void draw_image(ggi_visual_t vis, int x, int y, int w, int h,
 
 	for (; h > 0; h--, y++, iy = (iy+1) % ih) {
 
-		uint8  *buf1 = (uint8  *) line_buffer;
-		uint16 *buf2 = (uint16 *) line_buffer;
-		uint32 *buf4 = (uint32 *) line_buffer;
+		uint8_t  *buf1 = (uint8_t  *) line_buffer;
+		uint16_t *buf2 = (uint16_t *) line_buffer;
+		uint32_t *buf4 = (uint32_t *) line_buffer;
 
 		switch ((GT_SIZE(mode.graphtype) + 7) / 8) {
 
