@@ -6,7 +6,6 @@ ggiBseDetach
 ggiBseCreateSprite
 ggiBseCreateBob
 ggiBseDestroy
-ggiBseBob2Blt
 ggiBseSetImage
 ggiBseMove
 ggiBseIsSpriteEmulated

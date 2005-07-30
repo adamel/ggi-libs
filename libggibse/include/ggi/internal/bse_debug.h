@@ -1,4 +1,4 @@
-/* $Id: gic_debug.h,v 1.6 2004/11/27 22:01:00 soyt Exp $
+/* $Id: bse_debug.h,v 1.1 2004/12/21 08:51:27 cegger Exp $
 ******************************************************************************
 
    LibGGIBSE debugging macros
@@ -41,7 +41,7 @@
 
 __BEGIN_DECLS
 
-GGIBSEAPIVAR uint32   _ggibseDebug;
+GGIBSEAPIVAR uint32_t   _ggibseDebug;
 
 static inline void DPRINT(const char *form,...)        { DPRINTIF(_ggibseDebug,DEBUG_ALL);    }
 static inline void DPRINT_CORE(const char *form,...)   { DPRINTIF(_ggibseDebug,DEBUG_CORE);   }
