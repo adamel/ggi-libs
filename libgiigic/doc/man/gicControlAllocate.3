@@ -1,4 +1,4 @@
-.TH "gicControlAllocate" 3 "2004-11-28" "libgiigic-current" GGI
+.TH "gicControlAllocate" 3 "2005-07-30" "libgiigic-current" GGI
 .SH NAME
 \fBgicControlAllocate\fR, \fBgicControlFree\fR, \fBgicControlAttachFeature\fR, \fBgicControlDetachFeature\fR, \fBgicControlLookupFeature\fR, \fBgicControlGetFeature\fR, \fBgicControlNumFeatures\fR, \fBgicControlGetName\fR, \fBgicControlWrite\fR, \fBgicControlRead\fR, \fBgicControlMapActions\fR, \fBgicControlFindConflict\fR, \fBgicControlHandleEvent\fR : Controls
 .SH SYNOPSIS
@@ -40,7 +40,7 @@ motion or similar.
 
 Usually applications do not need to handle this themselves.
 
-To allocate a new \fBgic_control(3)\fR, call \fBgicControlAllocate\fR. To free a
+To allocate a new \f(CWgic_control(3)\fR, call \fBgicControlAllocate\fR. To free a
 context that is not needed anymore, call \fBgicControlFree\fR.
 
 \fBgicControlAttachFeature\fR and \fBgicControlDetachFeature\fR are used to
@@ -69,7 +69,7 @@ callbacks. However, usually one uses \fBgicContextHandleEvent(3)\fR.
 context on return or NULL on failure.
 
 \fBgicControlAttachFeature\fR, \fBgicControlDetachFeature\fR, \fBgicControlWrite\fR
-and \fBgicControlMapActions\fR return \fB0\fR on success and an \fBgii-error(3)\fR
+and \fBgicControlMapActions\fR return \fB0\fR on success and an \f(CWgii-error(3)\fR
 code on failure.
 
 \fBgicControlLookupFeature\fR and \fBgicControlGetFeature\fR return the requested 
@@ -78,4 +78,4 @@ feature or NULL on failure.
 \fBgicControlNumFeatures\fR return the number of features attached to the 
 control.
 .SH SEE ALSO
-\fBgicContextRead(3)\fR
+\f(CWgicContextRead(3)\fR
