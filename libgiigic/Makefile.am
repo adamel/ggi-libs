@@ -5,6 +5,9 @@ SUBDIRS = include gic actionlib recognizers programs doc m4
 gicconfdatadir = $(sysconfdir)/$(ggi_subdir)
 gicconfdata_DATA = libgiigic.conf
 
-DISTCLEANFILES = libgiigic.conf genlibtool.cache
+DISTCLEANFILES = libgiigic.conf
 
-EXTRA_DIST = autogen.sh checkversion.sh genlibtool.in genlibtool
+MAINTAINERCLEANFILES = configure aclocal.m4 acinclude.m4 autom4te.cache \
+	Makefile.in config.h.in
+
+EXTRA_DIST = autogen.sh checkversion.sh
