@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.50 2005/08/19 08:55:26 pekberg Exp $
+dnl $Id: configure.in,v 1.51 2005/09/07 08:49:57 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -90,6 +90,9 @@ dnl ========================================================================
 dnl Checks for header files.
 
 AC_HEADER_STDC
+
+GGI_NEED_INTTYPES
+
 AC_CHECK_HEADERS(ggi/gg.h ggi/gii.h ggi/ggi.h)
 
 
