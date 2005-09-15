@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.15 2005/06/20 07:22:56 cegger Exp $
+/* $Id: init.c,v 1.16 2005/07/30 16:57:36 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -150,7 +150,8 @@ int gicExit(void)
 	return 0;
 }
 
-#define GIC_DLINIT_SYM         "GICdlinit"
+#define GIC_DLINIT_SYM		"GICdlinit"
+
 
 gic_handle *gicOpen(const char *drivers, ...)
 {
@@ -168,57 +169,54 @@ gic_handle *gicOpen(const char *drivers, ...)
 	DPRINT_LIBS("expn is: %s.\n", expbuf);
 	current = expbuf;
 
-	rc = malloc(sizeof(gic_handle));
-	if (rc) {
-		rc->input = NULL;
-		rc->reclist = NULL;
+	rc = (gic_handle *)malloc(sizeof(gic_handle));
+	if (!rc) return NULL;
 
-		DPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
-			       drivers ? drivers : "(null)");
+	rc->input = NULL;
+	rc->reclist = NULL;
 
-		while (*current) {
-			void *handle;
-			gic_recognizerdriver *(*init) (void);
-			gic_recognizerdriver *driver;
+	DPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
+		       drivers ? drivers : "(null)");
 
-			if (*current == ':') {
-				current++;
-				continue;
-			}
-			current =
-			    ggParseTarget(current, resbuf, (int)sizeof(resbuf));
-			if (!current)
-				break;
+	while (*current) {
+		void *handle;
+		gic_recognizerdriver *(*init) (void);
+		gic_recognizerdriver *driver;
 
-			DPRINT_LIBS("match says: %s\n",
-				       ggMatchConfig(_gicconfhandle,
-						     resbuf, NULL));
-
-			handle =
-			    ggMLoadModule(_gicconfhandle, resbuf, NULL, 0);
-
-			DPRINT_LIBS("handle(%s)=%p\n", resbuf, handle);
-			if (handle == NULL) {
-				continue;
-			}
-
-			init = ggGetSymbolAddress(handle, GIC_DLINIT_SYM);
-
-			DPRINT_LIBS("init=%p\n", init);
-
-			if (init == NULL) {
-				ggFreeModule(handle);
-				continue;
-			}
-			driver = init();
-			DPRINT_LIBS("driver=%p\n", driver);
-			if (driver == NULL) {
-				ggFreeModule(handle);
-				continue;
-			}
-
-			_gicRecognizerDriverRegister(rc, driver, handle);
+		if (*current == ':') {
+			current++;
+			continue;
 		}
+		current = ggParseTarget(current, resbuf, (int)sizeof(resbuf));
+		if (!current) break;
+
+		DPRINT_LIBS("match says: %s\n",
+				ggMatchConfig(_gicconfhandle,
+				resbuf, NULL));
+
+		handle = ggMLoadModule(_gicconfhandle, resbuf, NULL, 0);
+
+		DPRINT_LIBS("handle(%s)=%p\n", resbuf, handle);
+		if (handle == NULL) {
+			continue;
+		}
+
+		init = ggGetSymbolAddress(handle, GIC_DLINIT_SYM);
+
+		DPRINT_LIBS("init=%p\n", init);
+
+		if (init == NULL) {
+			ggFreeModule(handle);
+			continue;
+		}
+		driver = init();
+		DPRINT_LIBS("driver=%p\n", driver);
+		if (driver == NULL) {
+			ggFreeModule(handle);
+			continue;
+		}
+
+		_gicRecognizerDriverRegister(rc, driver, handle);
 	}
 	return rc;
 }
