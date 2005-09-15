@@ -1,14 +1,10 @@
 AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgiigic.recognizer.mousebutton"'
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
 
-mousebutton_la_LIBADD = ${top_builddir}/gic/libgiigic.la -lgg
-mousebutton_la_LDFLAGS = ${extra_libraries} -module -no-undefined \
-	-avoid-version -export-symbols ${srcdir}/EXPSYMS
+libmousebutton_la_LIBADD =
 
-sublib_LTLIBRARIES = mousebutton.la
+noinst_LTLIBRARIES = libmousebutton.la
 
-mousebutton_la_SOURCES = mousebutton.c
-
-sublibdir = ${libdir}/ggi/gic/recognizer/
+libmousebutton_la_SOURCES = mousebutton.c
 
 EXTRA_DIST = EXPSYMS

@@ -1,6 +1,6 @@
 AUTOMAKE_OPTIONS = 1.4 foreign
 
-SUBDIRS = include gic actionlib recognizers programs doc m4
+SUBDIRS = include actionlib recognizers gic recognizers-shared programs doc m4
 
 gicconfdatadir = $(sysconfdir)/$(ggi_subdir)
 gicconfdata_DATA = libgiigic.conf

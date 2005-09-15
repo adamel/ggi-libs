@@ -1,0 +1,7 @@
+if BUILTIN_RECOGNIZERS
+  builtins_libs += $(top_builddir)/recognizers/cheat/libcheat.la
+  builtins_libs += $(top_builddir)/recognizers/keys/libkeys.la
+  builtins_libs += $(top_builddir)/recognizers/mousebutton/libmousebutton.la
+  builtins_libs += $(top_builddir)/recognizers/relmouse/librelmouse.la
+  builtins_libs += $(top_builddir)/recognizers/valuator/libvaluator.la
+endif

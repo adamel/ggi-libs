@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.17 2005/09/15 14:14:33 cegger Exp $
+/* $Id: init.c,v 1.18 2005/09/15 15:03:17 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -66,6 +66,10 @@ static const char *gicGetConfDir(void)
 }
 
 
+void _giigicInitBuiltins(void);
+void _giigicExitBuiltins(void);
+
+
 /*
  * Initialize the structures for the library
  */
@@ -112,6 +116,7 @@ int gicInit(void)
 
 		err = ggLoadConfig(conffile, &_gicconfhandle);
 		if (err == GGI_OK) {
+			_giigicInitBuiltins();
 			free(conffile);
 			return GGI_OK;
 		}
@@ -139,6 +144,8 @@ int gicExit(void)
 		return _gicLibIsUp;
 	}
 
+
+	_giigicExitBuiltins();
 
 	DPRINT_CORE("gicExit: really destroying.\n");
 

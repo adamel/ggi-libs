@@ -1,14 +1,10 @@
 AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgiigic.recognizer.relmouse"'
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
 
-relmouse_la_LIBADD = ${top_builddir}/gic/libgiigic.la -lgg
-relmouse_la_LDFLAGS = ${extra_libraries} -module -no-undefined \
-	-avoid-version -export-symbols ${srcdir}/EXPSYMS
+librelmouse_la_LIBADD =
 
-sublib_LTLIBRARIES = relmouse.la
+noinst_LTLIBRARIES = librelmouse.la
 
-relmouse_la_SOURCES = relmouse.c
-
-sublibdir = ${libdir}/ggi/gic/recognizer/
+librelmouse_la_SOURCES = relmouse.c
 
 EXTRA_DIST = EXPSYMS

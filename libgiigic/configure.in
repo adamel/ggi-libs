@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.51 2005/09/07 08:49:57 pekberg Exp $
+dnl $Id: configure.in,v 1.52 2005/09/07 12:00:06 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -37,7 +37,7 @@ AC_PROG_LN_S
 AC_PROG_MAKE_SET
 AC_PROG_RANLIB
 
-LT_INIT([disable-static win32-dll])
+LT_INIT([win32-dll])
 
 dnl ========================================================================
 dnl Generate libtool
@@ -120,6 +120,20 @@ CC="$save_CC"
 dnl ========================================================================
 dnl Checks for optional libraries and headers
 
+
+RECOGNIZERMODULES=""
+
+if test "$enable_shared" = "yes"; then
+  RECOGNIZERMODULES="$RECOGNIZERMODULES cheat.la keys.la mousebutton.la relmouse.la valuator.la"
+fi
+if test "$enable_static" = "yes"; then
+  AC_DEFINE(BUILTIN_RECOGNIZERS, 1, [Support for builtin recognizers])
+fi
+AM_CONDITIONAL(BUILTIN_RECOGNIZERS,
+		test "$enable_static" = "yes")
+
+
+
 ggi_missing_part=no
 dnl Testing libs should use libtool but doesn't - grrrr!
 dnl This isn't a problem during the build because libtool is always used.
@@ -189,6 +203,10 @@ fi
 dnl ========================================================================
 dnl Write output
 
+
+AC_SUBST(RECOGNIZERMODULES)
+
+
 dnl Use static_* to substitute into files where values shouldn't
 dnl dynamicly change.  Makefiles need to be able to dynamicly change
 dnl paths between build and install and shouldn't use these static_*.
@@ -249,6 +267,7 @@ recognizers/keys/Makefile
 recognizers/mousebutton/Makefile
 recognizers/relmouse/Makefile
 recognizers/valuator/Makefile
+recognizers-shared/Makefile
 actionlib/Makefile
 programs/Makefile
 programs/demos/Makefile

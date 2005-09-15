@@ -10,6 +10,14 @@ relmouse			relmouse.@DLLEXT@
 valuator			valuator.@DLLEXT@
 cheat				cheat.@DLLEXT@
 
+
+key				@libgiigic:GICdl_key
+keys				@libgiigic:GICdl_keys
+mousebutton			@libgiigic:GICdl_mousebutton
+relmouse			@libgiigic:GICdl_relmouse
+valuator			@libgiigic:GICdl_valuator
+cheat				@libgiigic:GICdl_cheat
+
 #
 # Aliases
 #
