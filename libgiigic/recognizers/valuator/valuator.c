@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.12 2005/06/20 07:42:26 cegger Exp $
+/* $Id: valuator.c,v 1.13 2005/07/30 16:57:38 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -383,10 +383,9 @@ static int valuator_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,
 }
 
 
-EXPORTFUNC
-gic_recognizerdriver *GICdlinit(void);
+EXPORTFUNC gic_recognizerdriver *GICdl_valuator(void);
 
-gic_recognizerdriver *GICdlinit(void)
+gic_recognizerdriver *GICdl_valuator(void)
 {
 	return &mycontrols;
 }

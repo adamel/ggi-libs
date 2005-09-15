@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.10 2005/06/20 07:34:41 cegger Exp $
+/* $Id: relmouse.c,v 1.11 2005/07/30 16:57:38 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -330,10 +330,9 @@ static int relmouse_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,
 	return GGI_ENOMATCH;	/* FIXME */
 }
 
-EXPORTFUNC
-gic_recognizerdriver *GICdlinit(void);
+EXPORTFUNC gic_recognizerdriver *GICdl_relmouse(void);
 
-gic_recognizerdriver *GICdlinit(void)
+gic_recognizerdriver *GICdl_relmouse(void)
 {
 	return &mycontrols;
 }

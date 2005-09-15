@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.16 2005/07/30 16:57:36 cegger Exp $
+/* $Id: init.c,v 1.17 2005/09/15 14:14:33 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -150,7 +150,9 @@ int gicExit(void)
 	return 0;
 }
 
-#define GIC_DLINIT_SYM		"GICdlinit"
+
+#define GIC_SYMNAME_MAX		255
+#define GIC_SYMNAME_PREFIX	"GICdl_"
 
 
 gic_handle *gicOpen(const char *drivers, ...)
@@ -158,6 +160,10 @@ gic_handle *gicOpen(const char *drivers, ...)
 	gic_handle *rc;
 	char expbuf[1024], resbuf[1024];
 	const char *current;
+
+	char symname[GIC_SYMNAME_MAX+1];
+	const char *filename, *nameptr;
+
 
 	DPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
 		       drivers ? drivers : "(null)");
@@ -190,18 +196,33 @@ gic_handle *gicOpen(const char *drivers, ...)
 		current = ggParseTarget(current, resbuf, (int)sizeof(resbuf));
 		if (!current) break;
 
-		DPRINT_LIBS("match says: %s\n",
-				ggMatchConfig(_gicconfhandle,
-				resbuf, NULL));
+		filename = ggMatchConfig(_gicconfhandle, resbuf, NULL);
+		if (filename == NULL) return NULL;
 
-		handle = ggMLoadModule(_gicconfhandle, resbuf, NULL, 0);
+		DPRINT_LIBS("match says: %s\n", filename);
+
+
+		handle = ggLoadModule(filename, 0);
 
 		DPRINT_LIBS("handle(%s)=%p\n", resbuf, handle);
 		if (handle == NULL) {
 			continue;
 		}
 
-		init = ggGetSymbolAddress(handle, GIC_DLINIT_SYM);
+
+		nameptr = (const char *)strrchr(filename, '/');
+		if (!nameptr) {
+			nameptr = filename;
+		} else {
+			nameptr++;
+		}
+
+		snprintf(symname, GIC_SYMNAME_MAX+1, "%s%s",
+			GIC_SYMNAME_PREFIX, nameptr);
+
+		DPRINT_LIBS("get symbol '%s'\n", symname);
+
+		init = ggGetSymbolAddress(handle, symname);
 
 		DPRINT_LIBS("init=%p\n", init);
 

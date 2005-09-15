@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.9 2005/06/20 07:42:25 cegger Exp $
+/* $Id: cheat.c,v 1.10 2005/07/30 16:57:38 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.
@@ -284,10 +284,9 @@ static int cheat_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,
 }
 
 
-EXPORTFUNC
-gic_recognizerdriver *GICdlinit(void);
+EXPORTFUNC gic_recognizerdriver *GICdl_cheat(void);
 
-gic_recognizerdriver *GICdlinit(void)
+gic_recognizerdriver *GICdl_cheat(void)
 {
 	trainingstate.seed=rand();
 	return &mycontrols;
