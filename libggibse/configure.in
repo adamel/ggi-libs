@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.30 2005/09/07 08:46:36 pekberg Exp $
+dnl $Id: configure.in,v 1.31 2005/09/07 12:00:06 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -31,7 +31,7 @@ AC_PROG_LN_S
 AC_PROG_MAKE_SET
 AC_PROG_RANLIB
 
-LT_INIT([disable-static win32-dll])
+LT_INIT([win32-dll])
 
 dnl ========================================================================
 dnl Generate libtool
