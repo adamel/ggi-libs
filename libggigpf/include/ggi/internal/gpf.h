@@ -42,6 +42,10 @@ struct gpf_handle_pipeline_t;
 #include <ggi/internal/gpf_types.h>
 #include <ggi/internal/gpf_dl.h>
 
+#ifdef HAVE_UNISTD_H
+#include <unistd.h>	/* for off_t */
+#endif
+
 
 enum gpf_protocol_type {
 
