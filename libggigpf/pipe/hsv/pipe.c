@@ -49,8 +49,8 @@ static void _HSV_fillinfo_input(struct gpf_pipeline_item_t *pipeitem,
 				struct gpf_infolist_t *item,
 				int nr)
 {
-	LIB_ASSERT(pipeitem != NULL);
-	LIB_ASSERT(item != NULL);
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
+	LIB_ASSERT(item != NULL, "item == NULL\n");
 
 	/* Initizalize everything with zero */
 	memset(&item->pf, 0, sizeof(struct gpf_pixelformat_t));
@@ -66,7 +66,8 @@ static void _HSV_fillinfo_input(struct gpf_pipeline_item_t *pipeitem,
 		item->pf.cf = GPF_CF_HSV;
 		item->pf.flags = GPF_PIPE_DF_HSV | GPF_PIPE_DF_ALLVARIANTS;
 	
-		LIB_ASSERT(HSV_PRIV(pipeitem)->input_data_size > 0);
+		LIB_ASSERT(HSV_PRIV(pipeitem)->input_data_size > 0,
+			"HSV_PRIV(pipeitem->input_data_size == 0\n");
 		item->memory_usage = HSV_PRIV(pipeitem)->input_data_size;
 		item->runtime = item->memory_usage * 1.0;
 		break;
@@ -86,8 +87,8 @@ static void _HSV_fillinfo_output(struct gpf_pipeline_item_t *pipeitem,
 				 struct gpf_infolist_t *item,
 				 int nr)
 {
-	LIB_ASSERT(pipeitem != NULL);
-	LIB_ASSERT(item != NULL);
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
+	LIB_ASSERT(item != NULL, "item == NULL\n");
 
 	/* Initizalize everything with zero */
 	memset(&item->pf, 0, sizeof(struct gpf_pixelformat_t));
@@ -122,8 +123,8 @@ static void _HSV_fillinfo(struct gpf_pipeline_item_t *pipeitem,
 			  struct gpf_infolist_t *item,
 			  int nr, int chain)
 {
-	LIB_ASSERT(pipeitem != NULL);
-	LIB_ASSERT(item != NULL);
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
+	LIB_ASSERT(item != NULL, "item == NULL\n");
 
 	switch (chain) {
 	case INFOLIST_INPUT:
@@ -149,7 +150,7 @@ static struct gpf_infolist_t *_HSV_getInfolist(
 	struct gpf_infolist_t *head = NULL;
 	struct gpf_infolist_t *item = NULL;
 
-	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
 
 	nr = _HSV_getinfonr(chain);
 	item = _gpfInfoListCreate();
@@ -219,10 +220,12 @@ int GPF_HSV_getinfolist(struct gpf_pipeline_item_t *pipeitem)
 {
 	int rc = GGI_OK;
 
-	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
 
-	LIB_ASSERT(pipeitem->input_head == NULL);
-	LIB_ASSERT(pipeitem->output_head == NULL);
+	LIB_ASSERT(pipeitem->input_head == NULL,
+		"pipeitem->input_head already initialized?\n");
+	LIB_ASSERT(pipeitem->output_head == NULL,
+		"pipeitem->output_head already initialized?\n");
 
 
 	pipeitem->input_head = _HSV_getInfolist(pipeitem, INFOLIST_INPUT);
@@ -236,7 +239,7 @@ int GPF_HSV_getinfolist(struct gpf_pipeline_item_t *pipeitem)
 	}	/* if */
 
 	rc = _HSV_connectinfolist(pipeitem->input_head, pipeitem->output_head);
-	LIB_ASSERT(rc == GGI_OK);
+	LIB_ASSERT(rc == GGI_OK, "rc != GGI_OK\n");
 
 	return rc;
 

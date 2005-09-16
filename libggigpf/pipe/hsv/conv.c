@@ -39,7 +39,8 @@ static ssize_t _gpfHSV_conv(struct gpf_pipeline_t *pipeline,
 	
 	priv = HSV_PRIV(pipeitem);
 
-	LIB_ASSERT(pipeitem->buf_conv_size == sizeof(ggi_color));
+	LIB_ASSERT(pipeitem->buf_conv_size == sizeof(ggi_color),
+		"pipeitem->buf_conv_size != sizeof(ggi_color)\n");
 
 	pipeitem->readbytes = pipeitem->writebytes = 0;
 	conv_bytes = buf_size;
@@ -56,7 +57,8 @@ static ssize_t _gpfHSV_conv(struct gpf_pipeline_t *pipeline,
 		  PIPE_READCACHEDATA(pipeitem, conv_bytes);
 			goto exit;
 		}	/* if */
-		LIB_ASSERT(readbytes == PF_ByPP(priv->pf_input.size));
+		LIB_ASSERT(readbytes == PF_ByPP(priv->pf_input.size),
+			"readbytes != PF_ByPP(priv->pf_input.size\n");
 
 		pipeitem->readbytes += readbytes;
 
@@ -80,7 +82,8 @@ static ssize_t _gpfHSV_conv(struct gpf_pipeline_t *pipeline,
 		  goto exit;
 		}	/* if */
 		
-		LIB_ASSERT(writebytes == PF_ByPP(priv->pf_output.size));
+		LIB_ASSERT(writebytes == PF_ByPP(priv->pf_output.size),
+			"writebytes != PF_ByPP(priv->pf_output.size\n");
 		
 		pipeitem->writebytes += readbytes;
 		conv_bytes -= readbytes;
@@ -104,8 +107,10 @@ exit:
 static int GPF_color_hsv_mapcolor (struct hsvgpf_priv *hsv, char *buf_map,
 			    size_t input_size, size_t output_size) 
 {
-	LIB_ASSERT(input_size  == sizeof(ggi_float[3]));
-	LIB_ASSERT(output_size == sizeof(ggi_float[3]));
+	LIB_ASSERT(input_size  == sizeof(ggi_float[3]),
+		"input_size != sizeof(ggi_float[3])\n");
+	LIB_ASSERT(output_size == sizeof(ggi_float[3]),
+		"output_size != sizeof(ggi_float[3])\n");
 
 	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 		DEBUG_INFO, input_size, output_size);
@@ -125,8 +130,10 @@ static int GPF_color_rgba_mapcolor (struct hsvgpf_priv *hsv, char *buf_map,
 	ggi_float pix[3];
 	ggi_float rc, gc, bc, max, min, delta;
 
-	LIB_ASSERT(input_size  == sizeof(ggi_color));
-	LIB_ASSERT(output_size == sizeof(ggi_float[3]));
+	LIB_ASSERT(input_size  == sizeof(ggi_color),
+		"input_size != sizeof(ggi_color)\n");
+	LIB_ASSERT(output_size == sizeof(ggi_float[3]),
+		"output_size != sizeof(ggi_float[3])\n");
   
 	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 		DEBUG_INFO, input_size, output_size);
@@ -185,8 +192,10 @@ static int GPF_color_rgba_mapcolor (struct hsvgpf_priv *hsv, char *buf_map,
 static int GPF_color_hsv_unmappixel(struct hsvgpf_priv *hsv, char *buf_map,
 			     size_t input_size, size_t output_size) 
 {
-	LIB_ASSERT(input_size  == sizeof(ggi_float[3]));
-	LIB_ASSERT(output_size == sizeof(ggi_float[3]));
+	LIB_ASSERT(input_size  == sizeof(ggi_float[3]),
+		"input_size != sizeof(ggi_float[3])\n");
+	LIB_ASSERT(output_size == sizeof(ggi_float[3]),
+		"output_size != sizeof(ggi_float[3]\n");
   
 	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 		 DEBUG_INFO, input_size, output_size);
@@ -210,8 +219,10 @@ static int GPF_color_rgba_unmappixel(struct hsvgpf_priv *hsv, char *buf_unmap,
 	ggi_float f, x, y, z;
 	ggi_float h, v;
   
-	LIB_ASSERT(input_size  == sizeof(ggi_float[3]));
-	LIB_ASSERT(output_size == sizeof(ggi_color));
+	LIB_ASSERT(input_size  == sizeof(ggi_float[3]),
+		"input_size != sizeof(ggi_float[3])\n");
+	LIB_ASSERT(output_size == sizeof(ggi_color),
+		"output_size != sizeof(ggi_color)\n");
   
 	DPRINT_CONV("%s:%s:%i: input_size: %lu, output_size: %lu\n",
 		DEBUG_INFO, input_size, output_size);
