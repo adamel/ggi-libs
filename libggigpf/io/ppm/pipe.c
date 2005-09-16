@@ -305,10 +305,10 @@ int GPF_PPM_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 
 	pipeitem = opio->pipeitem;
 
-	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
 
-	LIB_ASSERT(pipeitem->input_head == NULL);
-	LIB_ASSERT(pipeitem->output_head == NULL);
+	LIB_ASSERT(pipeitem->input_head == NULL, "pipeitem->input_head alreay initialized?\n");
+	LIB_ASSERT(pipeitem->output_head == NULL, "pipeitem->output_head already initialized?\n");
 
 
 	switch (opio->type) {

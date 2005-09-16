@@ -102,13 +102,13 @@ static int open4output(struct gpf_handle_opio_t *opio,
 	int rc = GGI_OK;
 	char buf[MAX_LINELEN];
 
-	LIB_ASSERT(pipeitem != NULL);
-	LIB_ASSERT(priv != NULL);
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
+	LIB_ASSERT(priv != NULL, "priv == NULL\n");
 
 	memset(buf, 0, MAX_LINELEN);
 
 
-	LIB_ASSERT(pipeitem->prev != NULL);
+	LIB_ASSERT(pipeitem->prev != NULL, "pipeitem->prev == NULL\n");
 
 	priv->width = opio->pipeitem->width = pipeitem->prev->width;
 	priv->height = opio->pipeitem->height = pipeitem->prev->height;
@@ -134,9 +134,9 @@ static int open4output(struct gpf_handle_opio_t *opio,
 
 
 	if (priv->doconv) {
-		LIB_ASSERT(priv->width > 0);
-		LIB_ASSERT(priv->height > 0);
-		LIB_ASSERT(priv->bypp > 0);
+		LIB_ASSERT(priv->width > 0, "priv->width == 0\n");
+		LIB_ASSERT(priv->height > 0, "priv->height == 0\n");
+		LIB_ASSERT(priv->bypp > 0, "priv->bypp == 0\n");
 
 		priv->bufsize = priv->width * priv->height * priv->bypp;
 		priv->buf = calloc(1, priv->bufsize);
@@ -287,7 +287,7 @@ read:
 
 	opio->pipeitem->width = priv->width;
 	opio->pipeitem->height = priv->height;
-	LIB_ASSERT(priv->bypp > 0);
+	LIB_ASSERT(priv->bypp > 0, "priv->bypp == 0\n");
 	opio->pipeitem->depth = opio->pipeitem->size = (priv->bypp * 8);
 
 	rc = GGI_OK;
@@ -315,7 +315,7 @@ write:
 	priv->bypp = PF_ByPP(opio->pipeitem->size);
 
 exit:
-	LIB_ASSERT(rc == GGI_OK);
+	LIB_ASSERT(rc == GGI_OK, "rc != GGI_OK\n");
 	return GGI_OK;
 
 err1:
@@ -426,8 +426,8 @@ ssize_t GPF_PPM_read(struct gpf_handle_opio_t *opio,
 	priv = PPM_PRIV(opio);
 
 	if (priv->doconv) {
-		LIB_ASSERT(priv->buf != NULL);
-		LIB_ASSERT(priv->bufsize > 0);
+		LIB_ASSERT(priv->buf != NULL, "priv->buf == NULL\n");
+		LIB_ASSERT(priv->bufsize > 0, "priv->bufsize == 0\n");
 
 		rc = opio->opproto->read(opio, priv->buf,
 					priv->bufsize);
@@ -469,8 +469,8 @@ ssize_t GPF_PPM_write(struct gpf_handle_opio_t *opio,
 	priv = PPM_PRIV(opio);
 
 	if (priv->doconv) {
-		LIB_ASSERT(priv->buf != NULL);
-		LIB_ASSERT(priv->bufsize > 0);
+		LIB_ASSERT(priv->buf != NULL, "priv->buf == NULL\n");
+		LIB_ASSERT(priv->bufsize > 0, "priv->bufsize == 0\n");
 
 		rc = priv->func_conv(priv, buf, priv->buf,
 					size, priv->bufsize);
@@ -494,7 +494,7 @@ ssize_t GPF_PPM_write(struct gpf_handle_opio_t *opio,
 
 static int GPF_PPM_perform_conversion(struct ppmgpf_priv *priv)
 {
-	LIB_ASSERT(priv != NULL);
+	LIB_ASSERT(priv != NULL, "priv == NULL\n");
 
 
 	switch (priv->nr) {
@@ -523,7 +523,7 @@ static int GPF_PPM_perform_conversion(struct ppmgpf_priv *priv)
 		}	/* switch */
 	}	/* switch */
 
-	LIB_ASSERT(priv->nr < 2);
+	LIB_ASSERT(priv->nr < 2, "priv->nr >= 2\n");
 	return 0;
 }	/* GPF_PPM_perform_conversion */
 
@@ -540,23 +540,27 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	struct ppmgpf_priv *priv = NULL;
 
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL\n");
+	LIB_ASSERT(hnd_pipeline != NULL, "hnd_pipeline == NULL\n");
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
 
 	priv = PPM_PRIV(hnd_pipeline->opio_input);
 
-	LIB_ASSERT(PIPE_READBUF(pipeitem) == NULL);
-	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) == NULL);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) == NULL,
+		"PIPE_READBUF(pipeitem) already initialized?\n");
+	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) == NULL,
+		"PIPE_WRITEBUF(pipeitem) already initialized?\n");
 
 	DPRINT("io-ppm (input): setting it up to act as input target\n");
 
-	LIB_ASSERT(pipeitem->width > 0);
-	LIB_ASSERT(pipeitem->height > 0);
+	LIB_ASSERT(pipeitem->width > 0, "pipeitem->width == 0\n");
+	LIB_ASSERT(pipeitem->height > 0, "pipeitem->height == 0\n");
 
 
-	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) != NULL);
-	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) == NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) != NULL,
+		"PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) == NULL\n");
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) == NULL,
+		"PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) already initialized?\n");
 
 	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT)->pf,
 		sizeof(struct gpf_pixelformat_t));
@@ -567,7 +571,7 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	priv->readbytes = 0;
 
 	data_size = pipeitem->width * pipeitem->height * PF_ByPP(priv->pf.size);
-	LIB_ASSERT(data_size > 0);
+	LIB_ASSERT(data_size > 0, "data_size == 0\n");
 
 	/* set total amount of transfering timestamps */
 	LIBGPF_TS_CLEAR(&LIBGPF_TS_TOTAL(handle));
@@ -592,8 +596,8 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 		goto err1;
 	}	/* if */
 
-	LIB_ASSERT(pipeitem->buf_conv == NULL);
-	LIB_ASSERT(pipeitem->buf_conv_size == 0);
+	LIB_ASSERT(pipeitem->buf_conv == NULL, "pipeitem->buf_conv already initialized?\n");
+	LIB_ASSERT(pipeitem->buf_conv_size == 0, "pipeitem->buf_conv_size already initialized?\n");
 
 	if (!GPF_PPM_perform_conversion(priv)) {
 		DPRINT("io-ppm (input): performs no conversion\n");
@@ -607,9 +611,9 @@ int GPF_PPM_setup_input(gpf_handle_t handle,
 	DPRINT("io-ppm (input): conversion enabled\n");
 	priv->doconv = 1;
 
-	LIB_ASSERT(priv->width > 0);
-	LIB_ASSERT(priv->height > 0);
-	LIB_ASSERT(PF_ByPP(priv->pf.size) > 0);
+	LIB_ASSERT(priv->width > 0, "priv->width == 0\n");
+	LIB_ASSERT(priv->height > 0, "priv->height == 0\n");
+	LIB_ASSERT(PF_ByPP(priv->pf.size) > 0, "PF_ByPP(priv->pf.size) == 0\n");
 
 	priv->bufsize = priv->width * priv->height * PF_ByPP(priv->pf.size);
 	priv->buf = calloc(1, priv->bufsize);
@@ -648,16 +652,18 @@ int GPF_PPM_setup_output(gpf_handle_t handle,
 	int rc;
 	struct ppmgpf_priv *priv = NULL;
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL\n");
+	LIB_ASSERT(hnd_pipeline != NULL, "hnd_pipeline == NULL\n");
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
 
 	priv = PPM_PRIV(hnd_pipeline->opio_output);
 
 	DPRINT("io-ppm (output): setting it up to act as output target\n");
 
-	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) == NULL);
-	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) != NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) == NULL,
+		"PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) already initialized?\n");
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) != NULL,
+		"PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPU) == NULL\n");
 
 	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT)->pf,
 		sizeof(struct gpf_pixelformat_t));
