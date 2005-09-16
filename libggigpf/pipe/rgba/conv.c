@@ -44,7 +44,8 @@ static ssize_t _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 
 	priv = RGBA_PRIV(pipeitem);
 
-	LIB_ASSERT(pipeitem->buf_conv_size == sizeof(ggi_color));
+	LIB_ASSERT(pipeitem->buf_conv_size == sizeof(ggi_color),
+		"pipeitem->buf_conv_size != sizeof(ggi_color)\n");
 
 	pipeitem->readbytes = pipeitem->writebytes = 0;
 	conv_bytes = buf_size;
@@ -61,7 +62,8 @@ static ssize_t _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 			PIPE_READCACHEDATA(pipeitem, conv_bytes);
 			goto exit;
 		}	/* if */
-		LIB_ASSERT(readbytes == PF_ByPP(priv->pf_input.size));
+		LIB_ASSERT(readbytes == PF_ByPP(priv->pf_input.size),
+			"readbytes != PF_ByPP(priv->pf_input.size)\n");
 
 		pipeitem->readbytes += readbytes;
 
@@ -84,7 +86,8 @@ static ssize_t _gpfRGBA_conv_rgba2rgba(struct gpf_pipeline_t *pipeline,
 			goto exit;
 		}	/* if */
 
-		LIB_ASSERT(writebytes == PF_ByPP(priv->pf_output.size));
+		LIB_ASSERT(writebytes == PF_ByPP(priv->pf_output.size),
+			"writebytes != PF_ByPP(priv->pf_output.size)\n");
 
 		pipeitem->writebytes += readbytes;
 		conv_bytes -= readbytes;
@@ -109,8 +112,10 @@ exit:
 static int GPF_color_TRUE_mapcolor_gte16(struct rgbagpf_priv *rgba, char *buf_map,
 				size_t input_size, size_t output_size)
 {
-	LIB_ASSERT(input_size == sizeof(ggi_color));
-	LIB_ASSERT(output_size == sizeof(ggi_color));
+	LIB_ASSERT(input_size == sizeof(ggi_color),
+		"input_size != sizeof(ggi_color)\n");
+	LIB_ASSERT(output_size == sizeof(ggi_color),
+		"output_size != sizeof(ggi_color)\n");
 
 	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
@@ -130,8 +135,10 @@ static int GPF_color_TRUE_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
 	color_truepriv *priv = COLOR_TRUEPRIV(rgba);
 
 
-	LIB_ASSERT(input_size == sizeof(ggi_color));
-	LIB_ASSERT(output_size <= sizeof(pix));
+	LIB_ASSERT(input_size == sizeof(ggi_color),
+		"input_size != sizeof(ggi_color)\n");
+	LIB_ASSERT(output_size <= sizeof(pix),
+		"output_size > sizeof(pix)\n");
 
 	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
@@ -161,8 +168,10 @@ static int GPF_color_GREY_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
 	ggi_pixel pix = 0;
 
 
-	LIB_ASSERT(input_size == sizeof(ggi_color));
-	LIB_ASSERT(output_size <= sizeof(pix));
+	LIB_ASSERT(input_size == sizeof(ggi_color),
+		"input_size != sizeof(ggi_color)\n");
+	LIB_ASSERT(output_size <= sizeof(pix),
+		"output_sizeof > sizeof(pix)\n");
 
 	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
@@ -186,8 +195,10 @@ static int GPF_color_GREY_mapcolor(struct rgbagpf_priv *rgba, char *buf_map,
 static int GPF_color_TRUE_unmappixel_gte16(struct rgbagpf_priv *rgba, char *buf_unmap,
 			size_t input_size, size_t output_size)
 {
-	LIB_ASSERT(input_size == sizeof(ggi_color));
-	LIB_ASSERT(output_size == sizeof(ggi_color));
+	LIB_ASSERT(input_size == sizeof(ggi_color),
+		"input_size != sizeof(ggi_color)\n");
+	LIB_ASSERT(output_size == sizeof(ggi_color),
+		"output_size != sizeof(ggi_color)\n");
 
 	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
@@ -207,8 +218,10 @@ static int GPF_color_TRUE_unmappixel_gte8(struct rgbagpf_priv *rgba, char *buf_u
 	color_truepriv *priv = COLOR_TRUEPRIV(rgba);
 
 
-	LIB_ASSERT(input_size <= sizeof(ggi_pixel));
-	LIB_ASSERT(output_size == sizeof(ggi_color));
+	LIB_ASSERT(input_size <= sizeof(ggi_pixel),
+		"input_size > sizeof(ggi_pixel)\n");
+	LIB_ASSERT(output_size == sizeof(ggi_color),
+		"output_size != sizeof(ggi_color)\n");
 
 	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
@@ -243,8 +256,10 @@ static int GPF_color_TRUE_unmappixel_gte4(struct rgbagpf_priv *rgba, char *buf_u
 	color_truepriv *priv = COLOR_TRUEPRIV(rgba);
 
 
-	LIB_ASSERT(input_size <= sizeof(ggi_pixel));
-	LIB_ASSERT(output_size == sizeof(ggi_color));
+	LIB_ASSERT(input_size <= sizeof(ggi_pixel),
+		"input_size > sizeof(ggi_pixel)\n");
+	LIB_ASSERT(output_size == sizeof(ggi_color),
+		"output_size != sizeof(ggi_color)\n");
 
 	memcpy(&pixel, buf_unmap, input_size);
 
@@ -284,8 +299,10 @@ static int GPF_color_TRUE_unmappixel_gte2(struct rgbagpf_priv *rgba, char *buf_u
 	color_truepriv *priv = COLOR_TRUEPRIV(rgba);
 
 
-	LIB_ASSERT(input_size <= sizeof(ggi_pixel));
-	LIB_ASSERT(output_size == sizeof(ggi_color));
+	LIB_ASSERT(input_size <= sizeof(ggi_pixel),
+		"input_size > sizeof(ggi_pixel)\n");
+	LIB_ASSERT(output_size == sizeof(ggi_color),
+		"output_size != sizeof(ggi_color)\n");
 
 	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
@@ -327,8 +344,10 @@ static int GPF_color_TRUE_unmappixel_gte1(struct rgbagpf_priv *rgba, char *buf_u
 	color_truepriv *priv = COLOR_TRUEPRIV(rgba);
 
 
-	LIB_ASSERT(input_size <= sizeof(ggi_pixel));
-	LIB_ASSERT(output_size == sizeof(ggi_color));
+	LIB_ASSERT(input_size <= sizeof(ggi_pixel),
+		"input_size > sizeof(ggi_pixel)\n");
+	LIB_ASSERT(output_size == sizeof(ggi_color),
+		"output_size != sizeof(ggi_color)\n");
 
 	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);
@@ -376,8 +395,10 @@ static int GPF_color_GREY_unmappixel(struct rgbagpf_priv *rgba, char *buf_unmap,
 	ggi_pixel pixel = 0;
 
 
-	LIB_ASSERT(input_size <= sizeof(ggi_pixel));
-	LIB_ASSERT(output_size == sizeof(ggi_color));
+	LIB_ASSERT(input_size <= sizeof(ggi_pixel),
+		"input_size > sizeof(ggi_pixel)\n");
+	LIB_ASSERT(output_size == sizeof(ggi_color),
+		"output_size != sizeof(ggi_color)\n");
 
 	DPRINT_CONV("%s:%s:%i: input_size: %i, output_size: %i\n",
 			DEBUG_INFO, input_size, output_size);

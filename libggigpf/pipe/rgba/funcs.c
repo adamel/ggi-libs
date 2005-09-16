@@ -41,9 +41,9 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 	size_t write_size;
 
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL\n");
+	LIB_ASSERT(hnd_pipeline != NULL, "hnd_pipeline == NULL\n");
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
 
 	pipeline = hnd_pipeline->pipeline;
 
@@ -51,13 +51,13 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 	priv = RGBA_PRIV(pipeitem);
 
 
-	LIB_ASSERT(pipeitem->prev != NULL);
+	LIB_ASSERT(pipeitem->prev != NULL, "pipeitem->prev == NULL\n");
 
 	pipeitem->width = pipeitem->prev->width;
 	pipeitem->height = pipeitem->prev->height;
 
 	/* the amount of memory, that we have to transfer */
-	LIB_ASSERT(pipeitem->prev != NULL);
+	LIB_ASSERT(pipeitem->prev != NULL, "pipeitem->prev == NULL\n");
 
 	/* convert timeval to bytes to transfer */
 	frame_size = pipeitem->width * pipeitem->height * PF_ByPP(priv->pf_input.size);
@@ -69,7 +69,8 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 	/* The size to make the conversion possible */
 	REALLOC_BUFCONVSIZE(pipeitem, sizeof(ggi_color));
 
-	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) >= priv->input_data_size);
+	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) >= priv->input_data_size,
+		"PIPE_READBUFSIZE(pipeitem < priv->input_data_size\n");
 
 	if ((PF_ByPP(priv->pf_input.size) == PF_ByPP(priv->pf_output.size))
 	  || (PF_ByPP(priv->pf_input.size) == sizeof(ggi_color)))
@@ -109,7 +110,8 @@ ssize_t GPF_RGBA_transfernextstreamblock(gpf_handle_t handle,
 		goto err1;
 	}	/* if */
 
-	LIB_ASSERT(pipeitem->writebytes == (unsigned)rc);
+	LIB_ASSERT(pipeitem->writebytes == (unsigned)rc,
+		"pipeitem->writebytes != rc\n");
 	if (rc > 0) {
 		/* Proceed to next pipe */
 		hnd_pipeline->pipe_index = hnd_pipeline->pipe_index->next;
@@ -144,14 +146,17 @@ int GPF_RGBA_getformat(struct gpf_pipeline_item_t *pipeitem,
 	case INFOLIST_INPUT:
 		DPRINT_PIPEMGR("pipe-rgba: get format description for the output\n");
 
-		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT) == NULL);
-		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT) != NULL);
+		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT) == NULL,
+			"PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT) already initialized?\n");
+		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT) != NULL,
+			"PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT) == NULL\n");
 
 		memcpy(&priv->pf_output,
 			&(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT)->pf),
 			sizeof(struct gpf_pixelformat_t));
 
-		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT)->memory_usage > 0);
+		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT)->memory_usage > 0,
+			"PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT)->memory_usage == 0\n");
 		priv->output_data_size =
 			PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT)->memory_usage;
 		return GGI_OK;
@@ -159,14 +164,17 @@ int GPF_RGBA_getformat(struct gpf_pipeline_item_t *pipeitem,
 	case INFOLIST_OUTPUT:
 		DPRINT_PIPEMGR("pipe-rgba: get format description for the input\n");
 
-		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT) != NULL);
-		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT) == NULL);
+		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT) != NULL,
+			"PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT) == NULL\n");
+		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT) == NULL,
+			"PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT) already initialized?\n");
 
 		memcpy(&priv->pf_input,
 			&(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT)->pf),
 			sizeof(struct gpf_pixelformat_t));
 
-		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT)->memory_usage > 0);
+		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT)->memory_usage > 0,
+			"PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT)->memory_usage == 0\n");
 		priv->input_data_size =
 			PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT)->memory_usage;
 		return GGI_OK;
