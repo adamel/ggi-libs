@@ -28,7 +28,6 @@
 #include <ggi/internal/gpf.h>
 #include <ggi/internal/gpf_debug.h>
 #include <ggi/internal/gpf_helpers.h>
-#include <ggi/internal/gpf_types.h>
 #include <ggi/internal/gpf_datamgr.h>
 
 #include <string.h>
