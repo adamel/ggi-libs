@@ -40,8 +40,8 @@ static int GPFopen(struct gpf_handle_opio_t *opio,
 		opio, pipeitem, dlh, args ? (strlen(args) ? args : "\"\"") : "(NULL)",
 		ap, dlret);
 
-	LIB_ASSERT(pipeitem != NULL);
-	LIB_ASSERT(opio->opproto != NULL);
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
+	LIB_ASSERT(opio->opproto != NULL, "opio->opproto == NULL\n");
 
 	if (opio->doio == NULL) {
 		/* This happens, when a target is used, that has

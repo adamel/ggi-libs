@@ -43,9 +43,9 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(
 	struct libggigpf_priv *priv = NULL;
 	struct timeval seekend;
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL\n");
+	LIB_ASSERT(hnd_pipeline != NULL, "hnd_pipeline == NULL\n");
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
 
 	DPRINT_TRANSFER("io-libggi (input): used in handle: %p, pipeitem: %p\n",
 			handle, pipeitem);
@@ -54,10 +54,10 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_input(
 	opio = hnd_pipeline->opio_input;
 	priv = LIBGGI_PRIV(opio);
 
-	LIB_ASSERT(PIPE_READBUF(pipeitem) != NULL);
-	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) > 0);
-	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) != NULL);
-	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipeitem) > 0);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) != NULL, "PIPE_READBUF(pipeitem) == NULL\n");
+	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) > 0, "PIPE_READBUFSIZE(pipeitem) == 0\n");
+	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) != NULL, "PIPE_WRITEBUF(pipeitem) == NULL\n");
+	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipeitem) > 0, "PIPE_WRITEBUFSIZE(pipeitem) == 0\n");
 
 
 	LIBGPF_TS_CLEAR(&seekend);
@@ -138,9 +138,9 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(
 	struct gpf_pipeline_t *pipeline = NULL;
 	struct libggigpf_priv *priv = NULL;
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL\n");
+	LIB_ASSERT(hnd_pipeline != NULL, "hnd_pipeline == NULL\n");
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
 
 	DPRINT_TRANSFER("io-libggi (output): used in handle: %p, pipeitem: %p\n",
 			handle, pipeitem);
@@ -149,9 +149,9 @@ ssize_t GPF_LIBGGI_transfernextstreamblock_output(
 	opio = hnd_pipeline->opio_output;
 	priv = LIBGGI_PRIV(opio);
 
-	LIB_ASSERT(PIPE_READBUF(pipeitem) != NULL);
-	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) > 0);
-	LIB_ASSERT(pipeitem->prev != NULL);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) != NULL, "PIPE_READBUF(pipeitem) == NULL\n");
+	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) > 0, "PIPE_READBUFSiZE(pipeitem) == 0\n");
+	LIB_ASSERT(pipeitem->prev != NULL, "pipeitem->prev == NULL\n");
 
  	opio->pipeitem->width = pipeitem->prev->width;
  	opio->pipeitem->height = pipeitem->prev->height;

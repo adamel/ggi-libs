@@ -225,13 +225,15 @@ int GPF_LIBGGI_getcurrframe(struct gpf_handle_opio_t *opio,
 
 	if (LIBGPF_IO_ISINPUT(opio)) {
 		*num_frame = ggiGetReadFrame(priv->vis);
-		LIB_ASSERT(*num_frame == opio->cur_frame);
+		LIB_ASSERT(*num_frame == opio->cur_frame,
+			"num_frame != opio->cur_frame\n");
 		return (*num_frame > 0) ? GGI_OK : GGI_ENODEVICE;
 	}	/* if */
 
 	if (LIBGPF_IO_ISOUTPUT(opio)) {
 		*num_frame = ggiGetWriteFrame(priv->vis);
-		LIB_ASSERT(*num_frame == opio->cur_frame);
+		LIB_ASSERT(*num_frame == opio->cur_frame,
+			"*num_frame != opio->cur_frame\n");
 		return (*num_frame > 0) ? GGI_OK : GGI_ENODEVICE;
 	}	/* if */
 
@@ -271,7 +273,7 @@ ssize_t GPF_LIBGGI_write(struct gpf_handle_opio_t *opio,
 
 static int GPF_LIBGGI_perform_conversion(struct libggigpf_priv *priv)
 {
-	LIB_ASSERT(priv != NULL);
+	LIB_ASSERT(priv != NULL, "priv == NULL\n");
 
 
 	switch (priv->nr) {
@@ -290,7 +292,7 @@ static int GPF_LIBGGI_perform_conversion(struct libggigpf_priv *priv)
 		return 1;
 	}	/* switch */
 
-	LIB_ASSERT(priv->nr < 2);
+	LIB_ASSERT(priv->nr < 2, "priv->nr >= 2\n");
 	return 0;
 }	/* GPF_LIBGGI_perform_conversion */
 
@@ -311,9 +313,9 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	struct gpf_pipeline_t *pipeline = NULL;
 
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL\n");
+	LIB_ASSERT(hnd_pipeline != NULL, "hnd_pipeline == NULL\n");
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
 
 	pipeline = hnd_pipeline->pipeline;
 	priv = LIBGGI_PRIV(hnd_pipeline->opio_input);
@@ -321,14 +323,18 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	DPRINT("io-libggi (input): setting it up to act as input target\n");
 
 
-	LIB_ASSERT(PIPE_READBUF(pipeitem) == NULL);
-	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) == NULL);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) == NULL,
+		"PIPE_READBUF(pipeitem) already initialized?\n");
+	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) == NULL,
+		"PIPE_WRITEBUF(pipeitem) already initialized?\n");
 
-	LIB_ASSERT(pipeitem->width > 0);
-	LIB_ASSERT(pipeitem->height > 0);
+	LIB_ASSERT(pipeitem->width > 0, "pipeitem->width == 0\n");
+	LIB_ASSERT(pipeitem->height > 0, "pipeitem->height == 0\n");
 
-	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) != NULL);
-	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) == NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) != NULL,
+		"PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) == NULL\n");
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) == NULL,
+		"PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) already initialized?\n");
 
 	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT)->pf,
 		sizeof(struct gpf_pixelformat_t));
@@ -338,12 +344,12 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 	 */
 
 	data_size = pipeitem->width * pipeitem->height * PF_ByPP(priv->pf.size);
-	LIB_ASSERT(data_size > 0);
+	LIB_ASSERT(data_size > 0, "data_size == 0\n");
 
 	/* set total amount of transfering timestamps */
 	LIBGPF_TS_CLEAR(&LIBGPF_TS_TOTAL(handle));
 	LIBGPF_TS_TOTAL(handle).tv_sec = priv->mode.frames;
-	LIB_ASSERT(priv->mode.frames > 0);
+	LIB_ASSERT(priv->mode.frames > 0, "priv->mode.frames == 0\n");
 
 	/* set transfer rate (1 second means 1 frame) */
 	LIBGPF_TS_CLEAR(&LIBGPF_TS_TRANSFER(handle));
@@ -364,8 +370,10 @@ int GPF_LIBGGI_setup_input(gpf_handle_t handle,
 		goto err1;
 	}	/* if */
 
-	LIB_ASSERT(pipeitem->buf_conv == NULL);
-	LIB_ASSERT(pipeitem->buf_conv_size == 0);
+	LIB_ASSERT(pipeitem->buf_conv == NULL,
+		"pipeitem->buf_conv already initialized?\n");
+	LIB_ASSERT(pipeitem->buf_conv_size == 0,
+		"pipeitem->buf_conv_size already initialized?\n");
 
 	if (!GPF_LIBGGI_perform_conversion(priv)) {
 		DPRINT("io-libggi (input): performs no conversion\n");
@@ -395,9 +403,9 @@ int GPF_LIBGGI_setup_output(gpf_handle_t handle,
 	struct libggigpf_priv *priv = NULL;
 	struct gpf_pipeline_t *pipeline = NULL;
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL\n");
+	LIB_ASSERT(hnd_pipeline != NULL, "hnd_pipeline == NULL\n");
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
 
 	pipeline = hnd_pipeline->pipeline;
 	priv = LIBGGI_PRIV(hnd_pipeline->opio_output);
@@ -405,8 +413,10 @@ int GPF_LIBGGI_setup_output(gpf_handle_t handle,
 	DPRINT("io-libggi (output): setting it up to act as output target\n");
 
 
-	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) == NULL);
-	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) != NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) == NULL,
+		"PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) already initialized?\n");
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) != NULL,
+		"PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) == NULL\n");
 
 	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT)->pf,
 		sizeof(struct gpf_pixelformat_t));

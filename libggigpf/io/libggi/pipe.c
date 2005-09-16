@@ -81,7 +81,7 @@ static void _LIBGGI_fillinfo_input(struct gpf_handle_opio_t *opio,
 	if ((GT_SCHEME(priv->mode.graphtype) & GT_PALETTE)
 	   || (GT_SCHEME(priv->mode.graphtype) & GT_STATIC_PALETTE))
 	{
-		LIB_ASSERT(nr == 0);
+		LIB_ASSERT(nr == 0, "rc != 0\n");
 		goto palette_only;
 	}	/* if */
 
@@ -165,8 +165,8 @@ static void _LIBGGI_fillinfo(struct gpf_handle_opio_t *opio,
 			struct gpf_infolist_t *item,
 			int nr, int chain)
 {
-	LIB_ASSERT(opio != NULL);
-	LIB_ASSERT(item != NULL);
+	LIB_ASSERT(opio != NULL, "opio == NULL\n");
+	LIB_ASSERT(item != NULL, "item == NULL\n");
 
 	switch (chain) {
 	case INFOLIST_INPUT:
@@ -193,7 +193,7 @@ static struct gpf_infolist_t *_LIBGGI_getInfolist(
 	struct gpf_infolist_t *item = NULL;
 
 
-	LIB_ASSERT(opio != NULL);
+	LIB_ASSERT(opio != NULL, "opio == NULL\n");
 
 	nr = _LIBGGI_getinfonr(LIBGGI_PRIV(opio), chain);
 	item = _gpfInfoListCreate();
@@ -236,11 +236,12 @@ int GPF_LIBGGI_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 
 	pipeitem = opio->pipeitem;
 
-	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
 
 	switch (opio->type) {
 	case GPF_DLTYPE_INPUT:
-		LIB_ASSERT(pipeitem->output_head == NULL);
+		LIB_ASSERT(pipeitem->output_head == NULL,
+			"pipeitem->output_head already initialized?\n");
 
 		DPRINT_TARGET("%s:%s:%i: get infolist of the input target\n",
 				DEBUG_INFO);
@@ -257,7 +258,8 @@ int GPF_LIBGGI_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 
 
 	case GPF_DLTYPE_OUTPUT:
-		LIB_ASSERT(pipeitem->input_head == NULL);
+		LIB_ASSERT(pipeitem->input_head == NULL,
+			"pipeitem->input_head already initialized?\n");
 
 		DPRINT_TARGET("%s:%s:%i: get infolist of the output target\n",
 				DEBUG_INFO);
