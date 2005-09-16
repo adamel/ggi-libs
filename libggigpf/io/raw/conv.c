@@ -41,9 +41,9 @@ ssize_t GPF_RAW_transfernextstreamblock_input(
 	struct gpf_handle_opio_t *opio = NULL;
 	struct rawgpf_priv *priv = NULL;
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL\n");
+	LIB_ASSERT(hnd_pipeline != NULL, "hnd_pipeline == NULL\n");
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
 
 	DPRINT_TRANSFER("io-raw (input): used in handle: %p, pipeitem: %p\n",
 			handle, pipeitem);
@@ -52,10 +52,10 @@ ssize_t GPF_RAW_transfernextstreamblock_input(
 	opio = hnd_pipeline->opio_input;
 	priv = RAW_PRIV(opio);
 
-	LIB_ASSERT(PIPE_READBUF(pipeitem) != NULL);
-	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) > 0);
-	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) != NULL);
-	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipeitem) > 0);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) != NULL, "PIPE_READBUF(pipeitem) == NULL\n");
+	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) > 0, "PIPE_READBUFSIZE(pipeitem) == 0\n");
+	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) != NULL, "PIPE_WRITEBUF(pipeitem) == NULL\n");
+	LIB_ASSERT(PIPE_WRITEBUFSIZE(pipeitem) > 0, "PIPE_WRITEBUFSIZE(pipeitem) == 0\n");
 
 	FIXME("%s:%s:%i: Limit timestamp to SEEK_END, if it exceeds\n",
 		DEBUG_INFO);
@@ -127,9 +127,9 @@ ssize_t GPF_RAW_transfernextstreamblock_output(
 	struct gpf_pipeline_t *pipeline = NULL;
 	struct rawgpf_priv *priv = NULL;
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL\n");
+	LIB_ASSERT(hnd_pipeline != NULL, "hnd_pipeline == NULL\n");
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
 
 	DPRINT_TRANSFER("io-raw (output): used in handle: %p, pipeitem: %p\n",
 			handle, pipeitem);
@@ -138,9 +138,9 @@ ssize_t GPF_RAW_transfernextstreamblock_output(
 	opio = hnd_pipeline->opio_output;
 	priv = RAW_PRIV(opio);
 	
-	LIB_ASSERT(PIPE_READBUF(pipeitem) != NULL);
-	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) > 0);
-	LIB_ASSERT(pipeitem->prev != NULL);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) != NULL, "PIPE_READBUF(pipeitem) == NULL\n");
+	LIB_ASSERT(PIPE_READBUFSIZE(pipeitem) > 0, "PIPE_READBUFSIZE(pipeitem) == 0\n");
+	LIB_ASSERT(pipeitem->prev != NULL, "pipeitem->prev == NULL\n");
 
 	frame_size = PIPE_READBUFSIZE(pipeitem);
 	transfer_size = gpfDataMgrPipeSetup(hnd_pipeline, pipeitem, 
