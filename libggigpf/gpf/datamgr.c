@@ -77,11 +77,9 @@ ssize_t gpfDataMgrPipeSetup(struct gpf_handle_pipeline_t *hnd_pipeline,
 			PIPE_WRITEBUFPOS(pipeitem->prev));
 
 		/* XXX: When interframe delay not exceeds, then give control back to application here */
-#if 0
 		FIXME("%s:%s:%i: When interframe delay not exceeds,"
 			" then give control back to application here\n",
 			DEBUG_INFO);
-#endif
 
 		PIPE_READBUFPOS(pipeitem) = 0;
 		break;

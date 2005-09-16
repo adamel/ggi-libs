@@ -461,10 +461,8 @@ int gpfTransferNextStreamBlock(gpf_handle_t handle, gpfIndicatorCallback cbI)
 
 
 		/* XXX: use correct transfer_timestamps value here */
-#if 0
 		FIXME("%s:%s:%i: use correct transfer_timestamps value here\n",
 			DEBUG_INFO);
-#endif
 
 		_gpf_ts_add(&sum, &sum, &tmp);
 		_gpf_ts_sub(&transfer_timestamps,
