@@ -25,7 +25,7 @@
  ******************************************************************************
  */
 
-#ifndef _GGI_INTERNAL_GFP_TYPES_H
+#ifndef _GGI_INTERNAL_GPF_TYPES_H
 #define _GGI_INTERNAL_GPF_TYPES_H
 
 
