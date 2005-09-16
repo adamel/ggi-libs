@@ -31,6 +31,9 @@
 #define _GPF_STRUCTS_H
 
 
+#include <ggi/types.h>
+
+
 #define GPF_AUTO		GGI_AUTO
 
 enum gpf_flags {
