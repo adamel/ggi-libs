@@ -31,11 +31,6 @@
 #define _GPF_STRUCTS_H
 
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <sys/time.h>
-
-
 #define GPF_AUTO		GGI_AUTO
 
 enum gpf_flags {
@@ -75,7 +70,7 @@ enum gpf_flags {
 
 	/* need realtime capabilities */
 
-	GPF_PIPE_REALTIME	= 0x00000040,
+	GPF_PIPE_REALTIME	= 0x00000040
 
 
 
