@@ -1,4 +1,4 @@
-/* $Id: gpf_debug.h,v 1.11 2005/05/21 18:51:39 cegger Exp $
+/* $Id: gpf_debug.h,v 1.12 2005/07/30 17:12:18 cegger Exp $
 ******************************************************************************
 
    LibGPF debugging macros
@@ -54,6 +54,9 @@ static inline void DPRINT_TARGET(const char *form,...) { DPRINTIF(_gpfDebug,DEBU
 static inline void DPRINT_PROTO(const char *form,...) { DPRINTIF(_gpfDebug,DEBUG_PROTO); }
 static inline void DPRINT_LIBS(const char *form,...) { DPRINTIF(_gpfDebug,DEBUG_LIBS); }
 static inline void DPRINT_CONV(const char *form,...) { DPRINTIF(_gpfDebug,DEBUG_CONV); }
+
+
+#define FIXME	printf
 
 __END_DECLS
 
