@@ -111,7 +111,7 @@ struct gpf_handle_opproto_t {
 
 
 /* communication with the conversion module */
-typedef int (GPFpipe_TransferNextStreamBlock)(gpf_handle_t handle,
+typedef ssize_t (GPFpipe_TransferNextStreamBlock)(gpf_handle_t handle,
 				struct gpf_handle_pipeline_t *hnd_pipeline,
 				struct gpf_pipeline_item_t *pipeitem,
 				struct timeval *transfered_timestamps);
