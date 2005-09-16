@@ -238,22 +238,24 @@ int GPF_NULL_setup_input(gpf_handle_t handle,
 	size_t data_size;
 	struct nullgpf_priv *priv = NULL;
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL\n");
+	LIB_ASSERT(hnd_pipeline != NULL, "hnd_pipeline == NULL\n");
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
 
 	priv = NULL_PRIV(hnd_pipeline->opio_input);
 
-	LIB_ASSERT(PIPE_READBUF(pipeitem) == NULL);
-	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) == NULL);
+	LIB_ASSERT(PIPE_READBUF(pipeitem) == NULL, "PIPE_READBUF(pipeitem) already initialized?\n");
+	LIB_ASSERT(PIPE_WRITEBUF(pipeitem) == NULL, "PIPE_WRITEBUF(pipeitem) already initialized?\n");
 
 	DPRINT("io-null (input): setting it up to act as input target\n");
 
-	LIB_ASSERT(pipeitem->width > 0);
-	LIB_ASSERT(pipeitem->height > 0);
+	LIB_ASSERT(pipeitem->width > 0, "pipeitem->width already initialized?\n");
+	LIB_ASSERT(pipeitem->height > 0, "pipeitem->height already initialized?\n");
 
-	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) != NULL);
-	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) == NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) != NULL,
+		"PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) == NULL\n");
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) == NULL,
+		"PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) already initialized?\n");
 
 	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT)->pf,
 		sizeof(struct gpf_pixelformat_t));
@@ -263,7 +265,7 @@ int GPF_NULL_setup_input(gpf_handle_t handle,
 	 */
 
 	data_size = pipeitem->width * pipeitem->height * 1;
-	LIB_ASSERT(data_size > 0);
+	LIB_ASSERT(data_size > 0, "data_size == 0");
 
 	/* set total amount of transfering timestamps */
 	LIBGPF_TS_CLEAR(&LIBGPF_TS_TOTAL(handle));
@@ -291,8 +293,10 @@ int GPF_NULL_setup_input(gpf_handle_t handle,
 		goto err1;
 	}	/* if */
 
-	LIB_ASSERT(pipeitem->buf_conv == NULL);
-	LIB_ASSERT(pipeitem->buf_conv_size == 0);
+	LIB_ASSERT(pipeitem->buf_conv == NULL,
+		"pipeitem->buf_conv already initialized?\n");
+	LIB_ASSERT(pipeitem->buf_conv_size == 0,
+		"pipeitem->buf_conv_size already set?\n");
 
 
 	return GGI_OK;
@@ -313,17 +317,19 @@ int GPF_NULL_setup_output(gpf_handle_t handle,
 	struct nullgpf_priv *priv = NULL;
 	struct gpf_pipeline_t *pipeline = NULL;
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(hnd_pipeline != NULL);
-	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL\n");
+	LIB_ASSERT(hnd_pipeline != NULL, "hnd_pipeline == NULL\n");
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
 
 	pipeline = hnd_pipeline->pipeline;
 	priv = NULL_PRIV(hnd_pipeline->opio_output);
 
 	DPRINT("io-null (output): setting it up to act as output target\n");
 
-	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) == NULL);
-	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) != NULL);
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) == NULL,
+		"PIPELINEITEM_MARK(pipeitem, INFOLIST_INPUT) already initialized?\n");
+	LIB_ASSERT(PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) != NULL,
+		"PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT) == NULL\n");
 
 	memcpy(&priv->pf, &PIPELINEITEM_MARK(pipeitem, INFOLIST_OUTPUT)->pf,
 		sizeof(struct gpf_pixelformat_t));
@@ -349,11 +355,14 @@ int GPF_NULL_getformat(struct gpf_pipeline_item_t *pipeitem,
 	case INFOLIST_INPUT:
 		DPRINT_PIPEMGR("io-null: get needed memory size for the output\n");
 
-		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT) == NULL);
-		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT) != NULL);
+		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT) == NULL,
+			"PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT) already initialized?\n");
+		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT) != NULL,
+			"PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT) == NULL\n");
 
 
-		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT)->memory_usage > 0);
+		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT)->memory_usage > 0,
+			"PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT)->memory_usage == 0\n");
 		priv->output_data_size =
 			PIPELINEITEM_STRMARK(from_pipe, INFOLIST_OUTPUT)->memory_usage;
 		return GGI_OK;
@@ -361,7 +370,8 @@ int GPF_NULL_getformat(struct gpf_pipeline_item_t *pipeitem,
 	case INFOLIST_OUTPUT:
 		DPRINT_PIPEMGR("io-null: get needed memory size for the input\n");
 
-		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT)->memory_usage > 0);
+		LIB_ASSERT(PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT)->memory_usage > 0,
+			"PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT)->memory_usage == 0");
 		priv->input_data_size =
 			PIPELINEITEM_STRMARK(from_pipe, INFOLIST_INPUT)->memory_usage;
 		return GGI_OK;

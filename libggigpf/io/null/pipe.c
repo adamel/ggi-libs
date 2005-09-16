@@ -67,7 +67,8 @@ static void _null_fillinfo_input(struct gpf_handle_opio_t *opio,
 		item->pf.cf = GPF_CF_RAW;
 		item->pf.flags = GPF_PIPE_DF_RAW | GPF_PIPE_DF_ALLVARIANTS;
 
-		LIB_ASSERT(priv->input_data_size > 0);
+		LIB_ASSERT(priv->input_data_size > 0,
+			"priv->input_data_size == 0\n");
 		item->memory_usage = priv->input_data_size;
 		item->runtime = item->memory_usage * 1.0;
 		break;
@@ -189,10 +190,12 @@ int GPF_NULL_pipe_getinfolist(struct gpf_handle_opio_t *opio)
 
 	pipeitem = opio->pipeitem;
 
-	LIB_ASSERT(pipeitem != NULL);
+	LIB_ASSERT(pipeitem != NULL, "pipeitem == NULL\n");
 
-	LIB_ASSERT(pipeitem->input_head == NULL);
-	LIB_ASSERT(pipeitem->output_head == NULL);
+	LIB_ASSERT(pipeitem->input_head == NULL,
+		"pipeitem->input_head != NULL\n");
+	LIB_ASSERT(pipeitem->output_head == NULL,
+		"pipeitem->output_head != NULL\n");
 
 
 	switch (opio->type) {
