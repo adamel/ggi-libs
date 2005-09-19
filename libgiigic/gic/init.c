@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.20 2005/09/19 21:20:19 cegger Exp $
+/* $Id: init.c,v 1.21 2005/09/19 22:36:37 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -236,9 +236,10 @@ gic_handle *gicOpen(const char *drivers, ...)
 				match.config = _gicconfhandle;
 				ggConfigIterLocation(&match);
 				GG_ITER_FOREACH(&match) {
-					DPRINT_LIBS("inner match says: %s\n", match.location);
+					DPRINT_LIBS("inner match says: %s(%s)\n",
+						match.location, match.symbol);
 
-					handle = ggLoadModule(match.location, 0);
+					handle = ggGetScope(match.location);
 
 					DPRINT_LIBS("handle(%s)=%p\n", resbuf, handle);
 					if (handle != NULL) break;
@@ -255,21 +256,26 @@ gic_handle *gicOpen(const char *drivers, ...)
 
 		if (handle == NULL) continue;
 
-		nameptr = (const char *)strrchr(match.location, '/');
-		if (!nameptr) {
-			nameptr = match.location;
-		} else {
-			nameptr++;
-		}
 
-		snprintf(symname, GIC_SYMNAME_MAX+1, "%s%s",
-			GIC_SYMNAME_PREFIX, nameptr);
-		extptr = strchr(symname, '.');
-		if (extptr) *extptr = '\0';
+		if (match.symbol == NULL) {
+			nameptr = (const char *)strrchr(match.location, '/');
+			if (!nameptr) {
+				nameptr = match.location;
+			} else {
+				nameptr++;
+			}
+
+			snprintf(symname, GIC_SYMNAME_MAX+1, "%s%s",
+				GIC_SYMNAME_PREFIX, nameptr);
+			extptr = strchr(symname, '.');
+			if (extptr) *extptr = '\0';
+		} else {
+			ggstrlcpy(symname, match.symbol, sizeof(symname));
+		}
 
 		DPRINT_LIBS("get symbol '%s'\n", symname);
 
-		init = ggGetSymbolAddress(handle, symname);
+		init = ggFromScope(handle, symname);
 
 		DPRINT_LIBS("init=%p\n", init);
 
