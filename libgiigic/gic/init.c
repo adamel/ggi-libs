@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2005/09/15 15:17:00 cegger Exp $
+/* $Id: init.c,v 1.20 2005/09/19 21:20:19 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -170,8 +170,10 @@ gic_handle *gicOpen(const char *drivers, ...)
 
 	char symname[GIC_SYMNAME_MAX+1];
 	const char *nameptr;
+	char *extptr;
 
-	struct gg_location_iter match;
+	struct gg_target_iter target;
+	struct gg_location_iter omatch, match;
 
 
 	DPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
@@ -208,18 +210,48 @@ gic_handle *gicOpen(const char *drivers, ...)
 
 		handle = NULL;
 
-		match.name = resbuf;
-		match.config = _gicconfhandle;
-		ggConfigIterLocation(&match);
-		GG_ITER_FOREACH(&match) {
-			DPRINT_LIBS("match says: %s\n", match.location);
+		target.input = resbuf;
+		target.config = _gicconfhandle;
+		ggConfigIterTarget(&target);
+		GG_ITER_FOREACH(&target) {
+			DPRINT_LIBS("outer target match says: %s\n", target.target);
 
-			handle = ggLoadModule(match.location, 0);
+			handle = NULL;
 
-			DPRINT_LIBS("handle(%s)=%p\n", resbuf, handle);
+			omatch.name = target.target;
+			omatch.config = _gicconfhandle;
+			ggConfigIterLocation(&omatch);
+			GG_ITER_FOREACH(&omatch) {
+				nameptr = (const char *)strrchr(omatch.location, '/');
+				if (!nameptr) {
+					nameptr = omatch.location;
+				} else {
+					nameptr++;
+				}
+				DPRINT_LIBS("outer match says: %s\n", nameptr);
+
+				handle = NULL;
+
+				match.name = nameptr;
+				match.config = _gicconfhandle;
+				ggConfigIterLocation(&match);
+				GG_ITER_FOREACH(&match) {
+					DPRINT_LIBS("inner match says: %s\n", match.location);
+
+					handle = ggLoadModule(match.location, 0);
+
+					DPRINT_LIBS("handle(%s)=%p\n", resbuf, handle);
+					if (handle != NULL) break;
+				}
+				GG_ITER_DONE(&match);
+
+				if (handle != NULL) break;
+			}
+			GG_ITER_DONE(&omatch);
+
 			if (handle != NULL) break;
 		}
-		GG_ITER_DONE(&match);
+		GG_ITER_DONE(&target);
 
 		if (handle == NULL) continue;
 
@@ -232,6 +264,8 @@ gic_handle *gicOpen(const char *drivers, ...)
 
 		snprintf(symname, GIC_SYMNAME_MAX+1, "%s%s",
 			GIC_SYMNAME_PREFIX, nameptr);
+		extptr = strchr(symname, '.');
+		if (extptr) *extptr = '\0';
 
 		DPRINT_LIBS("get symbol '%s'\n", symname);
 
