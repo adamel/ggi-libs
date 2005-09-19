@@ -11,7 +11,7 @@ valuator			valuator.@DLLEXT@
 cheat				cheat.@DLLEXT@
 
 
-key				@libgiigic:GICdl_key
+key				@libgiigic:GICdl_keys
 keys				@libgiigic:GICdl_keys
 mousebutton			@libgiigic:GICdl_mousebutton
 relmouse			@libgiigic:GICdl_relmouse
