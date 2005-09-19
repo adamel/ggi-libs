@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.18 2005/09/15 15:03:17 cegger Exp $
+/* $Id: init.c,v 1.19 2005/09/15 15:17:00 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -169,7 +169,9 @@ gic_handle *gicOpen(const char *drivers, ...)
 	const char *current;
 
 	char symname[GIC_SYMNAME_MAX+1];
-	const char *filename, *nameptr;
+	const char *nameptr;
+
+	struct gg_location_iter match;
 
 
 	DPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
@@ -203,23 +205,27 @@ gic_handle *gicOpen(const char *drivers, ...)
 		current = ggParseTarget(current, resbuf, (int)sizeof(resbuf));
 		if (!current) break;
 
-		filename = ggMatchConfig(_gicconfhandle, resbuf, NULL);
-		if (filename == NULL) return NULL;
 
-		DPRINT_LIBS("match says: %s\n", filename);
+		handle = NULL;
 
+		match.name = resbuf;
+		match.config = _gicconfhandle;
+		ggConfigIterLocation(&match);
+		GG_ITER_FOREACH(&match) {
+			DPRINT_LIBS("match says: %s\n", match.location);
 
-		handle = ggLoadModule(filename, 0);
+			handle = ggLoadModule(match.location, 0);
 
-		DPRINT_LIBS("handle(%s)=%p\n", resbuf, handle);
-		if (handle == NULL) {
-			continue;
+			DPRINT_LIBS("handle(%s)=%p\n", resbuf, handle);
+			if (handle != NULL) break;
 		}
+		GG_ITER_DONE(&match);
 
+		if (handle == NULL) continue;
 
-		nameptr = (const char *)strrchr(filename, '/');
+		nameptr = (const char *)strrchr(match.location, '/');
 		if (!nameptr) {
-			nameptr = filename;
+			nameptr = match.location;
 		} else {
 			nameptr++;
 		}
@@ -237,6 +243,7 @@ gic_handle *gicOpen(const char *drivers, ...)
 			ggFreeModule(handle);
 			continue;
 		}
+
 		driver = init();
 		DPRINT_LIBS("driver=%p\n", driver);
 		if (driver == NULL) {
