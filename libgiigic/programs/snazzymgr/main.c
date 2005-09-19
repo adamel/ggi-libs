@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.4 2005/06/20 07:03:43 cegger Exp $
+/* $Id: main.c,v 1.5 2005/06/20 07:26:10 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -545,7 +545,12 @@ int main(int argc, char *argv[])
 	if (gicInit() < 0) {
 		ggiPanic("Couldn't init GIC\n");
 	}
-	handle=gicOpen(NULL);
+
+	handle = gicOpen(NULL);
+	if (handle == NULL) {
+		ggiPanic("Couldn't open default recognizers\n");
+	}
+
 	my_info.handle=handle;
 	if (ggiInit() < 0) {
 		ggiPanic("Couldn't init GGI\n");
