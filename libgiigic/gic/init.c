@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.21 2005/09/19 22:36:37 cegger Exp $
+/* $Id: init.c,v 1.22 2005/09/19 22:58:43 cegger Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -165,15 +165,13 @@ int gicExit(void)
 gic_handle *gicOpen(const char *drivers, ...)
 {
 	gic_handle *rc;
-	char expbuf[1024], resbuf[1024];
-	const char *current;
 
 	char symname[GIC_SYMNAME_MAX+1];
 	const char *nameptr;
 	char *extptr;
 
 	struct gg_target_iter target;
-	struct gg_location_iter omatch, match;
+	struct gg_location_iter match;
 
 
 	DPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
@@ -181,10 +179,6 @@ gic_handle *gicOpen(const char *drivers, ...)
 
 	if (!drivers)
 		drivers = "default";
-	ggConfigExpandAlias(_gicconfhandle, drivers, expbuf,
-			    sizeof(expbuf));
-	DPRINT_LIBS("expn is: %s.\n", expbuf);
-	current = expbuf;
 
 	rc = (gic_handle *)malloc(sizeof(gic_handle));
 	if (!rc) return NULL;
@@ -195,67 +189,34 @@ gic_handle *gicOpen(const char *drivers, ...)
 	DPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
 		       drivers ? drivers : "(null)");
 
-	while (*current) {
-		void *handle;
+	target.input = drivers;
+	target.config = _gicconfhandle;
+	ggConfigIterTarget(&target);
+	GG_ITER_FOREACH(&target) {
+		gg_scope handle;
 		gic_recognizerdriver *(*init) (void);
 		gic_recognizerdriver *driver;
 
-		if (*current == ':') {
-			current++;
-			continue;
-		}
-		current = ggParseTarget(current, resbuf, (int)sizeof(resbuf));
-		if (!current) break;
-
+		DPRINT_LIBS("target match says: %s:(%s)\n",
+			target.target, target.options);
 
 		handle = NULL;
 
-		target.input = resbuf;
-		target.config = _gicconfhandle;
-		ggConfigIterTarget(&target);
-		GG_ITER_FOREACH(&target) {
-			DPRINT_LIBS("outer target match says: %s\n", target.target);
+		match.name = target.target;
+		match.config = _gicconfhandle;
+		ggConfigIterLocation(&match);
+		GG_ITER_FOREACH(&match) {
+			DPRINT_LIBS("location match says: %s(%s)\n",
+				match.location, match.symbol);
 
-			handle = NULL;
+			handle = ggGetScope(match.location);
 
-			omatch.name = target.target;
-			omatch.config = _gicconfhandle;
-			ggConfigIterLocation(&omatch);
-			GG_ITER_FOREACH(&omatch) {
-				nameptr = (const char *)strrchr(omatch.location, '/');
-				if (!nameptr) {
-					nameptr = omatch.location;
-				} else {
-					nameptr++;
-				}
-				DPRINT_LIBS("outer match says: %s\n", nameptr);
-
-				handle = NULL;
-
-				match.name = nameptr;
-				match.config = _gicconfhandle;
-				ggConfigIterLocation(&match);
-				GG_ITER_FOREACH(&match) {
-					DPRINT_LIBS("inner match says: %s(%s)\n",
-						match.location, match.symbol);
-
-					handle = ggGetScope(match.location);
-
-					DPRINT_LIBS("handle(%s)=%p\n", resbuf, handle);
-					if (handle != NULL) break;
-				}
-				GG_ITER_DONE(&match);
-
-				if (handle != NULL) break;
-			}
-			GG_ITER_DONE(&omatch);
-
+			DPRINT_LIBS("handle=%p\n", handle);
 			if (handle != NULL) break;
 		}
-		GG_ITER_DONE(&target);
+		GG_ITER_DONE(&match);
 
 		if (handle == NULL) continue;
-
 
 		if (match.symbol == NULL) {
 			nameptr = (const char *)strrchr(match.location, '/');
@@ -275,7 +236,7 @@ gic_handle *gicOpen(const char *drivers, ...)
 
 		DPRINT_LIBS("get symbol '%s'\n", symname);
 
-		init = ggFromScope(handle, symname);
+		init = (gic_recognizerdriver *)ggFromScope(handle, symname);
 
 		DPRINT_LIBS("init=%p\n", init);
 
@@ -293,6 +254,8 @@ gic_handle *gicOpen(const char *drivers, ...)
 
 		_gicRecognizerDriverRegister(rc, driver, handle);
 	}
+	GG_ITER_DONE(&target);
+
 	return rc;
 }
 
