@@ -3,7 +3,6 @@
 #
 # suggest_name			library_name			      versions
 # ------------			-------------------------------	      --------
-key				keys.@DLLEXT@
 keys				keys.@DLLEXT@
 mousebutton			mousebutton.@DLLEXT@
 relmouse			relmouse.@DLLEXT@
@@ -11,7 +10,6 @@ valuator			valuator.@DLLEXT@
 cheat				cheat.@DLLEXT@
 
 
-key				@libgiigic:GICdl_keys
 keys				@libgiigic:GICdl_keys
 mousebutton			@libgiigic:GICdl_mousebutton
 relmouse			@libgiigic:GICdl_relmouse
@@ -24,6 +22,9 @@ cheat				@libgiigic:GICdl_cheat
 #
 # alias name			expands to
 #
-all				default:cheat
-default				key:mousebutton:relmouse:valuator
-#nomouse				default:-mousebutton:-relmouse
+
+alias key			keys
+
+alias all			(default):(cheat)
+alias default			(key):(mousebutton):(relmouse):(valuator)
+#alias nomouse			(default):-mousebutton:-relmouse
