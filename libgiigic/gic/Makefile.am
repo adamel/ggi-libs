@@ -10,7 +10,7 @@ libgiigic_la_LIBADD = $(builtins_libs) -lgg
 
 libgiigic_la_SOURCES = action.c builtins.c context.c control.c feature.c \
 		head.c init.c manager.c recognizer.c
-libgiigic_la_LDFLAGS = $(extra_libraries) -version-info 1:1:0 -no-undefined \
+libgiigic_la_LDFLAGS = $(extra_libraries) -version-info 1:2:0 -no-undefined \
 		-export-symbols $(srcdir)/EXPSYMS
 
 EXTRA_DIST = EXPSYMS
