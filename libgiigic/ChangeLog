@@ -1,34 +1,62 @@
+2005-09-22 21:16  cegger
+
+	* configure.in: welcome to libgiigic 1.0.1
+
+2005-09-22 16:42  cegger
+
+	* compile, config.guess, config.sub, depcomp, install-sh, missing,
+	  mkinstalldirs: sync with HEAD
+
+2005-04-11 18:43  cegger
+
+	* doc/man/: Makefile.am, gicActionWrite.3, gicContextAllocate.3,
+	  gicControlAllocate.3, gicFeatureActivate.3,
+	  gicFeatureAttachAction.3, gicFeatureWrite.3, gicHeadAllocate.3,
+	  gicInit.3, gicInputRegister.3, gicOpen.3,
+	  gicRecognizerDriverRegister.3, gicRecognizerTrain.3,
+	  gicRecognizerWrite.3, gic_context.3, gic_control.3,
+	  gic_feature.3, gic_head.3, libgiigic-usage.7, libgiigic.7: regen.
+
+2005-04-07 21:01  cegger
+
+	* compile, config.guess, config.sub, depcomp, install-sh, missing,
+	  mkinstalldirs: update to versions shipped with automake 1.9.5
+
+2004-11-30 22:47  cegger
+
+	* ChangeLog: update ChangeLog for libgiigic 1.0.0
+
 2004-11-28 15:32  cegger
 
 	* doc/man/: gicContextAllocate.3, gicControlAllocate.3,
-	gicHeadAllocate.3, gicOpen.3: regen. for pulling up revisions 1.14
-	- 1.15 of doc/libgiigic-functions.txt
+	  gicHeadAllocate.3, gicOpen.3: regen. for pulling up revisions
+	  1.14 - 1.15 of doc/libgiigic-functions.txt
 
 2004-11-28 15:31  cegger
 
 	* doc/libgiigic-functions.txt: pull up revisions 1.14 - 1.15
-	(requested by cegger):
-	
-	tidy up doc formattings. Patch from Neil Pilgrim
+	  (requested by cegger):
+
+	  tidy up doc formattings. Patch from Neil Pilgrim
 
 2004-11-28 13:02  cegger
 
 	* doc/man/: Makefile.am, gicActionLazyAction.3, gicActionWrite.3,
-	gicContextAllocate.3, gicControlAllocate.3, gicExit.3,
-	gicFeatureActivate.3, gicFeatureAllocate.3,
-	gicFeatureAttachAction.3, gicFeatureAttachRecognizerDriver.3,
-	gicFeatureMapActions.3, gicFeatureWrite.3, gicHeadAllocate.3,
-	gicInit.3, gicInputRegister.3, gicOpen.3,
-	gicRecognizerDriverRegister.3, gicRecognizerTrain.3,
-	gicRecognizerWrite.3, giiExit.3: regen. for pulling up revisions
-	1.13 - 1.14 of doc/libgiigic-functions.txt
+	  gicContextAllocate.3, gicControlAllocate.3, gicExit.3,
+	  gicFeatureActivate.3, gicFeatureAllocate.3,
+	  gicFeatureAttachAction.3, gicFeatureAttachRecognizerDriver.3,
+	  gicFeatureMapActions.3, gicFeatureWrite.3, gicHeadAllocate.3,
+	  gicInit.3, gicInputRegister.3, gicOpen.3,
+	  gicRecognizerDriverRegister.3, gicRecognizerTrain.3,
+	  gicRecognizerWrite.3, giiExit.3: regen. for pulling up revisions
+	  1.13 - 1.14 of doc/libgiigic-functions.txt
 
 2004-11-28 13:00  cegger
 
 	* doc/libgiigic-functions.txt: pull up revisions 1.13 - 1.14
-	(requested by cegger):
-	
-	Fixed manpage entry for gicInit
+	  (requested by cegger):
+
+	  Fixed manpage entry for gicInit
 
 2004-11-28 12:58  cegger
 
@@ -37,391 +65,396 @@
 2004-11-19 23:42  cegger
 
 	* doc/man/libgiigic-usage.7: regen. for pulling up revisions 1.5 -
-	1.6 of doc/libgiigic-overview.txt
+	  1.6 of doc/libgiigic-overview.txt
 
 2004-11-19 23:39  cegger
 
 	* doc/libgiigic-overview.txt: pull up revisions 1.5 - 1.6
-	(requested by cegger):
-	
-	manpage format fix
+	  (requested by cegger):
+
+	  manpage format fix
 
 2004-11-18 11:33  cegger
 
 	* doc/man/libgiigic-usage.7: regen. for pulling up revisions 1.4 -
-	1.5 of doc/libgiigic-overview.txt
+	  1.5 of doc/libgiigic-overview.txt
 
 2004-11-18 11:31  cegger
 
 	* doc/libgiigic-overview.txt: pull up revisions 1.4 - 1.5
-	(requested by cegger):
-	
-	s/Now we have one point at needs to be cleaned up: The file
-	also/Now we have one point that needs to be cleaned up: the file
-	also/ - from Neil Pilgrim
+	  (requested by cegger):
+
+	  s/Now we have one point at needs to be cleaned up: The file
+	  also/Now we have one point that needs to be cleaned up: the file
+	  also/ - from Neil Pilgrim
 
 2004-11-18 08:44  cegger
 
 	* doc/man/libgiigic-usage.7: regen. for pulling up revisions 1.3 -
-	1.4 of doc/libgiigic-overview.txt
+	  1.4 of doc/libgiigic-overview.txt
 
 2004-11-18 08:38  cegger
 
 	* doc/libgiigic-overview.txt: pull up revisions 1.3 - 1.4
-	(requested by cegger):
-	
-	s/oder/or/ - from Neil Pilgrim
+	  (requested by cegger):
+
+	  s/oder/or/ - from Neil Pilgrim
 
 2004-11-16 23:58  cegger
 
 	* doc/man/: Makefile.am, gicActionWrite.3, gicContextAllocate.3,
-	gicControlAllocate.3, gicFeatureActivate.3, gicFeatureAllocate.3,
-	gicFeatureAttachAction.3, gicFeatureAttachRecognizerDriver.3,
-	gicFeatureMapActions.3, gicFeatureWrite.3, gicHeadAllocate.3,
-	gicInit.3, gicInputRegister.3, gicOpen.3,
-	gicRecognizerDriverRegister.3, gicRecognizerTrain.3,
-	gicRecognizerWrite.3, libgiigic.7, gicActionLazyAction.3,
-	gicActionLazyGetstate.3, gicActionLazyReset.3, gic_context.3,
-	gic_control.3, gic_feature.3, gic_head.3, libgiigic-usage.7: regen.
+	  gicControlAllocate.3, gicFeatureActivate.3, gicFeatureAllocate.3,
+	  gicFeatureAttachAction.3, gicFeatureAttachRecognizerDriver.3,
+	  gicFeatureMapActions.3, gicFeatureWrite.3, gicHeadAllocate.3,
+	  gicInit.3, gicInputRegister.3, gicOpen.3,
+	  gicRecognizerDriverRegister.3, gicRecognizerTrain.3,
+	  gicRecognizerWrite.3, libgiigic.7, gicActionLazyAction.3,
+	  gicActionLazyGetstate.3, gicActionLazyReset.3, gic_context.3,
+	  gic_control.3, gic_feature.3, gic_head.3, libgiigic-usage.7:
+	  regen.
 
 2004-11-16 23:57  cegger
 
 	* doc/libgiigic.txt: pull up revisions 1.4 - 1.5 (requested by
-	cegger):
-	
-	Added more docs, added an overview article. Still needs work WRT
-	the config manager stuff.
+	  cegger):
+
+	  Added more docs, added an overview article. Still needs work WRT
+	  the config manager stuff.
 
 2004-11-16 23:54  cegger
 
 	* doc/libgiigic-functions.txt: pull up revisions 1.11 - 1.12
-	(requested by cegger):
-	
-	- typo fix: s/ggiExit/gicExit/ in gicInit(3), spotted by Neil
-	Pilgrim - remove brackets from function names in descriptions,
-	spotted by Neil Pilgrim - add skeleton for a ggiActionLazy* manpage
-	- convert libgiigic-overview into a libgiigic-usage(7) manpage -
-	new manpages for libgiigic structures: gic_head(3), gic_context(3),
-	gic_control(3) and gic_feature(3) - put references from function
-	manuals to structure ones and vice versa
+	  (requested by cegger):
+
+	  - typo fix: s/ggiExit/gicExit/ in gicInit(3), spotted by Neil
+	  Pilgrim - remove brackets from function names in descriptions,
+	  spotted by Neil Pilgrim - add skeleton for a ggiActionLazy*
+	  manpage - convert libgiigic-overview into a libgiigic-usage(7)
+	  manpage - new manpages for libgiigic structures: gic_head(3),
+	  gic_context(3), gic_control(3) and gic_feature(3) - put
+	  references from function manuals to structure ones and vice versa
 
 2004-11-16 23:47  cegger
 
 	* doc/libgiigic.txt: pull up revisions 1.5 - 1.6 (requested by
-	cegger):
-	
-	- typo fix: s/ggiExit/gicExit/ in gicInit(3), spotted by Neil
-	Pilgrim - remove brackets from function names in descriptions,
-	spotted by Neil Pilgrim - add skeleton for a ggiActionLazy* manpage
-	- convert libgiigic-overview into a libgiigic-usage(7) manpage -
-	new manpages for libgiigic structures: gic_head(3), gic_context(3),
-	gic_control(3) and gic_feature(3) - put references from function
-	manuals to structure ones and vice versa
+	  cegger):
+
+	  - typo fix: s/ggiExit/gicExit/ in gicInit(3), spotted by Neil
+	  Pilgrim - remove brackets from function names in descriptions,
+	  spotted by Neil Pilgrim - add skeleton for a ggiActionLazy*
+	  manpage - convert libgiigic-overview into a libgiigic-usage(7)
+	  manpage - new manpages for libgiigic structures: gic_head(3),
+	  gic_context(3), gic_control(3) and gic_feature(3) - put
+	  references from function manuals to structure ones and vice versa
 
 2004-11-16 23:46  cegger
 
 	* doc/libgiigic-libraries.txt: pull up revisions 1.3 - 1.4
-	(requested by cegger):
-	
-	- typo fix: s/ggiExit/gicExit/ in gicInit(3), spotted by Neil
-	Pilgrim - remove brackets from function names in descriptions,
-	spotted by Neil Pilgrim - add skeleton for a ggiActionLazy* manpage
-	- convert libgiigic-overview into a libgiigic-usage(7) manpage -
-	new manpages for libgiigic structures: gic_head(3), gic_context(3),
-	gic_control(3) and gic_feature(3) - put references from function
-	manuals to structure ones and vice versa
+	  (requested by cegger):
+
+	  - typo fix: s/ggiExit/gicExit/ in gicInit(3), spotted by Neil
+	  Pilgrim - remove brackets from function names in descriptions,
+	  spotted by Neil Pilgrim - add skeleton for a ggiActionLazy*
+	  manpage - convert libgiigic-overview into a libgiigic-usage(7)
+	  manpage - new manpages for libgiigic structures: gic_head(3),
+	  gic_context(3), gic_control(3) and gic_feature(3) - put
+	  references from function manuals to structure ones and vice versa
 
 2004-11-16 23:46  cegger
 
 	* doc/libgiigic-functions.txt: pull up revisions 1.11 - 1.12
-	(requested by cegger):
-	
-	- typo fix: s/ggiExit/gicExit/ in gicInit(3), spotted by Neil
-	Pilgrim - remove brackets from function names in descriptions,
-	spotted by Neil Pilgrim - add skeleton for a ggiActionLazy* manpage
-	- convert libgiigic-overview into a libgiigic-usage(7) manpage -
-	new manpages for libgiigic structures: gic_head(3), gic_context(3),
-	gic_control(3) and gic_feature(3) - put references from function
-	manuals to structure ones and vice versa
+	  (requested by cegger):
+
+	  - typo fix: s/ggiExit/gicExit/ in gicInit(3), spotted by Neil
+	  Pilgrim - remove brackets from function names in descriptions,
+	  spotted by Neil Pilgrim - add skeleton for a ggiActionLazy*
+	  manpage - convert libgiigic-overview into a libgiigic-usage(7)
+	  manpage - new manpages for libgiigic structures: gic_head(3),
+	  gic_context(3), gic_control(3) and gic_feature(3) - put
+	  references from function manuals to structure ones and vice versa
 
 2004-11-16 23:46  cegger
 
 	* doc/libgiigic-structures.txt: pull up revisions 1.1 - 1.2
-	(requested by cegger):
-	
-	- typo fix: s/ggiExit/gicExit/ in gicInit(3), spotted by Neil
-	Pilgrim - remove brackets from function names in descriptions,
-	spotted by Neil Pilgrim - add skeleton for a ggiActionLazy* manpage
-	- convert libgiigic-overview into a libgiigic-usage(7) manpage -
-	new manpages for libgiigic structures: gic_head(3), gic_context(3),
-	gic_control(3) and gic_feature(3) - put references from function
-	manuals to structure ones and vice versa
+	  (requested by cegger):
+
+	  - typo fix: s/ggiExit/gicExit/ in gicInit(3), spotted by Neil
+	  Pilgrim - remove brackets from function names in descriptions,
+	  spotted by Neil Pilgrim - add skeleton for a ggiActionLazy*
+	  manpage - convert libgiigic-overview into a libgiigic-usage(7)
+	  manpage - new manpages for libgiigic structures: gic_head(3),
+	  gic_context(3), gic_control(3) and gic_feature(3) - put
+	  references from function manuals to structure ones and vice versa
 
 2004-11-16 23:28  cegger
 
 	* doc/man/: gicActionLazyAction.3, gicActionLazyGetstate.3,
-	gicActionLazyReset.3, gic_context.3, gic_control.3, gic_feature.3,
-	gic_head.3, libgiigic-usage.7: regen.
+	  gicActionLazyReset.3, gic_context.3, gic_control.3,
+	  gic_feature.3, gic_head.3, libgiigic-usage.7: regen.
 
 2004-11-16 23:27  cegger
 
 	* doc/libgiigic-overview.txt: - typo fix: s/ggiExit/gicExit/ in
-	gicInit(3), spotted by Neil Pilgrim - remove brackets from function
-	names in descriptions, spotted by Neil Pilgrim - add skeleton for a
-	ggiActionLazy* manpage - convert libgiigic-overview into a
-	libgiigic-usage(7) manpage - new manpages for libgiigic structures:
-	gic_head(3), gic_context(3), gic_control(3) and gic_feature(3) -
-	put references from function manuals to structure ones and vice
-	versa
+	  gicInit(3), spotted by Neil Pilgrim - remove brackets from
+	  function names in descriptions, spotted by Neil Pilgrim - add
+	  skeleton for a ggiActionLazy* manpage - convert
+	  libgiigic-overview into a libgiigic-usage(7) manpage - new
+	  manpages for libgiigic structures: gic_head(3), gic_context(3),
+	  gic_control(3) and gic_feature(3) - put references from function
+	  manuals to structure ones and vice versa
 
 2004-11-16 22:43  cegger
 
 	* include/ggi/gic_structs.h: pull up revisions 1.3 - 1.4 (requested
-	by cegger):
-	
-	fix another cut/copy/paste error in comment
+	  by cegger):
+
+	  fix another cut/copy/paste error in comment
 
 2004-11-16 22:32  cegger
 
 	* include/ggi/gic_structs.h: pull up revisions 1.2 - 1.3 (requested
-	by cegger):
-	
-	fix cut/copy/paste error in comment
+	  by cegger):
+
+	  fix cut/copy/paste error in comment
 
 2004-11-15 20:46  cegger
 
 	* doc/man/: gicActionWrite.3, gicContextAllocate.3,
-	gicControlAllocate.3, gicFeatureActivate.3, gicFeatureAllocate.3,
-	gicFeatureAttachAction.3, gicFeatureAttachRecognizerDriver.3,
-	gicFeatureMapActions.3, gicFeatureWrite.3, gicHeadAllocate.3,
-	gicInit.3, gicInputRegister.3, gicOpen.3,
-	gicRecognizerDriverRegister.3, gicRecognizerTrain.3,
-	gicRecognizerWrite.3: regen. for pulling up revisions 1.10 - 1.11
-	of doc/libgiigic-functions.txt
+	  gicControlAllocate.3, gicFeatureActivate.3, gicFeatureAllocate.3,
+	  gicFeatureAttachAction.3, gicFeatureAttachRecognizerDriver.3,
+	  gicFeatureMapActions.3, gicFeatureWrite.3, gicHeadAllocate.3,
+	  gicInit.3, gicInputRegister.3, gicOpen.3,
+	  gicRecognizerDriverRegister.3, gicRecognizerTrain.3,
+	  gicRecognizerWrite.3: regen. for pulling up revisions 1.10 - 1.11
+	  of doc/libgiigic-functions.txt
 
 2004-11-15 20:30  cegger
 
 	* doc/libgiigic-functions.txt: pull up revisions 1.10 - 1.11
-	(requested by cegger):
-	
-	reference to gii-error(3) when talking about error codes
+	  (requested by cegger):
+
+	  reference to gii-error(3) when talking about error codes
 
 2004-11-14 22:59  cegger
 
 	* recognizers/valuator/valuator.c: pull up revisions 1.8 - 1.9
-	(requested by cegger):
-	
-	use snprintf(3) if available
+	  (requested by cegger):
+
+	  use snprintf(3) if available
 
 2004-11-14 22:58  cegger
 
 	* recognizers/: keys/keys.c, mousebutton/mousebutton.c,
-	relmouse/relmouse.c: pull up revisions 1.7 - 1.8 (requested by
-	cegger):
-	
-	use snprintf(3) if available
+	  relmouse/relmouse.c: pull up revisions 1.7 - 1.8 (requested by
+	  cegger):
+
+	  use snprintf(3) if available
 
 2004-11-14 22:58  cegger
 
 	* programs/snazzymgr/main.c: pull up revisions 1.2 - 1.3 (requested
-	by cegger):
-	
-	use snprintf(3) if available
+	  by cegger):
+
+	  use snprintf(3) if available
 
 2004-11-14 22:36  cegger
 
 	* recognizers/valuator/valuator.c: pull up revisions 1.7 - 1.8
-	(requested by cegger):
-	
-	use proper defines for return value if applicable
+	  (requested by cegger):
+
+	  use proper defines for return value if applicable
 
 2004-11-14 22:36  cegger
 
 	* gic/recognizer.c, recognizers/cheat/cheat.c,
-	recognizers/keys/keys.c, recognizers/mousebutton/mousebutton.c,
-	recognizers/relmouse/relmouse.c: pull up revisions 1.6 - 1.7
-	(requested by cegger):
-	
-	use proper defines for return value if applicable
+	  recognizers/keys/keys.c, recognizers/mousebutton/mousebutton.c,
+	  recognizers/relmouse/relmouse.c: pull up revisions 1.6 - 1.7
+	  (requested by cegger):
+
+	  use proper defines for return value if applicable
 
 2004-11-14 22:35  cegger
 
 	* gic/: control.c, feature.c: pull up revisions 1.5 - 1.6
-	(requested by cegger):
-	
-	use proper defines for return value if applicable
+	  (requested by cegger):
+
+	  use proper defines for return value if applicable
 
 2004-11-14 22:35  cegger
 
 	* gic/: action.c, context.c: pull up revisions 1.4 - 1.5 (requested
-	by cegger):
-	
-	use proper defines for return value if applicable
+	  by cegger):
+
+	  use proper defines for return value if applicable
 
 2004-11-14 22:34  cegger
 
 	* gic/head.c: pull up revisions 1.3 - 1.4 (requested by cegger):
-	
-	use proper defines for return value if applicable
+
+	  use proper defines for return value if applicable
 
 2004-11-11 15:21  cegger
 
 	* programs/demos/ggidemo.c: pull up revisions 1.7 - 1.8 (requested
-	by cegger):
-	
-	fix warning: void format, gic_context arg
+	  by cegger):
+
+	  fix warning: void format, gic_context arg
 
 2004-11-11 15:20  cegger
 
 	* programs/demos/demo.c: pull up revisions 1.3 - 1.4 (requested by
-	cegger):
-	
-	fix warning: void format, gic_context arg
+	  cegger):
+
+	  fix warning: void format, gic_context arg
 
 2004-11-11 15:11  cegger
 
 	* recognizers/valuator/valuator.c: pull up revisions 1.6 - 1.7
-	(requested by cegger):
-	
-	warning: unsigned int format, sint32 arg
+	  (requested by cegger):
+
+	  warning: unsigned int format, sint32 arg
 
 2004-11-11 15:07  cegger
 
 	* recognizers/relmouse/relmouse.c: pull up revisions 1.5 - 1.6
-	(requested by cegger):
-	
-	fix warning: unsigned int format, int arg
+	  (requested by cegger):
+
+	  fix warning: unsigned int format, int arg
 
 2004-11-04 13:45  cegger
 
 	* recognizers/valuator/valuator.c: pull up revisions 1.5 - 1.6
-	(requested by cegger):
-	
-	move mycontrol initialization at the top, eliminate static variable
-	forward declaration. add forward declaration for functions.
-	
-	Fixes compiler error: 'error: static declaration of 'mycontrols'
-	follows non-static declaration'
+	  (requested by cegger):
+
+	  move mycontrol initialization at the top, eliminate static
+	  variable forward declaration. add forward declaration for
+	  functions.
+
+	  Fixes compiler error: 'error: static declaration of 'mycontrols'
+	  follows non-static declaration'
 
 2004-11-04 13:42  cegger
 
 	* recognizers/relmouse/relmouse.c: pull up revisions 1.4 - 1.5
-	(requested by cegger):
-	
-	move mycontrol initialization at the top, eliminate static variable
-	forward declaration. add forward declaration for functions.
-	
-	Fixes compiler error: 'error: static declaration of 'mycontrols'
-	follows non-static declaration'
+	  (requested by cegger):
+
+	  move mycontrol initialization at the top, eliminate static
+	  variable forward declaration. add forward declaration for
+	  functions.
+
+	  Fixes compiler error: 'error: static declaration of 'mycontrols'
+	  follows non-static declaration'
 
 2004-11-04 13:40  cegger
 
 	* recognizers/mousebutton/mousebutton.c: pull up revisions 1.5 -
-	1.6 (requested by cegger):
-	
-	move mycontrol initialization at the top, eliminate static variable
-	forward declaration. add forward declaration for functions.
-	
-	Fixes compiler error: 'error: static declaration of 'mycontrols'
-	follows non-static declaration'
+	  1.6 (requested by cegger):
+
+	  move mycontrol initialization at the top, eliminate static
+	  variable forward declaration. add forward declaration for
+	  functions.
+
+	  Fixes compiler error: 'error: static declaration of 'mycontrols'
+	  follows non-static declaration'
 
 2004-11-04 13:34  cegger
 
 	* recognizers/: cheat/cheat.c, keys/keys.c: pull up revisions 1.5 -
-	1.6 (requested by cegger):
-	
-	move mycontrol initialization at the top, eliminate static variable
-	forward declaration. add forward declaration for functions.
-	
-	Fixes compiler error: 'error: static declaration of 'mycontrols'
-	follows non-static declaration'
+	  1.6 (requested by cegger):
+
+	  move mycontrol initialization at the top, eliminate static
+	  variable forward declaration. add forward declaration for
+	  functions.
+
+	  Fixes compiler error: 'error: static declaration of 'mycontrols'
+	  follows non-static declaration'
 
 2004-11-04 12:56  cegger
 
 	* doc/man/: Makefile.am, gicActionWrite.3, gicContextAllocate.3,
-	gicControlAllocate.3, gicFeatureActivate.3, gicFeatureAllocate.3,
-	gicFeatureAttachAction.3, gicFeatureAttachRecognizerDriver.3,
-	gicFeatureMapActions.3, gicFeatureWrite.3, gicHeadAllocate.3,
-	gicInit.3, gicInputRegister.3, gicOpen.3,
-	gicRecognizerDriverRegister.3, gicRecognizerTrain.3,
-	gicRecognizerWrite.3, libgiigic.7: regenerate manpages
+	  gicControlAllocate.3, gicFeatureActivate.3, gicFeatureAllocate.3,
+	  gicFeatureAttachAction.3, gicFeatureAttachRecognizerDriver.3,
+	  gicFeatureMapActions.3, gicFeatureWrite.3, gicHeadAllocate.3,
+	  gicInit.3, gicInputRegister.3, gicOpen.3,
+	  gicRecognizerDriverRegister.3, gicRecognizerTrain.3,
+	  gicRecognizerWrite.3, libgiigic.7: regenerate manpages
 
 2004-11-04 12:55  cegger
 
 	* doc/libgiigic-functions.txt: pull up revisions 1.9 - 1.10
-	(requested by cegger):
-	
-	ReST syntax fix. Now the backtick is evaluated correctly
+	  (requested by cegger):
+
+	  ReST syntax fix. Now the backtick is evaluated correctly
 
 2004-11-04 12:25  cegger
 
 	* install-sh: pull up revisions 1.11 - 1.12 (requested by cegger):
-	
-	sync with tools/buildframework: update to versions shipped with
-	automake 1.9.3
+
+	  sync with tools/buildframework: update to versions shipped with
+	  automake 1.9.3
 
 2004-11-04 12:24  cegger
 
 	* config.guess: pull up revisions 1.17 - 1.18 (requested by
-	cegger):
-	
-	sync with tools/buildframework: update to versions shipped with
-	automake 1.9.3
+	  cegger):
+
+	  sync with tools/buildframework: update to versions shipped with
+	  automake 1.9.3
 
 2004-11-04 12:22  cegger
 
 	* compile: pull up revisions 1.2 - 1.3 (requested by cegger):
-	
-	sync with tools/buildframework: update to versions shipped with
-	automake 1.9.3
+
+	  sync with tools/buildframework: update to versions shipped with
+	  automake 1.9.3
 
 2004-10-29 22:24  cegger
 
 	* doc/man/gicOpen.3: regenerate for pulling up revisions 1.8 - 1.9
-	of libgiigic-functions.txt
+	  of libgiigic-functions.txt
 
 2004-10-29 22:22  cegger
 
 	* doc/libgiigic-functions.txt: pull up revisions 1.8 - 1.9
-	(requested by cegger):
-	
-	typo fix: recogzizer -> recognizer. Spotted by neiljp
+	  (requested by cegger):
+
+	  typo fix: recogzizer -> recognizer. Spotted by neiljp
 
 2004-10-29 20:25  cegger
 
 	* doc/man/: gicContextAllocate.3, gicControlAllocate.3,
-	gicFeatureActivate.3, gicFeatureAttachAction.3,
-	gicFeatureMapActions.3, gicFeatureWrite.3, gicHeadAllocate.3:
-	regenerate manpages for pulling up revisions 1.5 - 1.7 of
-	libgiigic-functions.txt
+	  gicFeatureActivate.3, gicFeatureAttachAction.3,
+	  gicFeatureMapActions.3, gicFeatureWrite.3, gicHeadAllocate.3:
+	  regenerate manpages for pulling up revisions 1.5 - 1.7 of
+	  libgiigic-functions.txt
 
 2004-10-29 20:20  cegger
 
 	* doc/libgiigic-functions.txt: pull up revisions 1.5 - 1.7
-	(requested by cegger):
-	
-	rev 1.6: Added more docs, added an overview article. Still needs
-	work WRT the config manager stuff.  rev 1.7: do some docutil
-	formatings - mark functions, add some manpage references in the
-	'See Also' section
+	  (requested by cegger):
+
+	  rev 1.6: Added more docs, added an overview article. Still needs
+	  work WRT the config manager stuff.  rev 1.7: do some docutil
+	  formatings - mark functions, add some manpage references in the
+	  'See Also' section
 
 2004-10-29 19:57  cegger
 
 	* ltmain.sh, m4/libtool.m4: apply fix requested by Peter Ekberg:
-	
-	Strip the import lib and not the dll.  'make install-strip' now
-	works on cygwin and mingw
+
+	  Strip the import lib and not the dll.  'make install-strip' now
+	  works on cygwin and mingw
 
 2004-10-28 05:25  cegger
 
 	* doc/libgiigic-overview.txt: docutil formatings: literal blocks
-	are indented and start with ::
+	  are indented and start with ::
 
 2004-10-27 23:38  ggibecka
 
 	* doc/libgiigic-overview.txt: Added more docs, added an overview
-	article. Still needs work WRT the config manager stuff. Maybe
-	Andrew can shed some extra light?
+	  article. Still needs work WRT the config manager stuff. Maybe
+	  Andrew can shed some extra light?
 
 2004-10-27 12:50  cegger
 
@@ -430,68 +463,69 @@
 2004-10-27 12:49  cegger
 
 	* doc/libgiigic-libraries.txt: pull up revisions 1.2 - 1.3
-	(requested by Peter Ekberg):
-	
-	Don't allow overiding the compiled in path on Cygwin.  Mention
-	GGI_CONFDIR in man-page.  Fix GGI_DEBUG_SYNC typo
+	  (requested by Peter Ekberg):
+
+	  Don't allow overiding the compiled in path on Cygwin.  Mention
+	  GGI_CONFDIR in man-page.  Fix GGI_DEBUG_SYNC typo
 
 2004-10-27 12:40  cegger
 
 	* gic/init.c: pull up revisions 1.11 - 1.12 (requested by Peter
-	Ekberg):
-	
-	Don't allow overiding the compiled in path on Cygwin.  Mention
-	GGI_CONFDIR in man-page.
+	  Ekberg):
+
+	  Don't allow overiding the compiled in path on Cygwin.  Mention
+	  GGI_CONFDIR in man-page.
 
 2004-10-20 23:16  cegger
 
 	* doc/man/: gicContextAllocate.3, gicControlAllocate.3,
-	gicFeatureActivate.3, gicHeadAllocate.3: regen.
+	  gicFeatureActivate.3, gicHeadAllocate.3: regen.
 
 2004-10-20 23:13  cegger
 
 	* doc/libgiigic-functions.txt: pull up revisions 1.4 - 1.5:
-	
-	A first try to fill some of the gaps in the manpages.
+
+	  A first try to fill some of the gaps in the manpages.
 
 2004-10-18 16:04  cegger
 
 	* doc/man/: Makefile.am, gicContextAllocate.3,
-	gicContextDetachControl.3, gicContextHandleEvent.3,
-	gicControlAllocate.3, gicControlGetFeature.3,
-	gicControlMapActions.3, icContextDetachControl.3,
-	icContextHandleEvent.3, icControlGetFeature.3,
-	icControlMapActions.3: regenerate for libgiigic 1.0.x
+	  gicContextDetachControl.3, gicContextHandleEvent.3,
+	  gicControlAllocate.3, gicControlGetFeature.3,
+	  gicControlMapActions.3, icContextDetachControl.3,
+	  icContextHandleEvent.3, icControlGetFeature.3,
+	  icControlMapActions.3: regenerate for libgiigic 1.0.x
 
 2004-10-18 16:00  cegger
 
 	* doc/libgiigic-functions.txt: pull up revisions 1.3 - 1.4:
-	
-	rename mis-typed manual pages:
-	
-	icContextDetachControl -> gicContextDetachControl
-	icContextHandleEvent -> gicContextHandleEvent icControlGetFeature
-	-> gicControlGetFeature icControlMapActions -> gicControlMapActions
+
+	  rename mis-typed manual pages:
+
+	  icContextDetachControl -> gicContextDetachControl
+	  icContextHandleEvent -> gicContextHandleEvent icControlGetFeature
+	  -> gicControlGetFeature icControlMapActions ->
+	  gicControlMapActions
 
 2004-10-18 15:56  cegger
 
 	* doc/man/: gicContextDetachControl.3, gicContextHandleEvent.3,
-	gicControlGetFeature.3, gicControlMapActions.3: regen.
+	  gicControlGetFeature.3, gicControlMapActions.3: regen.
 
 2004-10-18 13:43  cegger
 
 	* doc/man/: gicActionWrite.3, gicContextAllocate.3,
-	gicControlAllocate.3, gicFeatureActivate.3, gicFeatureAllocate.3,
-	gicFeatureAttachAction.3, gicFeatureAttachRecognizerDriver.3,
-	gicFeatureMapActions.3, gicFeatureWrite.3, gicHeadAllocate.3,
-	gicInit.3, gicInputRegister.3, gicOpen.3,
-	gicRecognizerDriverRegister.3, gicRecognizerTrain.3,
-	gicRecognizerWrite.3, libgiigic.7: regenerate for libgiigic 1.0.x
+	  gicControlAllocate.3, gicFeatureActivate.3, gicFeatureAllocate.3,
+	  gicFeatureAttachAction.3, gicFeatureAttachRecognizerDriver.3,
+	  gicFeatureMapActions.3, gicFeatureWrite.3, gicHeadAllocate.3,
+	  gicInit.3, gicInputRegister.3, gicOpen.3,
+	  gicRecognizerDriverRegister.3, gicRecognizerTrain.3,
+	  gicRecognizerWrite.3, libgiigic.7: regenerate for libgiigic 1.0.x
 
 2004-10-16 22:00  cegger
 
 	* doc/libgiigic.txt: don't include libggi-structures.txt until it
-	has some contents.
+	  has some contents.
 
 2004-10-16 21:35  cegger
 
@@ -500,23 +534,23 @@
 2004-10-16 21:26  cegger
 
 	* include/ggi/: gic.h, internal/gic_debug.h: refactor inclusion.
-	gic_debug.h is now independt useable
+	  gic_debug.h is now independt useable
 
 2004-10-16 21:25  cegger
 
 	* recognizers/: cheat/cheat.c, keys/keys.c,
-	mousebutton/mousebutton.c, relmouse/relmouse.c: include
-	<ggi/internal/gic.h>, not <ggi/gic.h>
+	  mousebutton/mousebutton.c, relmouse/relmouse.c: include
+	  <ggi/internal/gic.h>, not <ggi/gic.h>
 
 2004-10-16 21:16  cegger
 
 	* gic/: action.c, context.c, control.c, feature.c, head.c,
-	manager.c: include <ggi/internal/gic.h>, not <ggi/gic.h>
+	  manager.c: include <ggi/internal/gic.h>, not <ggi/gic.h>
 
 2004-10-16 21:13  cegger
 
 	* recognizers/valuator/valuator.c: don't include <ggi/gic.h> twice.
-	Needs <ggi/internal/gic_debug.h> here though
+	  Needs <ggi/internal/gic_debug.h> here though
 
 2004-10-16 21:10  cegger
 
@@ -525,60 +559,61 @@
 2004-10-16 21:10  cegger
 
 	* include/ggi/internal/gic.h: don't include gic_debug.h. The c
-	files that needs it, should include it themself
+	  files that needs it, should include it themself
 
 2004-10-16 21:10  cegger
 
 	* gic/init.c: gic_debug.h is needed here. Remove CHAR_DIRDELIM, as
-	it is provided via <ggi/gg.h>
+	  it is provided via <ggi/gg.h>
 
 2004-10-16 21:06  cegger
 
 	* include/ggi/gic.h: #include <ggi/gii.h> - which is required
-	anyway
+	  anyway
 
 2004-10-16 21:04  cegger
 
 	* doc/: libgiigic-functions.txt, libgiigic-structures.txt,
-	man/Makefile.am, man/gicActionMapActions.3, man/gicActionWrite.3,
-	man/gicContextAllocate.3, man/gicContextAttachControl.3,
-	man/gicContextFindConflict.3, man/gicContextFree.3,
-	man/gicContextGetControl.3, man/gicContextGetName.3,
-	man/gicContextLookupControl.3, man/gicContextMapActions.3,
-	man/gicContextNumControls.3, man/gicContextRead.3,
-	man/gicContextWrite.3, man/gicControlAllocate.3,
-	man/gicControlAttachFeature.3, man/gicControlDetachFeature.3,
-	man/gicControlFindConflict.3, man/gicControlFree.3,
-	man/gicControlGetName.3, man/gicControlHandleEvent.3,
-	man/gicControlLookupFeature.3, man/gicControlNumFeatures.3,
-	man/gicControlRead.3, man/gicControlWrite.3,
-	man/gicFeatureActivate.3, man/gicFeatureAllocate.3,
-	man/gicFeatureAttachAction.3, man/gicFeatureAttachRecognizer.3,
-	man/gicFeatureAttachRecognizerDriver.3,
-	man/gicFeatureDetachAction.3, man/gicFeatureDetachRecognizer.3,
-	man/gicFeatureFindConflict.3, man/gicFeatureFree.3,
-	man/gicFeatureGetName.3, man/gicFeatureGetRecognizer.3,
-	man/gicFeatureHandleEvent.3, man/gicFeatureMapActions.3,
-	man/gicFeatureNumRecognizers.3, man/gicFeatureRead.3,
-	man/gicFeatureWrite.3, man/gicHeadAllocate.3,
-	man/gicHeadAttachContext.3, man/gicHeadDetachContext.3,
-	man/gicHeadFree.3, man/gicHeadGetContext.3,
-	man/gicHeadLookupContext.3, man/gicHeadMapActions.3,
-	man/gicHeadNumContexts.3, man/gicHeadRead.3, man/gicHeadWrite.3,
-	man/gicRecognizerDriverRegister.3, man/gicRecognizerFindConflict.3,
-	man/gicRecognizerGetName.3, man/gicRecognizerGetOpposite.3,
-	man/gicRecognizerTrain.3, man/gicRecognizerTrainAdd.3,
-	man/gicRecognizerTrainMove.3, man/gicRecognizerTrainStart.3,
-	man/gicRecognizerTrainStop.3, man/gicRecognizerWrite.3,
-	man/icContextDetachControl.3, man/icContextHandleEvent.3,
-	man/icControlGetFeature.3, man/icControlMapActions.3,
-	man/libgiigic.7: add dummy manpage for the remaining API functions
+	  man/Makefile.am, man/gicActionMapActions.3, man/gicActionWrite.3,
+	  man/gicContextAllocate.3, man/gicContextAttachControl.3,
+	  man/gicContextFindConflict.3, man/gicContextFree.3,
+	  man/gicContextGetControl.3, man/gicContextGetName.3,
+	  man/gicContextLookupControl.3, man/gicContextMapActions.3,
+	  man/gicContextNumControls.3, man/gicContextRead.3,
+	  man/gicContextWrite.3, man/gicControlAllocate.3,
+	  man/gicControlAttachFeature.3, man/gicControlDetachFeature.3,
+	  man/gicControlFindConflict.3, man/gicControlFree.3,
+	  man/gicControlGetName.3, man/gicControlHandleEvent.3,
+	  man/gicControlLookupFeature.3, man/gicControlNumFeatures.3,
+	  man/gicControlRead.3, man/gicControlWrite.3,
+	  man/gicFeatureActivate.3, man/gicFeatureAllocate.3,
+	  man/gicFeatureAttachAction.3, man/gicFeatureAttachRecognizer.3,
+	  man/gicFeatureAttachRecognizerDriver.3,
+	  man/gicFeatureDetachAction.3, man/gicFeatureDetachRecognizer.3,
+	  man/gicFeatureFindConflict.3, man/gicFeatureFree.3,
+	  man/gicFeatureGetName.3, man/gicFeatureGetRecognizer.3,
+	  man/gicFeatureHandleEvent.3, man/gicFeatureMapActions.3,
+	  man/gicFeatureNumRecognizers.3, man/gicFeatureRead.3,
+	  man/gicFeatureWrite.3, man/gicHeadAllocate.3,
+	  man/gicHeadAttachContext.3, man/gicHeadDetachContext.3,
+	  man/gicHeadFree.3, man/gicHeadGetContext.3,
+	  man/gicHeadLookupContext.3, man/gicHeadMapActions.3,
+	  man/gicHeadNumContexts.3, man/gicHeadRead.3, man/gicHeadWrite.3,
+	  man/gicRecognizerDriverRegister.3,
+	  man/gicRecognizerFindConflict.3, man/gicRecognizerGetName.3,
+	  man/gicRecognizerGetOpposite.3, man/gicRecognizerTrain.3,
+	  man/gicRecognizerTrainAdd.3, man/gicRecognizerTrainMove.3,
+	  man/gicRecognizerTrainStart.3, man/gicRecognizerTrainStop.3,
+	  man/gicRecognizerWrite.3, man/icContextDetachControl.3,
+	  man/icContextHandleEvent.3, man/icControlGetFeature.3,
+	  man/icControlMapActions.3, man/libgiigic.7: add dummy manpage for
+	  the remaining API functions
 
 2004-10-16 20:11  cegger
 
 	* include/ggi/: gic.h, gic_confmgr.h: replace old-style __cplusplus
-	defines with common and these days portable __BEGIN_DECLS /
-	__END_DECLS
+	  defines with common and these days portable __BEGIN_DECLS /
+	  __END_DECLS
 
 2004-10-16 19:52  cegger
 
@@ -587,24 +622,25 @@
 2004-10-16 18:26  cegger
 
 	* doc/: libgiigic-functions.txt, libgiigic.txt, man/Makefile.am,
-	man/gicInit.3, man/gicInputRegister.3, man/gicOpen.3,
-	man/gicRecognizerDriverLookup.3, man/gicRecognizerDriverRegister.3,
-	man/gicRecognizerDriverUnregister.3, man/libgiigic.7: add manpages
-	for
-	
-	gicInputRegister() gicRecognizerDriverLookup()
-	gicRecognizerDriverRegister() gicRecognizerDriverUnregister()
+	  man/gicInit.3, man/gicInputRegister.3, man/gicOpen.3,
+	  man/gicRecognizerDriverLookup.3,
+	  man/gicRecognizerDriverRegister.3,
+	  man/gicRecognizerDriverUnregister.3, man/libgiigic.7: add
+	  manpages for
+
+	  gicInputRegister() gicRecognizerDriverLookup()
+	  gicRecognizerDriverRegister() gicRecognizerDriverUnregister()
 
 2004-10-16 17:58  cegger
 
 	* gic/: control.c, feature.c, recognizer.c: It is better to
-	actually return GGI_ENOMEM than -1 and telling the user in a C
-	comment, this means 'Out of memory'
+	  actually return GGI_ENOMEM than -1 and telling the user in a C
+	  comment, this means 'Out of memory'
 
 2004-10-14 15:40  cegger
 
 	* doc/: Makefile.am, libgiigic-libraries.txt, libgiigic.txt,
-	man/Makefile.am, man/libgiigic.7: add libgiigic(7) manual
+	  man/Makefile.am, man/libgiigic.7: add libgiigic(7) manual
 
 2004-10-14 15:24  cegger
 
@@ -613,56 +649,56 @@
 2004-10-14 15:22  cegger
 
 	* doc/: Makefile.am, libgiigic-functions.txt, libgiigic.txt,
-	man/.cvsignore, man/Makefile.am, man/gicClose.3, man/gicInit.3,
-	man/gicOpen.3, man/giiExit.3: document basic init/exit and
-	open/close functions
+	  man/.cvsignore, man/Makefile.am, man/gicClose.3, man/gicInit.3,
+	  man/gicOpen.3, man/giiExit.3: document basic init/exit and
+	  open/close functions
 
 2004-10-14 15:00  cegger
 
 	* gic/init.c: swap GIC_DEBUG and GIC_DEBUGSYNC evaluation. Allows
-	to mention whether we are in sync or in async debug mode.
+	  to mention whether we are in sync or in async debug mode.
 
 2004-10-12 20:22  cegger
 
 	* Makefile.am, configure.in, libgiigic.conf.in, gic/Makefile.am,
-	programs/demos/Makefile.am, programs/snazzymgr/Makefile.am,
-	recognizers/cheat/Makefile.am, recognizers/keys/Makefile.am,
-	recognizers/mousebutton/Makefile.am,
-	recognizers/relmouse/Makefile.am, recognizers/valuator/Makefile.am:
-	rename libggigic to libgiigic to reflect the fact that libgiigic is
-	based on libgii and not on libggi. libggi is only used for the
-	demos.
+	  programs/demos/Makefile.am, programs/snazzymgr/Makefile.am,
+	  recognizers/cheat/Makefile.am, recognizers/keys/Makefile.am,
+	  recognizers/mousebutton/Makefile.am,
+	  recognizers/relmouse/Makefile.am,
+	  recognizers/valuator/Makefile.am: rename libggigic to libgiigic
+	  to reflect the fact that libgiigic is based on libgii and not on
+	  libggi. libggi is only used for the demos.
 
 2004-09-30 12:55  cegger
 
 	* config.guess, config.sub, depcomp, install-sh, missing: sync with
-	tools/buildframework: update to the version shipped with automake
-	1.9.2
+	  tools/buildframework: update to the version shipped with automake
+	  1.9.2
 
 2004-09-25 09:47  cegger
 
 	* Makefile.am: autogen.sh requires checkversion.sh. So distribute
-	it, too
+	  it, too
 
 2004-09-21 12:43  cegger
 
 	* m4/extrapaths.m4: sync with tools/buildframework/m4/extrapaths.m4
-	rev 1.2:
-	
-	pass the extra library paths into LDFLAGS.
-	
-	How did --with-extra-libraries work before?
+	  rev 1.2:
+
+	  pass the extra library paths into LDFLAGS.
+
+	  How did --with-extra-libraries work before?
 
 2004-09-18 12:06  cegger
 
 	* actionlib/lazy.c, include/ggi/gic_aclib_lazy.h,
-	include/ggi/gicaction_lazy.h, programs/demos/confmgrdemo.c,
-	programs/demos/demo.c, programs/demos/ggidemo.c,
-	programs/demos/ggidemo.gic.c, programs/snazzymgr/bigfont.c,
-	programs/snazzymgr/ggitex.c, programs/snazzymgr/roughtex.c,
-	programs/snazzymgr/smallfont.c, programs/snazzymgr/smoothtex.c,
-	programs/snazzymgr/snazzy.h, programs/snazzymgr/util.c,
-	programs/utils/gic2c.c: add rcs identifer
+	  include/ggi/gicaction_lazy.h, programs/demos/confmgrdemo.c,
+	  programs/demos/demo.c, programs/demos/ggidemo.c,
+	  programs/demos/ggidemo.gic.c, programs/snazzymgr/bigfont.c,
+	  programs/snazzymgr/ggitex.c, programs/snazzymgr/roughtex.c,
+	  programs/snazzymgr/smallfont.c, programs/snazzymgr/smoothtex.c,
+	  programs/snazzymgr/snazzy.h, programs/snazzymgr/util.c,
+	  programs/utils/gic2c.c: add rcs identifer
 
 2004-09-10 06:07  cegger
 
@@ -671,81 +707,82 @@
 2004-09-08 14:06  cegger
 
 	* m4/libtool.m4: sync with tools/buildframework/m4/libtool.m4 rev
-	1.3:
-	
-	Use 'gcc -shared' on both cygwin and mingw.  Optimize out dlltool
-	and dllwrap.
+	  1.3:
+
+	  Use 'gcc -shared' on both cygwin and mingw.  Optimize out dlltool
+	  and dllwrap.
 
 2004-08-17 06:53  pekberg
 
 	* configure.in, m4/Makefile.am, m4/rellibdir.m4: Use relative paths
-	in the configuration file.
+	  in the configuration file.
 
 2004-08-13 19:11  cegger
 
 	* ltmain.sh: sync with tools/buildframework/ltmain.sh, rev 1.2:
-	
-	Install core dlls in bin instead of in lib on mingw.  No longer
-	needed to have the lib dir in the path.
+
+	  Install core dlls in bin instead of in lib on mingw.	No longer
+	  needed to have the lib dir in the path.
 
 2004-08-12 09:15  pekberg
 
 	* configure.in: make sure that use_libggi is set to yes when
-	appropriate
+	  appropriate
 
 2004-08-12 09:13  pekberg
 
 	* configure.in: Check if ggi/ggi.h is there before, before using
-	the ac_cv_header_ggi_ggi_h variable. Plus a spelling correction.
+	  the ac_cv_header_ggi_ggi_h variable. Plus a spelling correction.
 
 2004-08-11 10:27  cegger
 
-	* m4/libtool.m4: 
-	sync with tools/buildframework/m4/libtool.m4 rev 1.2:
-	
-	Make libtool build functional dlls on cygwin
+	* m4/libtool.m4:
+	  sync with tools/buildframework/m4/libtool.m4 rev 1.2:
+
+	  Make libtool build functional dlls on cygwin
 
 2004-07-28 08:03  cegger
 
 	* autogen.sh: echo -n only works on linux, *BSD and darwin. Use
-	printf to make it work on all platforms including System V
+	  printf to make it work on all platforms including System V
 
 2004-06-06 20:49  cegger
 
 	* m4/check4libggi.m4: sync with new versions from
-	tools/buildframework/
+	  tools/buildframework/
 
 2004-06-06 20:16  cegger
 
 	* m4/: check4libggi.m4, gii_paths.m4: sync with new versions from
-	tools/buildframework/
+	  tools/buildframework/
 
 2004-06-06 08:26  cegger
 
 	* configure.in: remove duplicate check introduced in previous
-	commit. Only build libggi demos when both headers and lib are
-	found.
+	  commit. Only build libggi demos when both headers and lib are
+	  found.
 
 2004-06-06 07:18  cegger
 
 	* configure.in, m4/check4libggi.m4: since libtool handles
-	dependencies correctly, thread detection is no longer needed.
+	  dependencies correctly, thread detection is no longer needed.
 
 2004-05-28 11:25  cegger
 
 	* m4/check4libggi.m4: sync with new versions from
-	tools/buildframework/
+	  tools/buildframework/
 
 2004-05-28 09:34  pekberg
 
 	* configure.in: no need to shift around LDFLAGS, now that the libgg
-	dependencies are right.
+	  dependencies are right.
 
 2004-05-25 09:40  pekberg
 
 	* programs/: demos/Makefile.am, snazzymgr/Makefile.am: Remove
-	explicit references to $(THREADLIBS) as they are no longer needed. 
-	This is taken care of implicitly by the recent ltmain.sh update.
+	  explicit references to $(THREADLIBS) as they are no longer
+	  needed.  This is taken care of implicitly by the recent ltmain.sh
+	  update.
 
 2004-05-24 17:03  cegger
 
@@ -754,44 +791,44 @@
 2004-05-14 10:00  pekberg
 
 	* configure.in: really do save the LDFLAGS, so that they are
-	restored and not cleared after the tests
+	  restored and not cleared after the tests
 
 2004-05-11 10:55  pekberg
 
 	* programs/demos/Makefile.am: make sure ggidemo and confmgrdemo are
-	referenced on at least one *_PROGRAMS row
+	  referenced on at least one *_PROGRAMS row
 
 2004-05-10 10:22  pekberg
 
 	* programs/: demos/Makefile.am, snazzymgr/Makefile.am: threadlibs
-	are needed for freebsd, issue (would have been) found by the
-	autobuilder
+	  are needed for freebsd, issue (would have been) found by the
+	  autobuilder
 
 2004-05-10 10:11  pekberg
 
 	* configure.in: fix detection of gii/ggi on freebsd, found by
-	autobuilder
+	  autobuilder
 
 2004-05-09 20:13  cegger
 
 	* config.guess, config.sub: sync with new versions from
-	tools/buildscripts/
+	  tools/buildscripts/
 
 2004-05-09 12:48  cegger
 
 	* config.guess, config.sub, depcomp, install-sh: sync with new
-	versions from tools/buildscripts/
+	  versions from tools/buildscripts/
 
 2004-05-08 23:24  cegger
 
 	* m4/: Makefile.am, check4libggi.m4: move over to new libggi
-	detection. While here update EXTRA_DIST
+	  detection. While here update EXTRA_DIST
 
 2004-05-08 18:00  cegger
 
-	* actionlib/EXPSYMS: 
-	gicActionLazyRecalc() is declared static. Thus the symbol can't be
-	exported.  Fixes Solaris and Cygwin platforms.
+	* actionlib/EXPSYMS:
+	  gicActionLazyRecalc() is declared static. Thus the symbol can't
+	  be exported.	Fixes Solaris and Cygwin platforms.
 
 2004-05-07 12:23  pekberg
 
@@ -800,21 +837,22 @@
 2004-05-07 11:49  pekberg
 
 	* actionlib/Makefile.am, gic/Makefile.am, gic/init.c,
-	include/ggi/Makefile.am, include/ggi/gic-defs.h, include/ggi/gic.h,
-	include/ggi/gic_confmgr.h, include/ggi/gicaction_lazy.h,
-	include/ggi/internal/gic_debug.h, programs/demos/ggidemo.c,
-	recognizers/cheat/Makefile.am, recognizers/cheat/cheat.c,
-	recognizers/keys/Makefile.am, recognizers/keys/keys.c,
-	recognizers/mousebutton/Makefile.am,
-	recognizers/mousebutton/mousebutton.c,
-	recognizers/relmouse/Makefile.am, recognizers/relmouse/relmouse.c,
-	recognizers/valuator/Makefile.am, recognizers/valuator/valuator.c:
-	make it work on windows
+	  include/ggi/Makefile.am, include/ggi/gic-defs.h,
+	  include/ggi/gic.h, include/ggi/gic_confmgr.h,
+	  include/ggi/gicaction_lazy.h, include/ggi/internal/gic_debug.h,
+	  programs/demos/ggidemo.c, recognizers/cheat/Makefile.am,
+	  recognizers/cheat/cheat.c, recognizers/keys/Makefile.am,
+	  recognizers/keys/keys.c, recognizers/mousebutton/Makefile.am,
+	  recognizers/mousebutton/mousebutton.c,
+	  recognizers/relmouse/Makefile.am,
+	  recognizers/relmouse/relmouse.c,
+	  recognizers/valuator/Makefile.am,
+	  recognizers/valuator/valuator.c: make it work on windows
 
 2004-05-06 19:39  pekberg
 
 	* configure.in: autodetect ggi, with the same workaround used for
-	gii
+	  gii
 
 2004-04-23 04:33  cegger
 
@@ -823,17 +861,17 @@
 2004-04-09 22:34  cegger
 
 	* config.guess, config.sub: update to version shipped with libtool
-	1.5.4
+	  1.5.4
 
 2004-04-09 22:33  cegger
 
 	* install-sh, mkinstalldirs: update to version shipped with
-	automake 1.8.3
+	  automake 1.8.3
 
 2004-02-29 23:38  cegger
 
 	* m4/dllext.m4: fix automake 1.8 warning: underquoted definition of
-	GGI_DLLEXT
+	  GGI_DLLEXT
 
 2004-02-26 12:20  cegger
 
@@ -842,7 +880,7 @@
 2004-02-10 06:37  cegger
 
 	* m4/libtool.m4: make install works on mingw. Patch from Peter
-	Ekberg.
+	  Ekberg.
 
 2004-01-31 11:20  cegger
 
@@ -851,7 +889,7 @@
 2004-01-31 10:35  cegger
 
 	* autogen.sh, checkversion.sh: make autogen.sh checking for
-	required autoconf & automake version
+	  required autoconf & automake version
 
 2004-01-31 10:11  cegger
 
@@ -864,15 +902,15 @@
 2004-01-24 23:06  cegger
 
 	* ltmain.sh, m4/libtool.m4, m4/ltdl.m4: merge libgii's libtool
-	update
-	
-	ltmain.sh (revisions 1.11-1.13) m4/ltdl.m4 (revision 1.3)
-	m4/libtool.m4 (revision 1.10)
+	  update
+
+	  ltmain.sh (revisions 1.11-1.13) m4/ltdl.m4 (revision 1.3)
+	  m4/libtool.m4 (revision 1.10)
 
 2004-01-24 18:49  cegger
 
 	* compile, config.guess, config.sub, depcomp, install-sh, missing,
-	mkinstalldirs: update to version shipped with automake 1.8.2
+	  mkinstalldirs: update to version shipped with automake 1.8.2
 
 2003-12-27 15:28  cegger
 
@@ -885,33 +923,33 @@
 2003-12-27 15:19  cegger
 
 	* configure.in: bump version down to 0.9.9, which is effectively
-	1.0 without documentation.
+	  1.0 without documentation.
 
 2003-12-27 15:18  cegger
 
 	* configure.in: make configure fail, when libgii is not found. Also
-	inform the user, wether configure builds the demos relying on
-	libggi or not
+	  inform the user, wether configure builds the demos relying on
+	  libggi or not
 
 2003-12-20 13:37  cegger
 
 	* gic/EXPSYMS: export symbol needed to compile the demos. Issue
-	found on Solaris.
+	  found on Solaris.
 
 2003-12-20 13:10  cegger
 
 	* recognizers/valuator/EXPSYMS: don't export non-existing
-	GICdlcleanup symbol. Issue found on Solaris.
+	  GICdlcleanup symbol. Issue found on Solaris.
 
 2003-12-20 13:07  cegger
 
 	* recognizers/: mousebutton/EXPSYMS, relmouse/EXPSYMS: don't export
-	non-existing GICdlcleanup symbol. Issue found on Solaris.
+	  non-existing GICdlcleanup symbol. Issue found on Solaris.
 
 2003-12-20 13:03  cegger
 
 	* recognizers/: cheat/EXPSYMS, keys/EXPSYMS: don't export
-	non-existing GICdlcleanup symbol. Issue found on Solaris.
+	  non-existing GICdlcleanup symbol. Issue found on Solaris.
 
 2003-12-15 16:34  cegger
 
@@ -920,7 +958,7 @@
 2003-12-15 16:28  cegger
 
 	* include/ggi/internal/Makefile.am: don't install internal header.
-	Was introduced in previous.
+	  Was introduced in previous.
 
 2003-12-15 08:36  cegger
 
@@ -929,22 +967,22 @@
 2003-12-15 08:33  cegger
 
 	* include/ggi/internal/Makefile.am: use correct automake settings.
-	'make distcheck' works again.
+	  'make distcheck' works again.
 
 2003-12-13 14:52  cegger
 
 	* config.guess, config.sub, depcomp, missing: update to version
-	shipped by automake 1.7.9
+	  shipped by automake 1.7.9
 
 2003-11-27 20:11  cegger
 
 	* configure.in: libgic has no obscure structure initialization
-	causing gcc to produce false warnings.
+	  causing gcc to produce false warnings.
 
 2003-10-09 15:09  cegger
 
 	* configure.in: tell gcc to notice deverlopers to add missing
-	includes :)
+	  includes :)
 
 2003-09-22 19:53  cegger
 
@@ -953,8 +991,8 @@
 2003-08-03 22:31  cegger
 
 	* gic/: action.c, context.c, control.c, feature.c, head.c, init.c,
-	manager.c, recognizer.c: - use K&R coding style - fix compiler
-	warnings found on 64bit archs
+	  manager.c, recognizer.c: - use K&R coding style - fix compiler
+	  warnings found on 64bit archs
 
 2003-07-16 19:05  cegger
 
@@ -963,16 +1001,16 @@
 2003-07-14 19:14  cegger
 
 	* configure.in, gic/EXPSYMS, gic/context.c, gic/control.c,
-	gic/feature.c, gic/init.c, gic/manager.c, gic/recognizer.c,
-	include/ggi/gic.h, include/ggi/gic_confmgr.h,
-	include/ggi/gic_structs.h, include/ggi/internal/gic.h,
-	programs/demos/demo.c, programs/demos/ggidemo.c,
-	programs/demos/ggidemo.gic.c, programs/snazzymgr/main.c,
-	programs/snazzymgr/util.c, programs/utils/gic2c.c,
-	recognizers/cheat/cheat.c, recognizers/keys/keys.c,
-	recognizers/mousebutton/mousebutton.c,
-	recognizers/relmouse/relmouse.c, recognizers/valuator/valuator.c:
-	lots of warning fixes
+	  gic/feature.c, gic/init.c, gic/manager.c, gic/recognizer.c,
+	  include/ggi/gic.h, include/ggi/gic_confmgr.h,
+	  include/ggi/gic_structs.h, include/ggi/internal/gic.h,
+	  programs/demos/demo.c, programs/demos/ggidemo.c,
+	  programs/demos/ggidemo.gic.c, programs/snazzymgr/main.c,
+	  programs/snazzymgr/util.c, programs/utils/gic2c.c,
+	  recognizers/cheat/cheat.c, recognizers/keys/keys.c,
+	  recognizers/mousebutton/mousebutton.c,
+	  recognizers/relmouse/relmouse.c, recognizers/valuator/valuator.c:
+	  lots of warning fixes
 
 2003-07-14 16:31  cegger
 
@@ -981,12 +1019,12 @@
 2003-07-09 08:58  cegger
 
 	* config.guess, config.sub: update from
-	ftp://ftp.gnu.org/gnu/config/
+	  ftp://ftp.gnu.org/gnu/config/
 
 2003-06-12 08:08  cegger
 
 	* config.guess, config.sub, install-sh: update to the version
-	shipped by automake 1.7.5
+	  shipped by automake 1.7.5
 
 2003-05-11 12:15  cegger
 
@@ -999,12 +1037,12 @@
 2003-04-22 20:36  cegger
 
 	* configure.in: make gcc more silence and warn about more serious
-	things
+	  things
 
 2003-02-26 21:44  cegger
 
 	* config.guess, config.sub, depcomp: update to the version shipped
-	by automake 1.7.3
+	  by automake 1.7.3
 
 2003-01-28 15:25  cegger
 
@@ -1021,8 +1059,9 @@
 2002-12-18 00:16  cegger
 
 	* configure.in, gic/init.c, include/ggi/internal/Makefile.am,
-	include/ggi/internal/gic_debug.h,
-	programs/snazzymgr/configmanager.gic: libgic works under Darwin now
+	  include/ggi/internal/gic_debug.h,
+	  programs/snazzymgr/configmanager.gic: libgic works under Darwin
+	  now
 
 2002-12-17 23:45  cegger
 
@@ -1039,32 +1078,32 @@
 2002-12-17 22:28  cegger
 
 	* programs/demos/ggidemo.c: gcc 3.1 says, inline must be at the
-	beginning of the declaration.
+	  beginning of the declaration.
 
 2002-12-17 22:23  cegger
 
 	* recognizers/valuator/valuator.c: fixed comparison between signed
-	and unsigned
+	  and unsigned
 
 2002-12-17 22:20  cegger
 
 	* recognizers/mousebutton/mousebutton.c: fixed comparison between
-	signed and unsigned
+	  signed and unsigned
 
 2002-12-17 22:19  cegger
 
 	* recognizers/keys/keys.c: cleanups plus fixed some comparisons
-	between signed and unsigned
+	  between signed and unsigned
 
 2002-12-17 21:48  cegger
 
 	* recognizers/cheat/cheat.c: cleanups plus fix comparison of
-	unsigned < 0
+	  unsigned < 0
 
 2002-12-17 21:34  cegger
 
 	* gic/: init.c, manager.c: some cleanups and implicit declaration
-	fixes
+	  fixes
 
 2002-12-17 21:24  cegger
 
@@ -1081,16 +1120,17 @@
 2002-12-17 18:21  cegger
 
 	* config.guess, config.sub, install-sh: update to the version
-	coming along with autoconf 2.57/automake 1.7.2
+	  coming along with autoconf 2.57/automake 1.7.2
 
 2002-12-16 23:37  cegger
 
 	* Makefile.am, configure.in, gic/Makefile.am,
-	include/ggi/internal/Makefile.am, programs/demos/Makefile.am,
-	programs/snazzymgr/Makefile.am, recognizers/cheat/Makefile.am,
-	recognizers/keys/Makefile.am, recognizers/mousebutton/Makefile.am,
-	recognizers/relmouse/Makefile.am, recognizers/valuator/Makefile.am:
-	renamed libgic to libggigic
+	  include/ggi/internal/Makefile.am, programs/demos/Makefile.am,
+	  programs/snazzymgr/Makefile.am, recognizers/cheat/Makefile.am,
+	  recognizers/keys/Makefile.am,
+	  recognizers/mousebutton/Makefile.am,
+	  recognizers/relmouse/Makefile.am,
+	  recognizers/valuator/Makefile.am: renamed libgic to libggigic
 
 2002-12-16 23:23  cegger
 
@@ -1111,7 +1151,7 @@
 2002-11-25 14:41  cegger
 
 	* config.guess, config.sub, install-sh, mkinstalldirs: update to
-	the versions shipped with autoconf 2.55
+	  the versions shipped with autoconf 2.55
 
 2002-11-06 23:40  cegger
 
@@ -1120,24 +1160,24 @@
 2002-10-24 15:21  cegger
 
 	* config.guess, ltmain.sh, m4/libtool.m4, m4/ltdl.m4: update to
-	libtool 1.4.3
+	  libtool 1.4.3
 
 2002-10-17 21:06  cegger
 
 	* config.guess, config.sub: update to versions shipped with
-	automake 1.7. This let configure recognize more CPU variants (i.e.
-	of mips, powerpc64 and athlon (XP))
+	  automake 1.7. This let configure recognize more CPU variants
+	  (i.e. of mips, powerpc64 and athlon (XP))
 
 2002-10-07 21:11  cegger
 
 	* config.guess, config.sub, depcomp, install-sh, missing,
-	mkinstalldirs: update to the version shipped with automake 1.6.3
+	  mkinstalldirs: update to the version shipped with automake 1.6.3
 
 2002-10-06 12:52  cegger
 
 	* compile, config.guess, config.sub, configure.in, depcomp,
-	install-sh, ltmain.sh, missing, mkinstalldirs, m4/libtool.m4: merge
-	build system update from libgii
+	  install-sh, ltmain.sh, missing, mkinstalldirs, m4/libtool.m4:
+	  merge build system update from libgii
 
 2002-09-28 15:41  cegger
 
@@ -1150,28 +1190,28 @@
 2001-07-16 15:08  thayne
 
 	* configure.in: revert to AM_PROG_LIBTOOL and AM_DISABLE_STATIC to
-	fix "LIBTOOL no set in configure.in" bug and inconsistency with
-	LIBTOOL docs.
+	  fix "LIBTOOL no set in configure.in" bug and inconsistency with
+	  LIBTOOL docs.
 
 2001-07-10 05:22  thayne
 
 	* configure.in: AM_PROG_LIBTOOL and AM_DISABLE_STATIC are
-	deprecated - use 'AC_' names.
+	  deprecated - use 'AC_' names.
 
 2001-07-09 14:49  thayne
 
 	* m4/libtool.m4: libtool 1.4 has moved tests from ltconfig to
-	libtool.m4.  Delete unecessary ltconfig and update libtool.m4.
+	  libtool.m4.  Delete unecessary ltconfig and update libtool.m4.
 
 2001-07-07 17:26  thayne
 
 	* Makefile.am, configure.in: Update configure.in and associated
-	files to be consistent across libs
+	  files to be consistent across libs
 
 2001-07-07 15:04  thayne
 
 	* ltmain.sh: Fixing bug in libtool 1.4 where it won't find
-	interdependency libraries during install to a packaging dir
+	  interdependency libraries during install to a packaging dir
 
 2001-07-07 08:12  thayne
 
@@ -1184,47 +1224,47 @@
 2001-04-22 19:02  cegger
 
 	* Makefile.am, autogen.sh, config.guess, config.sub, configure.in,
-	install-sh, .cvsignore, ltmain.sh, missing, mkinstalldirs,
-	actionlib/EXPSYMS, actionlib/Makefile.am, actionlib/lazy.c,
-	gic/EXPSYMS, gic/Makefile.am, gic/init.c, gic/recognizer.c,
-	gic/action.c, gic/context.c, gic/control.c, gic/feature.c,
-	gic/manager.c, gic/head.c, include/ggi/Makefile.am,
-	include/ggi/gic_confmgr.h, include/ggi/gicaction_lazy.h,
-	include/ggi/gic.h, include/ggi/gic_aclib_lazy.h,
-	include/ggi/gic_structs.h, include/ggi/internal/Makefile.am,
-	include/ggi/internal/gic.h, include/ggi/internal/gic_debug.h,
-	m4/libtool.m4, m4/Makefile.am, m4/dllext.m4, m4/extrapaths.m4,
-	programs/demos/demo.c, programs/demos/ggidemo.gic.c,
-	programs/demos/Makefile.am, programs/demos/confmgrdemo.c,
-	programs/demos/ggidemo.c, programs/snazzymgr/Makefile.am,
-	programs/snazzymgr/main.c, programs/snazzymgr/bigfont.c,
-	programs/snazzymgr/configmanager.gic, programs/snazzymgr/ggitex.c,
-	programs/snazzymgr/roughtex.c, programs/snazzymgr/smallfont.c,
-	programs/snazzymgr/smoothtex.c, programs/snazzymgr/snazzy.h,
-	programs/snazzymgr/util.c, programs/utils/gic2c.c,
-	recognizers/cheat/EXPSYMS, recognizers/cheat/Makefile.am,
-	recognizers/cheat/cheat.c, recognizers/keys/EXPSYMS,
-	recognizers/keys/Makefile.am, recognizers/keys/keys.c,
-	recognizers/mousebutton/EXPSYMS,
-	recognizers/mousebutton/Makefile.am,
-	recognizers/mousebutton/mousebutton.c,
-	recognizers/relmouse/EXPSYMS, recognizers/relmouse/Makefile.am,
-	recognizers/relmouse/relmouse.c, recognizers/valuator/EXPSYMS,
-	recognizers/valuator/Makefile.am, recognizers/valuator/valuator.c:
-	Initial revision
+	  install-sh, .cvsignore, ltmain.sh, missing, mkinstalldirs,
+	  actionlib/EXPSYMS, actionlib/Makefile.am, actionlib/lazy.c,
+	  gic/EXPSYMS, gic/Makefile.am, gic/init.c, gic/recognizer.c,
+	  gic/action.c, gic/context.c, gic/control.c, gic/feature.c,
+	  gic/manager.c, gic/head.c, include/ggi/Makefile.am,
+	  include/ggi/gic_confmgr.h, include/ggi/gicaction_lazy.h,
+	  include/ggi/gic.h, include/ggi/gic_aclib_lazy.h,
+	  include/ggi/gic_structs.h, include/ggi/internal/Makefile.am,
+	  include/ggi/internal/gic.h, include/ggi/internal/gic_debug.h,
+	  m4/libtool.m4, m4/Makefile.am, m4/dllext.m4, m4/extrapaths.m4,
+	  programs/demos/demo.c, programs/demos/ggidemo.gic.c,
+	  programs/demos/Makefile.am, programs/demos/confmgrdemo.c,
+	  programs/demos/ggidemo.c, programs/snazzymgr/Makefile.am,
+	  programs/snazzymgr/main.c, programs/snazzymgr/bigfont.c,
+	  programs/snazzymgr/configmanager.gic,
+	  programs/snazzymgr/ggitex.c, programs/snazzymgr/roughtex.c,
+	  programs/snazzymgr/smallfont.c, programs/snazzymgr/smoothtex.c,
+	  programs/snazzymgr/snazzy.h, programs/snazzymgr/util.c,
+	  programs/utils/gic2c.c, recognizers/cheat/EXPSYMS,
+	  recognizers/cheat/Makefile.am, recognizers/cheat/cheat.c,
+	  recognizers/keys/EXPSYMS, recognizers/keys/Makefile.am,
+	  recognizers/keys/keys.c, recognizers/mousebutton/EXPSYMS,
+	  recognizers/mousebutton/Makefile.am,
+	  recognizers/mousebutton/mousebutton.c,
+	  recognizers/relmouse/EXPSYMS, recognizers/relmouse/Makefile.am,
+	  recognizers/relmouse/relmouse.c, recognizers/valuator/EXPSYMS,
+	  recognizers/valuator/Makefile.am,
+	  recognizers/valuator/valuator.c: Initial revision
 
 2001-04-22 19:02  cegger
 
 	* acconfig.h, actionlib/.cvsignore, doc/.cvsignore, gic/.cvsignore,
-	include/.cvsignore, include/Makefile.am, include/ggi/.cvsignore,
-	include/ggi/internal/.cvsignore, m4/.cvsignore,
-	programs/.cvsignore, programs/Makefile.am, programs/demos/demo.gic,
-	programs/demos/configmanager.gic, programs/demos/.cvsignore,
-	programs/demos/confmgrdemo.gic, programs/snazzymgr/.cvsignore,
-	programs/utils/.cvsignore, programs/utils/Makefile.am,
-	recognizers/.cvsignore, recognizers/Makefile.am,
-	recognizers/cheat/.cvsignore, recognizers/keys/.cvsignore,
-	recognizers/mousebutton/.cvsignore,
-	recognizers/relmouse/.cvsignore, recognizers/valuator/.cvsignore:
-	initial import
+	  include/.cvsignore, include/Makefile.am, include/ggi/.cvsignore,
+	  include/ggi/internal/.cvsignore, m4/.cvsignore,
+	  programs/.cvsignore, programs/Makefile.am,
+	  programs/demos/demo.gic, programs/demos/configmanager.gic,
+	  programs/demos/.cvsignore, programs/demos/confmgrdemo.gic,
+	  programs/snazzymgr/.cvsignore, programs/utils/.cvsignore,
+	  programs/utils/Makefile.am, recognizers/.cvsignore,
+	  recognizers/Makefile.am, recognizers/cheat/.cvsignore,
+	  recognizers/keys/.cvsignore, recognizers/mousebutton/.cvsignore,
+	  recognizers/relmouse/.cvsignore, recognizers/valuator/.cvsignore:
+	  initial import
 
