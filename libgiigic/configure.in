@@ -1,15 +1,14 @@
-dnl $Id: configure.in,v 1.45 2004/11/11 14:06:11 cegger Exp $
+dnl $Id: configure.in,v 1.33 2004/10/16 21:35:45 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
-AC_PREREQ(2.59)
+AC_PREREQ(2.13)
 
-AC_INIT
-AC_CONFIG_SRCDIR([gic/init.c])
+AC_INIT(gic/init.c)
 
-AM_INIT_AUTOMAKE(libgiigic,1.1.0,-)
+AM_INIT_AUTOMAKE(libgiigic,1.0.1,-)
 
 AM_MAINTAINER_MODE
-
+AM_DISABLE_STATIC
 
 
 dnl ========================================================================
@@ -34,24 +33,7 @@ AC_PROG_LN_S
 AC_PROG_MAKE_SET
 AC_PROG_RANLIB
 
-LT_INIT([disable-static win32-dll])
-
-dnl ========================================================================
-dnl Generate libtool
-
-AC_MSG_NOTICE([======= Running genlibtool now =======])
-
-dnl Safe confdefs.h
-cp ./confdefs.h ./conf.bak
-
-$SHELL ${srcdir}/genlibtool --quiet
-
-dnl Restore confdefs.h
-if test ! -f ./confdefs.h; then
-        mv ./conf.bak ./confdefs.h
-fi
-
-AC_MSG_NOTICE([======= genlibtool finished ==========])
+AM_PROG_LIBTOOL
 
 
 dnl ========================================================================
@@ -72,17 +54,11 @@ AC_ARG_ENABLE(debug,
 [  --disable-debug         don't build with run-time debugging (speed freaks)],
 use_debug=$enableval)
 
-dnl Support the --with-extra-libs and --with-extra-includes command line
-dnl options to 'configure'.
 GGI_EXTRA_PATHS
 
-dnl
-dnl ========================================================================
-dnl Checks for platform specificas
-
-GGI_CHECK_STRING_FUNCS
-GGI_CC_CHECK4_OPTION([pedantic])
-GGI_CHECK_IMPLICIT_DECLARATIONS
+dnl Use the include paths we might have gotten from --with-extra-includes
+ORIGCPPFLAGS="$CPPFLAGS"
+CPPFLAGS="$CPPFLAGS $extra_includes"
 
 
 dnl ========================================================================
@@ -116,7 +92,7 @@ dnl Testing libs should use libtool but doesn't - grrrr!
 dnl This isn't a problem during the build because libtool is always used.
 dnl Wish I could use $LIBTOOL, but it is written for Makefile use.
 save_CC="$CC"
-CC="$SHELL ./libtool --mode=link $CC"
+CC="$SHELL ./libtool $CC"
 AC_CHECK_LIB(gii,giiInit,foo=bar,
   AC_MSG_ERROR([LibGII is not properly installed on the system.
 		You need LibGII for building LibGIC. Please compile
@@ -132,7 +108,7 @@ dnl Testing libs should use libtool but doesn't - grrrr!
 dnl This isn't a problem during the build because libtool is always used.
 dnl Wish I could use $LIBTOOL, but it is written for Makefile use.
 save_CC="$CC"
-CC="$SHELL ./libtool --mode=link $CC"
+CC="$SHELL ./libtool $CC"
 AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
 CC="$save_CC"
 
@@ -164,15 +140,11 @@ dnl _THREAD_SAFE is used instead of _REENTRANT on some systems
 CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
 
 if test "x$use_debug" = "xyes"; then
-  AC_DEFINE([DEBUG], [1], [Define to use run-time debugging])
+  AC_DEFINE(DEBUG)
   if test "x$ac_cv_prog_cc_g" = "xyes"; then
     CFLAGS="$CFLAGS -g"
   fi
-fi
-
-if test "$ac_cv_c_compiler_gnu" = "yes"; then
-    GGI_CC_CHECK4_OPTION([std=gnu99])
-
+  if test "$ac_cv_prog_gcc" = "yes"; then
     # Common warning flags
     CFLAGS="$CFLAGS -Wall -Wpointer-arith -Wsign-compare"
     CFLAGS="$CFLAGS -Wstrict-prototypes -Wswitch"
@@ -180,15 +152,14 @@ if test "$ac_cv_c_compiler_gnu" = "yes"; then
 
     # Advanced warning flags
     CFLAGS="$CFLAGS -Wnested-externs -Wredundant-decls"
-    if test "x$cc_has_werror_implicit_function_declaration" = "xyes"; then
-      CFLAGS="$CFLAGS -Werror-implicit-function-declaration"
-    fi
+    CFLAGS="$CFLAGS -Werror-implicit-function-declaration"
 
     # Buggy warning flag
     # CFLAGS="$CFLAGS -Wconversion"
 
     # Super advanced (only used for building releases)
     # CFLAGS="$CFLAGS -Werror"
+  fi
 fi
 
 
@@ -236,15 +207,15 @@ AC_SUBST(ggi_sysconfdir_to_libdir)
 AC_SUBST(ggi_sysconfdir)
 AC_SUBST(static_libdir)
 AC_SUBST(static_sysconfdir)
-AC_DEFINE_UNQUOTED([GICTAGLEN],$TAGLEN, [The length of the tag])
-AC_DEFINE_UNQUOTED([GICPATHTAG],"$PATHTAG", [Tag to identify path to $gic_conffile])
-AC_DEFINE_UNQUOTED([GICCONFFILE],"$gic_conffile", [Name of LibGIC master config file])
-AC_DEFINE_UNQUOTED([GICCONFDIR],"$PATHTAG$static_sysconfdir/$ggi_subdir",
-		[Tag plus path to config dir])
+AC_DEFINE_UNQUOTED(GICTAGLEN,$TAGLEN)
+AC_DEFINE_UNQUOTED(GICPATHTAG,"$PATHTAG")
+AC_DEFINE_UNQUOTED(GICCONFFILE,"$gic_conffile")
+AC_DEFINE_UNQUOTED(GICCONFDIR,"$PATHTAG$static_sysconfdir/$ggi_subdir")
 
-AC_CONFIG_HEADERS([config.h])
+AM_CONFIG_HEADER(config.h)
 
-AC_CONFIG_FILES([Makefile
+AC_OUTPUT(
+Makefile
 include/Makefile
 include/ggi/Makefile
 include/ggi/internal/Makefile
@@ -264,5 +235,4 @@ doc/Makefile
 doc/man/Makefile
 m4/Makefile
 libgiigic.conf
-])
-AC_OUTPUT
+)
