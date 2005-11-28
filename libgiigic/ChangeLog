@@ -1,3 +1,66 @@
+2005-11-28 18:27  cegger
+
+	* configure.in: welcome to libgiigic 1.1.0 release candidate 2
+
+2005-11-20 20:27  cegger
+
+	* m4/ltversion.m4: pull up revisions 1.41 - 1.52 (requested by
+	  cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-20 20:27  cegger
+
+	* m4/ltsugar.m4: pull up revisions 1.5 - 1.7 (requested by cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-20 20:27  cegger
+
+	* m4/ltoptions.m4: pull up revisions 1.8 - 1.10 (requested by
+	  cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-20 20:26  cegger
+
+	* m4/libtool.m4: pull up revisions 1.48 - 1.56 (requested by
+	  cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-20 20:26  cegger
+
+	* ltmain.sh: pull up revisions 1.52 - 1.63 (requested by cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-10-30 09:30  cegger
+
+	* autogen.sh: pull up revisions 1.11 - 1.12 (requested by cegger):
+
+	  fix syntax error on solaris
+
+2005-09-21 21:13  cegger
+
+	* doc/man/: gicActionLazyAction.3, gicActionWrite.3,
+	  gicContextAllocate.3, gicControlAllocate.3, gicFeatureActivate.3,
+	  gicFeatureAllocate.3, gicFeatureAttachAction.3,
+	  gicFeatureAttachRecognizerDriver.3, gicFeatureMapActions.3,
+	  gicFeatureWrite.3, gicHeadAllocate.3, gicInit.3,
+	  gicInputRegister.3, gicOpen.3, gicRecognizerDriverRegister.3,
+	  gicRecognizerTrain.3, gicRecognizerWrite.3, gic_context.3,
+	  gic_control.3, gic_feature.3, gic_head.3, libgiigic-usage.7,
+	  libgiigic.7: regen.
+
+2005-09-21 12:50  cegger
+
+	* configure.in: welcome to 1.0.0 release candidate 1
+
+2005-09-21 08:23  cegger
+
+	* ChangeLog: update for libgiigic 1.1.0
+
 2005-09-20 21:11  cegger
 
 	* ltmain.sh, m4/libtool.m4, m4/ltversion.m4: sync with libtool cvs
