@@ -1,6 +1,11 @@
+2005-12-10 15:27  cegger
+
+	* configure.in: welcome to final libgiigic 1.1.0
+
 2005-11-28 18:27  cegger
 
-	* configure.in: welcome to libgiigic 1.1.0 release candidate 2
+	* configure.in, ChangeLog: welcome to libgiigic 1.1.0 release
+	  candidate 2
 
 2005-11-20 20:27  cegger
 
