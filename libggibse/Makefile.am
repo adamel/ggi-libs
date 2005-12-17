@@ -1,5 +1,3 @@
-AUTOMAKE_OPTIONS = 1.4 foreign
-
 SUBDIRS = include bse demos doc m4
 
 DISTCLEANFILES = config.lt
