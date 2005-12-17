@@ -1,5 +1,3 @@
-AUTOMAKE_OPTIONS = 1.4 foreign
-
 SUBDIRS = include gpf io proto pipe doc m4 demos
 
 ggiconfdatadir = $(sysconfdir)/$(ggi_subdir)
