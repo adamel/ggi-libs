@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.22 2005/09/19 22:58:43 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -88,7 +88,7 @@ int gicInit(void)
 	err = ggInit();
 	if (err != GGI_OK) {
 		fprintf(stderr, "LibGIC: unable to initialize LibGG\n");
-		return err;
+		goto err0;
 	}
 	
 	str = getenv("GIC_DEBUGSYNC");
@@ -109,26 +109,29 @@ int gicInit(void)
 	if (!conffile) {
 		fprintf(stderr,
 			"LibGIC: unable to allocate memory for config filename.\n");
-	} else {
-		snprintf(conffile,
-			 strlen(confdir) + strlen(GICCONFFILE) + 2,
-			 "%s/%s", confdir, GICCONFFILE);
-
-		err = ggLoadConfig(conffile, &_gicconfhandle);
-		if (err == GGI_OK) {
-			_giigicInitBuiltins();
-			free(conffile);
-			return GGI_OK;
-		}
-
-		fprintf(stderr,
-			"LibGIC: fatal error - could not load %s\n",
-			conffile);
-		free(conffile);
+		err = GGI_ENOMEM;
+		goto err1;
 	}
 
-	_gicLibIsUp--;
+	snprintf(conffile,
+		 strlen(confdir) + strlen(GICCONFFILE) + 2,
+		 "%s/%s", confdir, GICCONFFILE);
+
+	err = ggLoadConfig(conffile, &_gicconfhandle);
+	free(conffile);
+	if (err == GGI_OK) {
+		_giigicInitBuiltins();
+		return GGI_OK;
+	}
+
+	fprintf(stderr,
+		"LibGIC: fatal error - could not load %s\n",
+		conffile);
+
+err1:
 	ggExit();
+err0:
+	_gicLibIsUp--;
 	return err;
 }
 
