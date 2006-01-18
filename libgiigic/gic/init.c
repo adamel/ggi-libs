@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.23 2005/09/20 15:01:32 cegger Exp $
+/* $Id: init.c,v 1.24 2006/01/18 08:44:25 pekberg Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -153,6 +153,7 @@ int gicExit(void)
 	DPRINT_CORE("gicExit: really destroying.\n");
 
 	ggFreeConfig(_gicconfhandle);
+	_gicconfhandle = NULL;
 	ggExit();
 	_gicLibIsUp = 0;
 
