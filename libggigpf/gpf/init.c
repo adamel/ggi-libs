@@ -171,6 +171,7 @@ int gpfExit(void)
 
 
 	ggFreeConfig(_gpfConfigHandle);
+	_gpfConfigHandle = NULL;
 	_gpfLibIsUp = 0;
 
 	DPRINT_CORE("gpfExit: done!\n");
