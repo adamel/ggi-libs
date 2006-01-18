@@ -91,13 +91,14 @@ int gpfInit(void)
 
 	if ((_gpfHandles.mutex = ggLockCreate()) == NULL) {
 		fprintf(stderr, "LibGPF: unable to initialize core mutex.\n");
-		return GGI_EUNKNOWN;
+		err = GGI_EUNKNOWN;
+		goto err1;
 	}	/* if */
 
 	if ((_gpf_global_lock = ggLockCreate()) == NULL) {
 		fprintf(stderr,"LibGPF: unable to initialize global mutex.\n");
-		ggLockDestroy(_gpfHandles.mutex);
-		return GGI_EUNKNOWN;
+		err = GGI_EUNKNOWN;
+		goto err2;
 	}	/* if */
 
 	_gpfHandles.handles = 0;
@@ -122,22 +123,27 @@ int gpfInit(void)
 	conffile = malloc(strlen(confdir) + 1 + strlen(GPFCONFFILE)+1);
 	if (!conffile) {
 		fprintf(stderr, "LibGPF: unable to allocate memory for config filename.\n");
-	} else {
-		snprintf(conffile, strlen(confdir) + strlen(GPFCONFFILE) + 2,
-			"%s/%s", confdir, GPFCONFFILE);
+		err = GGI_ENOMEM;
+		goto err3;
+	}
 
-		err = ggLoadConfig(conffile, &_gpfConfigHandle);
-		if (err == GGI_OK) {
-			free(conffile);
-			return GGI_OK;
-		}	/* if */
+	snprintf(conffile, strlen(confdir) + strlen(GPFCONFFILE) + 2,
+		"%s/%s", confdir, GPFCONFFILE);
 
-		fprintf(stderr,"LibGPF: couldn't open %s.\n", conffile);
+	err = ggLoadConfig(conffile, &_gpfConfigHandle);
+	if (err == GGI_OK) {
 		free(conffile);
+		return GGI_OK;
 	}	/* if */
 
-	ggLockDestroy(_gpfHandles.mutex);
+	fprintf(stderr,"LibGPF: couldn't open %s.\n", conffile);
+	free(conffile);
+
+err3:
 	ggLockDestroy(_gpf_global_lock);
+err2:
+	ggLockDestroy(_gpfHandles.mutex);
+err1:
 	_gpfLibIsUp--;
 
 	return err;
