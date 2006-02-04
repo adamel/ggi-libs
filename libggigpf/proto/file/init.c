@@ -125,7 +125,3 @@ int GPFdl_file(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }	/* GPFdl_file */
-
-
-/* This should be included by exactly _one_ file in each sublib. */
-#include <ggi/internal/ggidlinit.h>

@@ -585,12 +585,3 @@ int gpfClose(gpf_handle_t handle)
 
 	return 0;
 }	/* gpfClose */
-
-
-
-
-
-
-
-/* This should be included by exactly _one_ file in each library. */
-#include <ggi/internal/ggilibinit.h>

@@ -143,7 +143,3 @@ int GPFdl_rgba(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }	/* GPFdl_rgba */
-
-
-/* This should be included by exactly _one_ file in each sublib. */
-#include <ggi/internal/ggidlinit.h>
