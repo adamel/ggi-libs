@@ -18,3 +18,5 @@ ggidemo_LDADD = $(top_builddir)/gic/libgiigic.la \
 
 confmgrdemo_LDADD = $(top_builddir)/gic/libgiigic.la \
 	-lggi -lgii -lgg
+
+EXTRA_DIST = confmgrdemo.gic demo.gic
