@@ -18,4 +18,4 @@ snazzymgr_LDADD = $(top_builddir)/gic/libgiigic.la \
 	$(top_builddir)/actionlib/libgicaction.la \
 	-lggi -lgii -lgg -lm
 
-EXTRA_DIST = snazzy.h
+EXTRA_DIST = snazzy.h configmanager.gic
