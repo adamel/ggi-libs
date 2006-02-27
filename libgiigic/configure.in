@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.55 2005/12/17 22:54:09 cegger Exp $
+dnl $Id: configure.in,v 1.56 2006/02/24 22:54:11 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -36,6 +36,8 @@ AC_PROG_INSTALL
 AC_PROG_LN_S
 AC_PROG_MAKE_SET
 AC_PROG_RANLIB
+
+GGI_SAVE_USER_VARS
 
 LT_INIT([win32-dll])
 
@@ -210,6 +212,7 @@ fi
 dnl ========================================================================
 dnl Write output
 
+GGI_RESTORE_USER_VARS
 
 AC_SUBST(RECOGNIZERMODULES)
 AC_SUBST(AM_CFLAGS)
