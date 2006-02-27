@@ -1,4 +1,4 @@
-AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libggigpf.io.libggi"'
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggigpf.io.libggi"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
 libggi_la_LIBADD = $(top_builddir)/gpf/libggigpf.la -lggi -lgg
 libggi_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \

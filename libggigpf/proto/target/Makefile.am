@@ -1,4 +1,4 @@
-AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libggigpf.proto.target"'
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggigpf.proto.target"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
 target_la_LIBADD = $(top_builddir)/gpf/libggigpf.la -lgg
 target_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
