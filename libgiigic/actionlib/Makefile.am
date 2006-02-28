@@ -1,4 +1,5 @@
-INCLUDES = -DBUILDING_LIBGICACTION -I${top_srcdir}/include ${extra_includes}
+AM_CPPFLAGS += -DBUILDING_LIBGICACTION
+INCLUDES = -I${top_srcdir}/include ${extra_includes}
 
 lib_LTLIBRARIES = libgicaction.la
 
