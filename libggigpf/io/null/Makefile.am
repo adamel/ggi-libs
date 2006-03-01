@@ -1,5 +1,5 @@
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggigpf.io.null"'
-INCLUDES = -I$(top_srcdir)/include $(extra_includes)
+INCLUDES = -I$(top_srcdir)/include
 null_la_LIBADD = $(top_builddir)/gpf/libggigpf.la -lggi -lgg
 null_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
         -export-symbols $(srcdir)/EXPSYMS

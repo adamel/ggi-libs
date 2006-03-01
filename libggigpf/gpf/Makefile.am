@@ -1,5 +1,5 @@
 AM_CPPFLAGS += -DBUILDING_LIBGPF -DDEBUG_NAMESPACE='"libggigpf"'
-INCLUDES  = -I$(top_srcdir)/include $(extra_includes)
+INCLUDES  = -I$(top_srcdir)/include
 libggigpf_la_LIBADD = -lggi -lgg -lm
 
 lib_LTLIBRARIES = libggigpf.la

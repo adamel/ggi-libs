@@ -1,5 +1,5 @@
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggigpf.pipe.hsv"'
-INCLUDES = -I$(top_srcdir)/include $(extra_includes)
+INCLUDES = -I$(top_srcdir)/include
 hsv_la_LIBADD = $(top_builddir)/gpf/libggigpf.la -lgg -lm
 hsv_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
         -export-symbols $(srcdir)/EXPSYMS
