@@ -1,3 +1,3 @@
-INCLUDES = -I${top_srcdir}/include ${extra_includes}
+INCLUDES = -I${top_srcdir}/include
 
 SUBDIRS = cheat keys mousebutton relmouse valuator

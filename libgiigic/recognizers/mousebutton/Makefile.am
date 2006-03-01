@@ -1,5 +1,5 @@
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgiigic.recognizer.mousebutton"'
-INCLUDES = -I${top_srcdir}/include ${extra_includes}
+INCLUDES = -I${top_srcdir}/include
 
 libmousebutton_la_LIBADD =
 
