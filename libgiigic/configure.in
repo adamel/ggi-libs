@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.56 2006/02/24 22:54:11 pekberg Exp $
+dnl $Id: configure.in,v 1.57 2006/02/27 12:52:16 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -54,6 +54,9 @@ dnl Bah! autoconf hasn't set prefix to it's default value yet!
 test "x$prefix" = xNONE && prefix=$ac_default_prefix
 test "x$exec_prefix" = xNONE && exec_prefix='${prefix}'
 
+GG_INST_PATH
+GG_UNINST_PATH
+
 GII_INST_PATH
 GII_UNINST_PATH
 
@@ -99,25 +102,32 @@ AC_CHECK_HEADERS(ggi/gg.h ggi/gii.h ggi/ggi.h)
 
 
 dnl ========================================================================
-dnl LibGII must be built
+dnl libgg and libgii must be built
 
-if test "x$ac_cv_header_ggi_gii_h" != "xyes"; then
-  AC_MSG_ERROR([Either wrong include path is used or LibGII is
-		not properly installed on the system. You need LibGII for building
-		LibGIC. Please compile LibGII first.])
+if test "x$ac_cv_header_ggi_gg_h" != "xyes"; then
+  AC_MSG_ERROR([Either wrong include path is used or libgg is
+		not properly installed on the system. You need libgg for building
+		libgiigic. Please build libgg first.])
 fi
 
-dnl Testing libs should use libtool but doesn't - grrrr!
-dnl This isn't a problem during the build because libtool is always used.
-dnl Wish I could use $LIBTOOL, but it is written for Makefile use.
-save_CC="$CC"
-CC="$SHELL ./libtool --mode=link $CC"
-AC_CHECK_LIB(gii,giiInit,foo=bar,
+if test "x$ac_cv_header_ggi_gii_h" != "xyes"; then
+  AC_MSG_ERROR([Either wrong include path is used or libgii is
+		not properly installed on the system. You need libgii for building
+		libgiigic. Please build libgii first.])
+fi
+
+GGI_CHECK_LIB(gg,ggInit,
+	,
+	AC_MSG_ERROR([libgg is not properly installed on the system.
+		You need libgg for building libgg. Please build
+		libgg first.])
+fi
+
+GGI_CHECK_LIB(gii,giiInit,foo=bar,
   AC_MSG_ERROR([LibGII is not properly installed on the system.
-		You need LibGII for building LibGIC. Please compile
-		LibGII first.])
+		You need libgii for building libgiigic. Please build
+		libgii first.])
 )
-CC="$save_CC"
 
 dnl ========================================================================
 dnl Checks for optional libraries and headers
