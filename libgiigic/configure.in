@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.57 2006/02/27 12:52:16 pekberg Exp $
+dnl $Id: configure.in,v 1.58 2006/03/19 15:30:23 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -121,7 +121,7 @@ GGI_CHECK_LIB(gg,ggInit,
 	AC_MSG_ERROR([libgg is not properly installed on the system.
 		You need libgg for building libgg. Please build
 		libgg first.])
-fi
+)
 
 GGI_CHECK_LIB(gii,giiInit,foo=bar,
   AC_MSG_ERROR([LibGII is not properly installed on the system.
@@ -147,13 +147,7 @@ AM_CONDITIONAL(BUILTIN_RECOGNIZERS,
 
 
 ggi_missing_part=no
-dnl Testing libs should use libtool but doesn't - grrrr!
-dnl This isn't a problem during the build because libtool is always used.
-dnl Wish I could use $LIBTOOL, but it is written for Makefile use.
-save_CC="$CC"
-CC="$SHELL ./libtool --mode=link $CC"
-AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
-CC="$save_CC"
+GGI_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
 
 if test "$ac_cv_header_ggi_ggi_h" != "yes" -o \
         "$ggi_missing_part" = "yes" ; then
