@@ -2,10 +2,10 @@
 LibGIIGIC Documentation
 =======================
 
+.. include:: libgiigic-libraries.txt
+
 .. include:: libgiigic-overview.txt
 
 .. include:: libgiigic-functions.txt
-
-.. include:: libgiigic-libraries.txt
 
 .. include:: libgiigic-structures.txt

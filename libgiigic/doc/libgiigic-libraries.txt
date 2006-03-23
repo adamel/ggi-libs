@@ -1,5 +1,5 @@
-LibGIIGIC Libraries and utilities
-=================================
+LibGIIGIC Library
+=================
 
 
 
