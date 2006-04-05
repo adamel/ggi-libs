@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.13 2005/07/30 16:57:38 cegger Exp $
+/* $Id: valuator.c,v 1.14 2005/09/15 15:03:17 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -116,7 +116,7 @@ static int getvaluator(gic_handle_t hand, struct valuator *kp,gii_event *event,
 	int32_t myval;
 	gic_state state;
 
-	DPRINT_LIBS("Valuator: valuatorEvent dev=%08x,first=%08x,count=%08x",
+	DPRINT_LIBS("Valuator: valuatorEvent dev=%08x,first=%08x,count=%08x\n",
 		event->any.origin,event->val.first,event->val.count);
 
 	if ( kp->device != event->any.origin ||
@@ -146,7 +146,7 @@ static int getvaluator(gic_handle_t hand, struct valuator *kp,gii_event *event,
 static int valuator_check(gic_handle_t hand, gic_recognizer *ctrl,
 		gii_event *event,gic_feature *feature,int recnum)
 {
-	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
+	DPRINT_LIBS("Valuator: Check with %p,%p.\n",ctrl,event);
 
 	/* FIXME ! Check ->origin ! */
 	if (event->any.type==evValRelative ||
