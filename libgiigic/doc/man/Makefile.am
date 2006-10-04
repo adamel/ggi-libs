@@ -1,6 +1,7 @@
 MAINTAINERCLEANFILES = Makefile.in
 
 man_MANS = \
+           libgiigic.7 \
            libgiigic-usage.7 \
            gicInit.3 \
            gicExit.3 \
@@ -78,7 +79,6 @@ man_MANS = \
            gicActionLazyAction.3 \
            gicActionLazyGetstate.3 \
            gicActionLazyReset.3 \
-           libgiigic.7 \
            gic_head.3 \
            gic_context.3 \
            gic_control.3 \
