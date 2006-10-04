@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.24 2006/01/18 08:44:25 pekberg Exp $
+/* $Id: init.c,v 1.25 2006/01/18 09:57:57 pekberg Exp $
 ******************************************************************************
 
    LibGIC - Init/Exit functions
@@ -118,15 +118,15 @@ int gicInit(void)
 		 "%s/%s", confdir, GICCONFFILE);
 
 	err = ggLoadConfig(conffile, &_gicconfhandle);
+	if (err != GGI_OK)
+		fprintf(stderr,
+			"LibGIC: fatal error - could not load %s\n",
+			conffile);
 	free(conffile);
 	if (err == GGI_OK) {
 		_giigicInitBuiltins();
 		return GGI_OK;
 	}
-
-	fprintf(stderr,
-		"LibGIC: fatal error - could not load %s\n",
-		conffile);
 
 err1:
 	ggExit();
