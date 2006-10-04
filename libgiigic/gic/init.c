@@ -1,7 +1,7 @@
-/* $Id: init.c,v 1.25 2006/01/18 09:57:57 pekberg Exp $
+/* $Id: init.c,v 1.26 2006/10/04 20:43:06 pekberg Exp $
 ******************************************************************************
 
-   LibGIC - Init/Exit functions
+   libgiigic - Init/Exit functions
 
    Copyright (C) 1999 Andreas Beck	[becka@ggi-project.org]
 
@@ -87,7 +87,7 @@ int gicInit(void)
 
 	err = ggInit();
 	if (err != GGI_OK) {
-		fprintf(stderr, "LibGIC: unable to initialize LibGG\n");
+		fprintf(stderr, "libgiigic: unable to initialize LibGG\n");
 		goto err0;
 	}
 	
@@ -108,7 +108,7 @@ int gicInit(void)
 	conffile = malloc(strlen(confdir) + 1 + strlen(GICCONFFILE) + 1);
 	if (!conffile) {
 		fprintf(stderr,
-			"LibGIC: unable to allocate memory for config filename.\n");
+			"libgiigic: unable to allocate memory for config filename.\n");
 		err = GGI_ENOMEM;
 		goto err1;
 	}
@@ -120,7 +120,7 @@ int gicInit(void)
 	err = ggLoadConfig(conffile, &_gicconfhandle);
 	if (err != GGI_OK)
 		fprintf(stderr,
-			"LibGIC: fatal error - could not load %s\n",
+			"libgiigic: fatal error - could not load %s\n",
 			conffile);
 	free(conffile);
 	if (err == GGI_OK) {
