@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.14 2005/09/15 15:03:17 cegger Exp $
+/* $Id: valuator.c,v 1.15 2006/04/05 13:19:19 pekberg Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -38,9 +38,9 @@
 
 struct valuator
 { 
-  uint32_t device;
-  uint32_t axisnum;
-  int32_t min,max;
+	uint32_t device;
+	uint32_t axisnum;
+	int32_t min,max;
 };
 
 
@@ -239,27 +239,27 @@ static int valuator_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *ev
 static int valuator_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 				char *string,int maxlen)
 {
-	struct valuator *valuatorp=ctrl->privdata;
-	gii_cmddata_getdevinfo devinfo;
-	gii_cmddata_getvalinfo valinfo;
+	struct valuator *valuatorp = ctrl->privdata;
+	struct gii_cmddata_devinfo devinfo;
+	struct gii_cmddata_valinfo valinfo;
 
 
 	if (!hand->input || giiQueryDeviceInfo(hand->input, valuatorp->device, &devinfo)) {
-		devinfo.shortname[0]='\0';
+		devinfo.devname[0] = '\0';
 	}
 	if (!hand->input || giiQueryValInfo   (hand->input, valuatorp->device, 
 			valuatorp->axisnum, &valinfo)) {
-		valinfo.shortname[0]='\0';
+		valinfo.shortname[0] = '\0';
 	}
 
 	if (maxlen < 40) {
 		*string='\0';
 		return GGI_ENOSPACE;
 	}
-	sprintf(string,"%08x %08x (%s) (%s) %08x %08x",
+	snprintf(string, maxlen, "%08x %08x (%s) (%s) %08x %08x",
 		valuatorp->min,
 		valuatorp->max,
-		devinfo.shortname,
+		devinfo.devname,
 		valinfo.shortname,
 		valuatorp->device,
 		valuatorp->axisnum
@@ -290,16 +290,15 @@ static int valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
         if (hand->input) {
 		for(x=0;x<0xffffffff;x++) {
 			/* O.K. - ask for all device descriptors ... */
-			gii_cmddata_getdevinfo devinfo;
-			gii_cmddata_getvalinfo valinfo;
+			struct gii_cmddata_devinfo devinfo;
+			struct gii_cmddata_valinfo valinfo;
 
 			if (giiQueryDeviceInfoByNumber(hand->input, x, &device, &devinfo )) 
 				break;
 			
-			DPRINT_LIBS("devinfo: %s (%s) %x look for %s\n",
-				devinfo.longname,devinfo.shortname,
-				device,_devname);
-			if (strcmp(devinfo.shortname,_devname)) continue;
+			DPRINT_LIBS("devinfo: %s %x look for %s\n",
+				devinfo.devname, device,_devname);
+			if (strcmp(devinfo.devname,_devname)) continue;
 			DPRINT_LIBS("devinfo for %x found.\n",device);
 			for(y=0;y<0xffffffff;y++) {
 				if (giiQueryValInfo(hand->input, device, y, &valinfo))
@@ -334,17 +333,17 @@ static int valuator_get_name(gic_handle_t hand, gic_recognizer *ctrl,
 {
 	struct valuator *valuatorp=ctrl->privdata;
 	char hlpstr[50];
-	gii_cmddata_getvalinfo valinfo;
+	struct gii_cmddata_valinfo valinfo;
 
 	if (hand->input) {
 		giiQueryValInfo(hand->input, valuatorp->device, 
 			valuatorp->axisnum, &valinfo);
 
-		snprintf(hlpstr, 50, "%s%c", 
+		snprintf(hlpstr, sizeof(hlpstr), "%s%c", 
 			valinfo.shortname, 
 			valuatorp->min < valuatorp->max ? '+' : '-' );
 	} else {
-		snprintf(hlpstr, 50, "V%x_%d_%d_%d", 
+		snprintf(hlpstr, sizeof(hlpstr), "V%x_%d_%d_%d", 
 			valuatorp->device, valuatorp->axisnum, 
 			valuatorp->min,valuatorp->max);
 	}
