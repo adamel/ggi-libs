@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.5 2005/06/20 06:49:34 cegger Exp $
+/* $Id: gic_structs.h,v 1.6 2005/07/30 16:57:37 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -83,16 +83,16 @@ struct gic_feature;	/* forward declaration */
 typedef struct gic_recognizerdriver {
 
 	const  char *drivername;	/* DLL responsible for this control */
-	int	  (*check)         (gic_handle_t hand, struct gic_recognizer *ctrl,gii_event *event, struct gic_feature *feature,int recnum);
-	int	  (*get_name)      (gic_handle_t hand, struct gic_recognizer *ctrl,char *string, size_t maxlen);
+	int	  (*check)         (gic_handle hand, struct gic_recognizer *ctrl,gii_event *event, struct gic_feature *feature,int recnum);
+	int	  (*get_name)      (gic_handle hand, struct gic_recognizer *ctrl,char *string, size_t maxlen);
 
-	int	  (*write_pvtdata) (gic_handle_t hand, struct gic_recognizer *ctrl,char *string,int maxlen);
-	int	  (*read_pvtdata)  (gic_handle_t hand, struct gic_recognizer *ctrl,const char *string);
-	void	  (*free_pvtdata)  (gic_handle_t hand, struct gic_recognizer *ctrl);
+	int	  (*write_pvtdata) (gic_handle hand, struct gic_recognizer *ctrl,char *string,int maxlen);
+	int	  (*read_pvtdata)  (gic_handle hand, struct gic_recognizer *ctrl,const char *string);
+	void	  (*free_pvtdata)  (gic_handle hand, struct gic_recognizer *ctrl);
 
-	int	  (*train)         (gic_handle_t hand, struct gic_recognizer **ctrl,gii_event *event);
-	int	  (*check_conflict)(gic_handle_t hand, struct gic_recognizer *ctrl,struct gic_recognizer *otherctrl);
-	int	  (*get_opposite)  (gic_handle_t hand, struct gic_recognizer *recognizer,struct gic_recognizer **opposite);
+	int	  (*train)         (gic_handle hand, struct gic_recognizer **ctrl,gii_event *event);
+	int	  (*check_conflict)(gic_handle hand, struct gic_recognizer *ctrl,struct gic_recognizer *otherctrl);
+	int	  (*get_opposite)  (gic_handle hand, struct gic_recognizer *recognizer,struct gic_recognizer **opposite);
 
 } gic_recognizerdriver;
 
@@ -106,7 +106,7 @@ typedef struct gic_recognizer {
 typedef struct gic_actionlist {
 	struct gic_actionlist	*next;
 	const char *name;
-	void (*action)(gic_handle_t hand, struct gic_actionlist *action,
+	void (*action)(gic_handle hand, struct gic_actionlist *action,
 			struct gic_feature *feature, gic_state newstate,gic_flag flag,int recnum);
 	void *privdata;
 } gic_actionlist;

@@ -1,4 +1,4 @@
-/* $Id: gicaction_lazy.h,v 1.3 2004/09/18 12:06:58 cegger Exp $
+/* $Id: gicaction_lazy.h,v 1.4 2004/11/28 00:15:37 soyt Exp $
  * lazy.h - (c) 1999 Andreas Beck   becka@ggi-project.org
  *
  *   This software is placed in the public domain and can be used freely
@@ -26,7 +26,7 @@ typedef struct gicActionLazyData {
 } gicActionLazyData;
 
 GGIGICACTIONAPIFUNC void gicActionLazyAction(
-	gic_handle_t hand,gic_actionlist *action,gic_feature *feature,
+	gic_handle hand,gic_actionlist *action,gic_feature *feature,
 	gic_state newstate,gic_flag flag,int recnum);
 GGIGICACTIONAPIFUNC gic_state gicActionLazyGetstate(gicActionLazyData *data);
 GGIGICACTIONAPIFUNC void gicActionLazyReset(gicActionLazyData *data);
