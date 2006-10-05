@@ -1,4 +1,4 @@
-/* $Id: gic_debug.h,v 1.6 2004/11/27 22:01:00 soyt Exp $
+/* $Id: gic_debug.h,v 1.7 2005/07/30 16:57:37 cegger Exp $
 ******************************************************************************
 
    LibGIC debugging macros
@@ -41,7 +41,7 @@
 
 __BEGIN_DECLS
 
-GGIGICAPIVAR uint32_t   _gicDebug;
+GIIGICAPIVAR uint32_t   _gicDebug;
 
 static inline void DPRINT(const char *form,...)        { DPRINTIF(_gicDebug,DEBUG_ALL);    }
 static inline void DPRINT_CORE(const char *form,...)   { DPRINTIF(_gicDebug,DEBUG_CORE);   }
