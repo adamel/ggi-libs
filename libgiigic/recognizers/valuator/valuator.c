@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.15 2006/04/05 13:19:19 pekberg Exp $
+/* $Id: valuator.c,v 1.16 2006/10/05 16:52:45 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -242,14 +242,17 @@ static int valuator_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 	struct valuator *valuatorp = ctrl->privdata;
 	struct gii_cmddata_devinfo devinfo;
 	struct gii_cmddata_valinfo valinfo;
+	struct gg_api *gii;
 
 
-	if (!hand->input || giiQueryDeviceInfo(hand->input, valuatorp->device, &devinfo)) {
-		devinfo.devname[0] = '\0';
-	}
-	if (!hand->input || giiQueryValInfo   (hand->input, valuatorp->device, 
-			valuatorp->axisnum, &valinfo)) {
-		valinfo.shortname[0] = '\0';
+	gii = ggGetAPIByName("gii");
+	if (gii != NULL && STEM_HAS_API(hand, gii)) {
+		if (giiQueryDeviceInfo(hand, valuatorp->device, &devinfo)) {
+			devinfo.devname[0] = '\0';
+		}
+		if (giiQueryValInfo(hand, valuatorp->device, valuatorp->axisnum, &valinfo)) {
+			valinfo.shortname[0] = '\0';
+		}
 	}
 
 	if (maxlen < 40) {
@@ -275,41 +278,46 @@ static int valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 	char _devname[20],axisname[20];
 	uint32_t devfallback,axisfallback;
 	uint32_t x,y,device;
+	struct gg_api *gii;
 
-	valuatorp=ctrl->privdata=malloc(sizeof(struct valuator));
-	sscanf(string,"%x %x (%[^)]) (%[^)]) %x %x",
+	valuatorp = ctrl->privdata = malloc(sizeof(struct valuator));
+	sscanf(string, "%x %x (%[^)]) (%[^)]) %x %x",
 		(uint32_t *)&valuatorp->min,
 		(uint32_t *)&valuatorp->max,
-		_devname,
-		axisname,
-		&devfallback,
-		&axisfallback);
-	valuatorp->device =devfallback;		/* Hope for good defaults ... */
-	valuatorp->axisnum=axisfallback;
+		_devname, axisname,
+		&devfallback, &axisfallback);
 
-        if (hand->input) {
-		for(x=0;x<0xffffffff;x++) {
+	valuatorp->device = devfallback;	/* Hope for good defaults ... */
+	valuatorp->axisnum = axisfallback;
+
+	gii = ggGetAPIByName("gii");
+	if (gii != NULL && STEM_HAS_API(hand, gii)) {
+		for(x = 0; x < 0xffffffff; x++) {
 			/* O.K. - ask for all device descriptors ... */
 			struct gii_cmddata_devinfo devinfo;
 			struct gii_cmddata_valinfo valinfo;
 
-			if (giiQueryDeviceInfoByNumber(hand->input, x, &device, &devinfo )) 
+			if (giiQueryDeviceInfoByNumber(hand, x, &device, &devinfo )) 
 				break;
 			
 			DPRINT_LIBS("devinfo: %s %x look for %s\n",
 				devinfo.devname, device,_devname);
+
 			if (strcmp(devinfo.devname,_devname)) continue;
 			DPRINT_LIBS("devinfo for %x found.\n",device);
-			for(y=0;y<0xffffffff;y++) {
-				if (giiQueryValInfo(hand->input, device, y, &valinfo))
+
+			for(y = 0; y < 0xffffffff; y++) {
+				if (giiQueryValInfo(hand, device, y, &valinfo))
 					break;
 				DPRINT_LIBS("valinfo: %s (%s) %d look for %s\n",
 					valinfo.longname,valinfo.shortname,
 					y,axisname);
+
 				if (strcmp(valinfo.shortname,axisname)) continue;
 				DPRINT_LIBS("valinfo found.\n");
-				valuatorp->device =device;
-				valuatorp->axisnum=y;
+
+				valuatorp->device = device;
+				valuatorp->axisnum = y;
 				break;
 			}
 			break;
@@ -321,22 +329,25 @@ static int valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 
 static void valuator_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
 {
-	struct valuator *valuatorp=ctrl->privdata;
+	struct valuator *valuatorp = ctrl->privdata;
 
-	free(valuatorp);ctrl->privdata=NULL;
+	free(valuatorp);
+	ctrl->privdata=NULL;
 	
 	return;
 }
 
 static int valuator_get_name(gic_handle_t hand, gic_recognizer *ctrl,
-			char *string,size_t maxlen)
+			char *string, size_t maxlen)
 {
 	struct valuator *valuatorp=ctrl->privdata;
 	char hlpstr[50];
 	struct gii_cmddata_valinfo valinfo;
+	struct gg_api *gii;
 
-	if (hand->input) {
-		giiQueryValInfo(hand->input, valuatorp->device, 
+	gii = ggGetAPIByName("gii");
+	if (gii != NULL && STEM_HAS_API(hand, gii)) {
+		giiQueryValInfo(hand, valuatorp->device, 
 			valuatorp->axisnum, &valinfo);
 
 		snprintf(hlpstr, sizeof(hlpstr), "%s%c", 
@@ -363,13 +374,18 @@ static int valuator_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,gic_r
 	if ( valuatorp->device  == valuatorp2->device &&
 	     valuatorp->axisnum == valuatorp2->axisnum )
 	{
-		switch(rangecomp(valuatorp->min,valuatorp->max,
-				valuatorp2->min,valuatorp2->max)) {
-			case DISJUNCT : return GIC_C_NOTATSAMETIME;
-			case SUPERSET :
-			case SUBSET   : return GIC_C_ALWAYSATSAMETIME;
-			case EQUAL    : return GIC_C_ISSAME;
-			case INTERSECT: return GIC_C_MAYBECONFLICT;
+		switch (rangecomp(valuatorp->min,valuatorp->max,
+				valuatorp2->min,valuatorp2->max))
+		{
+		case DISJUNCT :
+			return GIC_C_NOTATSAMETIME;
+		case SUPERSET :
+		case SUBSET   :
+			return GIC_C_ALWAYSATSAMETIME;
+		case EQUAL    :
+			return GIC_C_ISSAME;
+		case INTERSECT:
+			return GIC_C_MAYBECONFLICT;
 		}
 	}
 	return GIC_C_NOCONFLICT;
