@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.16 2006/10/05 16:52:45 cegger Exp $
+/* $Id: valuator.c,v 1.17 2006/10/05 20:42:43 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -33,6 +33,7 @@
 #include <ggi/internal/gic_debug.h>
 
 #include <ggi/gg.h>
+#include <ggi/gii.h>
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 
