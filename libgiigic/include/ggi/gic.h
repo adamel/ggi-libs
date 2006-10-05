@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.8 2006/10/05 05:07:45 cegger Exp $
+/* $Id: gic.h,v 1.9 2006/10/05 07:42:03 pekberg Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -59,7 +59,7 @@ GIIGICAPIVAR struct gg_api *libgiigic;
 
 /*  A stem on which the giigic api is attached.
 */
-typedef struct gg_stem *gic_handle;
+typedef struct gg_stem *gic_handle_t;
 
 /*  Publishers and events.
 */
@@ -78,8 +78,8 @@ typedef struct gg_stem *gic_handle;
 
 /* Open a new GIC instance.
  */
-GIIGICAPIFUNC int gicOpen(gic_handle hand, const char *recognizers, void *argptr);
-GIIGICAPIFUNC int gicClose(gic_handle hand);
+GIIGICAPIFUNC int gicOpen(gic_handle_t hand, const char *recognizers, void *argptr);
+GIIGICAPIFUNC int gicClose(gic_handle_t hand);
 
 /*
  * Miscellaneous stuff that can be associated to a GIC handle:
@@ -88,7 +88,7 @@ GIIGICAPIFUNC int gicClose(gic_handle hand);
 /* Register a GII gii_input_t with the GIC instance. This is needed by some
  * recognizers to be able to store their configuration in a portable way.
  */
-GIIGICAPIFUNC int gicInputRegister(gic_handle hand, struct gg_module *inp);
+GIIGICAPIFUNC int gicInputRegister(gic_handle_t hand, struct gg_module *inp);
 
 /*
  * Recognizerdrivers. The work-monkeys. The recognizers given in gicOpen are automatically
@@ -96,11 +96,11 @@ GIIGICAPIFUNC int gicInputRegister(gic_handle hand, struct gg_module *inp);
  */
 
 GIIGICAPIFUNC int gicRecognizerDriverRegister(
-	gic_handle hand,gic_recognizerdriver *driver);
+	gic_handle_t hand,gic_recognizerdriver *driver);
 GIIGICAPIFUNC int gicRecognizerDriverUnregister(
-	gic_handle hand,gic_recognizerdriver *driver);
+	gic_handle_t hand,gic_recognizerdriver *driver);
 GIIGICAPIFUNC gic_recognizerdriver *gicRecognizerDriverLookup(
-	gic_handle hand,const char *name);
+	gic_handle_t hand,const char *name);
 
 /*
  * Stage 5: Recognizers
@@ -108,31 +108,31 @@ GIIGICAPIFUNC gic_recognizerdriver *gicRecognizerDriverLookup(
  */
 
 GIIGICAPIFUNC int gicRecognizerWrite(
-	gic_handle hand,gic_recognizer *recognizer, FILE *file);
+	gic_handle_t hand,gic_recognizer *recognizer, FILE *file);
 GIIGICAPIFUNC int gicRecognizerTrain(
-	gic_handle hand,gic_recognizer **recognizerlist,gii_event *event);
+	gic_handle_t hand,gic_recognizer **recognizerlist,gii_event *event);
 
 #define	gicRecognizerTrainStart(hand,x) gicRecognizerTrain(hand,x,NULL)
 #define	gicRecognizerTrainStop(hand,x)  gicRecognizerTrain(hand,x,NULL)
 
-GIIGICAPIFUNC int gicRecognizerTrainAdd(gic_handle hand,
+GIIGICAPIFUNC int gicRecognizerTrainAdd(gic_handle_t hand,
 	gic_recognizer **recognizerlist,gic_recognizer *newone);
-GIIGICAPIFUNC int gicRecognizerTrainMove(gic_handle hand,
+GIIGICAPIFUNC int gicRecognizerTrainMove(gic_handle_t hand,
 	gic_recognizer **recognizerlist,gic_recognizer *newone);
-GIIGICAPIFUNC int gicRecognizerFindConflict(gic_handle hand,
+GIIGICAPIFUNC int gicRecognizerFindConflict(gic_handle_t hand,
 	gic_recognizer *recognizer, gic_recognizer *compare_to);
-GIIGICAPIFUNC int gicRecognizerGetName(gic_handle hand,
+GIIGICAPIFUNC int gicRecognizerGetName(gic_handle_t hand,
 	gic_recognizer *recognizer, char *string, size_t maxlen);
-GIIGICAPIFUNC int gicRecognizerGetOpposite(gic_handle hand,
+GIIGICAPIFUNC int gicRecognizerGetOpposite(gic_handle_t hand,
 	gic_recognizer *recognizer,gic_recognizer **opposite);
 
 /*
  * Stage 5B: Actions
  * the functions called, when features get active
  */
-GIIGICAPIFUNC int gicActionWrite(gic_handle hand,
+GIIGICAPIFUNC int gicActionWrite(gic_handle_t hand,
 	gic_actionlist *aclist,FILE *where);
-GIIGICAPIFUNC int gicActionMapActions(gic_handle hand,
+GIIGICAPIFUNC int gicActionMapActions(gic_handle_t hand,
 	gic_actionlist *aclist, gic_actionlist *actions);
 
 /*
@@ -141,57 +141,57 @@ GIIGICAPIFUNC int gicActionMapActions(gic_handle hand,
  * actions and recognizers attached.
  */
 
-GIIGICAPIFUNC gic_feature *gicFeatureAllocate(gic_handle hand,
+GIIGICAPIFUNC gic_feature *gicFeatureAllocate(gic_handle_t hand,
 	const char *name,const char *shortname);
-GIIGICAPIFUNC void gicFeatureFree            (gic_handle hand,
+GIIGICAPIFUNC void gicFeatureFree            (gic_handle_t hand,
 	gic_feature *feature);
 
-GIIGICAPIFUNC int gicFeatureAttachRecognizerDriver(gic_handle hand,
+GIIGICAPIFUNC int gicFeatureAttachRecognizerDriver(gic_handle_t hand,
 	gic_feature *feature, gic_recognizerdriver *driver,void *privdata);
-GIIGICAPIFUNC int gicFeatureAttachRecognizer(gic_handle hand,
+GIIGICAPIFUNC int gicFeatureAttachRecognizer(gic_handle_t hand,
 	gic_feature *feature, gic_recognizer *recognizer);
-GIIGICAPIFUNC int gicFeatureDetachRecognizer(gic_handle hand,
+GIIGICAPIFUNC int gicFeatureDetachRecognizer(gic_handle_t hand,
 	gic_feature *feature, gic_recognizer *recognizer);
-GIIGICAPIFUNC gic_recognizer *gicFeatureGetRecognizer(gic_handle hand,
+GIIGICAPIFUNC gic_recognizer *gicFeatureGetRecognizer(gic_handle_t hand,
 	gic_feature *feature, int number);
-GIIGICAPIFUNC int gicFeatureNumRecognizers(gic_handle hand,
+GIIGICAPIFUNC int gicFeatureNumRecognizers(gic_handle_t hand,
 	gic_feature *feature);
-GIIGICAPIFUNC int gicFeatureGetName(gic_handle hand,
+GIIGICAPIFUNC int gicFeatureGetName(gic_handle_t hand,
 	gic_feature *feature, char *string, size_t maxlen);
 
-GIIGICAPIFUNC int gicFeatureAttachAction(gic_handle hand,
+GIIGICAPIFUNC int gicFeatureAttachAction(gic_handle_t hand,
 	gic_feature *feature,
-	void (*action)(gic_handle hand, gic_actionlist *action,
+	void (*action)(gic_handle_t hand, gic_actionlist *action,
 		gic_feature *feature,gic_state newstate,
 		gic_flag flag,int recnum),
 	void *privdata, const char *name);
-GIIGICAPIFUNC int gicFeatureDetachAction(gic_handle hand,
+GIIGICAPIFUNC int gicFeatureDetachAction(gic_handle_t hand,
 	gic_feature *feature,
-	void (*action)(gic_handle hand, gic_actionlist *action,
+	void (*action)(gic_handle_t hand, gic_actionlist *action,
 		gic_feature *feature,gic_state newstate,
 		gic_flag flag,int recnum),
 	void *privdata, char *name);
 
-GIIGICAPIFUNC int gicFeatureWrite(gic_handle hand,
+GIIGICAPIFUNC int gicFeatureWrite(gic_handle_t hand,
 	gic_feature *feature, FILE *file);
-GIIGICAPIFUNC gic_feature *gicFeatureRead(gic_handle hand,
+GIIGICAPIFUNC gic_feature *gicFeatureRead(gic_handle_t hand,
 	FILE *file);
 
-GIIGICAPIFUNC int gicFeatureMapActions(gic_handle hand,
+GIIGICAPIFUNC int gicFeatureMapActions(gic_handle_t hand,
 	gic_feature *feature, gic_actionlist *actions);
-GIIGICAPIFUNC int gicFeatureFindConflict(gic_handle hand,
+GIIGICAPIFUNC int gicFeatureFindConflict(gic_handle_t hand,
 	gic_feature *feature, gic_recognizer *rec,
 	gic_recognizer **start_and_return);
 
 /* "Fake" a feature activation. Pretty much like a SendEvent.
  */
-GIIGICAPIFUNC int gicFeatureActivate(gic_handle hand,
+GIIGICAPIFUNC int gicFeatureActivate(gic_handle_t hand,
 	gic_feature *feature,gic_state newstate,gic_flag flag,int recnum);
 
 /* Check for a feature activation. Tries all recognizers. RC is number of 
  * activations, i.e. zero for an unmatched event.
  */
-GIIGICAPIFUNC int gicFeatureHandleEvent(gic_handle hand,
+GIIGICAPIFUNC int gicFeatureHandleEvent(gic_handle_t hand,
 	gic_feature *feature, gii_event *event);
 
 /*
@@ -200,34 +200,34 @@ GIIGICAPIFUNC int gicFeatureHandleEvent(gic_handle hand,
  * you might need to do for navigating a menu.
  */
 
-GIIGICAPIFUNC gic_control *gicControlAllocate(gic_handle hand,
+GIIGICAPIFUNC gic_control *gicControlAllocate(gic_handle_t hand,
 	char *name,char *shortname);
-GIIGICAPIFUNC void gicControlFree(gic_handle hand, gic_control *control);
-GIIGICAPIFUNC int gicControlAttachFeature(gic_handle hand,
+GIIGICAPIFUNC void gicControlFree(gic_handle_t hand, gic_control *control);
+GIIGICAPIFUNC int gicControlAttachFeature(gic_handle_t hand,
 	gic_control *control,gic_feature *feature);
-GIIGICAPIFUNC int gicControlDetachFeature(gic_handle hand,
+GIIGICAPIFUNC int gicControlDetachFeature(gic_handle_t hand,
 	gic_control *control,gic_feature *feature);
-GIIGICAPIFUNC gic_feature *gicControlLookupFeature(gic_handle hand,
+GIIGICAPIFUNC gic_feature *gicControlLookupFeature(gic_handle_t hand,
 	gic_control *context,const char *name);
-GIIGICAPIFUNC gic_feature *gicControlGetFeature(gic_handle hand,
+GIIGICAPIFUNC gic_feature *gicControlGetFeature(gic_handle_t hand,
 	gic_control *context,int number);
-GIIGICAPIFUNC int gicControlNumFeatures(gic_handle hand,
+GIIGICAPIFUNC int gicControlNumFeatures(gic_handle_t hand,
 	gic_control *context);
-GIIGICAPIFUNC int gicControlGetName(gic_handle hand,
+GIIGICAPIFUNC int gicControlGetName(gic_handle_t hand,
 	gic_control *control, char *string, size_t maxlen);
-GIIGICAPIFUNC int gicControlWrite(gic_handle hand,
+GIIGICAPIFUNC int gicControlWrite(gic_handle_t hand,
 	gic_control *control,FILE *file);
-GIIGICAPIFUNC gic_control *gicControlRead(gic_handle hand, FILE *file);
-GIIGICAPIFUNC int gicControlMapActions(gic_handle hand,
+GIIGICAPIFUNC gic_control *gicControlRead(gic_handle_t hand, FILE *file);
+GIIGICAPIFUNC int gicControlMapActions(gic_handle_t hand,
 	gic_control *control,gic_actionlist *actions);
-GIIGICAPIFUNC int gicControlFindConflict(gic_handle hand,
+GIIGICAPIFUNC int gicControlFindConflict(gic_handle_t hand,
 	gic_control *control,gic_recognizer *feature,
 	gic_recognizer **start_and_return,gic_feature **optional);
 
 /* Check for a control activation. Loops through all features.
  * RC is number of total activations, i.e. zero for an unmatched event.
  */
-GIIGICAPIFUNC int gicControlHandleEvent(gic_handle hand,
+GIIGICAPIFUNC int gicControlHandleEvent(gic_handle_t hand,
 	gic_control *control, gii_event *event);
 
 /*
@@ -236,33 +236,33 @@ GIIGICAPIFUNC int gicControlHandleEvent(gic_handle hand,
  * an application.
  */
 
-GIIGICAPIFUNC gic_context *gicContextAllocate(gic_handle hand,char *name);
-GIIGICAPIFUNC void gicContextFree(gic_handle hand,gic_context *context);
-GIIGICAPIFUNC int gicContextAttachControl(gic_handle hand,
+GIIGICAPIFUNC gic_context *gicContextAllocate(gic_handle_t hand,char *name);
+GIIGICAPIFUNC void gicContextFree(gic_handle_t hand,gic_context *context);
+GIIGICAPIFUNC int gicContextAttachControl(gic_handle_t hand,
 	gic_context *context,gic_control *control);
-GIIGICAPIFUNC int gicContextDetachControl(gic_handle hand,
+GIIGICAPIFUNC int gicContextDetachControl(gic_handle_t hand,
 	gic_context *context,gic_control *control);
-GIIGICAPIFUNC gic_control *gicContextLookupControl(gic_handle hand,
+GIIGICAPIFUNC gic_control *gicContextLookupControl(gic_handle_t hand,
 	gic_context *context,const char *name);
-GIIGICAPIFUNC gic_control *gicContextGetControl(gic_handle hand,
+GIIGICAPIFUNC gic_control *gicContextGetControl(gic_handle_t hand,
 	gic_context *context,int number);
-GIIGICAPIFUNC int gicContextNumControls(gic_handle hand,
+GIIGICAPIFUNC int gicContextNumControls(gic_handle_t hand,
 	gic_context *context);
-GIIGICAPIFUNC int gicContextGetName(gic_handle hand,
+GIIGICAPIFUNC int gicContextGetName(gic_handle_t hand,
 	gic_context *context, char *string, size_t maxlen);
-GIIGICAPIFUNC int gicContextWrite(gic_handle hand,
+GIIGICAPIFUNC int gicContextWrite(gic_handle_t hand,
 	gic_context *context,FILE *file);
-GIIGICAPIFUNC gic_context *gicContextRead(gic_handle hand,FILE *file);
-GIIGICAPIFUNC int gicContextMapActions(gic_handle hand,
+GIIGICAPIFUNC gic_context *gicContextRead(gic_handle_t hand,FILE *file);
+GIIGICAPIFUNC int gicContextMapActions(gic_handle_t hand,
 	gic_context *context,gic_actionlist *actions);
-GIIGICAPIFUNC int gicContextFindConflict(gic_handle hand,
+GIIGICAPIFUNC int gicContextFindConflict(gic_handle_t hand,
 	gic_context *context,gic_recognizer *rec,
 	gic_recognizer **start_and_return,gic_feature **optional);
 
 /* Check for a context activation. Loops through all controls and features.
  * RC is number of total activations, i.e. zero for an unmatched event.
  */
-GIIGICAPIFUNC int gicContextHandleEvent(gic_handle hand,
+GIIGICAPIFUNC int gicContextHandleEvent(gic_handle_t hand,
 	gic_context *context, gii_event *event);
 
 /*
@@ -272,25 +272,25 @@ GIIGICAPIFUNC int gicContextHandleEvent(gic_handle hand,
  * allowing to save configuration with a single call.
  */
 
-GIIGICAPIFUNC gic_head    *gicHeadAllocate     (gic_handle hand,
+GIIGICAPIFUNC gic_head    *gicHeadAllocate     (gic_handle_t hand,
 	char *name);
-GIIGICAPIFUNC void         gicHeadFree         (gic_handle hand,
+GIIGICAPIFUNC void         gicHeadFree         (gic_handle_t hand,
 	gic_head *head);
-GIIGICAPIFUNC int          gicHeadAttachContext(gic_handle hand,
+GIIGICAPIFUNC int          gicHeadAttachContext(gic_handle_t hand,
 	gic_head *head,gic_context *context);
-GIIGICAPIFUNC int          gicHeadDetachContext(gic_handle hand,
+GIIGICAPIFUNC int          gicHeadDetachContext(gic_handle_t hand,
 	gic_head *head,gic_context *context);
-GIIGICAPIFUNC gic_context *gicHeadLookupContext(gic_handle hand,
+GIIGICAPIFUNC gic_context *gicHeadLookupContext(gic_handle_t hand,
 	gic_head *head,const char *name);
-GIIGICAPIFUNC gic_context *gicHeadGetContext   (gic_handle hand,
+GIIGICAPIFUNC gic_context *gicHeadGetContext   (gic_handle_t hand,
 	gic_head *head,int number);
-GIIGICAPIFUNC int          gicHeadNumContexts  (gic_handle hand,
+GIIGICAPIFUNC int          gicHeadNumContexts  (gic_handle_t hand,
 	gic_head *head);
-GIIGICAPIFUNC int          gicHeadWrite        (gic_handle hand,
+GIIGICAPIFUNC int          gicHeadWrite        (gic_handle_t hand,
 	gic_head *head,FILE *file);
-GIIGICAPIFUNC gic_head    *gicHeadRead         (gic_handle hand,
+GIIGICAPIFUNC gic_head    *gicHeadRead         (gic_handle_t hand,
 	FILE *file);
-GIIGICAPIFUNC int          gicHeadMapActions   (gic_handle hand,
+GIIGICAPIFUNC int          gicHeadMapActions   (gic_handle_t hand,
 	gic_head *head,gic_actionlist *actions);
 
 /* 

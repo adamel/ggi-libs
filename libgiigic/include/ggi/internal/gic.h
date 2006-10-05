@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.2 2003/07/14 19:14:07 cegger Exp $
+/* $Id: gic.h,v 1.3 2004/10/16 21:10:50 cegger Exp $
 ******************************************************************************
 
    LibGII internals
@@ -30,20 +30,19 @@
 
 #define _BUILDING_LIBGIC
 
-typedef struct gic_handle  *gic_handle_t;
 
 #include <ggi/gic.h>
 
-typedef struct gic_recognizerlist {
+struct gic_recognizerlist {
 	struct gic_recognizerlist	*next;
-	gic_recognizerdriver		*driver;
+	struct gic_recognizerdriver	*driver;
 	void 				*handle;
-} gic_recognizerlist;
+};
 
-typedef struct gic_handle {
-	gii_input_t		input;
-	gic_recognizerlist	*reclist;
-} gic_handle;
+struct gic_handle {
+	struct gg_module	*input;
+	struct gic_recognizerlist	*reclist;
+};
 
 int _gicRecognizerDriverRegister(gic_handle_t hand,
                 gic_recognizerdriver *driver,void *handle);
