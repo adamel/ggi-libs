@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.3 2004/10/16 21:10:50 cegger Exp $
+/* $Id: gic.h,v 1.4 2006/10/05 16:32:15 cegger Exp $
 ******************************************************************************
 
    LibGII internals
@@ -28,23 +28,27 @@
 #ifndef _GGI_INTERNAL_GIC_H
 #define _GGI_INTERNAL_GIC_H
 
-#define _BUILDING_LIBGIC
-
 
 #include <ggi/gic.h>
+#include <ggi/gg-queue.h>
 
 struct gic_recognizerlist {
-	struct gic_recognizerlist	*next;
+	GG_SLIST_ENTRY(gic_recognizerlist) next;
 	struct gic_recognizerdriver	*driver;
 	void 				*handle;
 };
 
 struct gic_handle {
 	struct gg_module	*input;
-	struct gic_recognizerlist	*reclist;
+	GG_SLIST_HEAD(, gic_recognizerlist) reclist;
 };
 
-int _gicRecognizerDriverRegister(gic_handle_t hand,
-                gic_recognizerdriver *driver,void *handle);
+int _gicRecognizerDriverRegister(struct gic_handle *hand,
+		gic_recognizerdriver *driver,void *handle);
+
+
+#define GIC_HANDLE(stem) STEM_API_DATA(stem, (libgiigic), struct gic_handle *)
+#define GIC_PRIV(stem) STEM_API_PRIV(stem, (libgiigic))
+
 
 #endif /* _GGI_INTERNAL_GIC_H */

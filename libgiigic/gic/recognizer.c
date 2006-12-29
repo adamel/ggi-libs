@@ -1,4 +1,4 @@
-/* $Id: recognizer.c,v 1.6 2004/10/16 21:10:52 cegger Exp $
+/* $Id: recognizer.c,v 1.7 2004/11/14 22:30:27 cegger Exp $
 ******************************************************************************
 
    LibGIC - Recognizers
@@ -30,40 +30,45 @@
 #include <ggi/gg.h>
 #include <ggi/internal/gic.h>
 
-int _gicRecognizerDriverRegister(gic_handle_t hand,
+int _gicRecognizerDriverRegister(struct gic_handle *hand,
 				 gic_recognizerdriver * driver,
 				 void *handle)
 {
-	gic_recognizerlist *listitem;
+	struct gic_recognizerlist *listitem;
 
-	if (NULL == (listitem = malloc(sizeof(gic_recognizer))))
+	listitem = calloc(1, sizeof(gic_recognizer));
+	if (listitem == NULL)
 		return GGI_ENOMEM;
-	listitem->next = hand->reclist;
+
 	listitem->handle = handle;
 	listitem->driver = driver;
-	hand->reclist = listitem;
+
+	GG_SLIST_INSERT_HEAD(&hand->reclist, listitem, next);
 	return 0;
 }
 
 int gicRecognizerDriverRegister(gic_handle_t hand,
 				gic_recognizerdriver * driver)
 {
-	return _gicRecognizerDriverRegister(hand, driver, NULL);
+	return _gicRecognizerDriverRegister(GIC_HANDLE(hand), driver, NULL);
 }
 
 int gicRecognizerDriverUnregister(gic_handle_t hand,
 				  gic_recognizerdriver * driver)
 {
-	gic_recognizerlist *listitem, **last;
+	struct gic_handle *hnd;
+	struct gic_recognizerlist *listitem;
 
-	for (listitem = *(last = &(hand->reclist));
-	     listitem != NULL; listitem = *(last = &listitem->next)) {
+	hnd = GIC_HANDLE(hand);
+
+	GG_SLIST_FOREACH(listitem, &hnd->reclist, next) {
 		if (listitem->driver == driver) {
+			GG_SLIST_REMOVE(&hnd->reclist, listitem,
+					gic_recognizerlist, next);
 
 			if (listitem->handle)
-				ggFreeModule(listitem->handle);
+				ggDelScope(listitem->handle);
 
-			*last = listitem->next;
 			free(listitem);
 			return 0;
 		}
@@ -74,10 +79,12 @@ int gicRecognizerDriverUnregister(gic_handle_t hand,
 gic_recognizerdriver *gicRecognizerDriverLookup(gic_handle_t hand,
 						const char *name)
 {
-	gic_recognizerlist *listitem;
+	struct gic_handle *hnd;
+	struct gic_recognizerlist *listitem;
 
-	for (listitem = hand->reclist;
-	     listitem != NULL; listitem = listitem->next) {
+	hnd = GIC_HANDLE(hand);
+
+	GG_SLIST_FOREACH(listitem, &hnd->reclist, next) {
 		if (0 == strcmp(listitem->driver->drivername, name)) {
 			return listitem->driver;
 		}
@@ -102,10 +109,13 @@ int gicRecognizerWrite(gic_handle_t hand, gic_recognizer * recognizer,
 int gicRecognizerTrain(gic_handle_t hand, gic_recognizer ** recognizerlist,
 		       gii_event * event)
 {
+	struct gic_handle *hnd;
 	gic_recognizer *listitem, *lastitem;
-	gic_recognizerlist *listitem2;
+	struct gic_recognizerlist *listitem2;
 	int rc = 0;
 	int rc1;
+
+	hnd = GIC_HANDLE(hand);
 
 	if (event == NULL) {	/* Start a new training sequence. */
 
@@ -118,8 +128,7 @@ int gicRecognizerTrain(gic_handle_t hand, gic_recognizer ** recognizerlist,
 		}
 		*recognizerlist = NULL;
 	}
-	for (listitem2 = hand->reclist; listitem2 != NULL;
-	     listitem2 = listitem2->next) {
+	GG_SLIST_FOREACH(listitem2, &hnd->reclist, next) {
 		rc1 =
 		    listitem2->driver->train(hand, recognizerlist, event);
 		if (rc1 < 0)

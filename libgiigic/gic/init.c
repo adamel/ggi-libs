@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.26 2006/10/04 20:43:06 pekberg Exp $
+/* $Id: init.c,v 1.27 2006/10/04 20:51:38 cegger Exp $
 ******************************************************************************
 
    libgiigic - Init/Exit functions
@@ -39,12 +39,15 @@
 /* Exported variables */
 uint32_t _gicDebug = 0;
 
-
 /* Global variables */
 void *_gic_global_lock = NULL;
 void *_gicconfhandle = NULL;
 
 /* Static variables */
+static int _gicInit(struct gg_api *);
+static struct gg_api _libgiigic = GG_API("gic", GG_VERSION(2,0,0,0), _gicInit);
+struct gg_api *libgiigic = &_libgiigic;
+
 static int _gicLibIsUp = 0;
 static char gicconfstub[512] = GICCONFDIR;
 static char *gicconfdir = gicconfstub + GICTAGLEN;
@@ -56,6 +59,7 @@ static char *gicconfdir = gicconfstub + GICTAGLEN;
 
 static const char *gicGetConfDir(void)
 {
+#ifdef HAVE_CONFFILE
 #if defined(__WIN32__) && !defined(__CYGWIN__)
 	/* On Win32 we allow overriding of the compiled in path. */
 	const char *envdir = getenv("GGI_CONFDIR");
@@ -63,6 +67,9 @@ static const char *gicGetConfDir(void)
 		return envdir;
 #endif
 	return gicconfdir;
+#else
+	return NULL;
+#endif
 }
 
 
@@ -166,9 +173,9 @@ int gicExit(void)
 #define GIC_SYMNAME_PREFIX	"GICdl_"
 
 
-gic_handle *gicOpen(const char *drivers, ...)
+int gicOpen(gic_handle_t hand, const char *recognizers, void *argptr)
 {
-	gic_handle *rc;
+	struct gic_handle *gic;
 
 	char symname[GIC_SYMNAME_MAX+1];
 	const char *nameptr;
@@ -179,21 +186,18 @@ gic_handle *gicOpen(const char *drivers, ...)
 
 
 	DPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
-		       drivers ? drivers : "(null)");
+		    recognizers ? recognizers : "(null)");
 
-	if (!drivers)
-		drivers = "default";
+	if (!recognizers)
+		recognizers = "default";
 
-	rc = (gic_handle *)malloc(sizeof(gic_handle));
-	if (!rc) return NULL;
-
-	rc->input = NULL;
-	rc->reclist = NULL;
+	gic = (struct gic_handle *)calloc(1, sizeof(struct gic_handle));
+	if (!gic) return GGI_ENOMEM;
 
 	DPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
-		       drivers ? drivers : "(null)");
+		       recognizers ? recognizers: "(null)");
 
-	target.input = drivers;
+	target.input = recognizers;
 	target.config = _gicconfhandle;
 	ggConfigIterTarget(&target);
 	GG_ITER_FOREACH(&target) {
@@ -240,39 +244,55 @@ gic_handle *gicOpen(const char *drivers, ...)
 
 		DPRINT_LIBS("get symbol '%s'\n", symname);
 
-		init = (gic_recognizerdriver *)ggFromScope(handle, symname);
+		init = (gic_recognizerdriver *(*)(void))ggFromScope(handle, symname);
 
 		DPRINT_LIBS("init=%p\n", init);
 
 		if (init == NULL) {
-			ggFreeModule(handle);
+			ggDelScope(handle);
 			continue;
 		}
 
 		driver = init();
 		DPRINT_LIBS("driver=%p\n", driver);
 		if (driver == NULL) {
-			ggFreeModule(handle);
+			ggDelScope(handle);
 			continue;
 		}
 
-		_gicRecognizerDriverRegister(rc, driver, handle);
+		_gicRecognizerDriverRegister(gic, driver, handle);
 	}
 	GG_ITER_DONE(&target);
 
-	return rc;
+	return GGI_OK;
 }
 
 
 int gicClose(gic_handle_t hand)
 {
-	free(hand);
+	struct gic_handle *hnd;
+
+	hnd = GIC_HANDLE(hand);
+
+	/* XXX TODO Unregister recognizers... */
+
+	free(hnd);
 	return 0;
 }
 
 
-int gicInputRegister(gic_handle_t hand, gii_input_t inp)
+int gicInputRegister(gic_handle_t hand, struct gg_module *inp)
 {
-	hand->input = inp;
+	struct gic_handle *hnd;
+
+	hnd = GIC_HANDLE(hand);
+	hnd->input = inp;
 	return 0;
 }
+
+static int
+_gicInit(struct gg_api *api)
+{
+	return GGI_OK;
+}
+

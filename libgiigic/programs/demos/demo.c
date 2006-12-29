@@ -1,4 +1,4 @@
-/* $Id: demo.c,v 1.4 2004/11/11 15:18:22 cegger Exp $
+/* $Id: demo.c,v 1.5 2006/12/29 16:38:53 cegger Exp $
  * demo.c - Author 1999 Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGII's functions and can be used as a
@@ -149,7 +149,9 @@ int main(void)
 
 	/* Open a default LibGIC instance.
 	 */
-	handle = gicOpen(NULL);
+	handle = ggNewStem(libgiigic, NULL);
+
+	gicOpen(handle, NULL, NULL);
 
 	/* Read in the config file. Yes it is that simple.
 	 */
@@ -206,6 +208,7 @@ int main(void)
 	
 	gicClose(handle);
 	gicExit();
+	ggDelStem(handle);
 	return 0;
 }
 

@@ -1,4 +1,4 @@
-/* $Id: confmgrdemo.c,v 1.2 2004/09/18 12:06:58 cegger Exp $
+/* $Id: confmgrdemo.c,v 1.3 2005/06/20 06:55:01 cegger Exp $
  * confmgrdemo.c
  *
  * 1999 Andrew Apted  <andrew@ggi-project.org>
@@ -14,9 +14,11 @@
  *   or consequences raised by use or inability to use this program.
  */
 
+#include <ggi/gg.h>
+#include <ggi/gii.h>
+#include <ggi/ggi.h>
 #include <ggi/gic.h>
 #include <ggi/gic_confmgr.h>
-#include <ggi/ggi.h>
 
 
 static ggi_visual_t vis;
@@ -59,8 +61,8 @@ static void setup_colors(void)
 static int my_read_event(confmgr_info *info, gii_event *event, 
 			 struct timeval *timeout)
 {
-	if (ggiEventPoll(vis, emAll, timeout)) {
-		ggiEventRead(vis, event, emAll);
+	if (giiEventPoll(vis, emAll, timeout)) {
+		giiEventRead(vis, event, emAll);
 		return 1;
 	}
 
@@ -72,42 +74,41 @@ static void my_set_color(confmgr_style style, int is_box)
 	ggi_pixel bg, fg;
 
 	switch (style) {
-	
-	    case CONFMGR_STYLE_BACKGROUND:
-	    case CONFMGR_STYLE_SECTION_BACKGROUND:
-	    case CONFMGR_STYLE_TEST_BACKGROUND:
+	case CONFMGR_STYLE_BACKGROUND:
+	case CONFMGR_STYLE_SECTION_BACKGROUND:
+	case CONFMGR_STYLE_TEST_BACKGROUND:
 	    	bg = fg = black;
 		break;
 
-	    case CONFMGR_STYLE_HEADING_TEXT:
+	case CONFMGR_STYLE_HEADING_TEXT:
 	        bg = black; fg = white;
 		break;
 
-	    case CONFMGR_STYLE_HEADING_HIGHLIGHT:
+	case CONFMGR_STYLE_HEADING_HIGHLIGHT:
 	        bg = black; fg = br_yellow;
 		break;
 
-	    case CONFMGR_STYLE_ITEM_TEXT:
+	case CONFMGR_STYLE_ITEM_TEXT:
 	    	bg = grey; fg = white;
 		break;
 
-	    case CONFMGR_STYLE_ITEM_CURRENT:
+	case CONFMGR_STYLE_ITEM_CURRENT:
 	    	bg = red; fg = br_white;
 		break;
 
-	    case CONFMGR_STYLE_ITEM_HIGHLIGHT:
+	case CONFMGR_STYLE_ITEM_HIGHLIGHT:
 	    	bg = green; fg = br_white;
 		break;
 
-	    case CONFMGR_STYLE_BINDING_TEXT:
+	case CONFMGR_STYLE_BINDING_TEXT:
 	    	bg = blue; fg = white;
 		break;
 
-	    case CONFMGR_STYLE_BINDING_HIGHLIGHT:
+	case CONFMGR_STYLE_BINDING_HIGHLIGHT:
 	    	bg = cyan; fg = br_white;
 		break;
 
-	    default:
+	default:
 	        bg = grey; fg = white;
 		break;
 	}
@@ -222,7 +223,7 @@ static confmgr_info my_info =
 };
 
 
-int main(int argc, char **argv)
+int main(int argc, const char * const argv[])
 {
 	FILE *fp;
 
@@ -239,12 +240,13 @@ int main(int argc, char **argv)
 	}
 	
 	/* initialize */
+	handle = ggNewStem(libggi, NULL);
 
 	if (gicInit() < 0) {
 		ggiPanic("Couldn't init GIC\n");
 	}
-	handle=gicOpen(NULL);
-	my_info.handle=handle;
+	gicOpen(handle, NULL, NULL);
+	my_info.handle = handle;
 
 	if (ggiInit() < 0) {
 		ggiPanic("Couldn't init GGI\n");
@@ -269,7 +271,7 @@ int main(int argc, char **argv)
 
 	/* now open a LibGGI visual */
 
-	vis = ggiOpen(NULL);
+	ggiOpen(vis, NULL);
 	
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
 
@@ -310,6 +312,7 @@ int main(int argc, char **argv)
 	ggiExit();
 	gicClose(handle);
 	gicExit();
+	ggDelStem(handle);
 
 	return 0;
 }

@@ -1,4 +1,4 @@
-/* $Id: ggidemo.c,v 1.8 2004/11/11 15:18:22 cegger Exp $
+/* $Id: ggidemo.c,v 1.9 2005/06/20 06:55:01 cegger Exp $
  * ggidemo.c - written in 1999 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGIC's functions and can be used as a
@@ -12,10 +12,13 @@
  *   or consequences raised by use or inability to use this program.
  */
 
+#include <ggi/gg.h>
+#include <ggi/gii.h>
+#include <ggi/ggi.h>
+
 #include <ggi/gic.h>
 #include <ggi/gicaction_lazy.h>
 #include <ggi/gic_confmgr.h>
-#include <ggi/ggi.h>
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
@@ -23,7 +26,7 @@
 
 #define inline __inline
 
-ggi_visual_t	vis;
+ggi_visual_t vis;
 int vissizex,vissizey;
 ggi_pixel	white,black,red;
 int sx,sy;
@@ -258,8 +261,7 @@ static void doblit(Polygon3D *poly,int transp)
 	if (maxy>=vissizey) maxy=vissizey-1;
 
        	ggiSetGCForeground(vis, white);
-	for(y=miny;y<=maxy;y++)
-	{
+	for(y=miny;y<=maxy;y++) {
 		double dy1,dy2;
 		min.xpos= 1000000000;
 		max.xpos=-1000000000;
@@ -399,8 +401,8 @@ static void highlight_face(Polygon3D *poly)
 static int my_cfmgr_read_event(confmgr_info *info, gii_event *event, 
 			 struct timeval *timeout)
 {
-	if (ggiEventPoll(vis, emAll, timeout)) {
-		ggiEventRead(vis, event, emAll);
+	if (giiEventPoll(vis, emAll, timeout)) {
+		giiEventRead(vis, event, emAll);
 		return 1;
 	}
 
@@ -623,14 +625,14 @@ static int main_menu(gic_handle_t hand, gic_context *menucon)
 		}
 		ggiFlush(vis);	/* O.K. - make it seen. */
 
-		if (ggiEventPoll(vis,emAll,NULL)) {	/* Wait for an event. */
+		if (giiEventPoll(vis,emAll,NULL)) {	/* Wait for an event. */
 			/* Note, that waiting with a NULL timeout is not actually
 			 * what the lazy recognizer is designed for, but for a menu 
 			 * that shouldn't matter.
 			 */
 
-			ggi_event event;	/* get an event. */
-			ggiEventRead(vis,&event,emAll);
+			gii_event event;	/* get an event. */
+			giiEventRead(vis,&event,emAll);
 
 			/* Let LibGIC evaluate it for the menu context.
 			 */
@@ -873,7 +875,7 @@ gic_actionlist actionmapping[]= {
  * LibGIC specifics are marked with a / *GIC* / comment 
  * at the start of the line.
  */
-int main(int argc, char **argv)
+int main(int argc, const char * const argv[])
 {
 	/* First we define a bunch of variables we will access throughout the
 	 * main() function. Most of them are pretty meaningless loop-counters
@@ -912,6 +914,8 @@ int main(int argc, char **argv)
 	 */
 /*gic*/	gic_handle_t	handle;
 
+	vis = ggNewStem(libgii, libggi, libgiigic, NULL);
+
 	/* gic_head is a type that stores a collection of different
 	 * "contexts". A typical application will have several contexts,
 	 * as you will want different actions to be invoked, when you
@@ -944,7 +948,8 @@ int main(int argc, char **argv)
 
 	/* Allocate Z order array.
 	 */
-	if (NULL==(zorder=malloc(sizeof(zorder3D)*the_scene.numpolys))) {
+	zorder = calloc(1, sizeof(zorder3D) * the_scene.numpolys);
+	if (zorder == NULL) {
 		fprintf(stderr, "unable to allocate zorder buffer.\n");
 		exit(1);
 	}
@@ -961,9 +966,11 @@ int main(int argc, char **argv)
 	 * the argument gives the recognizers to load. Use NULL for default.
 	 * There is rarely reason to deviate from that.
 	 */
-	if (NULL==(handle=gicOpen(NULL))) {
+	handle = vis;
+	if (gicOpen(handle, NULL, NULL) < 0) {
 		fprintf(stderr, "Unable to open LibGIC handle, exiting.\n");
 		gicExit();
+		ggDelStem(vis);
 		exit(1);
 	}
 
@@ -982,17 +989,17 @@ int main(int argc, char **argv)
 		fprintf(stderr, "unable to initialize libggi, exiting.\n");
 /*gic*/		gicClose(handle);	/* Be nice - close it down as well.*/
 		gicExit();
+		ggDelStem(vis);
 		exit(1);
 	}
 
-	vis=ggiOpen(NULL);
-
-	if (vis == NULL) {
+	if (ggiOpen(vis, NULL) < 0) {
 		fprintf(stderr,
 			"unable to open default visual, exiting.\n");
 		ggiExit();
 /*gic*/		gicClose(handle);	/* Be nice ... */
 		gicExit();
+		ggDelStem(vis);
 		exit(1);
 	}
 
@@ -1069,7 +1076,9 @@ int main(int argc, char **argv)
 	 * As long as you use LibGII/LibGGI for input, you should call 
 	 * that. If you don't - tough luck.
 	 */
+#if 0
 /*gic*/	gicInputRegister(handle, ggiJoinInputs(vis,NULL));
+#endif
 
 	/* Read in the config file. It it is not there, create it from the
 	 * compiled in default. Yes - it _is_ that simple.
@@ -1190,14 +1199,14 @@ int main(int argc, char **argv)
 
 		tv.tv_sec=tv.tv_usec=0;
 
-		while(ggiEventPoll(vis,emAll,&tv)) {
+		while (giiEventPoll(vis,emAll,&tv)) {
 			/* LibGIC is designed to get input from gii_events. In case you 
 			 * are not using LibGII for input (why ?), you'll need to convert
 			 * to LibGII event format. The recognizers need to understand
 			 * what they shall parse ...
 			 */
-			ggi_event event;
-			ggiEventRead(vis,&event,emAll);
+			gii_event event;
+			giiEventRead(vis,&event,emAll);
 /*gic*/			gicContextHandleEvent(handle, game, &event);
 			
 			/* Check the state of the Lazy recognizers.
@@ -1273,6 +1282,7 @@ int main(int argc, char **argv)
 	ggiExit();	
 /*gic*/	gicClose(handle);	/* Close down the instance */
 	gicExit();		/* Close down LibGIC */
+	ggDelStem(handle);
 	return 0;
 }
 

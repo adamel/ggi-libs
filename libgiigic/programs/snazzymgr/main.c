@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.5 2005/06/20 07:26:10 cegger Exp $
+/* $Id: main.c,v 1.6 2005/09/19 21:41:56 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -30,9 +30,12 @@
 #include <string.h>
 #include <math.h>
 
+#include <ggi/gg.h>
+#include <ggi/gii.h>
+#include <ggi/ggi.h>
+
 #include <ggi/gic.h>
 #include <ggi/gic_confmgr.h>
-#include <ggi/ggi.h>
 
 #include "snazzy.h"
 
@@ -91,8 +94,8 @@ static confmgr_border M;  /* Middle   */
 static int my_read_event(confmgr_info *info, gii_event *event, 
 			 struct timeval *timeout)
 {
-	if (ggiEventPoll(vis, emAll, timeout)) {
-		ggiEventRead(vis, event, emAll);
+	if (giiEventPoll(vis, emAll, timeout)) {
+		giiEventRead(vis, event, emAll);
 		return 1;
 	}
 
@@ -523,7 +526,7 @@ static void setup_info(void)
 	}
 }
 
-int main(int argc, char *argv[])
+int main(int argc, const char * const argv[])
 {
 	FILE *fp;
 
@@ -541,13 +544,13 @@ int main(int argc, char *argv[])
 	}
 	
 	/* initialize */
+	handle = ggNewStem(libggi, NULL);
 
 	if (gicInit() < 0) {
 		ggiPanic("Couldn't init GIC\n");
 	}
 
-	handle = gicOpen(NULL);
-	if (handle == NULL) {
+	if (gicOpen(handle, NULL, NULL) < 0) {
 		ggiPanic("Couldn't open default recognizers\n");
 	}
 
@@ -573,7 +576,7 @@ int main(int argc, char *argv[])
 	
 	/* now open a LibGGI visual */
 
-	vis = ggiOpen(NULL);
+	ggiOpen(vis, NULL);
 	
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
 
@@ -583,7 +586,9 @@ int main(int argc, char *argv[])
 		ggiPanic("Unable to set mode.\n");
 	}
 	
+#if 0
 	gicInputRegister(handle, ggiJoinInputs(vis,NULL));
+#endif
 
 	setup_colors();
 	setup_textures();
@@ -619,6 +624,7 @@ int main(int argc, char *argv[])
 	gicExit();
 	ggiClose(vis);
 	ggiExit();
+	ggDelStem(handle);
 
 	return 0;
 }

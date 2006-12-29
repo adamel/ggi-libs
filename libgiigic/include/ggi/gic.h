@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.9 2006/10/05 07:42:03 pekberg Exp $
+/* $Id: gic.h,v 1.10 2006/10/05 16:32:15 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -40,7 +40,6 @@ __BEGIN_DECLS
 **  API definition
 ******************************************************************************
 */
-
 
 /* Enter and leave the library. 
  */
