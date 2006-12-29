@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.17 2006/10/05 20:42:43 cegger Exp $
+/* $Id: valuator.c,v 1.18 2006/10/05 21:01:34 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -278,7 +278,7 @@ static int valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 	struct valuator *valuatorp;
 	char _devname[20],axisname[20];
 	uint32_t devfallback,axisfallback;
-	uint32_t x,y,device;
+	uint32_t y,device;
 	struct gg_api *gii;
 
 	valuatorp = ctrl->privdata = malloc(sizeof(struct valuator));
@@ -293,38 +293,45 @@ static int valuator_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 
 	gii = ggGetAPIByName("gii");
 	if (gii != NULL && STEM_HAS_API(hand, gii)) {
-		for(x = 0; x < 0xffffffff; x++) {
-			/* O.K. - ask for all device descriptors ... */
-			struct gii_cmddata_devinfo devinfo;
+		struct gii_source_iter src_iter;
+		struct gii_device_iter dev_iter;
+
+		giiIterFillSources(&src_iter, hand);
+		giiIterSources(&src_iter);
+		GG_ITER_FOREACH(&src_iter) {
+			struct gii_cmddata_devinfo *devinfo;
 			struct gii_cmddata_valinfo valinfo;
 
-			if (giiQueryDeviceInfoByNumber(hand, x, &device, &devinfo )) 
-				break;
-			
-			DPRINT_LIBS("devinfo: %s %x look for %s\n",
-				devinfo.devname, device,_devname);
+			giiIterFillDevices(&dev_iter, hand, src_iter.src, src_iter.origin);
+			giiIterDevices(&dev_iter);
+			GG_ITER_FOREACH(&dev_iter) {
 
-			if (strcmp(devinfo.devname,_devname)) continue;
-			DPRINT_LIBS("devinfo for %x found.\n",device);
+				devinfo = &dev_iter.devinfo;
+				device = dev_iter.origin;
 
-			for(y = 0; y < 0xffffffff; y++) {
-				if (giiQueryValInfo(hand, device, y, &valinfo))
+				DPRINT_LIBS("devinfo: %s %x look for %s\n",
+					devinfo->devname, device,_devname);
+
+				if (strcmp(devinfo->devname,_devname)) continue;
+				DPRINT_LIBS("devinfo for %x found.\n",device);
+
+				for (y = 0; y < 0xffffffff; y++) {
+					if (giiQueryValInfo(hand, device, y, &valinfo))
+						break;
+					DPRINT_LIBS("valinfo: %s (%s) %d look for %s\n",
+						valinfo.longname,valinfo.shortname,
+						y,axisname);
+
+					if (strcmp(valinfo.shortname,axisname)) continue;
+					DPRINT_LIBS("valinfo found.\n");
+
+					valuatorp->device = device;
+					valuatorp->axisnum = y;
 					break;
-				DPRINT_LIBS("valinfo: %s (%s) %d look for %s\n",
-					valinfo.longname,valinfo.shortname,
-					y,axisname);
-
-				if (strcmp(valinfo.shortname,axisname)) continue;
-				DPRINT_LIBS("valinfo found.\n");
-
-				valuatorp->device = device;
-				valuatorp->axisnum = y;
-				break;
+				}
 			}
-			break;
 		}
 	}
-
 	return 0;
 }
 
