@@ -1,4 +1,4 @@
-/* $Id: demo.c,v 1.3 2004/09/18 12:06:58 cegger Exp $
+/* $Id: demo.c,v 1.4 2004/11/11 15:18:22 cegger Exp $
  * demo.c - Author 1999 Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGII's functions and can be used as a
@@ -22,11 +22,12 @@ static void showRecognizers(gic_handle_t hand, gic_feature *feature)
 	gic_recognizer *rec;
 	char buffer[256];
 
-	for(x=0;;x++) {
-		if (NULL==(rec=gicFeatureGetRecognizer(hand, feature,x)))
+	for (x = 0; ; x++) {
+		rec = gicFeatureGetRecognizer(hand, feature, x);
+		if (rec == NULL)
 			break;
-		gicRecognizerGetName(hand, rec,buffer,sizeof(buffer));
-		printf("Rec#%d: '%s'\n",x+1,buffer);
+		gicRecognizerGetName(hand, rec, buffer, sizeof(buffer));
+		printf("Rec#%d: '%s'\n", x+1, buffer);
 	}
 }
 
@@ -63,7 +64,7 @@ static void my_action2(gic_handle_t hand, gic_actionlist *action,
  * essentially call the same action function.
  */
 
-gic_actionlist actionmapping[]= {
+gic_actionlist actionmapping[] = {
 	{NULL,"mynextaction",	my_action,	NULL},
 	{NULL,"myprevaction",	my_action2,	(void *)0x12345678},
 	{NULL,NULL,NULL,NULL}
@@ -148,12 +149,12 @@ int main(void)
 
 	/* Open a default LibGIC instance.
 	 */
-	handle=gicOpen(NULL);
+	handle = gicOpen(NULL);
 
 	/* Read in the config file. Yes it is that simple.
 	 */
-	config=fopen("demo.gic","r");
-	head=gicHeadRead(handle,config);
+	config = fopen("demo.gic","r");
+	head = gicHeadRead(handle,config);
 	fclose(config);
 
 	/* For demonstration purposes, dump the read data to stdout.
@@ -163,8 +164,8 @@ int main(void)
 	/* Now look up the contexts in the head. You could as well store 
 	 * individual contexts, but this is much more convenient.
 	 */
-	menu=gicHeadLookupContext(handle,head,"Menu context");
-	game=gicHeadLookupContext(handle,head,"Game context");
+	menu = gicHeadLookupContext(handle,head,"Menu context");
+	game = gicHeadLookupContext(handle,head,"Game context");
 	printf("Looked up contexts game=%p menu=%p.\n",
 		(void *)game, (void *)menu);
 
