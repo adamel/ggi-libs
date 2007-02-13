@@ -1,4 +1,4 @@
-/* $Id: context.c,v 1.5 2004/11/14 22:30:27 cegger Exp $
+/* $Id: context.c,v 1.6 2005/06/20 07:14:39 cegger Exp $
 ******************************************************************************
 
    LibGIC - Contexts
@@ -148,13 +148,17 @@ int gicContextHandleEvent(gic_handle_t hand, gic_context * context,
 int gicContextWrite(gic_handle_t hand, gic_context * context, FILE * where)
 {
 	gic_controllist *listitem;
+	int rc;
 
-	fprintf(where, "gic:  Context \"%s\"\n", context->name);
+	rc = fprintf(where, "gic:  Context \"%s\"\n", context->name);
+	if (rc < 0) return rc;
+
 	for (listitem = context->controls; listitem != NULL;
 	     listitem = listitem->next) {
 		gicControlWrite(hand, listitem->control, where);
 	}
-	fprintf(where, "gic:  Context END\n");
+	rc = fprintf(where, "gic:  Context END\n");
+	if (rc < 0) return rc;
 
 	return 0;
 }

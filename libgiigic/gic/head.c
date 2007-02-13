@@ -1,4 +1,4 @@
-/* $Id: head.c,v 1.4 2004/11/14 22:30:27 cegger Exp $
+/* $Id: head.c,v 1.5 2005/06/20 07:14:39 cegger Exp $
 ******************************************************************************
 
    LibGIC - Heads
@@ -133,13 +133,18 @@ int gicHeadNumContexts(gic_handle_t hand, gic_head * head)
 int gicHeadWrite(gic_handle_t hand, gic_head * head, FILE * where)
 {
 	gic_contextlist *listitem;
+	int rc;
 
-	fprintf(where, "gic:Head \"%s\"\n", head->name);
+	rc = fprintf(where, "gic:Head \"%s\"\n", head->name);
+	if (rc < 0) return rc;
 	for (listitem = head->contexts; listitem != NULL;
-	     listitem = listitem->next) {
-		gicContextWrite(hand, listitem->context, where);
+	     listitem = listitem->next)
+	{
+		rc = gicContextWrite(hand, listitem->context, where);
+		if (rc < 0) return rc;
 	}
-	fprintf(where, "gic:Head END\n");
+	rc = fprintf(where, "gic:Head END\n");
+	if (rc < 0) return rc;
 
 	return 0;
 }
