@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.27 2006/10/04 20:51:38 cegger Exp $
+/* $Id: init.c,v 1.28 2006/12/29 17:07:24 cegger Exp $
 ******************************************************************************
 
    libgiigic - Init/Exit functions
@@ -201,7 +201,7 @@ int gicOpen(gic_handle_t hand, const char *recognizers, void *argptr)
 	target.config = _gicconfhandle;
 	ggConfigIterTarget(&target);
 	GG_ITER_FOREACH(&target) {
-		gg_scope handle;
+		struct gg_scope *handle;
 		gic_recognizerdriver *(*init) (void);
 		gic_recognizerdriver *driver;
 
