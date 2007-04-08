@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.10 2006/10/05 16:32:15 cegger Exp $
+/* $Id: gic.h,v 1.11 2006/12/29 17:07:24 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -41,19 +41,20 @@ __BEGIN_DECLS
 ******************************************************************************
 */
 
+GIIGICAPIVAR struct gg_api *libgiigic;
+
+/* Get the master config dir
+ */
+GIIGICAPIFUNC const char *giiGicGetConfDir(void);
+
 /* Enter and leave the library. 
  */
-GIIGICAPIFUNC int gicInit(void);
-GIIGICAPIFUNC int gicExit(void);
+GIIGICAPIFUNC int giiGicInit(void);
+GIIGICAPIFUNC int giiGicExit(void);
 
-/*
- */
-GIIGICAPIFUNC int gicAttach(struct gg_stem *);
-GIIGICAPIFUNC int gicDetach(struct gg_stem *);
+GIIGICAPIFUNC int giiGicAttach(struct gg_stem *);
+GIIGICAPIFUNC int giiGicDetach(struct gg_stem *);
 
-/*  The libgiigic interface.
- */
-GIIGICAPIVAR struct gg_api *libgiigic;
 
 
 /*  A stem on which the giigic api is attached.

@@ -1,6 +1,9 @@
 libgiigic
-gicInit
-gicExit
+giiGicAttach
+giiGicDetach
+giiGicInit
+giiGicExit
+giiGicGetConfDir
 gicOpen
 gicClose
 gicConfigManager

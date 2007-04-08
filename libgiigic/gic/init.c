@@ -1,9 +1,10 @@
-/* $Id: init.c,v 1.28 2006/12/29 17:07:24 cegger Exp $
+/* $Id: init.c,v 1.29 2007/03/10 12:32:39 soyt Exp $
 ******************************************************************************
 
    libgiigic - Init/Exit functions
 
    Copyright (C) 1999 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 2005-2007 Christoph Egger
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -30,34 +31,70 @@
 #include <string.h>
 
 #include <ggi/gg.h>
+#include <ggi/gii.h>
+
 #include <ggi/internal/gic.h>
 #include <ggi/internal/gic_debug.h>
 
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 
-/* Exported variables */
-uint32_t _gicDebug = 0;
+/* The libgiigic API */
+static ggfunc_api_op_init giigic_init;
+static ggfunc_api_op_exit giigic_exit;
+static ggfunc_api_op_attach giigic_attach;
+static ggfunc_api_op_detach giigic_detach;
+/* static ggfunc_api_op_getenv giigic_getenv; */
+static ggfunc_api_op_plug giigic_plug;
+static ggfunc_api_op_unplug giigic_unplug;
 
-/* Global variables */
-void *_gic_global_lock = NULL;
-void *_gicconfhandle = NULL;
+static struct gg_api_ops giigic_ops = {
+	giigic_init,
+	giigic_exit,
+	giigic_attach,
+	giigic_detach,
+	NULL, /* giigic_getenv, */
+	giigic_plug,
+	giigic_unplug
+};
+
+
+static struct gg_api giigic = GG_API_INIT("giigic", 1, 0, &giigic_ops);
+
+struct gg_api *libgiigic = &giigic;
 
 /* Static variables */
-static int _gicInit(struct gg_api *);
-static struct gg_api _libgiigic = GG_API("gic", GG_VERSION(2,0,0,0), _gicInit);
-struct gg_api *libgiigic = &_libgiigic;
 
-static int _gicLibIsUp = 0;
+#ifdef HAVE_CONFFILE
 static char gicconfstub[512] = GICCONFDIR;
 static char *gicconfdir = gicconfstub + GICTAGLEN;
+#else
+extern const char const *_giigicbuiltinconf[];
+#endif
+
+//static struct gg_observer *observer;
+
+
+#ifdef PIC
+/* Dynamic version */
+#define CONF_OFFSET (0)
+#define CONF_SIZE (strlen(confdir) + 1 + strlen(WMHCONFFILE) + 1)
+#define CONF_FORMAT "%s/%s"
+#else /* PIC */
+/* Static version, with a config stub to disable dynamic modules */
+#define CONF_STUB ".set ignore-dynamic-modules\n.require "
+#define CONF_OFFSET (40)
+#define CONF_SIZE (CONF_OFFSET + strlen(CONF_STUB) + \
+		  strlen(confdir) + 1 + strlen(WMHCONFFILE) + 2)
+#define CONF_FORMAT CONF_STUB "%s/%s\n"
+#endif /* PIC */
 
 
 /* 
  * Returns the directory wher global config files are kept
  */
 
-static const char *gicGetConfDir(void)
+const char *giiGicGetConfDir(void)
 {
 #ifdef HAVE_CONFFILE
 #if defined(__WIN32__) && !defined(__CYGWIN__)
@@ -72,6 +109,44 @@ static const char *gicGetConfDir(void)
 #endif
 }
 
+static int
+giigic_attach(struct gg_api *api, struct gg_stem *stem)
+{
+	int rc;
+
+	rc = giiAttach(stem);
+	if (rc < 0) {
+		return rc;
+	}
+
+	return GGI_OK;
+}
+
+static void
+giigic_detach(struct gg_api *api, struct gg_stem *stem)
+{
+	giiDetach(stem);
+}
+
+
+static int
+giigic_unplug(struct gg_api *api, struct gg_plugin *plugin)
+{
+	DPRINT_CORE("giigic_unplug(%p)\n", plugin);
+
+	return GGI_OK;
+}
+
+static int
+giigic_plug(struct gg_api *api, struct gg_module *_module,
+		struct gg_stem *stem,
+		const char *argstr,
+		void *argptr,
+		struct gg_instance **res)
+{
+	return GGI_OK;
+}
+
 
 void _giigicInitBuiltins(void);
 void _giigicExitBuiltins(void);
@@ -81,23 +156,21 @@ void _giigicExitBuiltins(void);
  * Initialize the structures for the library
  */
 
-int gicInit(void)
+int giiGicInit(void)
+{
+	return ggInitAPI(libgiigic);
+}
+
+static int
+giigic_init(struct gg_api *api)
 {
 	int err = 0;
-	const char *str, *confdir;
+	const char *str;
+#ifdef HAVE_CONFFILE
+	const char *confdir;
 	char *conffile;
+#endif
 
-
-	_gicLibIsUp++;
-	if (_gicLibIsUp > 1)
-		return 0;	/* Initialize only at first call. */
-
-	err = ggInit();
-	if (err != GGI_OK) {
-		fprintf(stderr, "libgiigic: unable to initialize LibGG\n");
-		goto err0;
-	}
-	
 	str = getenv("GIC_DEBUGSYNC");
 	if (str != NULL) {
 		_gicDebug |= DEBUG_SYNC;
@@ -111,62 +184,94 @@ int gicInit(void)
 			    _gicDebug);
 	}
 	
-	confdir = gicGetConfDir();
-	conffile = malloc(strlen(confdir) + 1 + strlen(GICCONFFILE) + 1);
+#ifdef HAVE_CONFFILE
+	confdir = giiGicGetConfDir();
+	/* two extra bytes needed. One for the slash and one for the
+	 * terminator (\0)
+	 */
+	conffile = malloc(CONF_SIZE);
 	if (!conffile) {
 		fprintf(stderr,
 			"libgiigic: unable to allocate memory for config filename.\n");
 		err = GGI_ENOMEM;
-		goto err1;
+		goto err0;
 	}
+#ifndef PIC
+	snprintf(conffile, CONF_OFFSET, "string@%p", conffile + CONF_OFFSET);
+#endif
+	snprintf(conffile + CONF_OFFSET, CONF_SIZE - CONF_OFFSET,
+		CONF_FORMAT, confdir, GICCONFFILE);
 
-	snprintf(conffile,
-		 strlen(confdir) + strlen(GICCONFFILE) + 2,
-		 "%s/%s", confdir, GICCONFFILE);
-
-	err = ggLoadConfig(conffile, &_gicconfhandle);
+	err = ggLoadConfig(conffile, &api->config);
 	if (err != GGI_OK)
-		fprintf(stderr,
-			"libgiigic: fatal error - could not load %s\n",
+		fprintf(stderr, "libgiigic: could not load %s\n",
 			conffile);
 	free(conffile);
-	if (err == GGI_OK) {
-		_giigicInitBuiltins();
-		return GGI_OK;
-	}
+#else /* HAVE_CONFFILE */
+	do {
+		char arrayconf[40];
+		snprintf(arrayconf, sizeof(arrayconf),
+			"array@%p", (const void *)_giigicbuiltinconf);
+		err = ggLoadConfig(arrayconf, &api->config);
+		if (err != GGI_OK) {
+			fprintf(stderr, "libgiigic: fatal error - "
+					"could not load builtin config\n");
+			goto err1;
+		}
+	} while (0);
+#endif /* HAVE_CONFFILE */
 
+	giiInit();
+	//observer = ggObserve(libgii->channel, observe_visuals, NULL);
+
+	_giigicInitBuiltins();
+
+	return GGI_OK;
+
+#ifndef HAVE_CONFFILE
 err1:
-	ggExit();
+	ggFreeConfig(api->config);
+	api->config = NULL;
+#else
 err0:
-	_gicLibIsUp--;
+#endif
 	return err;
 }
 
-int gicExit(void)
+int giiGicExit(void)
 {
-	DPRINT_CORE("gicExit() called\n");
-	if (!_gicLibIsUp)
-		return GGI_ENOTALLOC;
+	return ggExitAPI(libgiigic);
+}
 
-	if (_gicLibIsUp > 1) {
-		/* Exit only last call */
-		_gicLibIsUp--;
-		return _gicLibIsUp;
-	}
-
-
+/* Deinitialize the extenion
+ */
+static void
+giigic_exit(struct gg_api *api)
+{
 	_giigicExitBuiltins();
 
-	DPRINT_CORE("gicExit: really destroying.\n");
+	//ggDelObserver(observer);
+	giiExit();
+	ggFreeConfig(api->config);
+	api->config = NULL;
 
-	ggFreeConfig(_gicconfhandle);
-	_gicconfhandle = NULL;
-	ggExit();
-	_gicLibIsUp = 0;
-
-	DPRINT_CORE("gicExit: done!\n");
-	return 0;
+	return;
 }
+
+/* Attach the extension
+ */
+int giiGicAttach(struct gg_stem *stem)
+{
+	return ggAttach(libgiigic, stem);
+}
+
+/* Detach the extension
+ */
+int giiGicDetach(struct gg_stem *stem)
+{
+	return ggDetach(libgiigic, stem);
+}
+
 
 
 #define GIC_SYMNAME_MAX		255
@@ -198,7 +303,7 @@ int gicOpen(gic_handle_t hand, const char *recognizers, void *argptr)
 		       recognizers ? recognizers: "(null)");
 
 	target.input = recognizers;
-	target.config = _gicconfhandle;
+	target.config = giigic.config;
 	ggConfigIterTarget(&target);
 	GG_ITER_FOREACH(&target) {
 		struct gg_scope *handle;
@@ -211,7 +316,7 @@ int gicOpen(gic_handle_t hand, const char *recognizers, void *argptr)
 		handle = NULL;
 
 		match.name = target.target;
-		match.config = _gicconfhandle;
+		match.config = giigic.config;
 		ggConfigIterLocation(&match);
 		GG_ITER_FOREACH(&match) {
 			DPRINT_LIBS("location match says: %s(%s)\n",
@@ -289,10 +394,3 @@ int gicInputRegister(gic_handle_t hand, struct gg_module *inp)
 	hnd->input = inp;
 	return 0;
 }
-
-static int
-_gicInit(struct gg_api *api)
-{
-	return GGI_OK;
-}
-

@@ -1,4 +1,4 @@
-/* $Id: builtins.c,v 1.2 2007/03/10 12:32:39 soyt Exp $
+/* $Id: builtins.c,v 1.3 2007/04/08 22:22:14 cegger Exp $
 ******************************************************************************
 
    libgiigic builtin target bindings
@@ -91,3 +91,9 @@ void _giigicExitBuiltins(void)
 	ggDelScope(_builtins);
 }
 
+#ifndef HAVE_CONFFILE
+const char const *_giigicbuiltinconf[] = {
+#include "builtins.inc"
+	NULL
+};
+#endif /* HAVE_CONFFILE */
