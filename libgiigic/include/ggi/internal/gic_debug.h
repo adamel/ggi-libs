@@ -1,10 +1,11 @@
-/* $Id: gic_debug.h,v 1.7 2005/07/30 16:57:37 cegger Exp $
+/* $Id: gic_debug.h,v 1.8 2006/10/05 07:42:03 pekberg Exp $
 ******************************************************************************
 
    LibGIC debugging macros
 
    Copyright (C) 1998	Marcus Sundberg		[marcus@ggi-project.org]
    Copyright (C) 1999	Andreas Beck		[becka@ggi-project.org]
+   Copyright (C) 2005-2007 Christoph Egger
   
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -32,6 +33,8 @@
 #include <ggi/gic-defs.h>
 #include <ggi/internal/debug_macros.h>
 
+#define _gicDebug	(libgiigic->debug)
+
 #define DEBUG_ISSYNC   (_gicDebug&DEBUG_SYNC)
 
 #define DEBUG_CORE     (1<<1)	/*   2 */
@@ -40,8 +43,6 @@
 #define DEBUG_EVENTS   (1<<7)	/* 128 */
 
 __BEGIN_DECLS
-
-GIIGICAPIVAR uint32_t   _gicDebug;
 
 static inline void DPRINT(const char *form,...)        { DPRINTIF(_gicDebug,DEBUG_ALL);    }
 static inline void DPRINT_CORE(const char *form,...)   { DPRINTIF(_gicDebug,DEBUG_CORE);   }

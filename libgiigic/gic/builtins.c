@@ -1,9 +1,9 @@
-/* $Id: builtins.c,v 1.1 2005/09/15 15:17:00 cegger Exp $
+/* $Id: builtins.c,v 1.2 2007/03/10 12:32:39 soyt Exp $
 ******************************************************************************
 
    libgiigic builtin target bindings
 
-   Copyright (C) 2005 Christoph Egger
+   Copyright (C) 2005-2007 Christoph Egger
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -27,6 +27,7 @@
 
 #include "config.h"
 #include <ggi/gg.h>
+#include <ggi/internal/gic.h>
 #include <ggi/internal/gic_debug.h>
 #include <string.h>
 
