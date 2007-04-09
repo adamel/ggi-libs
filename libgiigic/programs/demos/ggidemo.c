@@ -1,4 +1,4 @@
-/* $Id: ggidemo.c,v 1.10 2006/12/29 17:07:24 cegger Exp $
+/* $Id: ggidemo.c,v 1.11 2007/04/09 07:39:13 cegger Exp $
  * ggidemo.c - written in 1999 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGIC's functions and can be used as a
@@ -26,7 +26,6 @@
 
 #define inline __inline
 
-ggi_visual_t vis;
 int vissizex,vissizey;
 ggi_pixel	white,black,red;
 int sx,sy;
@@ -237,7 +236,7 @@ Matrix3D	speed={
 
 /* Blit out a polygon.
  */
-static void doblit(Polygon3D *poly,int transp)
+static void doblit(struct gg_stem *stem, Polygon3D *poly,int transp)
 {
 	int miny,maxy,x,lastx,y;
 	ggi_pixel pixel;
@@ -260,7 +259,7 @@ static void doblit(Polygon3D *poly,int transp)
 	if (miny<0) miny=0;
 	if (maxy>=vissizey) maxy=vissizey-1;
 
-       	ggiSetGCForeground(vis, white);
+       	ggiSetGCForeground(stem, white);
 	for(y=miny;y<=maxy;y++) {
 		double dy1,dy2;
 		min.xpos= 1000000000;
@@ -299,13 +298,13 @@ static void doblit(Polygon3D *poly,int transp)
 
 		if (min.xpos==max.xpos) {
 			if ( pixel || !transp )
-				ggiPutPixel(vis,min.xpos,y,pixel);
+				ggiPutPixel(stem, min.xpos,y,pixel);
 		} else {
 			for(x=min.xpos;x<=max.xpos;x++) {
 				if (x<0) continue;
 				if (x>vissizex) break;
 				if ( pixel || !transp )
-					ggiPutPixel(vis,x,y,pixel);
+					ggiPutPixel(stem, x,y,pixel);
 			}
 		}
 	}
@@ -374,12 +373,12 @@ static int align(Polygon3D *poly)
 	return rc;
 }
 
-static void highlight_face(Polygon3D *poly)
+static void highlight_face(struct gg_stem *stem, Polygon3D *poly)
 {
 	int x,lastx;
 	x=poly->numedges;lastx=0;
 	while(x--) {
-		ggiDrawLine(vis, (int)(poly->points[    x].projected[0]),
+		ggiDrawLine(stem, (int)(poly->points[    x].projected[0]),
 				 (int)(poly->points[    x].projected[1]),
 				 (int)(poly->points[lastx].projected[0]),
 				 (int)(poly->points[lastx].projected[1]));
@@ -399,10 +398,10 @@ static void highlight_face(Polygon3D *poly)
 /* Read an event. Simple, if you use LibGII or LibGGI.
  */
 static int my_cfmgr_read_event(confmgr_info *info, gii_event *event, 
-			 struct timeval *timeout)
+		struct timeval *timeout)
 {
-	if (giiEventPoll(vis, emAll, timeout)) {
-		giiEventRead(vis, event, emAll);
+	if (giiEventPoll(info->handle, emAll, timeout)) {
+		giiEventRead(info->handle, event, emAll);
 		return 1;
 	}
 
@@ -414,7 +413,8 @@ static int my_cfmgr_read_event(confmgr_info *info, gii_event *event,
  * very simple. If you want to make something that really looks good,
  * have a look at the snazzy manager code.
  */
-static void my_cfmgr_set_color(confmgr_style style, int is_box)
+static void my_cfmgr_set_color(struct gg_stem *stem,
+				confmgr_style style, int is_box)
 {
 	ggi_pixel bg, fg;
 
@@ -449,10 +449,10 @@ static void my_cfmgr_set_color(confmgr_style style, int is_box)
 	}
 
 	if (is_box) {
-		ggiSetGCForeground(vis, bg);
+		ggiSetGCForeground(stem, bg);
 	} else {
-		ggiSetGCBackground(vis, bg);
-		ggiSetGCForeground(vis, fg);
+		ggiSetGCBackground(stem, bg);
+		ggiSetGCForeground(stem, fg);
 	}
 }
 
@@ -462,8 +462,8 @@ static void my_cfmgr_draw_box(confmgr_info *info,
                         confmgr_style style,
 			int x, int y, int w, int h)
 {
-	my_cfmgr_set_color(style, 1);
-	ggiDrawBox(vis, x, y, w, h);
+	my_cfmgr_set_color(info->handle, style, 1);
+	ggiDrawBox(info->handle, x, y, w, h);
 }
 
 /* Callback to draw some text.
@@ -473,8 +473,8 @@ static void my_cfmgr_draw_text(confmgr_info *info,
                          confmgr_font font,
 			 int x, int y, const char *text)
 {
-	my_cfmgr_set_color(style, 0);
-	ggiPuts(vis, x, y, text);
+	my_cfmgr_set_color(info->handle, style, 0);
+	ggiPuts(info->handle, x, y, text);
 }
 
 /* That's for the test mode. Draw a bar filled up to the
@@ -488,8 +488,8 @@ static void my_cfmgr_draw_bar(confmgr_info *info,
 	int part;
 
 	if (state == GIC_NOACTION) {
-		ggiSetGCForeground(vis, black);
-		ggiDrawBox(vis, x, y, w, h);
+		ggiSetGCForeground(info->handle, black);
+		ggiDrawBox(info->handle, x, y, w, h);
 		return;
 	}
 
@@ -498,12 +498,12 @@ static void my_cfmgr_draw_bar(confmgr_info *info,
 	
 	part = (int) (frac * (double) w);
 	
-	ggiSetGCForeground(vis, red);
-	ggiDrawBox(vis, x, y, w, h);
+	ggiSetGCForeground(info->handle, red);
+	ggiDrawBox(info->handle, x, y, w, h);
 
 	if (part > 0) {
-		ggiSetGCForeground(vis, white);
-		ggiDrawBox(vis, x, y, part, h);
+		ggiSetGCForeground(info->handle, white);
+		ggiDrawBox(info->handle, x, y, part, h);
 	}
 }
 
@@ -512,7 +512,7 @@ static void my_cfmgr_draw_bar(confmgr_info *info,
  */
 static void my_cfmgr_flush(confmgr_info *info)
 {
-	ggiFlush(vis);
+	ggiFlush(info->handle);
 }
 
 /* Most actions you do in the config manager give a callback here,
@@ -577,7 +577,7 @@ gicActionLazyData menu_next,menu_prev,menu_activate,menu_break;
 /* 
  * The menu system for our simple application.
  */
-static int main_menu(gic_handle_t hand, gic_context *menucon)
+static int main_menu(struct gg_stem *stem, gic_context *menucon)
 {
 	int xstart,ystart;
 	int x,curpos,rc,err,reset;
@@ -596,16 +596,16 @@ static int main_menu(gic_handle_t hand, gic_context *menucon)
 	reset=1;curpos=0;rc=-1;
 	while(rc==-1) {
 		if (reset) {	/* we are asked to redraw all the stuff ... */
-			ggiSetDisplayFrame(vis,0);	/* Make sure doublebuffering is disabled. */
-			ggiSetWriteFrame(vis,0);
+			ggiSetDisplayFrame(stem,0);	/* Make sure doublebuffering is disabled. */
+			ggiSetWriteFrame(stem,0);
 
-			ggiSetGCForeground(vis,black);	/* Make room */
-			ggiFillscreen(vis);
+			ggiSetGCForeground(stem,black);	/* Make room */
+			ggiFillscreen(stem);
 	
-			ggiSetGCForeground(vis,white);	/* Draw a border */
-			ggiDrawBox(vis,xstart-10,ystart-5,14*8+2*10,NUMMMENPT*10+2*5);
-			ggiSetGCForeground(vis,black);
-			ggiDrawBox(vis,xstart- 7,ystart-3,14*8+ 2*7,NUMMMENPT*10+2*3);
+			ggiSetGCForeground(stem,white);	/* Draw a border */
+			ggiDrawBox(stem,xstart-10,ystart-5,14*8+2*10,NUMMMENPT*10+2*5);
+			ggiSetGCForeground(stem,black);
+			ggiDrawBox(stem,xstart- 7,ystart-3,14*8+ 2*7,NUMMMENPT*10+2*3);
 
 			gicActionLazyReset(&menu_next);	/* Reset all recognizers. They might be dangling. */
 			gicActionLazyReset(&menu_prev);
@@ -615,28 +615,28 @@ static int main_menu(gic_handle_t hand, gic_context *menucon)
 		}
 		for(x=0;x<NUMMMENPT;x++) {	/* draw menu entries. */
 			if (curpos==x) {	/* current entry */
-				ggiSetGCForeground(vis,black);
-				ggiSetGCBackground(vis,white);
+				ggiSetGCForeground(stem,black);
+				ggiSetGCBackground(stem,white);
 			} else {		/* other entries */
-				ggiSetGCForeground(vis,white);
-				ggiSetGCBackground(vis,black);
+				ggiSetGCForeground(stem,white);
+				ggiSetGCBackground(stem,black);
 			}
-			ggiPuts(vis,xstart,ystart+10*x,menu[x]);
+			ggiPuts(stem,xstart,ystart+10*x,menu[x]);
 		}
-		ggiFlush(vis);	/* O.K. - make it seen. */
+		ggiFlush(stem);	/* O.K. - make it seen. */
 
-		if (giiEventPoll(vis,emAll,NULL)) {	/* Wait for an event. */
+		if (giiEventPoll(stem,emAll,NULL)) {	/* Wait for an event. */
 			/* Note, that waiting with a NULL timeout is not actually
 			 * what the lazy recognizer is designed for, but for a menu 
 			 * that shouldn't matter.
 			 */
 
 			gii_event event;	/* get an event. */
-			giiEventRead(vis,&event,emAll);
+			giiEventRead(stem,&event,emAll);
 
 			/* Let LibGIC evaluate it for the menu context.
 			 */
-			gicContextHandleEvent(hand, menucon, &event);
+			gicContextHandleEvent(stem, menucon, &event);
 
 			/* Now check all the ActionLazy state variables and
 			 * act accordingly. All decisions here are binary,
@@ -709,14 +709,14 @@ static int main_menu(gic_handle_t hand, gic_context *menucon)
 
 /* Emergency exits that shut down everything anyway :
  */
-static void boss_action(gic_handle_t hand, gic_actionlist *action,
+static void boss_action(struct gg_stem *stem, gic_actionlist *action,
 			gic_feature *feature, gic_state newstate,
 			gic_flag flag, int recnum)
 {
-	gicClose(hand);
-	gicExit();
-	ggiClose(vis);
-	ggiExit();
+	gicClose(stem);
+	ggiClose(stem);
+	ggDelStem(stem);
+	ggExit();
 	printf("Hello Boss !\n");
 	exit(999);
 }
@@ -728,14 +728,14 @@ static void boss_action(gic_handle_t hand, gic_actionlist *action,
 enum directions {XPLUS,XMINUS,YPLUS,YMINUS,ZPLUS,ZMINUS,ZOOMIN,ZOOMOUT,STOP,LAST};
 int directions[LAST]={XPLUS,XMINUS,YPLUS,YMINUS,ZPLUS,ZMINUS,ZOOMIN,ZOOMOUT,STOP};
 
-static void lazy_action(gic_handle_t hand, gic_actionlist *action,
+static void lazy_action(struct gg_stem *stem, gic_actionlist *action,
 			gic_feature *feature, gic_state newstate,
 			gic_flag flag, int recnum)
 {
-	gicActionLazyAction(hand, action, feature, newstate, flag, recnum);
+	gicActionLazyAction(stem, action, feature, newstate, flag, recnum);
 }
 
-static void turn_action(gic_handle_t hand, gic_actionlist *action,
+static void turn_action(struct gg_stem *stem, gic_actionlist *action,
 			gic_feature *feature, gic_state newstate,gic_flag flag,int recnum)
 {
 	switch(*((int *)action->privdata)) {
@@ -784,7 +784,7 @@ static void turn_action(gic_handle_t hand, gic_actionlist *action,
  */
 #define CHEATCOOKIE 0x68b9d7f0
 
-static void cheat_action(gic_handle_t hand, gic_actionlist *action,
+static void cheat_action(struct gg_stem *stem, gic_actionlist *action,
 			gic_feature *feature, gic_state newstate,gic_flag flag,int recnum)
 {
 #if 0
@@ -810,7 +810,7 @@ struct globalstate {
 	0,0,1,1,0,0
 };
 
-static void action_toggle(gic_handle_t hand, gic_actionlist *action,
+static void action_toggle(struct gg_stem *stem, gic_actionlist *action,
 			gic_feature *feature, gic_state newstate,gic_flag flag,int recnum)
 {
 #if 0
@@ -882,6 +882,7 @@ int main(int argc, const char * const argv[])
 	 * and helper-variables.
 	 */
 
+	struct gg_stem *stem;
 	const char *prog;	/* Make an alias for the program name */
 	ggi_color map;		/* Helper for color mapping */
 
@@ -910,10 +911,6 @@ int main(int argc, const char * const argv[])
 		{GGI_AUTO,GGI_AUTO}     /* Font size */
 	};
 
-	/* gic_handle_t is an opaque handle to any instance of LibGIC running.
-	 */
-/*gic*/	gic_handle_t	handle;
-
 	/* Initialize LibGG */
 	err = ggInit();
 	if (err < 0) {
@@ -921,7 +918,7 @@ int main(int argc, const char * const argv[])
 		exit(1);
 	}
 
-	vis = ggNewStem(libgii, libggi, libgiigic, NULL);
+	stem = ggNewStem(libgii, libggi, libgiigic, NULL);
 
 	/* gic_head is a type that stores a collection of different
 	 * "contexts". A typical application will have several contexts,
@@ -966,17 +963,16 @@ int main(int argc, const char * const argv[])
 	 * the argument gives the recognizers to load. Use NULL for default.
 	 * There is rarely reason to deviate from that.
 	 */
-	handle = vis;
-	if (gicOpen(handle, NULL, NULL) < 0) {
+	if (gicOpen(stem, NULL, NULL) < 0) {
 		fprintf(stderr, "Unable to open LibGIC handle, exiting.\n");
 		gicExit();
-		ggDelStem(vis);
+		ggDelStem(stem);
 		exit(1);
 	}
 
 	/* Keep the handle for the configmanager. It will make use of it.
 	 */
-	my_cfmgr_info.handle=handle;
+	my_cfmgr_info.handle = stem;
 
 	/* Reset the state of the two Actionlib Lazy state variables. 
 	 */
@@ -985,34 +981,34 @@ int main(int argc, const char * const argv[])
 
 	/* Open up GGI and a visual.
 	 */
-	if (ggiOpen(vis, NULL) < 0) {
+	if (ggiOpen(stem, NULL) < 0) {
 		fprintf(stderr,
 			"unable to open default visual, exiting.\n");
 		ggiExit();
-/*gic*/		gicClose(handle);	/* Be nice ... */
+/*gic*/		gicClose(stem);	/* Be nice ... */
 		gicExit();
-		ggDelStem(vis);
+		ggDelStem(stem);
 		exit(1);
 	}
 
 	/* Go to async-mode.
 	 */
-        ggiSetFlags(vis, GGIFLAG_ASYNC);
+        ggiSetFlags(stem, GGIFLAG_ASYNC);
 
 	/* Check and set the mode ...
 	 */
-	ggiCheckMode(vis,&mode);
+	ggiCheckMode(stem, &mode);
 	fprintf(stderr,"Suggested mode ");
 	ggiFPrintMode(stderr,&mode);
 	fprintf(stderr,"\n");
-	err=ggiSetMode(vis,&mode);   /* now try it. it *should* work! */
+	err=ggiSetMode(stem, &mode);   /* now try it. it *should* work! */
 
 	if (err) {
 		fprintf(stderr,"Can't set mode\n");
-		ggiClose(vis);
-		ggiExit();
-/*gic*/		gicClose(handle);	/* Still nice ... */
-		gicExit();
+		ggiClose(stem);
+/*gic*/		gicClose(stem);	/* Still nice ... */
+		ggDelStem(stem);
+		ggExit();
 		return 2;
 	}
 	if (mode.frames>1) frame=0;	/* We can frameflip. */
@@ -1021,7 +1017,7 @@ int main(int argc, const char * const argv[])
 	my_cfmgr_info.screen_size.x=vissizex=mode.visible.x;
 	my_cfmgr_info.screen_size.y=vissizey=mode.visible.y;
 
-	ggiGetCharSize(vis, &my_cfmgr_info.small_size.x,
+	ggiGetCharSize(stem, &my_cfmgr_info.small_size.x,
 	                    &my_cfmgr_info.small_size.y);
 	my_cfmgr_info.big_size    = my_cfmgr_info.small_size;
 	my_cfmgr_info.item_gap    = my_cfmgr_info.small_size;
@@ -1030,36 +1026,36 @@ int main(int argc, const char * const argv[])
 	depth=GT_DEPTH(mode.graphtype);
 
 	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
-		ggiSetColorfulPalette(vis);
+		ggiSetColorfulPalette(stem);
 	}
 	
 	map.r= map.g= map.b= 0xFFFF;
-	white= ggiMapColor(vis, &map);
+	white= ggiMapColor(stem, &map);
 	map.r= map.g= map.b= 0x0;
-	black= ggiMapColor(vis, &map);
+	black= ggiMapColor(stem, &map);
 	map.g= map.b= 0x0; map.r= 0xFFFF;
-	red  = ggiMapColor(vis, &map);
-	the_polys[0].color=ggiMapColor(vis, &map);
+	red  = ggiMapColor(stem, &map);
+	the_polys[0].color=ggiMapColor(stem, &map);
 	map.r=0x0000; map.g=0xffff; map.b=0x0000;
-	the_polys[1].color=ggiMapColor(vis, &map);
+	the_polys[1].color=ggiMapColor(stem, &map);
 	map.r=0x0000; map.g=0x0000; map.b=0xffff;
-	the_polys[2].color=ggiMapColor(vis, &map);
+	the_polys[2].color=ggiMapColor(stem, &map);
 	map.r=0xffff; map.g=0x0000; map.b=0xffff;
-	the_polys[3].color=ggiMapColor(vis, &map);
+	the_polys[3].color=ggiMapColor(stem, &map);
 	map.r=0xffff; map.g=0xffff; map.b=0x0000;
-	the_polys[4].color=ggiMapColor(vis, &map);
+	the_polys[4].color=ggiMapColor(stem, &map);
 	map.r=0x0000; map.g=0xffff; map.b=0xffff;
-	the_polys[5].color=ggiMapColor(vis, &map);
+	the_polys[5].color=ggiMapColor(stem, &map);
 
-	ggiSetGCForeground(vis, black);
-	ggiFillscreen(vis);
-	ggiSetGCForeground(vis, white);
-	ggiSetGCBackground(vis, black);
-	ggiPuts(vis,0,0,"Hold on - creating faces.");
-	ggiFlush(vis);
+	ggiSetGCForeground(stem, black);
+	ggiFillscreen(stem);
+	ggiSetGCForeground(stem, white);
+	ggiSetGCBackground(stem, black);
+	ggiPuts(stem, 0,0, "Hold on - creating faces.");
+	ggiFlush(stem);
 	
 	/* O.K. - we are up and running. Register the LibGGI input.
-	 * The JoinInputs(vis,NULL) trick is used to get at the LibGGI
+	 * The JoinInputs(stem, NULL) trick is used to get at the LibGGI
 	 * internal input structures.
 	 *
 	 * This is only needed for valuators and such, where you have 
@@ -1069,7 +1065,7 @@ int main(int argc, const char * const argv[])
 	 * that. If you don't - tough luck.
 	 */
 #if 0
-/*gic*/	gicInputRegister(handle, ggiJoinInputs(vis,NULL));
+/*gic*/	gicInputRegister(handle, ggiJoinInputs(stem, NULL));
 #endif
 
 	/* Read in the config file. It it is not there, create it from the
@@ -1082,7 +1078,7 @@ int main(int argc, const char * const argv[])
 		fclose(config);
 		config=fopen("ggidemo.gic","r");
 	}
-	head=gicHeadRead(handle,config);
+	head=gicHeadRead(stem,config);
 	fclose(config);
 
 	/* This is the head we might want to reconfigure later ... */
@@ -1091,8 +1087,8 @@ int main(int argc, const char * const argv[])
 	/* Now look up the contexts in the head. You could as well store 
 	 * individual contexts, but this is much more convenient.
 	 */
-	menu=gicHeadLookupContext(handle, head,"Menu context");
-	game=gicHeadLookupContext(handle, head,"Game context");
+	menu=gicHeadLookupContext(stem, head,"Menu context");
+	game=gicHeadLookupContext(stem, head,"Game context");
 /*gic*/	printf("Looked up contexts game=%p menu=%p.\n",
 		(void *)game, (void *)menu);
 
@@ -1102,7 +1098,7 @@ int main(int argc, const char * const argv[])
 	 * establish those.
 	 */
 	printf("(Re)mapping all events.\n");
-/*gic*/	gicHeadMapActions(handle, head,actionmapping);
+/*gic*/	gicHeadMapActions(stem, head,actionmapping);
 
 	clk=clock();
 	stop_speed();
@@ -1155,10 +1151,11 @@ int main(int argc, const char * const argv[])
 			for(x=0;x<the_scene.numpolys;x++) {
 				int y=zorder[x].polynum;
 				if (0.0>the_scene.polys[y].visible) {
-					doblit(	&the_scene.polys[y], globalstate.transparency);
+					doblit(stem, &the_scene.polys[y], globalstate.transparency);
 					if (y==active_face) {
-						ggiSetGCForeground(vis, blink ? black : red );
-						highlight_face(&the_scene.polys[y]);
+						ggiSetGCForeground(stem,
+							blink ? black : red );
+						highlight_face(stem, &the_scene.polys[y]);
 					}
 				}
 			}
@@ -1166,8 +1163,9 @@ int main(int argc, const char * const argv[])
 			for(x=0;x<6;x++) {
 				int y=zorder[x].polynum;
 				if (0.0>the_scene.polys[y].visible && y==active_face) {
-					ggiSetGCForeground(vis, blink ? black : red );
-					highlight_face(&the_scene.polys[y]);
+					ggiSetGCForeground(stem,
+							blink ? black : red );
+					highlight_face(stem, &the_scene.polys[y]);
 				}
 			}
 		}
@@ -1177,10 +1175,11 @@ int main(int argc, const char * const argv[])
 			int y=zorder[x].polynum;
 			if (0.0<=the_scene.polys[y].visible)
 			{
-				doblit(	&the_scene.polys[y], globalstate.transparency);
+				doblit(stem, &the_scene.polys[y], globalstate.transparency);
 				if (y==active_face) {
-					ggiSetGCForeground(vis, blink ? black : red );
-					highlight_face(&the_scene.polys[y]);
+					ggiSetGCForeground(stem,
+							blink ? black : red );
+					highlight_face(stem, &the_scene.polys[y]);
 				}
 			}
 		}
@@ -1191,15 +1190,15 @@ int main(int argc, const char * const argv[])
 
 		tv.tv_sec=tv.tv_usec=0;
 
-		while (giiEventPoll(vis,emAll,&tv)) {
+		while (giiEventPoll(stem, emAll,&tv)) {
 			/* LibGIC is designed to get input from gii_events. In case you 
 			 * are not using LibGII for input (why ?), you'll need to convert
 			 * to LibGII event format. The recognizers need to understand
 			 * what they shall parse ...
 			 */
 			gii_event event;
-			giiEventRead(vis,&event,emAll);
-/*gic*/			gicContextHandleEvent(handle, game, &event);
+			giiEventRead(stem, &event,emAll);
+/*gic*/			gicContextHandleEvent(stem, game, &event);
 			
 			/* Check the state of the Lazy recognizers.
 			 */
@@ -1214,7 +1213,7 @@ int main(int argc, const char * const argv[])
 			 */
 			if (globalstate.wantmenu) {
 				globalstate.wantmenu=0;
-				if (main_menu(handle,menu)) globalstate.quit=1;
+				if (main_menu(stem,menu)) globalstate.quit=1;
 			}
 
 			/* O.K. - nothing we want to handle with LibGIC. Maybe
@@ -1261,18 +1260,18 @@ int main(int argc, const char * const argv[])
 			} 
 		}
 		if (frame>=0) {
-			ggiSetDisplayFrame(vis,frame);
+			ggiSetDisplayFrame(stem, frame);
 		}
-		ggiFlush(vis);
+		ggiFlush(stem);
 		frcnt++;
-		if (frame >= 0) ggiSetWriteFrame(vis,frame=!frame);
-        	ggiSetGCForeground(vis, black);
-        	ggiFillscreen(vis);
+		if (frame >= 0) ggiSetWriteFrame(stem, frame=!frame);
+        	ggiSetGCForeground(stem, black);
+        	ggiFillscreen(stem);
 	}
 
-	ggiClose(vis);
-/*gic*/	gicClose(handle);	/* Close down the instance */
-	ggDelStem(handle);
+	ggiClose(stem);
+/*gic*/	gicClose(stem);	/* Close down the instance */
+	ggDelStem(stem);
 	ggExit();
 	return 0;
 }
