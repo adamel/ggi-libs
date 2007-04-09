@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.29 2007/03/10 12:32:39 soyt Exp $
+/* $Id: init.c,v 1.30 2007/04/08 23:22:31 cegger Exp $
 ******************************************************************************
 
    libgiigic - Init/Exit functions
@@ -94,7 +94,7 @@ extern const char const *_giigicbuiltinconf[];
  * Returns the directory wher global config files are kept
  */
 
-const char *giiGicGetConfDir(void)
+const char *gicGetConfDir(void)
 {
 #ifdef HAVE_CONFFILE
 #if defined(__WIN32__) && !defined(__CYGWIN__)
@@ -156,7 +156,7 @@ void _giigicExitBuiltins(void);
  * Initialize the structures for the library
  */
 
-int giiGicInit(void)
+int gicInit(void)
 {
 	return ggInitAPI(libgiigic);
 }
@@ -185,7 +185,7 @@ giigic_init(struct gg_api *api)
 	}
 	
 #ifdef HAVE_CONFFILE
-	confdir = giiGicGetConfDir();
+	confdir = gicGetConfDir();
 	/* two extra bytes needed. One for the slash and one for the
 	 * terminator (\0)
 	 */
@@ -238,7 +238,7 @@ err0:
 	return err;
 }
 
-int giiGicExit(void)
+int gicExit(void)
 {
 	return ggExitAPI(libgiigic);
 }
@@ -260,14 +260,14 @@ giigic_exit(struct gg_api *api)
 
 /* Attach the extension
  */
-int giiGicAttach(struct gg_stem *stem)
+int gicAttach(struct gg_stem *stem)
 {
 	return ggAttach(libgiigic, stem);
 }
 
 /* Detach the extension
  */
-int giiGicDetach(struct gg_stem *stem)
+int gicDetach(struct gg_stem *stem)
 {
 	return ggDetach(libgiigic, stem);
 }
