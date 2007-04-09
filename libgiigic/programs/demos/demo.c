@@ -1,4 +1,4 @@
-/* $Id: demo.c,v 1.6 2006/12/29 17:07:24 cegger Exp $
+/* $Id: demo.c,v 1.7 2007/04/09 10:52:31 cegger Exp $
  * demo.c - Author 1999 Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGII's functions and can be used as a
@@ -110,6 +110,7 @@ static void training(struct gg_stem *stem)
  */
 int main(void)
 {
+	int err;
 	struct gg_stem *stem;
 
 	/* gic_head is a type that stores a collection of different
@@ -143,7 +144,11 @@ int main(void)
 
 	/* Initialize LibGG
 	 */
-	ggInit();
+	err = ggInit();
+	if (err < 0) {
+		fprintf(stderr, "Initializing libgg failed\n");
+		exit(1);
+	}
 
 	/* Open a default LibGIC instance.
 	 */
