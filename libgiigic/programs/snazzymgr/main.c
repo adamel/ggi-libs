@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.9 2007/04/09 11:45:58 cegger Exp $
+/* $Id: main.c,v 1.10 2007/04/09 16:03:11 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -558,7 +558,7 @@ int main(int argc, const char * const argv[])
 		ggPanic("Couldn't open default recognizers\n");
 	}
 
-	my_info.stem = stem;
+	my_info.stem = vis = stem;
 
 	/* read in config file */
 
