@@ -1,4 +1,4 @@
-/* $Id: confmgrdemo.c,v 1.4 2006/12/29 17:07:24 cegger Exp $
+/* $Id: confmgrdemo.c,v 1.5 2007/04/09 10:52:31 cegger Exp $
  * confmgrdemo.c
  *
  * 1999 Andrew Apted  <andrew@ggi-project.org>
@@ -226,7 +226,6 @@ static confmgr_info my_info =
 int main(int argc, const char * const argv[])
 {
 	FILE *fp;
-
 	int err;
 
 	const char *filename = "confmgrdemo.gic";
@@ -240,24 +239,23 @@ int main(int argc, const char * const argv[])
 	}
 	
 	/* initialize */
-	ggInit();
-	stem = ggNewStem(libggi, NULL);
-
-	if (gicInit() < 0) {
-		ggiPanic("Couldn't init GIC\n");
+	err = ggInit();
+	if (err < 0) {
+		fprintf(stderr, "Initializing libgg failed\n");
+		exit(1);
 	}
+
+	stem = ggNewStem(libgii, libggi, libgiigic, NULL);
+	if (stem == NULL) {
+		ggPanic("Creating a stem failed\n");
+	}
+
 	gicOpen(stem, NULL, NULL);
-	my_info.stem = stem;
-
-	if (ggiInit() < 0) {
-		ggiPanic("Couldn't init GGI\n");
-	}
-
+	my_info.stem = vis = stem;
 
 	/* read in config file */
 
 	fp = fopen(filename, "r");
-
 	if (fp == NULL) {
 		ggiPanic("Couldn't open config file.\n");
 	}
@@ -300,7 +298,6 @@ int main(int argc, const char * const argv[])
 	/* Invoke the config manager */
 	
 	err = gicConfigManager(&my_info);
-
 	if (err) {
 		fprintf(stderr, "ERROR (%d) from config manager.\n", err);
 	}
