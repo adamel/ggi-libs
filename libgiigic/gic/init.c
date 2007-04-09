@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.33 2007/04/09 12:07:12 cegger Exp $
+/* $Id: init.c,v 1.34 2007/04/09 12:54:31 cegger Exp $
 ******************************************************************************
 
    libgiigic - Init/Exit functions
@@ -203,10 +203,12 @@ giigic_init(struct gg_api *api)
 		CONF_FORMAT, confdir, GICCONFFILE);
 
 	err = ggLoadConfig(conffile, &api->config);
-	if (err != GGI_OK)
+	free(conffile);
+	if (err != GGI_OK) {
 		fprintf(stderr, "libgiigic: could not load %s\n",
 			conffile);
-	free(conffile);
+		goto err0;
+	}
 #else /* HAVE_CONFFILE */
 	do {
 		char arrayconf[40];
