@@ -1,4 +1,4 @@
-/* $Id: ggidemo.c,v 1.13 2007/04/09 08:18:05 cegger Exp $
+/* $Id: ggidemo.c,v 1.14 2007/04/09 10:52:31 cegger Exp $
  * ggidemo.c - written in 1999 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGIC's functions and can be used as a
@@ -942,6 +942,9 @@ int main(int argc, const char * const argv[])
 	}
 
 	stem = ggNewStem(libgii, libggi, libgiigic, NULL);
+	if (stem == NULL) {
+		ggPanic("Creating a new stem failed\n");
+	}
 
 	/* Get the arguments from the command line. 
 	 * Set defaults for optional arguments.
