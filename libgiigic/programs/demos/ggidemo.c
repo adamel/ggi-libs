@@ -1,4 +1,4 @@
-/* $Id: ggidemo.c,v 1.9 2005/06/20 06:55:01 cegger Exp $
+/* $Id: ggidemo.c,v 1.10 2006/12/29 17:07:24 cegger Exp $
  * ggidemo.c - written in 1999 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGIC's functions and can be used as a
@@ -914,6 +914,13 @@ int main(int argc, const char * const argv[])
 	 */
 /*gic*/	gic_handle_t	handle;
 
+	/* Initialize LibGG */
+	err = ggInit();
+	if (err < 0) {
+		fprintf(stderr, "Unable to initialize LibGG\n");
+		exit(1);
+	}
+
 	vis = ggNewStem(libgii, libggi, libgiigic, NULL);
 
 	/* gic_head is a type that stores a collection of different
@@ -954,13 +961,6 @@ int main(int argc, const char * const argv[])
 		exit(1);
 	}
 
-	/* Initialize LibGIC
-	 */
-/*gic*/	if (gicInit()) {
-		fprintf(stderr, "Unable to initialize LibGIC, exiting.\n");
-		exit(1);
-	}
-
 	/* Now open a gic context. This is useful for attaching a GII input to
 	 * it, opening multiple independent instances of LibGIC etc.
 	 * the argument gives the recognizers to load. Use NULL for default.
@@ -985,14 +985,6 @@ int main(int argc, const char * const argv[])
 
 	/* Open up GGI and a visual.
 	 */
-	if (ggiInit() != 0) {
-		fprintf(stderr, "unable to initialize libggi, exiting.\n");
-/*gic*/		gicClose(handle);	/* Be nice - close it down as well.*/
-		gicExit();
-		ggDelStem(vis);
-		exit(1);
-	}
-
 	if (ggiOpen(vis, NULL) < 0) {
 		fprintf(stderr,
 			"unable to open default visual, exiting.\n");
@@ -1279,10 +1271,9 @@ int main(int argc, const char * const argv[])
 	}
 
 	ggiClose(vis);
-	ggiExit();	
 /*gic*/	gicClose(handle);	/* Close down the instance */
-	gicExit();		/* Close down LibGIC */
 	ggDelStem(handle);
+	ggExit();
 	return 0;
 }
 
