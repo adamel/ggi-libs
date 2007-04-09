@@ -1,4 +1,4 @@
-/* $Id: head.c,v 1.5 2005/06/20 07:14:39 cegger Exp $
+/* $Id: head.c,v 1.6 2007/02/13 21:35:08 cegger Exp $
 ******************************************************************************
 
    LibGIC - Heads
@@ -33,7 +33,7 @@
 #include <ggi/gg.h>
 
 
-gic_head *gicHeadAllocate(gic_handle_t hand, char *name)
+gic_head *gicHeadAllocate(struct gg_stem *stem, char *name)
 {
 	gic_head *ret;
 
@@ -44,12 +44,12 @@ gic_head *gicHeadAllocate(gic_handle_t hand, char *name)
 	return ret;
 }
 
-void gicHeadFree(gic_handle_t hand, gic_head * head)
+void gicHeadFree(struct gg_stem *stem, gic_head * head)
 {
 	free(head);
 }
 
-int gicHeadAttachContext(gic_handle_t hand, gic_head * head,
+int gicHeadAttachContext(struct gg_stem *stem, gic_head * head,
 			 gic_context * context)
 {
 	gic_contextlist *listitem, *cur;
@@ -75,7 +75,7 @@ int gicHeadAttachContext(gic_handle_t hand, gic_head * head,
 	return 0;
 }
 
-int gicHeadDetachContext(gic_handle_t hand, gic_head * head,
+int gicHeadDetachContext(struct gg_stem *stem, gic_head * head,
 			 gic_context * context)
 {
 	gic_contextlist *listitem, **last;
@@ -91,7 +91,7 @@ int gicHeadDetachContext(gic_handle_t hand, gic_head * head,
 	return GGI_ENOMATCH;
 }
 
-gic_context *gicHeadLookupContext(gic_handle_t hand, gic_head * head,
+gic_context *gicHeadLookupContext(struct gg_stem *stem, gic_head * head,
 				  const char *name)
 {
 	gic_contextlist *listitem;
@@ -105,7 +105,7 @@ gic_context *gicHeadLookupContext(gic_handle_t hand, gic_head * head,
 	return NULL;
 }
 
-gic_context *gicHeadGetContext(gic_handle_t hand, gic_head * head,
+gic_context *gicHeadGetContext(struct gg_stem *stem, gic_head * head,
 			       int number)
 {
 	gic_contextlist *listitem;
@@ -118,7 +118,7 @@ gic_context *gicHeadGetContext(gic_handle_t hand, gic_head * head,
 	return NULL;
 }
 
-int gicHeadNumContexts(gic_handle_t hand, gic_head * head)
+int gicHeadNumContexts(struct gg_stem *stem, gic_head * head)
 {
 	int count = 0;
 	gic_contextlist *listitem;
@@ -130,7 +130,7 @@ int gicHeadNumContexts(gic_handle_t hand, gic_head * head)
 	return count;
 }
 
-int gicHeadWrite(gic_handle_t hand, gic_head * head, FILE * where)
+int gicHeadWrite(struct gg_stem *stem, gic_head * head, FILE * where)
 {
 	gic_contextlist *listitem;
 	int rc;
@@ -140,7 +140,7 @@ int gicHeadWrite(gic_handle_t hand, gic_head * head, FILE * where)
 	for (listitem = head->contexts; listitem != NULL;
 	     listitem = listitem->next)
 	{
-		rc = gicContextWrite(hand, listitem->context, where);
+		rc = gicContextWrite(stem, listitem->context, where);
 		if (rc < 0) return rc;
 	}
 	rc = fprintf(where, "gic:Head END\n");
@@ -149,7 +149,7 @@ int gicHeadWrite(gic_handle_t hand, gic_head * head, FILE * where)
 	return 0;
 }
 
-gic_head *gicHeadRead(gic_handle_t hand, FILE * where)
+gic_head *gicHeadRead(struct gg_stem *stem, FILE * where)
 {
 	gic_context *context;
 	gic_head *head;
@@ -159,7 +159,7 @@ gic_head *gicHeadRead(gic_handle_t hand, FILE * where)
 	if (0 == strncmp("gic:Head \"", buffer, (size_t)(10)) &&
 	    (hlp = strchr(buffer + 10, '"'))) {
 		*hlp = '\0';	/* Terminate string */
-		head = gicHeadAllocate(hand, buffer + 10);
+		head = gicHeadAllocate(stem, buffer + 10);
 		if (head == NULL)
 			return NULL;
 
@@ -167,22 +167,22 @@ gic_head *gicHeadRead(gic_handle_t hand, FILE * where)
 		 * the gic:Head END. This is intended behaviour. It detects
 		 * the end of the contexts.
 		 */
-		while ((context = gicContextRead(hand, where)))
-			gicHeadAttachContext(hand, head, context);
+		while ((context = gicContextRead(stem, where)))
+			gicHeadAttachContext(stem, head, context);
 
 		return head;
 	}
 	return NULL;
 }
 
-int gicHeadMapActions(gic_handle_t hand, gic_head * head,
+int gicHeadMapActions(struct gg_stem *stem, gic_head * head,
 		      gic_actionlist * actions)
 {
 	gic_contextlist *listitem;
 
 	for (listitem = head->contexts; listitem != NULL;
 	     listitem = listitem->next) {
-		gicContextMapActions(hand, listitem->context, actions);
+		gicContextMapActions(stem, listitem->context, actions);
 	}
 
 	return 0;

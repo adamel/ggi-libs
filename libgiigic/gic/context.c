@@ -1,4 +1,4 @@
-/* $Id: context.c,v 1.6 2005/06/20 07:14:39 cegger Exp $
+/* $Id: context.c,v 1.7 2007/02/13 21:35:08 cegger Exp $
 ******************************************************************************
 
    LibGIC - Contexts
@@ -32,7 +32,7 @@
 #include <ggi/gg.h>
 
 
-gic_context *gicContextAllocate(gic_handle_t hand, char *name)
+gic_context *gicContextAllocate(struct gg_stem *stem, char *name)
 {
 	gic_context *ret;
 
@@ -43,12 +43,12 @@ gic_context *gicContextAllocate(gic_handle_t hand, char *name)
 	return ret;
 }
 
-void gicContextFree(gic_handle_t hand, gic_context * context)
+void gicContextFree(struct gg_stem *stem, gic_context * context)
 {
 	free(context);
 }
 
-int gicContextAttachControl(gic_handle_t hand, gic_context * context,
+int gicContextAttachControl(struct gg_stem *stem, gic_context * context,
 			    gic_control * control)
 {
 	gic_controllist *listitem, *cur;
@@ -74,7 +74,7 @@ int gicContextAttachControl(gic_handle_t hand, gic_context * context,
 	return 0;
 }
 
-int gicContextDetachControl(gic_handle_t hand, gic_context * context,
+int gicContextDetachControl(struct gg_stem *stem, gic_context * context,
 			    gic_control * control)
 {
 	gic_controllist *listitem, **last;
@@ -90,7 +90,7 @@ int gicContextDetachControl(gic_handle_t hand, gic_context * context,
 	return GGI_ENOMATCH;
 }
 
-gic_control *gicContextLookupControl(gic_handle_t hand,
+gic_control *gicContextLookupControl(struct gg_stem *stem,
 				     gic_context * context,
 				     const char *name)
 {
@@ -105,7 +105,7 @@ gic_control *gicContextLookupControl(gic_handle_t hand,
 	return NULL;
 }
 
-gic_control *gicContextGetControl(gic_handle_t hand, gic_context * context,
+gic_control *gicContextGetControl(struct gg_stem *stem, gic_context * context,
 				  int number)
 {
 	gic_controllist *listitem;
@@ -118,7 +118,7 @@ gic_control *gicContextGetControl(gic_handle_t hand, gic_context * context,
 	return NULL;
 }
 
-int gicContextNumControls(gic_handle_t hand, gic_context * context)
+int gicContextNumControls(struct gg_stem *stem, gic_context * context)
 {
 	int count = 0;
 	gic_controllist *listitem;
@@ -130,7 +130,7 @@ int gicContextNumControls(gic_handle_t hand, gic_context * context)
 	return count;
 }
 
-int gicContextHandleEvent(gic_handle_t hand, gic_context * context,
+int gicContextHandleEvent(struct gg_stem *stem, gic_context * context,
 			  gii_event * event)
 {
 	gic_controllist *listitem;
@@ -140,12 +140,12 @@ int gicContextHandleEvent(gic_handle_t hand, gic_context * context,
 	for (listitem = context->controls; listitem != NULL;
 	     listitem = listitem->next) {
 		rc +=
-		    gicControlHandleEvent(hand, listitem->control, event);
+		    gicControlHandleEvent(stem, listitem->control, event);
 	}
 	return rc;
 }
 
-int gicContextWrite(gic_handle_t hand, gic_context * context, FILE * where)
+int gicContextWrite(struct gg_stem *stem, gic_context * context, FILE * where)
 {
 	gic_controllist *listitem;
 	int rc;
@@ -155,7 +155,7 @@ int gicContextWrite(gic_handle_t hand, gic_context * context, FILE * where)
 
 	for (listitem = context->controls; listitem != NULL;
 	     listitem = listitem->next) {
-		gicControlWrite(hand, listitem->control, where);
+		gicControlWrite(stem, listitem->control, where);
 	}
 	rc = fprintf(where, "gic:  Context END\n");
 	if (rc < 0) return rc;
@@ -163,7 +163,7 @@ int gicContextWrite(gic_handle_t hand, gic_context * context, FILE * where)
 	return 0;
 }
 
-gic_context *gicContextRead(gic_handle_t hand, FILE * where)
+gic_context *gicContextRead(struct gg_stem *stem, FILE * where)
 {
 	gic_context *context;
 	gic_control *control;
@@ -173,7 +173,7 @@ gic_context *gicContextRead(gic_handle_t hand, FILE * where)
 	if (0 == strncmp("gic:  Context \"", buffer, (size_t)(15)) &&
 	    (hlp = strchr(buffer + 15, '"'))) {
 		*hlp = '\0';	/* Terminate string */
-		context = gicContextAllocate(hand, buffer + 15);
+		context = gicContextAllocate(stem, buffer + 15);
 		if (NULL == context)
 			return NULL;
 
@@ -181,28 +181,28 @@ gic_context *gicContextRead(gic_handle_t hand, FILE * where)
 		 * the gic:  Context END. This is intended behaviour. It detects
 		 * the end of the controls.
 		 */
-		while ((control = gicControlRead(hand, where)))
-			gicContextAttachControl(hand, context, control);
+		while ((control = gicControlRead(stem, where)))
+			gicContextAttachControl(stem, context, control);
 
 		return context;
 	}
 	return NULL;
 }
 
-int gicContextMapActions(gic_handle_t hand, gic_context * context,
+int gicContextMapActions(struct gg_stem *stem, gic_context * context,
 			 gic_actionlist * actions)
 {
 	gic_controllist *listitem;
 
 	for (listitem = context->controls; listitem != NULL;
 	     listitem = listitem->next) {
-		gicControlMapActions(hand, listitem->control, actions);
+		gicControlMapActions(stem, listitem->control, actions);
 	}
 
 	return 0;
 }
 
-int gicContextFindConflict(gic_handle_t hand, gic_context * context,
+int gicContextFindConflict(struct gg_stem *stem, gic_context * context,
 			   gic_recognizer * rec,
 			   gic_recognizer ** start_and_return,
 			   gic_feature ** optional)
@@ -213,7 +213,7 @@ int gicContextFindConflict(gic_handle_t hand, gic_context * context,
 	for (listitem = context->controls; listitem != NULL;
 	     listitem = listitem->next) {
 		if ((rc =
-		     gicControlFindConflict(hand, listitem->control, rec,
+		     gicControlFindConflict(stem, listitem->control, rec,
 					    start_and_return, optional))) {
 			return rc;
 		}
@@ -221,7 +221,7 @@ int gicContextFindConflict(gic_handle_t hand, gic_context * context,
 	return 0;
 }
 
-int gicContextGetName(gic_handle_t hand, gic_context * context,
+int gicContextGetName(struct gg_stem *stem, gic_context * context,
 		      char *string, size_t maxlen)
 {
 	ggstrlcpy(string, context->name, maxlen);

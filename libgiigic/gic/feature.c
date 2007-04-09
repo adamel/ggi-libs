@@ -1,4 +1,4 @@
-/* $Id: feature.c,v 1.8 2005/06/20 06:49:33 cegger Exp $
+/* $Id: feature.c,v 1.9 2005/06/20 07:14:39 cegger Exp $
 ******************************************************************************
 
    LibGIC - Features
@@ -33,7 +33,7 @@
 #include <ggi/internal/gic_debug.h>
 #include <ggi/gg.h>
 
-gic_feature *gicFeatureAllocate(gic_handle_t hand, const char *name,
+gic_feature *gicFeatureAllocate(struct gg_stem *stem, const char *name,
 				const char *shortname)
 {
 	gic_feature *ret;
@@ -47,12 +47,12 @@ gic_feature *gicFeatureAllocate(gic_handle_t hand, const char *name,
 	return ret;
 }
 
-void gicFeatureFree(gic_handle_t hand, gic_feature * feature)
+void gicFeatureFree(struct gg_stem *stem, gic_feature * feature)
 {
 	free(feature);
 }
 
-int gicFeatureAttachRecognizer(gic_handle_t hand, gic_feature * feature,
+int gicFeatureAttachRecognizer(struct gg_stem *stem, gic_feature * feature,
 			       gic_recognizer * reclist)
 {
 	gic_recognizer *listitem;
@@ -73,7 +73,7 @@ int gicFeatureAttachRecognizer(gic_handle_t hand, gic_feature * feature,
 }
 
 
-int gicFeatureAttachRecognizerDriver(gic_handle_t hand,
+int gicFeatureAttachRecognizerDriver(struct gg_stem *stem,
 				     gic_feature * feature,
 				     gic_recognizerdriver * driver,
 				     void *privdata)
@@ -84,11 +84,11 @@ int gicFeatureAttachRecognizerDriver(gic_handle_t hand,
 		return GGI_ENOMEM;
 	listitem->driver = driver;
 	listitem->privdata = privdata;
-	return gicFeatureAttachRecognizer(hand, feature, listitem);
+	return gicFeatureAttachRecognizer(stem, feature, listitem);
 }
 
 #if 0				/* Defined, but unused */
-static int gicFeatureDetachRecognizerdriver(gic_handle_t hand,
+static int gicFeatureDetachRecognizerdriver(struct gg_stem *stem,
 					    gic_feature * feature,
 					    gic_recognizerdriver * driver,
 					    void *privdata)
@@ -108,7 +108,7 @@ static int gicFeatureDetachRecognizerdriver(gic_handle_t hand,
 }
 #endif
 
-int gicFeatureDetachRecognizer(gic_handle_t hand, gic_feature * feature,
+int gicFeatureDetachRecognizer(struct gg_stem *stem, gic_feature * feature,
 			       gic_recognizer * rec)
 {
 	gic_recognizer *listitem, **last = &feature->recognizers;
@@ -126,7 +126,7 @@ int gicFeatureDetachRecognizer(gic_handle_t hand, gic_feature * feature,
 	return GGI_ENOMATCH;
 }
 
-gic_recognizer *gicFeatureGetRecognizer(gic_handle_t hand,
+gic_recognizer *gicFeatureGetRecognizer(struct gg_stem *stem,
 					gic_feature * feature, int number)
 {
 	gic_recognizer *listitem;
@@ -139,7 +139,7 @@ gic_recognizer *gicFeatureGetRecognizer(gic_handle_t hand,
 	return NULL;
 }
 
-int gicFeatureNumRecognizers(gic_handle_t hand, gic_feature * feature)
+int gicFeatureNumRecognizers(struct gg_stem *stem, gic_feature * feature)
 {
 	int count = 0;
 	gic_recognizer *listitem;
@@ -151,7 +151,7 @@ int gicFeatureNumRecognizers(gic_handle_t hand, gic_feature * feature)
 	return count;
 }
 
-int gicFeatureFindConflict(gic_handle_t hand, gic_feature * feature,
+int gicFeatureFindConflict(struct gg_stem *stem, gic_feature * feature,
 			   gic_recognizer * rec,
 			   gic_recognizer ** start_and_return)
 {
@@ -166,7 +166,7 @@ int gicFeatureFindConflict(gic_handle_t hand, gic_feature * feature,
 	     listitem != NULL; listitem = listitem->next) {
 		if (have_seen
 		    && (rc =
-			gicRecognizerFindConflict(hand, rec, listitem))) {
+			gicRecognizerFindConflict(stem, rec, listitem))) {
 			*start_and_return = listitem;
 			return rc;
 		}
@@ -176,8 +176,8 @@ int gicFeatureFindConflict(gic_handle_t hand, gic_feature * feature,
 	return 0;
 }
 
-int gicFeatureAttachAction(gic_handle_t hand, gic_feature * feature,
-			   void (*action) (gic_handle_t hand,
+int gicFeatureAttachAction(struct gg_stem *stem, gic_feature * feature,
+			   void (*action) (struct gg_stem *stem,
 					   gic_actionlist * action,
 					   gic_feature * feature,
 					   gic_state newstate,
@@ -200,8 +200,8 @@ int gicFeatureAttachAction(gic_handle_t hand, gic_feature * feature,
 	return 0;
 }
 
-int gicFeatureDetachAction(gic_handle_t hand, gic_feature * feature,
-			   void (*action) (gic_handle_t hand,
+int gicFeatureDetachAction(struct gg_stem *stem, gic_feature * feature,
+			   void (*action) (struct gg_stem *stem,
 					   gic_actionlist * action,
 					   gic_feature * feature,
 					   gic_state newstate,
@@ -224,7 +224,7 @@ int gicFeatureDetachAction(gic_handle_t hand, gic_feature * feature,
 	return GGI_ENOMATCH;
 }
 
-int gicFeatureActivate(gic_handle_t hand, gic_feature * feature,
+int gicFeatureActivate(struct gg_stem *stem, gic_feature * feature,
 		       gic_state newstate, gic_flag flag, int recnum)
 {
 	gic_actionlist *listitem;
@@ -232,13 +232,13 @@ int gicFeatureActivate(gic_handle_t hand, gic_feature * feature,
 	/* Call all actions ... */
 	for (listitem = feature->actions; listitem != NULL;
 	     listitem = listitem->next) {
-		listitem->action(hand, listitem, feature, newstate, flag,
+		listitem->action(stem, listitem, feature, newstate, flag,
 				 recnum);
 	}
 	return 0;
 }
 
-int gicFeatureHandleEvent(gic_handle_t hand, gic_feature * feature,
+int gicFeatureHandleEvent(struct gg_stem *stem, gic_feature * feature,
 			  gii_event * event)
 {
 	gic_recognizer *listitem;
@@ -249,13 +249,13 @@ int gicFeatureHandleEvent(gic_handle_t hand, gic_feature * feature,
 	for (listitem = feature->recognizers, number = 0;
 	     listitem != NULL; listitem = listitem->next, number++) {
 		if (listitem->driver->
-		    check(hand, listitem, event, feature, number))
+		    check(stem, listitem, event, feature, number))
 			rc++;
 	}
 	return rc;
 }
 
-int gicFeatureWrite(gic_handle_t hand, gic_feature * feature, FILE * where)
+int gicFeatureWrite(struct gg_stem *stem, gic_feature * feature, FILE * where)
 {
 	gic_recognizer *listitem;
 	gic_actionlist *listitem2;
@@ -265,12 +265,12 @@ int gicFeatureWrite(gic_handle_t hand, gic_feature * feature, FILE * where)
 
 	for (listitem = feature->recognizers; listitem != NULL;
 	     listitem = listitem->next) {
-		gicRecognizerWrite(hand, listitem, where);
+		gicRecognizerWrite(stem, listitem, where);
 	}
 
 	for (listitem2 = feature->actions; listitem2 != NULL;
 	     listitem2 = listitem2->next) {
-		gicActionWrite(hand, listitem2, where);
+		gicActionWrite(stem, listitem2, where);
 	}
 
 	fprintf(where, "gic:      Feature END\n");
@@ -278,7 +278,7 @@ int gicFeatureWrite(gic_handle_t hand, gic_feature * feature, FILE * where)
 	return 0;
 }
 
-static void default_action(gic_handle_t hand, gic_actionlist * action,
+static void default_action(struct gg_stem *stem, gic_actionlist * action,
 			   gic_feature * feature, int newstate,
 			   gic_flag flag, int recnum)
 {
@@ -287,7 +287,7 @@ static void default_action(gic_handle_t hand, gic_actionlist * action,
 	     action->name, feature->name);
 }
 
-gic_feature *gicFeatureRead(gic_handle_t hand, FILE * where)
+gic_feature *gicFeatureRead(struct gg_stem *stem, FILE * where)
 {
 	gic_feature *feature;
 	char buffer[1024], *hlp, *hlp2;
@@ -302,7 +302,7 @@ gic_feature *gicFeatureRead(gic_handle_t hand, FILE * where)
 		    (hlp2 = strchr(hlp + 1, '"'))) {
 			*hlp2 = '\0';
 			feature =
-			    gicFeatureAllocate(hand, buffer + 19, hlp + 1);
+			    gicFeatureAllocate(stem, buffer + 19, hlp + 1);
 		}
 		if (NULL == feature)
 			return NULL;
@@ -319,14 +319,14 @@ gic_feature *gicFeatureRead(gic_handle_t hand, FILE * where)
 			gic_recognizerdriver *rc;
 			*hlp = '\0';
 
-			rc = gicRecognizerDriverLookup(hand, buffer + 24);
+			rc = gicRecognizerDriverLookup(stem, buffer + 24);
 			reclist = NULL;
 			if (rc) {
 				if ((reclist =
 				     malloc(sizeof(gic_recognizer)))) {
 					reclist->driver = rc;
 					reclist->privdata = NULL;
-					gicFeatureAttachRecognizer(hand,
+					gicFeatureAttachRecognizer(stem,
 								   feature,
 								   reclist);
 				}
@@ -341,7 +341,7 @@ gic_feature *gicFeatureRead(gic_handle_t hand, FILE * where)
 			    0 == strncmp("gic:          \"", buffer, (size_t)(15)) &&
 			    (hlp = strchr(buffer + 15, '"'))) {
 				*hlp = '\0';	/* Terminate string */
-				rc->read_pvtdata(hand, reclist,
+				rc->read_pvtdata(stem, reclist,
 						 buffer + 15);
 			}
 
@@ -351,7 +351,7 @@ gic_feature *gicFeatureRead(gic_handle_t hand, FILE * where)
 		while (0 == strncmp("gic:        Action \"", buffer, (size_t)(20)) &&
 		       (hlp = strchr(buffer + 20, '"'))) {
 			*hlp = '\0';	/* Terminate string */
-			gicFeatureAttachAction(hand, feature,
+			gicFeatureAttachAction(stem, feature,
 					       default_action, NULL,
 					       strdup(buffer + 20));
 
@@ -364,20 +364,20 @@ gic_feature *gicFeatureRead(gic_handle_t hand, FILE * where)
 	return NULL;
 }
 
-int gicFeatureMapActions(gic_handle_t hand, gic_feature * feature,
+int gicFeatureMapActions(struct gg_stem *stem, gic_feature * feature,
 			 gic_actionlist * actions)
 {
 	gic_actionlist *listitem;
 
 	for (listitem = feature->actions; listitem != NULL;
 	     listitem = listitem->next) {
-		gicActionMapActions(hand, listitem, actions);
+		gicActionMapActions(stem, listitem, actions);
 	}
 
 	return 0;
 }
 
-int gicFeatureGetName(gic_handle_t hand, gic_feature * feature,
+int gicFeatureGetName(struct gg_stem *stem, gic_feature * feature,
 		      char *string, size_t maxlen)
 {
 	ggstrlcpy(string, feature->name, maxlen);

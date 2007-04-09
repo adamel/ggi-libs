@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.11 2005/07/30 16:57:38 cegger Exp $
+/* $Id: relmouse.c,v 1.12 2005/09/15 15:03:17 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -42,26 +42,26 @@ struct relmouse
 static char modemap[NUM_MODES]="XYZW";
 
 
-static int relmouse_check(gic_handle_t hand, gic_recognizer *ctrl,gii_event *event,
+static int relmouse_check(struct gg_stem *stem, gic_recognizer *ctrl,gii_event *event,
 			gic_feature *feature,int recnum);
 
-static int relmouse_get_name(gic_handle_t hand, gic_recognizer *ctrl,
+static int relmouse_get_name(struct gg_stem *stem, gic_recognizer *ctrl,
 			char *string, size_t maxlen);
 
-static int relmouse_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+static int relmouse_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 				char *string,int maxlen);
 
-static int relmouse_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+static int relmouse_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 				const char *string);
 
-static void relmouse_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl);
+static void relmouse_free_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl);
 
-static int relmouse_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event);
+static int relmouse_train(struct gg_stem *stem, gic_recognizer **ctrl,gii_event *event);
 
-static int relmouse_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
+static int relmouse_check_conflict(struct gg_stem *stem, gic_recognizer *ctrl,
 				gic_recognizer *ctrl2);
 
-static int relmouse_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,
+static int relmouse_get_opposite(struct gg_stem *stem, gic_recognizer *recognizer,
 				gic_recognizer **opposite);
 
 
@@ -81,7 +81,7 @@ static gic_recognizerdriver mycontrols= {
 #define sign(x) ( x > 0 ? 1 : -1 )
 #define abs(x)  ( x > 0 ? x : -x )
 
-static int getrelmouse(gic_handle_t hand, struct relmouse *kp,gii_event *event,gic_feature *feature,int recnum)
+static int getrelmouse(struct gg_stem *stem, struct relmouse *kp,gii_event *event,gic_feature *feature,int recnum)
 {
 	int myval;
 
@@ -103,22 +103,22 @@ static int getrelmouse(gic_handle_t hand, struct relmouse *kp,gii_event *event,g
 	}
 	if (sign(myval)==sign(kp->max)) {
 		if (abs(myval)>abs(kp->max)) myval=kp->max;
-		gicFeatureActivate(hand, feature,
+		gicFeatureActivate(stem, feature,
 			(gic_state) ((double)GIC_STATE_MAX*myval/(double)kp->max)
 			,GIC_FLAG_PULSE,recnum);
 		return 1;
 	}
-	gicFeatureActivate(hand, feature,GIC_STATE_MIN,GIC_FLAG_PULSE,recnum);
+	gicFeatureActivate(stem, feature,GIC_STATE_MIN,GIC_FLAG_PULSE,recnum);
 	return 1;
 }
 
-static int relmouse_check(gic_handle_t hand, gic_recognizer *ctrl,gii_event *event,
+static int relmouse_check(struct gg_stem *stem, gic_recognizer *ctrl,gii_event *event,
 			gic_feature *feature,int recnum)
 {
 	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 
 	if (event->any.type==evPtrRelative) {
-		return getrelmouse(hand, ctrl->privdata,event, feature, recnum);
+		return getrelmouse(stem, ctrl->privdata,event, feature, recnum);
 	}
 
 	return 0;
@@ -129,7 +129,7 @@ static struct trainingstate {
 	int minx,miny,minz,minw;
 } trainingstate;
 
-static int relmouse_register(gic_handle_t hand, gic_recognizer **ctrl)
+static int relmouse_register(struct gg_stem *stem, gic_recognizer **ctrl)
 {
 	gic_recognizer *rl;
 	struct relmouse *mkp;
@@ -179,11 +179,11 @@ static int relmouse_register(gic_handle_t hand, gic_recognizer **ctrl)
 	rl->driver=&mycontrols;
 	rl->confidence=GIC_STATE_MIDDLE;	/* FIXME ! */
 	rl->privdata=mkp;
-	gicRecognizerTrainAdd(hand, ctrl, rl);
+	gicRecognizerTrainAdd(stem, ctrl, rl);
 	return 1;
 }
 
-static int relmouse_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
+static int relmouse_train(struct gg_stem *stem, gic_recognizer **ctrl,gii_event *event)
 {
 	int rc;
 	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
@@ -209,7 +209,7 @@ static int relmouse_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *ev
 			if (trainingstate.minw>event->pmove.wheel)
 				trainingstate.minw =event->pmove.wheel;
 			DPRINT_LIBS("Keys: Remembering last pressed relmouse ...\n");
-			rc+=relmouse_register(hand, ctrl);
+			rc+=relmouse_register(stem, ctrl);
 			return rc;
 		}
 	} else {
@@ -233,7 +233,7 @@ static int relmouse_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *ev
  * max is the appropriate max of the corresponding field.
  */
  
-static int relmouse_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+static int relmouse_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 				char *string,int maxlen)
 {
 	struct relmouse *relmousep=ctrl->privdata;
@@ -247,7 +247,7 @@ static int relmouse_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 	return 0;
 }
 
-static int relmouse_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+static int relmouse_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 				const char *string)
 {
 	struct relmouse *relmousep;
@@ -267,7 +267,7 @@ static int relmouse_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 	return 0;
 }
 
-static void relmouse_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
+static void relmouse_free_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl)
 {
 	struct relmouse *relmousep=ctrl->privdata;
 
@@ -276,7 +276,7 @@ static void relmouse_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
 	return;
 }
 
-static int relmouse_get_name(gic_handle_t hand, gic_recognizer *ctrl,
+static int relmouse_get_name(struct gg_stem *stem, gic_recognizer *ctrl,
 			char *string, size_t maxlen)
 {
 	struct relmouse *relmousep=ctrl->privdata;
@@ -305,7 +305,7 @@ static int relmouse_get_name(gic_handle_t hand, gic_recognizer *ctrl,
 	return 0;
 }
 
-static int relmouse_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
+static int relmouse_check_conflict(struct gg_stem *stem, gic_recognizer *ctrl,
 				gic_recognizer *ctrl2)
 {
 	struct relmouse *relmousep =ctrl ->privdata;
@@ -324,7 +324,7 @@ static int relmouse_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
 	return GIC_C_NOCONFLICT;
 }
 
-static int relmouse_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,
+static int relmouse_get_opposite(struct gg_stem *stem, gic_recognizer *recognizer,
 				gic_recognizer **opposite)
 {
 	return GGI_ENOMATCH;	/* FIXME */

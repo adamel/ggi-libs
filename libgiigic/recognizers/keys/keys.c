@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.14 2005/09/15 15:03:17 cegger Exp $
+/* $Id: keys.c,v 1.15 2006/10/05 16:31:13 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -50,26 +50,26 @@ struct keypress {
 static char modemap[NUM_MODES] = "LBS";
 
 
-static int key_check(gic_handle_t hand, gic_recognizer *ctrl,
+static int key_check(struct gg_stem *stem, gic_recognizer *ctrl,
 		gii_event *event,gic_feature *feature,int recnum);
 
-static int key_get_name(gic_handle_t hand, gic_recognizer *ctrl,
+static int key_get_name(struct gg_stem *stem, gic_recognizer *ctrl,
 		char *string,size_t maxlen);
 
-static int key_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+static int key_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 			char *string,int maxlen);
 
-static int key_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+static int key_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 			const char *string);
 
-static void key_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl);
+static void key_free_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl);
 
-static int key_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event);
+static int key_train(struct gg_stem *stem, gic_recognizer **ctrl,gii_event *event);
 
-static int key_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
+static int key_check_conflict(struct gg_stem *stem, gic_recognizer *ctrl,
 			gic_recognizer *ctrl2);
 
-static int key_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,
+static int key_get_opposite(struct gg_stem *stem, gic_recognizer *recognizer,
 				gic_recognizer **opposite);
 
 
@@ -105,7 +105,7 @@ static int chkkey(struct keypress *kp,gii_event *event)
 	return 0;
 }
 
-static int key_check(gic_handle_t hand, gic_recognizer *ctrl,
+static int key_check(struct gg_stem *stem, gic_recognizer *ctrl,
 		gii_event *event,gic_feature *feature,int recnum)
 {
 	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
@@ -113,13 +113,13 @@ static int key_check(gic_handle_t hand, gic_recognizer *ctrl,
 	case evKeyPress:
 	case evKeyRepeat:
 		if (chkkey(ctrl->privdata,event)) {
-			gicFeatureActivate(hand, feature, GIC_STATE_MAX, 0, recnum);
+			gicFeatureActivate(stem, feature, GIC_STATE_MAX, 0, recnum);
 			return 1;
 		} 
 		break;
 	case evKeyRelease:
 		if (chkkey(ctrl->privdata,event)) {
-			gicFeatureActivate(hand, feature, GIC_STATE_MIN, 0, recnum);
+			gicFeatureActivate(stem, feature, GIC_STATE_MIN, 0, recnum);
 			return 1;
 		} 
 		break;
@@ -127,7 +127,7 @@ static int key_check(gic_handle_t hand, gic_recognizer *ctrl,
 	return 0;
 }
 
-static int keys_register(gic_handle_t hand, gic_recognizer **ctrl,struct keypress *kp,gic_state state)
+static int keys_register(struct gg_stem *stem, gic_recognizer **ctrl,struct keypress *kp,gic_state state)
 {
 	gic_recognizer *rl;
 	struct keypress *mkp;
@@ -160,7 +160,7 @@ static int keys_register(gic_handle_t hand, gic_recognizer **ctrl,struct keypres
 	rl->driver=&mycontrols;
 	rl->confidence=state;
 	rl->privdata=mkp;
-	gicRecognizerTrainAdd(hand,ctrl,rl);
+	gicRecognizerTrainAdd(stem,ctrl,rl);
 	return 1;
 }
 
@@ -171,7 +171,7 @@ static struct trainingstate {
 #define CONFIDENCE(percent)  \
 	(GIC_STATE_MIN + (GIC_STATE_MAX-GIC_STATE_MIN)/100 * (percent))
 
-static int key_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
+static int key_train(struct gg_stem *stem, gic_recognizer **ctrl,gii_event *event)
 {
 	struct keypress kp;
 	int rc;
@@ -195,7 +195,7 @@ static int key_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
 			{
 				kp.mode=LABEL;
 				kp.value=event->key.label;
-				rc+=keys_register(hand, ctrl,&kp,CONFIDENCE(100));
+				rc+=keys_register(stem, ctrl,&kp,CONFIDENCE(100));
 				DPRINT_LIBS("Keys: register label mode ...\n");
 			}
 			if ((unsigned)trainingstate.sym == event->key.sym &&
@@ -203,7 +203,7 @@ static int key_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
 			{
 				kp.mode=SYMBOL;
 				kp.value=event->key.sym;
-				rc+=keys_register(hand, ctrl,&kp,CONFIDENCE(90));
+				rc+=keys_register(stem, ctrl,&kp,CONFIDENCE(90));
 				DPRINT_LIBS("Keys: register symbol mode ...\n");
 			}
 			if ((unsigned)trainingstate.button == event->key.button &&
@@ -211,7 +211,7 @@ static int key_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
 			{
 				kp.mode=BUTTON;
 				kp.value=event->key.button;
-				rc+=keys_register(hand, ctrl,&kp,CONFIDENCE(80));
+				rc+=keys_register(stem, ctrl,&kp,CONFIDENCE(80));
 				DPRINT_LIBS("Keys: register button mode ...\n");
 			}
 		}
@@ -231,7 +231,7 @@ static int key_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
  * value is the appropriate value of the corresponding field.
  */
  
-static int key_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+static int key_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 			char *string,int maxlen)
 {
 	struct keypress *keyp=ctrl->privdata;
@@ -245,7 +245,7 @@ static int key_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 	return 0;
 }
 
-static int key_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+static int key_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 			const char *string)
 {
 	struct keypress *keyp;
@@ -265,7 +265,7 @@ static int key_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 	return 0;
 }
 
-static void key_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
+static void key_free_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl)
 {
 	struct keypress *keyp=ctrl->privdata;
 
@@ -436,7 +436,7 @@ static const char *name_of_key(uint32_t value, int is_label, int want_short)
 	return namebuf;
 }
 
-static int key_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string,size_t maxlen)
+static int key_get_name(struct gg_stem *stem, gic_recognizer *ctrl,char *string,size_t maxlen)
 {
 	struct keypress *keyp=ctrl->privdata;
 	char hlpstr[30];
@@ -469,7 +469,7 @@ static int key_get_name(gic_handle_t hand, gic_recognizer *ctrl,char *string,siz
 	return 0;
 }
 
-static int key_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
+static int key_check_conflict(struct gg_stem *stem, gic_recognizer *ctrl,
 			gic_recognizer *ctrl2)
 {
 	struct keypress *keyp =ctrl ->privdata;
@@ -484,7 +484,7 @@ static int key_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
 	return GIC_C_NOCONFLICT;
 }
 
-static int key_get_opposite(gic_handle_t hand, gic_recognizer *recognizer,
+static int key_get_opposite(struct gg_stem *stem, gic_recognizer *recognizer,
 				gic_recognizer **opposite)
 {
 	return GGI_ENOMATCH;	/* FIXME */

@@ -1,4 +1,4 @@
-/* $Id: recognizer.c,v 1.8 2006/12/29 17:07:24 cegger Exp $
+/* $Id: recognizer.c,v 1.9 2007/04/09 08:38:32 cegger Exp $
 ******************************************************************************
 
    LibGIC - Recognizers
@@ -48,19 +48,19 @@ int _gicRecognizerDriverRegister(struct gic_handle *hand,
 	return 0;
 }
 
-int gicRecognizerDriverRegister(gic_handle_t hand,
+int gicRecognizerDriverRegister(struct gg_stem *stem,
 				gic_recognizerdriver * driver)
 {
-	return _gicRecognizerDriverRegister(GIC_HANDLE(hand), driver, NULL);
+	return _gicRecognizerDriverRegister(GIC_HANDLE(stem), driver, NULL);
 }
 
-int gicRecognizerDriverUnregister(gic_handle_t hand,
+int gicRecognizerDriverUnregister(struct gg_stem *stem,
 				  gic_recognizerdriver * driver)
 {
 	struct gic_handle *hnd;
 	struct gic_recognizerlist *listitem;
 
-	hnd = GIC_HANDLE(hand);
+	hnd = GIC_HANDLE(stem);
 
 	GG_SLIST_FOREACH(listitem, &hnd->reclist, next) {
 		if (listitem->driver == driver) {
@@ -77,13 +77,13 @@ int gicRecognizerDriverUnregister(gic_handle_t hand,
 	return GGI_ENOMATCH;
 }
 
-gic_recognizerdriver *gicRecognizerDriverLookup(gic_handle_t hand,
+gic_recognizerdriver *gicRecognizerDriverLookup(struct gg_stem *stem,
 						const char *name)
 {
 	struct gic_handle *hnd;
 	struct gic_recognizerlist *listitem;
 
-	hnd = GIC_HANDLE(hand);
+	hnd = GIC_HANDLE(stem);
 	LIB_ASSERT(hnd != NULL, "! invalid gic handle");
 
 	GG_SLIST_FOREACH(listitem, &hnd->reclist, next) {
@@ -94,13 +94,13 @@ gic_recognizerdriver *gicRecognizerDriverLookup(gic_handle_t hand,
 	return NULL;
 }
 
-int gicRecognizerWrite(gic_handle_t hand, gic_recognizer * recognizer,
+int gicRecognizerWrite(struct gg_stem *stem, gic_recognizer * recognizer,
 		       FILE * where)
 {
 	char buffer[1024];
 	fprintf(where, "gic:        Recognizer \"%s\"\n",
 		recognizer->driver->drivername);
-	recognizer->driver->write_pvtdata(hand, recognizer, buffer,
+	recognizer->driver->write_pvtdata(stem, recognizer, buffer,
 					  (int)sizeof(buffer));
 	fprintf(where, "gic:          \"%s\"\n", buffer);
 	fprintf(where, "gic:        Recognizer END\n");
@@ -108,7 +108,7 @@ int gicRecognizerWrite(gic_handle_t hand, gic_recognizer * recognizer,
 	return 0;
 }
 
-int gicRecognizerTrain(gic_handle_t hand, gic_recognizer ** recognizerlist,
+int gicRecognizerTrain(struct gg_stem *stem, gic_recognizer ** recognizerlist,
 		       gii_event * event)
 {
 	struct gic_handle *hnd;
@@ -117,7 +117,7 @@ int gicRecognizerTrain(gic_handle_t hand, gic_recognizer ** recognizerlist,
 	int rc = 0;
 	int rc1;
 
-	hnd = GIC_HANDLE(hand);
+	hnd = GIC_HANDLE(stem);
 
 	if (event == NULL) {	/* Start a new training sequence. */
 
@@ -132,7 +132,7 @@ int gicRecognizerTrain(gic_handle_t hand, gic_recognizer ** recognizerlist,
 	}
 	GG_SLIST_FOREACH(listitem2, &hnd->reclist, next) {
 		rc1 =
-		    listitem2->driver->train(hand, recognizerlist, event);
+		    listitem2->driver->train(stem, recognizerlist, event);
 		if (rc1 < 0)
 			return rc1;
 		else
@@ -141,7 +141,7 @@ int gicRecognizerTrain(gic_handle_t hand, gic_recognizer ** recognizerlist,
 	return rc;
 }
 
-int gicRecognizerTrainAdd(gic_handle_t hand,
+int gicRecognizerTrainAdd(struct gg_stem *stem,
 			  gic_recognizer ** recognizerlist,
 			  gic_recognizer * newone)
 {
@@ -160,7 +160,7 @@ int gicRecognizerTrainAdd(gic_handle_t hand,
 	return 0;
 }
 
-int gicRecognizerTrainMove(gic_handle_t hand,
+int gicRecognizerTrainMove(struct gg_stem *stem,
 			   gic_recognizer ** recognizerlist,
 			   gic_recognizer * theone)
 {
@@ -170,32 +170,32 @@ int gicRecognizerTrainMove(gic_handle_t hand,
 	     listitem != NULL; listitem = *(last = &listitem->next)) {
 		if (listitem == theone) {
 			*last = theone->next;
-			return gicRecognizerTrainAdd(hand, recognizerlist,
+			return gicRecognizerTrainAdd(stem, recognizerlist,
 						     theone);
 		}
 	}
 	return GGI_ENOMATCH;
 }
 
-int gicRecognizerFindConflict(gic_handle_t hand,
+int gicRecognizerFindConflict(struct gg_stem *stem,
 			      gic_recognizer * recognizer,
 			      gic_recognizer * compare_to)
 {
-	return recognizer->driver->check_conflict(hand, recognizer,
+	return recognizer->driver->check_conflict(stem, recognizer,
 						  compare_to);
 }
 
-int gicRecognizerGetName(gic_handle_t hand, gic_recognizer * recognizer,
+int gicRecognizerGetName(struct gg_stem *stem, gic_recognizer * recognizer,
 			 char *string, size_t maxlen)
 {
-	return recognizer->driver->get_name(hand, recognizer, string,
+	return recognizer->driver->get_name(stem, recognizer, string,
 					    maxlen);
 }
 
-int gicRecognizerGetOpposite(gic_handle_t hand,
+int gicRecognizerGetOpposite(struct gg_stem *stem,
 			     gic_recognizer * recognizer,
 			     gic_recognizer ** opposite)
 {
-	return recognizer->driver->get_opposite(hand, recognizer,
+	return recognizer->driver->get_opposite(stem, recognizer,
 						opposite);
 }

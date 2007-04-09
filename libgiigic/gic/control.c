@@ -1,4 +1,4 @@
-/* $Id: control.c,v 1.6 2004/11/14 22:30:27 cegger Exp $
+/* $Id: control.c,v 1.7 2005/06/20 07:14:39 cegger Exp $
 ******************************************************************************
 
    LibGIC - Controls
@@ -32,7 +32,7 @@
 #include <ggi/gg.h>
 
 
-gic_control *gicControlAllocate(gic_handle_t hand, char *name,
+gic_control *gicControlAllocate(struct gg_stem *stem, char *name,
 				char *shortname)
 {
 	gic_control *ret;
@@ -45,12 +45,12 @@ gic_control *gicControlAllocate(gic_handle_t hand, char *name,
 	return ret;
 }
 
-void gicControlFree(gic_handle_t hand, gic_control * control)
+void gicControlFree(struct gg_stem *stem, gic_control * control)
 {
 	free(control);
 }
 
-int gicControlAttachFeature(gic_handle_t hand, gic_control * control,
+int gicControlAttachFeature(struct gg_stem *stem, gic_control * control,
 			    gic_feature * feature)
 {
 	gic_featurelist *listitem, *cur;
@@ -75,7 +75,7 @@ int gicControlAttachFeature(gic_handle_t hand, gic_control * control,
 	return 0;
 }
 
-int gicControlDetachFeature(gic_handle_t hand, gic_control * control,
+int gicControlDetachFeature(struct gg_stem *stem, gic_control * control,
 			    gic_feature * feature)
 {
 	gic_featurelist *listitem, **last;
@@ -91,7 +91,7 @@ int gicControlDetachFeature(gic_handle_t hand, gic_control * control,
 	return GGI_ENOMATCH;
 }
 
-gic_feature *gicControlLookupFeature(gic_handle_t hand,
+gic_feature *gicControlLookupFeature(struct gg_stem *stem,
 				     gic_control * control,
 				     const char *name)
 {
@@ -106,7 +106,7 @@ gic_feature *gicControlLookupFeature(gic_handle_t hand,
 	return NULL;
 }
 
-gic_feature *gicControlGetFeature(gic_handle_t hand, gic_control * control,
+gic_feature *gicControlGetFeature(struct gg_stem *stem, gic_control * control,
 				  int number)
 {
 	gic_featurelist *listitem;
@@ -119,7 +119,7 @@ gic_feature *gicControlGetFeature(gic_handle_t hand, gic_control * control,
 	return NULL;
 }
 
-int gicControlNumFeatures(gic_handle_t hand, gic_control * control)
+int gicControlNumFeatures(struct gg_stem *stem, gic_control * control)
 {
 	int count = 0;
 	gic_featurelist *listitem;
@@ -131,7 +131,7 @@ int gicControlNumFeatures(gic_handle_t hand, gic_control * control)
 	return count;
 }
 
-int gicControlHandleEvent(gic_handle_t hand, gic_control * control,
+int gicControlHandleEvent(struct gg_stem *stem, gic_control * control,
 			  gii_event * event)
 {
 	gic_featurelist *listitem;
@@ -141,12 +141,12 @@ int gicControlHandleEvent(gic_handle_t hand, gic_control * control,
 	for (listitem = control->features; listitem != NULL;
 	     listitem = listitem->next) {
 		rc +=
-		    gicFeatureHandleEvent(hand, listitem->feature, event);
+		    gicFeatureHandleEvent(stem, listitem->feature, event);
 	}
 	return rc;
 }
 
-int gicControlWrite(gic_handle_t hand, gic_control * control, FILE * where)
+int gicControlWrite(struct gg_stem *stem, gic_control * control, FILE * where)
 {
 	gic_featurelist *listitem;
 
@@ -154,14 +154,14 @@ int gicControlWrite(gic_handle_t hand, gic_control * control, FILE * where)
 		control->name, control->shortname);
 	for (listitem = control->features; listitem != NULL;
 	     listitem = listitem->next) {
-		gicFeatureWrite(hand, listitem->feature, where);
+		gicFeatureWrite(stem, listitem->feature, where);
 	}
 	fprintf(where, "gic:    Control END\n");
 
 	return 0;
 }
 
-gic_control *gicControlRead(gic_handle_t hand, FILE * where)
+gic_control *gicControlRead(struct gg_stem *stem, FILE * where)
 {
 	gic_control *control;
 	gic_feature *feature;
@@ -177,7 +177,7 @@ gic_control *gicControlRead(gic_handle_t hand, FILE * where)
 		    (hlp2 = strchr(hlp + 1, '"'))) {
 			*hlp2 = '\0';
 			control =
-			    gicControlAllocate(hand, buffer + 17, hlp + 1);
+			    gicControlAllocate(stem, buffer + 17, hlp + 1);
 		}
 		if (NULL == control)
 			return NULL;
@@ -186,28 +186,28 @@ gic_control *gicControlRead(gic_handle_t hand, FILE * where)
 		 * the gic:Head END. This is intended behaviour. It detects
 		 * the end of the contexts.
 		 */
-		while ((feature = gicFeatureRead(hand, where)))
-			gicControlAttachFeature(hand, control, feature);
+		while ((feature = gicFeatureRead(stem, where)))
+			gicControlAttachFeature(stem, control, feature);
 
 		return control;
 	}
 	return NULL;
 }
 
-int gicControlMapActions(gic_handle_t hand, gic_control * control,
+int gicControlMapActions(struct gg_stem *stem, gic_control * control,
 			 gic_actionlist * actions)
 {
 	gic_featurelist *listitem;
 
 	for (listitem = control->features; listitem != NULL;
 	     listitem = listitem->next) {
-		gicFeatureMapActions(hand, listitem->feature, actions);
+		gicFeatureMapActions(stem, listitem->feature, actions);
 	}
 
 	return 0;
 }
 
-int gicControlFindConflict(gic_handle_t hand, gic_control * control,
+int gicControlFindConflict(struct gg_stem *stem, gic_control * control,
 			   gic_recognizer * rec,
 			   gic_recognizer ** start_and_return,
 			   gic_feature ** optional)
@@ -218,7 +218,7 @@ int gicControlFindConflict(gic_handle_t hand, gic_control * control,
 	for (listitem = control->features; listitem != NULL;
 	     listitem = listitem->next) {
 		if ((rc =
-		     gicFeatureFindConflict(hand, listitem->feature, rec,
+		     gicFeatureFindConflict(stem, listitem->feature, rec,
 					    start_and_return))) {
 			if (optional)
 				*optional = listitem->feature;
@@ -228,7 +228,7 @@ int gicControlFindConflict(gic_handle_t hand, gic_control * control,
 	return 0;
 }
 
-int gicControlGetName(gic_handle_t hand, gic_control * control,
+int gicControlGetName(struct gg_stem *stem, gic_control * control,
 		      char *string, size_t maxlen)
 {
 	ggstrlcpy(string, control->name, maxlen);

@@ -1,4 +1,4 @@
-/* $Id: gic_confmgr.h,v 1.5 2005/06/20 06:49:34 cegger Exp $
+/* $Id: gic_confmgr.h,v 1.6 2006/10/05 07:42:03 pekberg Exp $
 ******************************************************************************
 
    Config Manager for LibGIC.
@@ -201,7 +201,7 @@ typedef struct confmgr_info
 {
 	/* The LibGIC handle to which all the rest belongs.
 	 */
-	gic_handle_t handle;
+	struct gg_stem *stem;
 
 	/* The LibGIC head, whose contexts, controls & features will be
 	 * managed by the config manager.

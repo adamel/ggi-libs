@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: lazy.c,v 1.2 2004/09/18 12:06:58 cegger Exp $
  * lazy.c - Author 1999 Andreas Beck   becka@ggi-project.org
  *
  * This is an example action library for the very lazy. It implements the
@@ -28,7 +28,7 @@ static void gicActionLazyRecalc(gicActionLazyData *data)
 /* 
  * The LazyAction. Bind this to all recognizers you want to use it for.
  */
-void gicActionLazyAction(gic_handle_t hand, gic_actionlist *action,gic_feature *feature,gic_state newstate,gic_flag flag,int recnum)
+void gicActionLazyAction(struct gg_stem *stem, gic_actionlist *action,gic_feature *feature,gic_state newstate,gic_flag flag,int recnum)
 {
 	gicActionLazyData *data=action->privdata;
 

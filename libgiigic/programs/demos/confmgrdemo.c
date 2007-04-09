@@ -1,4 +1,4 @@
-/* $Id: confmgrdemo.c,v 1.3 2005/06/20 06:55:01 cegger Exp $
+/* $Id: confmgrdemo.c,v 1.4 2006/12/29 17:07:24 cegger Exp $
  * confmgrdemo.c
  *
  * 1999 Andrew Apted  <andrew@ggi-project.org>
@@ -230,7 +230,7 @@ int main(int argc, const char * const argv[])
 	int err;
 
 	const char *filename = "confmgrdemo.gic";
-	gic_handle_t handle;
+	struct gg_stem *stem;
 
 	
 	/* handle args */
@@ -240,13 +240,14 @@ int main(int argc, const char * const argv[])
 	}
 	
 	/* initialize */
-	handle = ggNewStem(libggi, NULL);
+	ggInit();
+	stem = ggNewStem(libggi, NULL);
 
 	if (gicInit() < 0) {
 		ggiPanic("Couldn't init GIC\n");
 	}
-	gicOpen(handle, NULL, NULL);
-	my_info.handle = handle;
+	gicOpen(stem, NULL, NULL);
+	my_info.stem = stem;
 
 	if (ggiInit() < 0) {
 		ggiPanic("Couldn't init GGI\n");
@@ -261,7 +262,7 @@ int main(int argc, const char * const argv[])
 		ggiPanic("Couldn't open config file.\n");
 	}
 	
-	my_info.head = gicHeadRead(handle, fp);
+	my_info.head = gicHeadRead(stem, fp);
 	fclose(fp);
 	
 	if (my_info.head == NULL) {
@@ -308,11 +309,9 @@ int main(int argc, const char * const argv[])
 	/* clean up */
 
 	ggiClose(vis);
-
-	ggiExit();
-	gicClose(handle);
-	gicExit();
-	ggDelStem(handle);
+	gicClose(stem);
+	ggDelStem(stem);
+	ggExit();
 
 	return 0;
 }

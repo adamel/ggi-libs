@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.6 2005/09/19 21:41:56 cegger Exp $
+/* $Id: main.c,v 1.7 2006/12/29 17:07:24 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -534,7 +534,7 @@ int main(int argc, const char * const argv[])
 
 	const char *filename = "configmanager.gic";
 	
-	gic_handle_t handle;
+	struct gg_stem *stem;
 
 	
 	/* handle args */
@@ -544,17 +544,18 @@ int main(int argc, const char * const argv[])
 	}
 	
 	/* initialize */
-	handle = ggNewStem(libggi, NULL);
+	ggInit();
+	stem = ggNewStem(libggi, NULL);
 
 	if (gicInit() < 0) {
 		ggiPanic("Couldn't init GIC\n");
 	}
 
-	if (gicOpen(handle, NULL, NULL) < 0) {
+	if (gicOpen(stem, NULL, NULL) < 0) {
 		ggiPanic("Couldn't open default recognizers\n");
 	}
 
-	my_info.handle=handle;
+	my_info.stem = stem;
 	if (ggiInit() < 0) {
 		ggiPanic("Couldn't init GGI\n");
 	}
@@ -567,7 +568,7 @@ int main(int argc, const char * const argv[])
 		ggiPanic("Couldn't open config file.\n");
 	}
 	
-	my_info.head = gicHeadRead(handle,fp);
+	my_info.head = gicHeadRead(stem,fp);
 	fclose(fp);
 	
 	if (my_info.head == NULL) {
@@ -587,7 +588,7 @@ int main(int argc, const char * const argv[])
 	}
 	
 #if 0
-	gicInputRegister(handle, ggiJoinInputs(vis,NULL));
+	gicInputRegister(stem, ggiJoinInputs(vis,NULL));
 #endif
 
 	setup_colors();
@@ -616,15 +617,14 @@ int main(int argc, const char * const argv[])
 			ggiPanic("Couldn't write to config file.\n");
 		}
 
-		gicHeadWrite(handle, my_info.head, fp);
+		gicHeadWrite(stem, my_info.head, fp);
 		fclose(fp);
 	}
 	
-	gicClose(handle);
-	gicExit();
-	ggiClose(vis);
-	ggiExit();
-	ggDelStem(handle);
+	gicClose(stem);
+	ggiClose(stem);
+	ggDelStem(stem);
+	ggExit();
 
 	return 0;
 }

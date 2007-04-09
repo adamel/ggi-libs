@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.30 2007/04/08 23:22:31 cegger Exp $
+/* $Id: init.c,v 1.31 2007/04/09 07:29:36 cegger Exp $
 ******************************************************************************
 
    libgiigic - Init/Exit functions
@@ -278,7 +278,7 @@ int gicDetach(struct gg_stem *stem)
 #define GIC_SYMNAME_PREFIX	"GICdl_"
 
 
-int gicOpen(gic_handle_t hand, const char *recognizers, void *argptr)
+int gicOpen(struct gg_stem *stem, const char *recognizers, void *argptr)
 {
 	struct gic_handle *gic;
 
@@ -373,11 +373,11 @@ int gicOpen(gic_handle_t hand, const char *recognizers, void *argptr)
 }
 
 
-int gicClose(gic_handle_t hand)
+int gicClose(struct gg_stem *stem)
 {
 	struct gic_handle *hnd;
 
-	hnd = GIC_HANDLE(hand);
+	hnd = GIC_HANDLE(stem);
 
 	/* XXX TODO Unregister recognizers... */
 
@@ -386,11 +386,11 @@ int gicClose(gic_handle_t hand)
 }
 
 
-int gicInputRegister(gic_handle_t hand, struct gg_module *inp)
+int gicInputRegister(struct gg_stem *stem, struct gg_module *inp)
 {
 	struct gic_handle *hnd;
 
-	hnd = GIC_HANDLE(hand);
+	hnd = GIC_HANDLE(stem);
 	hnd->input = inp;
 	return 0;
 }

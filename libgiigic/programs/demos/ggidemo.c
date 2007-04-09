@@ -1,4 +1,4 @@
-/* $Id: ggidemo.c,v 1.12 2007/04/09 08:02:06 cegger Exp $
+/* $Id: ggidemo.c,v 1.13 2007/04/09 08:18:05 cegger Exp $
  * ggidemo.c - written in 1999 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGIC's functions and can be used as a
@@ -400,8 +400,8 @@ static void highlight_face(struct gg_stem *stem, Polygon3D *poly)
 static int my_cfmgr_read_event(confmgr_info *info, gii_event *event, 
 		struct timeval *timeout)
 {
-	if (giiEventPoll(info->handle, emAll, timeout)) {
-		giiEventRead(info->handle, event, emAll);
+	if (giiEventPoll(info->stem, emAll, timeout)) {
+		giiEventRead(info->stem, event, emAll);
 		return 1;
 	}
 
@@ -462,8 +462,8 @@ static void my_cfmgr_draw_box(confmgr_info *info,
                         confmgr_style style,
 			int x, int y, int w, int h)
 {
-	my_cfmgr_set_color(info->handle, style, 1);
-	ggiDrawBox(info->handle, x, y, w, h);
+	my_cfmgr_set_color(info->stem, style, 1);
+	ggiDrawBox(info->stem, x, y, w, h);
 }
 
 /* Callback to draw some text.
@@ -473,8 +473,8 @@ static void my_cfmgr_draw_text(confmgr_info *info,
                          confmgr_font font,
 			 int x, int y, const char *text)
 {
-	my_cfmgr_set_color(info->handle, style, 0);
-	ggiPuts(info->handle, x, y, text);
+	my_cfmgr_set_color(info->stem, style, 0);
+	ggiPuts(info->stem, x, y, text);
 }
 
 /* That's for the test mode. Draw a bar filled up to the
@@ -488,8 +488,8 @@ static void my_cfmgr_draw_bar(confmgr_info *info,
 	int part;
 
 	if (state == GIC_NOACTION) {
-		ggiSetGCForeground(info->handle, black);
-		ggiDrawBox(info->handle, x, y, w, h);
+		ggiSetGCForeground(info->stem, black);
+		ggiDrawBox(info->stem, x, y, w, h);
 		return;
 	}
 
@@ -498,12 +498,12 @@ static void my_cfmgr_draw_bar(confmgr_info *info,
 	
 	part = (int) (frac * (double) w);
 	
-	ggiSetGCForeground(info->handle, red);
-	ggiDrawBox(info->handle, x, y, w, h);
+	ggiSetGCForeground(info->stem, red);
+	ggiDrawBox(info->stem, x, y, w, h);
 
 	if (part > 0) {
-		ggiSetGCForeground(info->handle, white);
-		ggiDrawBox(info->handle, x, y, part, h);
+		ggiSetGCForeground(info->stem, white);
+		ggiDrawBox(info->stem, x, y, part, h);
 	}
 }
 
@@ -512,7 +512,7 @@ static void my_cfmgr_draw_bar(confmgr_info *info,
  */
 static void my_cfmgr_flush(confmgr_info *info)
 {
-	ggiFlush(info->handle);
+	ggiFlush(info->stem);
 }
 
 /* Most actions you do in the config manager give a callback here,
@@ -972,7 +972,7 @@ int main(int argc, const char * const argv[])
 
 	/* Keep the handle for the configmanager. It will make use of it.
 	 */
-	my_cfmgr_info.handle = stem;
+	my_cfmgr_info.stem = stem;
 
 	/* Reset the state of the two Actionlib Lazy state variables. 
 	 */

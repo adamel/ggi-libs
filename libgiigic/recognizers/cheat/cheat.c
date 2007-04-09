@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.10 2005/07/30 16:57:38 cegger Exp $
+/* $Id: cheat.c,v 1.11 2005/09/15 15:03:17 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.
@@ -55,27 +55,27 @@ struct cheatpress
 	uint32_t keybuf[MAXKEYS];
 };
 
-static int cheat_check(gic_handle_t hand, gic_recognizer *ctrl,
+static int cheat_check(struct gg_stem *stem, gic_recognizer *ctrl,
 		gii_event *event,gic_feature *feature,int recnum);
 
-static int cheat_get_name(gic_handle_t hand, gic_recognizer *ctrl,
+static int cheat_get_name(struct gg_stem *stem, gic_recognizer *ctrl,
 		char *string,size_t maxlen);
 
-static int cheat_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+static int cheat_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 			char *string,int maxlen);
 
-static int cheat_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+static int cheat_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 			const char *string);
 
-static void cheat_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl);
+static void cheat_free_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl);
 
-static int cheat_train(gic_handle_t hand, gic_recognizer **ctrl,
+static int cheat_train(struct gg_stem *stem, gic_recognizer **ctrl,
 		gii_event *event);
 
-static int cheat_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
+static int cheat_check_conflict(struct gg_stem *stem, gic_recognizer *ctrl,
 		gic_recognizer *ctrl2);
 
-static int cheat_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,
+static int cheat_get_opposite (struct gg_stem *stem, gic_recognizer *recognizer,
 		gic_recognizer **opposite);
 
 
@@ -108,7 +108,7 @@ static uint32_t crc_add(uint32_t oldval,uint32_t add,uint32_t poly)
 	return oldval;
 }
 
-static int chkcheat(gic_handle_t hand, struct cheatpress *kp,
+static int chkcheat(struct gg_stem *stem, struct cheatpress *kp,
 		uint32_t newlabel,gic_feature *feature,int recnum)
 {
 	uint32_t crc1,crc2;
@@ -137,7 +137,7 @@ static int chkcheat(gic_handle_t hand, struct cheatpress *kp,
 	if (crc1 == kp->check1) {
 		if ((gic_state)crc2 < GIC_STATE_MIN) crc2 = -crc2;
 		while(crc2 > GIC_STATE_MAX) crc2 -= GIC_STATE_MAX;
-		gicFeatureActivate(hand, feature,(gic_state)(crc2),
+		gicFeatureActivate(stem, feature,(gic_state)(crc2),
 				GIC_FLAG_PULSE,recnum);
 		return 1;
 	}
@@ -145,20 +145,20 @@ static int chkcheat(gic_handle_t hand, struct cheatpress *kp,
 	return 0;
 }
 
-static int cheat_check(gic_handle_t hand, gic_recognizer *ctrl,
+static int cheat_check(struct gg_stem *stem, gic_recognizer *ctrl,
 		gii_event *event,gic_feature *feature,int recnum)
 {
 	DPRINT_LIBS("Cheat: Check with %p,%p.\n",ctrl,event);
 	switch(event->any.type) {
 	case evKeyPress:
-		return chkcheat(hand, ctrl->privdata,event->key.label,feature,recnum);
+		return chkcheat(stem, ctrl->privdata,event->key.label,feature,recnum);
 	}
 	return 0;
 }
 
 static struct cheatpress trainingstate;
 
-static int cheat_register(gic_handle_t hand, gic_recognizer **ctrl)
+static int cheat_register(struct gg_stem *stem, gic_recognizer **ctrl)
 {
 	gic_recognizer *rl;
 	struct cheatpress *mkp;
@@ -184,11 +184,11 @@ static int cheat_register(gic_handle_t hand, gic_recognizer **ctrl)
 	rl->driver=&mycontrols;
 	rl->confidence=GIC_STATE_MIN;	/* We are pretty unlikely to be meant */
 	rl->privdata=mkp;
-	gicRecognizerTrainAdd(hand, ctrl, rl);
+	gicRecognizerTrainAdd(stem, ctrl, rl);
 	return 1;
 }
 
-static int    cheat_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *event)
+static int    cheat_train(struct gg_stem *stem, gic_recognizer **ctrl,gii_event *event)
 {
 	int x;
 
@@ -212,7 +212,7 @@ static int    cheat_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *ev
 			}
 			DPRINT_LIBS("Cheat: %2d %08x %08x\n",trainingstate.numkeys,
 				trainingstate.seed,trainingstate.check1);
-			return cheat_register(hand, ctrl);
+			return cheat_register(stem, ctrl);
 		}
 	} else {
 		trainingstate.numkeys=0;
@@ -228,7 +228,7 @@ static int    cheat_train(gic_handle_t hand, gic_recognizer **ctrl,gii_event *ev
  * value is the appropriate value of the corresponding field.
  */
  
-static int cheat_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+static int cheat_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 			char *string,int maxlen)
 {
 	struct cheatpress *cheatp=ctrl->privdata;
@@ -242,7 +242,7 @@ static int cheat_write_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 	return 0;
 }
 
-static int cheat_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
+static int cheat_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 			const char *string)
 {
 	struct cheatpress *cheatp;
@@ -253,7 +253,7 @@ static int cheat_read_pvtdata(gic_handle_t hand, gic_recognizer *ctrl,
 	return 0;
 }
 
-static void cheat_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
+static void cheat_free_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl)
 {
 	struct cheatpress *cheatp=ctrl->privdata;
 
@@ -262,7 +262,7 @@ static void cheat_free_pvtdata(gic_handle_t hand, gic_recognizer *ctrl)
 	return;
 }
 
-static int cheat_get_name(gic_handle_t hand, gic_recognizer *ctrl,
+static int cheat_get_name(struct gg_stem *stem, gic_recognizer *ctrl,
 		char *string,size_t maxlen)
 {
 /*	struct cheatpress *cheatp=ctrl->privdata;*/
@@ -271,13 +271,13 @@ static int cheat_get_name(gic_handle_t hand, gic_recognizer *ctrl,
 	return 0;
 }
 
-static int cheat_check_conflict(gic_handle_t hand, gic_recognizer *ctrl,
+static int cheat_check_conflict(struct gg_stem *stem, gic_recognizer *ctrl,
 		gic_recognizer *ctrl2)
 {
 	return GIC_C_NOCONFLICT;	/* Cheats never conflict - well, we can't check it :-)  */
 }
 
-static int cheat_get_opposite (gic_handle_t hand, gic_recognizer *recognizer,
+static int cheat_get_opposite (struct gg_stem *stem, gic_recognizer *recognizer,
 		gic_recognizer **opposite)
 {
 	return GGI_ENOMATCH;	/* Cheats have no natural opposite */

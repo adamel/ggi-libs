@@ -1,4 +1,4 @@
-/* $Id: demo.c,v 1.5 2006/12/29 16:38:53 cegger Exp $
+/* $Id: demo.c,v 1.6 2006/12/29 17:07:24 cegger Exp $
  * demo.c - Author 1999 Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGII's functions and can be used as a
@@ -16,17 +16,17 @@
 
 /* We use that to show the names of all recognizers bound to a feature.
  */
-static void showRecognizers(gic_handle_t hand, gic_feature *feature)
+static void showRecognizers(struct gg_stem *stem, gic_feature *feature)
 {
 	int x;
 	gic_recognizer *rec;
 	char buffer[256];
 
 	for (x = 0; ; x++) {
-		rec = gicFeatureGetRecognizer(hand, feature, x);
+		rec = gicFeatureGetRecognizer(stem, feature, x);
 		if (rec == NULL)
 			break;
-		gicRecognizerGetName(hand, rec, buffer, sizeof(buffer));
+		gicRecognizerGetName(stem, rec, buffer, sizeof(buffer));
 		printf("Rec#%d: '%s'\n", x+1, buffer);
 	}
 }
@@ -39,21 +39,21 @@ static void showRecognizers(gic_handle_t hand, gic_feature *feature)
  * posts program-events.
  *
  */
-static void my_action(gic_handle_t hand, gic_actionlist *action,
+static void my_action(struct gg_stem *stem, gic_actionlist *action,
 		gic_feature *feature, gic_state newstate,gic_flag flag,int recnum)
 {
 	printf("my_action(%s) called with newstate=0x%x, privdata=%p, flag=%x.\n",
 		action->name,newstate,action->privdata,flag);
-	showRecognizers(hand, feature);
+	showRecognizers(stem, feature);
 	return;
 }
 
-static void my_action2(gic_handle_t hand, gic_actionlist *action,
+static void my_action2(struct gg_stem *stem, gic_actionlist *action,
 		gic_feature *feature, gic_state newstate,gic_flag flag,int recnum)
 {
 	printf("my_action2(%s) called with newstate=0x%x, pridata=%p, flag=%x.\n",
 		action->name,newstate,action->privdata,flag);
-	showRecognizers(hand, feature);
+	showRecognizers(stem, feature);
 	return;
 }
 
@@ -71,7 +71,7 @@ gic_actionlist actionmapping[] = {
 };
 
 #if 0	/* Defined, but unused */
-static void training(gic_handle_t hand)
+static void training(struct gg_stem *stem)
 {
 	int error;
 	gic_recognizer	*trainresult,*trainremain;
@@ -79,26 +79,26 @@ static void training(gic_handle_t hand)
 	gic_feature	bla;
 
 	trainresult=NULL;
-	error=gicRecognizerTrainStart(hand, &trainresult);
+	error=gicRecognizerTrainStart(stem, &trainresult);
 	printf("gicRecognizerTrain init returned: %d,%p.\n",error,trainresult);
 
 	event.any.type=evKeyPress;
 	event.key.sym=0x41;
 	event.key.label=0x40;
-	error=gicRecognizerTrain(hand, &trainresult,&event);
+	error=gicRecognizerTrain(stem, &trainresult,&event);
 	printf("gicRecognizerTrain event returned: %d,%p.\n",error,trainresult);
 
 	event.any.type=evKeyRelease;
 	event.key.sym=0x41;
 	event.key.label=0x40;
-	error=gicRecognizerTrain(hand, &trainresult,&event);
+	error=gicRecognizerTrain(stem, &trainresult,&event);
 	printf("gicRecognizerTrain event returned: %d,%p.\n",error,trainresult);
 
 	trainremain=trainresult->next;
-	error=gicFeatureAttachRecognizer(hand, &bla,trainresult);
+	error=gicFeatureAttachRecognizer(stem, &bla,trainresult);
 	printf("Attached found recognizer to prev: %d.\n",error);
 
-	error=gicRecognizerTrainStop(hand, &trainremain);
+	error=gicRecognizerTrainStop(stem, &trainremain);
 	printf("gicRecognizerTrain init (freeing unused entries ...) returned: %d,%p.\n",error,trainremain);
 
 }
@@ -110,9 +110,7 @@ static void training(gic_handle_t hand)
  */
 int main(void)
 {
-	/* gic_handle_t is an opaque handle to any instance of LibGIC running.
-	 */
-	gic_handle_t	handle;
+	struct gg_stem *stem;
 
 	/* gic_head is a type that stores a collection of different
 	 * "contexts". A typical application will have several contexts,
@@ -143,31 +141,31 @@ int main(void)
 	 */
 	gii_event	event;
 
-	/* Initialize LibGIC
+	/* Initialize LibGG
 	 */
-	gicInit();
+	ggInit();
 
 	/* Open a default LibGIC instance.
 	 */
-	handle = ggNewStem(libgiigic, NULL);
+	stem = ggNewStem(libgiigic, NULL);
 
-	gicOpen(handle, NULL, NULL);
+	gicOpen(stem, NULL, NULL);
 
 	/* Read in the config file. Yes it is that simple.
 	 */
 	config = fopen("demo.gic","r");
-	head = gicHeadRead(handle,config);
+	head = gicHeadRead(stem,config);
 	fclose(config);
 
 	/* For demonstration purposes, dump the read data to stdout.
 	 */
-	gicHeadWrite(handle,head,stdout);
+	gicHeadWrite(stem,head,stdout);
 	
 	/* Now look up the contexts in the head. You could as well store 
 	 * individual contexts, but this is much more convenient.
 	 */
-	menu = gicHeadLookupContext(handle,head,"Menu context");
-	game = gicHeadLookupContext(handle,head,"Game context");
+	menu = gicHeadLookupContext(stem,head,"Menu context");
+	game = gicHeadLookupContext(stem,head,"Game context");
 	printf("Looked up contexts game=%p menu=%p.\n",
 		(void *)game, (void *)menu);
 
@@ -177,7 +175,7 @@ int main(void)
 	 * establish those.
 	 */
 	printf("(Re)mapping all events.\n");
-	gicHeadMapActions(handle,head,actionmapping);
+	gicHeadMapActions(stem,head,actionmapping);
 
 	/* Now we are set. We would now use LibGII to get events and send 
 	 * them to LibGIC. For demonstration purposes, we just make up the
@@ -189,26 +187,26 @@ int main(void)
 	 */
 	printf(" sending evCommand - don't think someone matches that ...\n");
 	event.any.type=evCommand;
-	gicContextHandleEvent(handle,menu, &event);
+	gicContextHandleEvent(stem,menu, &event);
 
 	printf(" sending evKeyPress (sym='A', label='@')\n");
 	event.any.type=evKeyPress;
 	event.key.sym=0x41;
 	event.key.label=0x40;
-	gicContextHandleEvent(handle,menu, &event);
+	gicContextHandleEvent(stem,menu, &event);
 
 	printf(" sending evKeyPress (sym='A', label='A')\n");
 	event.any.type=evKeyPress;
 	event.key.label=0x41;
-	gicContextHandleEvent(handle,menu, &event);
+	gicContextHandleEvent(stem,menu, &event);
 
 	printf(" sending evKeyRelease (sym='A', label='A')\n");
 	event.any.type=evKeyRelease;
-	gicContextHandleEvent(handle,menu, &event);
+	gicContextHandleEvent(stem,menu, &event);
 	
-	gicClose(handle);
-	gicExit();
-	ggDelStem(handle);
+	gicClose(stem);
+	ggDelStem(stem);
+	ggExit();
 	return 0;
 }
 
