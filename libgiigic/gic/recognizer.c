@@ -1,4 +1,4 @@
-/* $Id: recognizer.c,v 1.7 2004/11/14 22:30:27 cegger Exp $
+/* $Id: recognizer.c,v 1.8 2006/12/29 17:07:24 cegger Exp $
 ******************************************************************************
 
    LibGIC - Recognizers
@@ -29,6 +29,7 @@
 
 #include <ggi/gg.h>
 #include <ggi/internal/gic.h>
+#include <ggi/internal/gic_debug.h>
 
 int _gicRecognizerDriverRegister(struct gic_handle *hand,
 				 gic_recognizerdriver * driver,
@@ -83,6 +84,7 @@ gic_recognizerdriver *gicRecognizerDriverLookup(gic_handle_t hand,
 	struct gic_recognizerlist *listitem;
 
 	hnd = GIC_HANDLE(hand);
+	LIB_ASSERT(hnd != NULL, "! invalid gic handle");
 
 	GG_SLIST_FOREACH(listitem, &hnd->reclist, next) {
 		if (0 == strcmp(listitem->driver->drivername, name)) {
