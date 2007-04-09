@@ -1,4 +1,4 @@
-/* $Id: demo.c,v 1.8 2007/04/09 11:26:05 cegger Exp $
+/* $Id: demo.c,v 1.9 2007/04/09 13:46:13 cegger Exp $
  * demo.c - Author 1999 Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGII's functions and can be used as a
@@ -162,6 +162,11 @@ int main(void)
 	/* Read in the config file. Yes it is that simple.
 	 */
 	config = fopen("demo.gic","r");
+	if (config == NULL) {
+		gicClose(stem);
+		ggPanic("opening \"demo.gic\" failed.\n");
+	}
+
 	head = gicHeadRead(stem,config);
 	fclose(config);
 
