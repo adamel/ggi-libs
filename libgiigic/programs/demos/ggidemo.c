@@ -1,4 +1,4 @@
-/* $Id: ggidemo.c,v 1.14 2007/04/09 10:52:31 cegger Exp $
+/* $Id: ggidemo.c,v 1.15 2007/04/09 13:57:53 cegger Exp $
  * ggidemo.c - written in 1999 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGIC's functions and can be used as a
@@ -1076,12 +1076,12 @@ int main(int argc, const char * const argv[])
 	 */
 /*gic*/	config=fopen("ggidemo.gic","r");
 	if (!config) {
-		config=fopen("ggidemo.gic","w");
+		config = fopen("ggidemo.gic","w");
 		gicWriteDefaultConfig(config);
 		fclose(config);
-		config=fopen("ggidemo.gic","r");
+		config = fopen("ggidemo.gic","r");
 	}
-	head=gicHeadRead(stem,config);
+	head = gicHeadRead(stem,config);
 	fclose(config);
 
 	/* This is the head we might want to reconfigure later ... */
