@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.32 2007/04/09 10:52:30 cegger Exp $
+/* $Id: init.c,v 1.33 2007/04/09 12:07:12 cegger Exp $
 ******************************************************************************
 
    libgiigic - Init/Exit functions
@@ -78,14 +78,14 @@ extern const char const *_giigicbuiltinconf[];
 #ifdef PIC
 /* Dynamic version */
 #define CONF_OFFSET (0)
-#define CONF_SIZE (strlen(confdir) + 1 + strlen(WMHCONFFILE) + 1)
+#define CONF_SIZE (strlen(confdir) + 1 + strlen(GICCONFFILE) + 1)
 #define CONF_FORMAT "%s/%s"
 #else /* PIC */
 /* Static version, with a config stub to disable dynamic modules */
 #define CONF_STUB ".set ignore-dynamic-modules\n.require "
 #define CONF_OFFSET (40)
 #define CONF_SIZE (CONF_OFFSET + strlen(CONF_STUB) + \
-		  strlen(confdir) + 1 + strlen(WMHCONFFILE) + 2)
+		  strlen(confdir) + 1 + strlen(GICCONFFILE) + 2)
 #define CONF_FORMAT CONF_STUB "%s/%s\n"
 #endif /* PIC */
 
