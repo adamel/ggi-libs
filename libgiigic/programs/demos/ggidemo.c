@@ -1,4 +1,4 @@
-/* $Id: ggidemo.c,v 1.11 2007/04/09 07:39:13 cegger Exp $
+/* $Id: ggidemo.c,v 1.12 2007/04/09 08:02:06 cegger Exp $
  * ggidemo.c - written in 1999 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGIC's functions and can be used as a
@@ -911,15 +911,6 @@ int main(int argc, const char * const argv[])
 		{GGI_AUTO,GGI_AUTO}     /* Font size */
 	};
 
-	/* Initialize LibGG */
-	err = ggInit();
-	if (err < 0) {
-		fprintf(stderr, "Unable to initialize LibGG\n");
-		exit(1);
-	}
-
-	stem = ggNewStem(libgii, libggi, libgiigic, NULL);
-
 	/* gic_head is a type that stores a collection of different
 	 * "contexts". A typical application will have several contexts,
 	 * as you will want different actions to be invoked, when you
@@ -942,6 +933,15 @@ int main(int argc, const char * const argv[])
 	 */
 /*gic*/	FILE		*config;
 	
+
+	/* Initialize LibGG */
+	err = ggInit();
+	if (err < 0) {
+		fprintf(stderr, "Unable to initialize LibGG\n");
+		exit(1);
+	}
+
+	stem = ggNewStem(libgii, libggi, libgiigic, NULL);
 
 	/* Get the arguments from the command line. 
 	 * Set defaults for optional arguments.
