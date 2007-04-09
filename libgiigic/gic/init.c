@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.36 2007/04/09 14:26:14 cegger Exp $
+/* $Id: init.c,v 1.37 2007/04/09 15:11:14 cegger Exp $
 ******************************************************************************
 
    libgiigic - Init/Exit functions
@@ -113,18 +113,11 @@ static int
 giigic_attach(struct gg_api *api, struct gg_stem *stem)
 {
 	int rc;
-	struct gic_handle *hnd;
 
 	DPRINT_CORE("giigic_attach(%p, %p) called\n", api, stem);
 
-	GIC_PRIV(stem) = hnd = calloc(1, sizeof(struct gic_handle));
-	if (!hnd)
-		return GGI_ENOMEM;
-
 	rc = giiAttach(stem);
 	if (rc < 0) {
-		GIC_PRIV(stem) = NULL;
-		free(hnd);
 		return rc;
 	}
 
@@ -134,15 +127,8 @@ giigic_attach(struct gg_api *api, struct gg_stem *stem)
 static void
 giigic_detach(struct gg_api *api, struct gg_stem *stem)
 {
-	struct gic_handle *hnd;
-
 	DPRINT_CORE("_giigic_detach(%p, %p) called\n", api, stem);
 
-	hnd = GIC_HANDLE(stem);
-
-	free(hnd);
-
-	GIC_PRIV(stem) = NULL;
 	giiDetach(stem);
 }
 
@@ -318,6 +304,8 @@ int gicOpen(struct gg_stem *stem, const char *recognizers, void *argptr)
 
 	gic = (struct gic_handle *)calloc(1, sizeof(struct gic_handle));
 	if (!gic) return GGI_ENOMEM;
+
+	GIC_PRIV(stem) = gic;
 
 	target.input = recognizers;
 	target.config = giigic.config;
