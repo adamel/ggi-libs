@@ -1,4 +1,4 @@
-/* $Id: confmgrdemo.c,v 1.5 2007/04/09 10:52:31 cegger Exp $
+/* $Id: confmgrdemo.c,v 1.6 2007/04/09 11:33:19 cegger Exp $
  * confmgrdemo.c
  *
  * 1999 Andrew Apted  <andrew@ggi-project.org>
@@ -257,14 +257,14 @@ int main(int argc, const char * const argv[])
 
 	fp = fopen(filename, "r");
 	if (fp == NULL) {
-		ggiPanic("Couldn't open config file.\n");
+		ggPanic("Couldn't open config file.\n");
 	}
 	
 	my_info.head = gicHeadRead(stem, fp);
 	fclose(fp);
 	
 	if (my_info.head == NULL) {
-		ggiPanic("Error reading config file.\n");
+		ggPanic("Error reading config file.\n");
 	}
 	
 
@@ -277,7 +277,7 @@ int main(int argc, const char * const argv[])
 	ggiParseMode("", &mode);
 
 	if (ggiSetMode(vis, &mode) != 0) {
-		ggiPanic("Unable to set mode.\n");
+		ggPanic("Unable to set mode.\n");
 	}
 	
 	ggiSetColorfulPalette(vis);

@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.8 2007/04/09 10:52:31 cegger Exp $
+/* $Id: main.c,v 1.9 2007/04/09 11:45:58 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -555,7 +555,7 @@ int main(int argc, const char * const argv[])
 	}
 
 	if (gicOpen(stem, NULL, NULL) < 0) {
-		ggiPanic("Couldn't open default recognizers\n");
+		ggPanic("Couldn't open default recognizers\n");
 	}
 
 	my_info.stem = stem;
@@ -564,14 +564,14 @@ int main(int argc, const char * const argv[])
 
 	fp = fopen(filename, "r");
 	if (fp == NULL) {
-		ggiPanic("Couldn't open config file.\n");
+		ggPanic("Couldn't open config file.\n");
 	}
 	
 	my_info.head = gicHeadRead(stem,fp);
 	fclose(fp);
 	
 	if (my_info.head == NULL) {
-		ggiPanic("Error reading config file.\n");
+		ggPanic("Error reading config file.\n");
 	}
 	
 	/* now open a LibGGI visual */
@@ -583,7 +583,7 @@ int main(int argc, const char * const argv[])
 	ggiParseMode("", &mode);
 
 	if (ggiSetMode(vis, &mode) != 0) {
-		ggiPanic("Unable to set mode.\n");
+		ggPanic("Unable to set mode.\n");
 	}
 	
 #if 0
@@ -613,7 +613,7 @@ int main(int argc, const char * const argv[])
 		fp = fopen(filename, "w");
 
 		if (fp == NULL) {
-			ggiPanic("Couldn't write to config file.\n");
+			ggPanic("Couldn't write to config file.\n");
 		}
 
 		gicHeadWrite(stem, my_info.head, fp);
