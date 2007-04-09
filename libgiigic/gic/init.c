@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.34 2007/04/09 12:54:31 cegger Exp $
+/* $Id: init.c,v 1.35 2007/04/09 13:45:22 cegger Exp $
 ******************************************************************************
 
    libgiigic - Init/Exit functions
@@ -300,9 +300,6 @@ int gicOpen(struct gg_stem *stem, const char *recognizers, void *argptr)
 
 	gic = (struct gic_handle *)calloc(1, sizeof(struct gic_handle));
 	if (!gic) return GGI_ENOMEM;
-
-	DPRINT_LIBS("_gicOpen(\"%s\",...) called \n",
-		       recognizers ? recognizers: "(null)");
 
 	target.input = recognizers;
 	target.config = giigic.config;
