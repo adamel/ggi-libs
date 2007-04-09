@@ -1,4 +1,4 @@
-/* $Id: recognizer.c,v 1.9 2007/04/09 08:38:32 cegger Exp $
+/* $Id: recognizer.c,v 1.10 2007/04/09 10:52:31 cegger Exp $
 ******************************************************************************
 
    LibGIC - Recognizers
@@ -51,7 +51,11 @@ int _gicRecognizerDriverRegister(struct gic_handle *hand,
 int gicRecognizerDriverRegister(struct gg_stem *stem,
 				gic_recognizerdriver * driver)
 {
-	return _gicRecognizerDriverRegister(GIC_HANDLE(stem), driver, NULL);
+	struct gic_handle *hnd = GIC_HANDLE(stem);
+
+	LIB_ASSERT(hnd != NULL, "! invalid gic handle");
+
+	return _gicRecognizerDriverRegister(hnd, driver, NULL);
 }
 
 int gicRecognizerDriverUnregister(struct gg_stem *stem,
@@ -61,6 +65,7 @@ int gicRecognizerDriverUnregister(struct gg_stem *stem,
 	struct gic_recognizerlist *listitem;
 
 	hnd = GIC_HANDLE(stem);
+	LIB_ASSERT(hnd != NULL, "! invalid gic handle");
 
 	GG_SLIST_FOREACH(listitem, &hnd->reclist, next) {
 		if (listitem->driver == driver) {
@@ -118,6 +123,7 @@ int gicRecognizerTrain(struct gg_stem *stem, gic_recognizer ** recognizerlist,
 	int rc1;
 
 	hnd = GIC_HANDLE(stem);
+	LIB_ASSERT(hnd != NULL, "! invalid gic handle");
 
 	if (event == NULL) {	/* Start a new training sequence. */
 
