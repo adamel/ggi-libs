@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.7 2006/12/29 17:07:24 cegger Exp $
+/* $Id: main.c,v 1.8 2007/04/09 10:52:31 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -529,8 +529,7 @@ static void setup_info(void)
 int main(int argc, const char * const argv[])
 {
 	FILE *fp;
-
-	int result;
+	int err;
 
 	const char *filename = "configmanager.gic";
 	
@@ -544,11 +543,15 @@ int main(int argc, const char * const argv[])
 	}
 	
 	/* initialize */
-	ggInit();
-	stem = ggNewStem(libggi, NULL);
+	err = ggInit();
+	if (err < 0) {
+		fprintf(stderr, "Initializing libgg failed\n");
+		exit(1);
+	}
 
-	if (gicInit() < 0) {
-		ggiPanic("Couldn't init GIC\n");
+	stem = ggNewStem(libgii, libggi, libgiigic, NULL);
+	if (stem == NULL) {
+		ggPanic("Creating a stem failed\n");
 	}
 
 	if (gicOpen(stem, NULL, NULL) < 0) {
@@ -556,14 +559,10 @@ int main(int argc, const char * const argv[])
 	}
 
 	my_info.stem = stem;
-	if (ggiInit() < 0) {
-		ggiPanic("Couldn't init GGI\n");
-	}
 
 	/* read in config file */
 
 	fp = fopen(filename, "r");
-
 	if (fp == NULL) {
 		ggiPanic("Couldn't open config file.\n");
 	}
@@ -601,15 +600,15 @@ int main(int argc, const char * const argv[])
 
 	/* invoke the config manager */
 
-	result = gicConfigManager(&my_info);
+	err = gicConfigManager(&my_info);
 
-	if (result < 0) {
-		fprintf(stderr, "ERROR (%d) from config manager.\n", result);
+	if (err < 0) {
+		fprintf(stderr, "ERROR (%d) from config manager.\n", err);
 	}
 
 	/* save the GIC file */
 
-	if (result == CONFMGR_SAVE) {
+	if (err == CONFMGR_SAVE) {
 
 		fp = fopen(filename, "w");
 
