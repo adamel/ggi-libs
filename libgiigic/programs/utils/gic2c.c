@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $ */
+/* $Id: gic2c.c,v 1.3 2004/09/18 12:06:58 cegger Exp $ */
 #include <stdio.h>
 
 static void str2c(FILE *ostream,char *buffer) 
@@ -18,7 +18,7 @@ static void str2c(FILE *ostream,char *buffer)
 	}
 }
 
-int main(int argc,char **argv)
+int main(int argc, const char *argv[])
 {
 	FILE *input,*output;
 	char buffer[1024];
