@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.11 2006/12/29 17:07:24 cegger Exp $
+/* $Id: gic.h,v 1.12 2007/04/08 23:22:31 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -78,7 +78,8 @@ typedef struct gg_stem *gic_handle_t;
 
 /* Open a new GIC instance.
  */
-GIIGICAPIFUNC int gicOpen(gic_handle_t hand, const char *recognizers, void *argptr);
+GIIGICAPIFUNC int gicOpen(gic_handle_t hand,
+			const char *recognizers, void *argptr);
 GIIGICAPIFUNC int gicClose(gic_handle_t hand);
 
 /*
@@ -91,8 +92,9 @@ GIIGICAPIFUNC int gicClose(gic_handle_t hand);
 GIIGICAPIFUNC int gicInputRegister(gic_handle_t hand, struct gg_module *inp);
 
 /*
- * Recognizerdrivers. The work-monkeys. The recognizers given in gicOpen are automatically
- * open. But you might want to adjust that list.
+ * Recognizerdrivers. The work-monkeys. The recognizers given in
+ * gicOpen are automatically open.
+ * But you might want to adjust that list.
  */
 
 GIIGICAPIFUNC int gicRecognizerDriverRegister(
@@ -137,13 +139,13 @@ GIIGICAPIFUNC int gicActionMapActions(gic_handle_t hand,
 
 /*
  * Stage 4: Features.
- * Features are individual "moves" that control something. They can have multiple
- * actions and recognizers attached.
+ * Features are individual "moves" that control something.
+ * They can have multiple actions and recognizers attached.
  */
 
 GIIGICAPIFUNC gic_feature *gicFeatureAllocate(gic_handle_t hand,
 	const char *name,const char *shortname);
-GIIGICAPIFUNC void gicFeatureFree            (gic_handle_t hand,
+GIIGICAPIFUNC void gicFeatureFree(gic_handle_t hand,
 	gic_feature *feature);
 
 GIIGICAPIFUNC int gicFeatureAttachRecognizerDriver(gic_handle_t hand,
