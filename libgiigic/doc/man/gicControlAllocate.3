@@ -1,4 +1,4 @@
-.TH "gicControlAllocate" 3 "2005-07-30" "libgiigic-current" GGI
+.TH "gicControlAllocate" 3 "2007-04-27" "libgiigic-current" GGI
 .SH NAME
 \fBgicControlAllocate\fR, \fBgicControlFree\fR, \fBgicControlAttachFeature\fR, \fBgicControlDetachFeature\fR, \fBgicControlLookupFeature\fR, \fBgicControlGetFeature\fR, \fBgicControlNumFeatures\fR, \fBgicControlGetName\fR, \fBgicControlWrite\fR, \fBgicControlRead\fR, \fBgicControlMapActions\fR, \fBgicControlFindConflict\fR, \fBgicControlHandleEvent\fR : Controls
 .SH SYNOPSIS
@@ -69,7 +69,7 @@ callbacks. However, usually one uses \fBgicContextHandleEvent(3)\fR.
 context on return or NULL on failure.
 
 \fBgicControlAttachFeature\fR, \fBgicControlDetachFeature\fR, \fBgicControlWrite\fR
-and \fBgicControlMapActions\fR return \fB0\fR on success and an \f(CWgii-error(3)\fR
+and \fBgicControlMapActions\fR return \fB0\fR on success and an \f(CWgg-error(3)\fR
 code on failure.
 
 \fBgicControlLookupFeature\fR and \fBgicControlGetFeature\fR return the requested 

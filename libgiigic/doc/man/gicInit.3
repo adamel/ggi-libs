@@ -1,4 +1,4 @@
-.TH "gicInit" 3 "2005-07-30" "libgiigic-current" GGI
+.TH "gicInit" 3 "2007-04-27" "libgiigic-current" GGI
 .SH NAME
 \fBgicInit\fR, \fBgicExit\fR : Initialize and uninitialize LibGIIGIC
 .SH SYNOPSIS
@@ -25,7 +25,7 @@ results will be undefined.
 maintained, and to completely uninitialize the library, \fBgicExit\fR must
 be called as many times as \fBgicInit\fR has been called beforehand.
 .SH RETURN VALUE
-\fBgicInit\fR returns \fB0\fR for OK, otherwise an \f(CWgii-error(3)\fR code.
+\fBgicInit\fR returns \fB0\fR for OK, otherwise an \f(CWgg-error(3)\fR code.
 
 \fBgicExit\fR returns:
 .TP
@@ -41,7 +41,7 @@ properly nested pairs, e.g. the first \fBgicExit\fR after two
 
 .TP
 \fB<0\fR
-\f(CWgii-error(3)\fR, especially if more \fBgicExit\fR calls have been done than
+\f(CWgg-error(3)\fR, especially if more \fBgicExit\fR calls have been done than
 \fBgicInit\fR calls.
 
 .PP
