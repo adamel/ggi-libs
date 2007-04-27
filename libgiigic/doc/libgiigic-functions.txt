@@ -43,7 +43,7 @@ be called as many times as `gicInit` has been called beforehand.
 Return value
 ------------
 
-`gicInit` returns `0` for OK, otherwise an :man:`gii-error(3)` code.
+`gicInit` returns `0` for OK, otherwise an :man:`gg-error(3)` code.
 
 
 `gicExit` returns:
@@ -58,7 +58,7 @@ Return value
     `gicInit`'s will return `1`.
 
 `<0`
-    :man:`gii-error(3)`, especially if more `gicExit` calls have been done than
+    :man:`gg-error(3)`, especially if more `gicExit` calls have been done than
     `gicInit` calls.
 
 
@@ -136,7 +136,7 @@ The `gic_handle_t` type is opaque to the programmer and can
 only be used through GIC functions.
 
 
-`gicClose` returns `GGI_OK` (== 0) for OK, otherwise an :man:`gii-error(3)` code.
+`gicClose` returns `GGI_OK` (== 0) for OK, otherwise an :man:`gg-error(3)` code.
 
 
 See Also
@@ -172,7 +172,7 @@ recognizers to be able to store their configuration in a portable way.
 Return value
 ------------
 
-`gicInputRegister` returns `0` for success, otherwise an :man:`gii-error(3)` code.
+`gicInputRegister` returns `0` for success, otherwise an :man:`gg-error(3)` code.
 
 
 See Also
@@ -220,7 +220,7 @@ Return value
 ------------
 
 `gicRecognizerDriverRegister` and `gicRecognizerDriverUnregister` return `0` for
-success, otherwise an :man:`gii-error(3)` code.
+success, otherwise an :man:`gg-error(3)` code.
 
 `gicRecognizerDriverLookup` returns a pointer to the recognizer if found, otherwise
 NULL.
@@ -261,7 +261,7 @@ TODO Write something useful here - be more verbose
 Return value
 ------------
 
-`gicRecognizerWrite` returns `0` for success, otherwise an :man:`gii-error(3)` code.
+`gicRecognizerWrite` returns `0` for success, otherwise an :man:`gg-error(3)` code.
 
 
 See Also
@@ -320,7 +320,7 @@ Return value
 ------------
 
 All functions
-return `0` for success, otherwise an :man:`gii-error(3)` code.
+return `0` for success, otherwise an :man:`gg-error(3)` code.
 
 
 See Also
@@ -361,7 +361,7 @@ Return value
 ------------
 
 `gicActionWrite` and `gicActionMapActions` return `0` for success,
-otherwise an :man:`gii-error(3)` code.
+otherwise an :man:`gg-error(3)` code.
 
 
 See Also
@@ -491,7 +491,7 @@ Return value
 ------------
 
 `gicFeatureAttachAction()` and `gicFeatureDetachAction()` return 0 on success
-and an :man:`gii-error(3)` code on failure.
+and an :man:`gg-error(3)` code on failure.
 
 See Also
 --------
@@ -705,7 +705,7 @@ Return value
 context on return or NULL on failure.
 
 `gicControlAttachFeature`, `gicControlDetachFeature`, `gicControlWrite`
-and `gicControlMapActions` return `0` on success and an :man:`gii-error(3)`
+and `gicControlMapActions` return `0` on success and an :man:`gg-error(3)`
 code on failure.
 
 `gicControlLookupFeature` and `gicControlGetFeature` return the requested 
@@ -815,7 +815,7 @@ Return value
 context on return or NULL on failure.
 
 `gicContextAttachControl`, `gicContextDetachControl`, `gicContextWrite`
-and `gicContextMapActions` return 0 on success and an :man:`gii-error(3)`
+and `gicContextMapActions` return 0 on success and an :man:`gg-error(3)`
 code on failure.
 
 `gicContextLookupControl` and `gicContextGetControl` return the requested 
@@ -912,7 +912,7 @@ Return value
 or NULL on failure.
 
 `gicHeadAttachContext`, `gicHeadDetachContext`, `gicHeadWrite` and
-`gicHeadMapActions` return 0 on success and an :man:`gii-error(3)` code on failure.
+`gicHeadMapActions` return 0 on success and an :man:`gg-error(3)` code on failure.
 
 `gicHeadLookupContext` and `gicHeadGetContext` return the requested context
 or NULL on failure.
