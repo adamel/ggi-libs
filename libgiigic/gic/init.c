@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.37 2007/04/09 15:11:14 cegger Exp $
+/* $Id: init.c,v 1.38 2007/04/09 16:17:31 cegger Exp $
 ******************************************************************************
 
    libgiigic - Init/Exit functions
@@ -91,7 +91,7 @@ extern const char const *_giigicbuiltinconf[];
 
 
 /* 
- * Returns the directory wher global config files are kept
+ * Returns the directory where global config files are kept
  */
 
 const char *gicGetConfDir(void)
