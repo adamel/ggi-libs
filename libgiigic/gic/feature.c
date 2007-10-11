@@ -1,4 +1,4 @@
-/* $Id: feature.c,v 1.9 2005/06/20 07:14:39 cegger Exp $
+/* $Id: feature.c,v 1.10 2007/04/09 10:52:30 cegger Exp $
 ******************************************************************************
 
    LibGIC - Features
@@ -177,11 +177,7 @@ int gicFeatureFindConflict(struct gg_stem *stem, gic_feature * feature,
 }
 
 int gicFeatureAttachAction(struct gg_stem *stem, gic_feature * feature,
-			   void (*action) (struct gg_stem *stem,
-					   gic_actionlist * action,
-					   gic_feature * feature,
-					   gic_state newstate,
-					   gic_flag flag, int recnum),
+			   gicfunc_action *action,
 			   void *privdata, const char *name)
 {
 	gic_actionlist *listitem;
@@ -201,12 +197,8 @@ int gicFeatureAttachAction(struct gg_stem *stem, gic_feature * feature,
 }
 
 int gicFeatureDetachAction(struct gg_stem *stem, gic_feature * feature,
-			   void (*action) (struct gg_stem *stem,
-					   gic_actionlist * action,
-					   gic_feature * feature,
-					   gic_state newstate,
-					   gic_flag flag, int recnum),
-			   void *privdata, char *name)
+			   gicfunc_action *action,
+			   void *privdata, const char *name)
 {
 	gic_actionlist *listitem, **last;
 
