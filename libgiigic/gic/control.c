@@ -1,4 +1,4 @@
-/* $Id: control.c,v 1.7 2005/06/20 07:14:39 cegger Exp $
+/* $Id: control.c,v 1.8 2007/04/09 10:52:30 cegger Exp $
 ******************************************************************************
 
    LibGIC - Controls
@@ -32,8 +32,8 @@
 #include <ggi/gg.h>
 
 
-gic_control *gicControlAllocate(struct gg_stem *stem, char *name,
-				char *shortname)
+gic_control *gicControlAllocate(struct gg_stem *stem, const char *name,
+				const char *shortname)
 {
 	gic_control *ret;
 
@@ -55,7 +55,8 @@ int gicControlAttachFeature(struct gg_stem *stem, gic_control * control,
 {
 	gic_featurelist *listitem, *cur;
 
-	if (NULL == (cur = malloc(sizeof(gic_featurelist)))) {
+	cur = calloc(1, sizeof(gic_featurelist));
+	if (cur == NULL) {
 		return GGI_ENOMEM;
 	}
 
