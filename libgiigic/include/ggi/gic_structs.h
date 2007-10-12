@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.11 2007/10/12 20:09:11 cegger Exp $
+/* $Id: gic_structs.h,v 1.12 2007/10/12 20:30:47 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -140,7 +140,7 @@ struct gic_feature {
 };
 
 struct gic_featurelist {
-	struct gic_featurelist *next;
+	GG_SIMPLEQ_ENTRY(gic_featurelist) next;
 	struct gic_feature *feature;
 };
 
@@ -153,7 +153,9 @@ struct gic_featurelist {
 struct gic_control {
 	char name[GIC_NAMELEN];			/* name of the control */
 	char shortname[GIC_SHORTNAMELEN];	/* name of the control */
-	struct gic_featurelist *features;	/* list of attached features */
+
+	/* list of attached features */
+	GG_SIMPLEQ_HEAD(, gic_featurelist) features;
 };
 
 struct gic_controllist {
