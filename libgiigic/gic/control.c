@@ -1,4 +1,4 @@
-/* $Id: control.c,v 1.12 2007/10/12 21:26:14 cegger Exp $
+/* $Id: control.c,v 1.13 2007/10/12 22:33:27 cegger Exp $
 ******************************************************************************
 
    LibGIC - Controls
@@ -41,7 +41,7 @@ struct gic_control *gicControlAllocate(struct gg_stem *stem, const char *name,
 	if (ret != NULL) {
 		ggstrlcpy(ret->name, name, GIC_NAMELEN);
 		ggstrlcpy(ret->shortname, shortname, GIC_SHORTNAMELEN);
-		FEATURE_INIT(ret);
+		CONTROL_FEATURE_INIT(ret);
 	}
 	return ret;
 }
@@ -62,7 +62,7 @@ int gicControlAttachFeature(struct gg_stem *stem, struct gic_control * control,
 	}
 
 	cur->feature = feature;
-	FEATURE_INSERT(control, cur);
+	CONTROL_FEATURE_INSERT(control, cur);
 	return 0;
 }
 
@@ -71,9 +71,9 @@ int gicControlDetachFeature(struct gg_stem *stem, struct gic_control * control,
 {
 	struct gic_featurelist *listitem;
 
-	FEATURE_FOREACH(control, listitem) {
+	CONTROL_FEATURE_FOREACH(control, listitem) {
 		if (listitem->feature == feature) {
-			FEATURE_REMOVE(control, listitem);
+			CONTROL_FEATURE_REMOVE(control, listitem);
 			free(listitem);
 			return 0;
 		}
@@ -88,7 +88,7 @@ struct gic_feature *gicControlLookupFeature(struct gg_stem *stem,
 {
 	struct gic_featurelist *listitem;
 
-	FEATURE_FOREACH(control, listitem) {
+	CONTROL_FEATURE_FOREACH(control, listitem) {
 		if (0 == strcmp(listitem->feature->name, name)) {
 			return listitem->feature;
 		}
@@ -102,7 +102,7 @@ struct gic_feature *gicControlGetFeature(struct gg_stem *stem,
 {
 	struct gic_featurelist *listitem;
 
-	FEATURE_FOREACH(control, listitem) {
+	CONTROL_FEATURE_FOREACH(control, listitem) {
 		if (number-- == 0)
 			return listitem->feature;
 	}
@@ -114,7 +114,7 @@ int gicControlNumFeatures(struct gg_stem *stem, struct gic_control * control)
 	int count = 0;
 	struct gic_featurelist *listitem;
 
-	FEATURE_FOREACH(control, listitem) {
+	CONTROL_FEATURE_FOREACH(control, listitem) {
 		count++;
 	}
 	return count;
@@ -127,7 +127,7 @@ int gicControlHandleEvent(struct gg_stem *stem, struct gic_control * control,
 	int rc = 0;
 
 	/* Check all features ... */
-	FEATURE_FOREACH(control, listitem) {
+	CONTROL_FEATURE_FOREACH(control, listitem) {
 		rc += gicFeatureHandleEvent(stem, listitem->feature, event);
 	}
 	return rc;
@@ -140,7 +140,7 @@ int gicControlWrite(struct gg_stem *stem, struct gic_control *control,
 
 	fprintf(where, "gic:    Control \"%s\" \"%s\"\n",
 		control->name, control->shortname);
-	FEATURE_FOREACH(control, listitem) {
+	CONTROL_FEATURE_FOREACH(control, listitem) {
 		gicFeatureWrite(stem, listitem->feature, where);
 	}
 	fprintf(where, "gic:    Control END\n");
@@ -186,7 +186,7 @@ int gicControlMapActions(struct gg_stem *stem, struct gic_control * control,
 {
 	struct gic_featurelist *listitem;
 
-	FEATURE_FOREACH(control, listitem) {
+	CONTROL_FEATURE_FOREACH(control, listitem) {
 		gicFeatureMapActions(stem, listitem->feature, actions);
 	}
 
@@ -201,7 +201,7 @@ int gicControlFindConflict(struct gg_stem *stem, struct gic_control * control,
 	struct gic_featurelist *listitem;
 	int rc;
 
-	FEATURE_FOREACH(control, listitem) {
+	CONTROL_FEATURE_FOREACH(control, listitem) {
 		rc = gicFeatureFindConflict(stem, listitem->feature, rec,
 					    start_and_return);
 		if (rc) {

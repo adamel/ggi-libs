@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.14 2007/10/12 22:33:27 cegger Exp $
+/* $Id: gic_structs.h,v 1.15 2007/10/12 22:55:41 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -132,15 +132,6 @@ struct gic_actionlist {
 #define GIC_NAMELEN		65
 #define GIC_SHORTNAMELEN	5
 
-#define FEATURE_INIT(ctrl)		\
-	GG_SIMPLEQ_INIT(&(ctrl)->features)
-#define FEATURE_INSERT(ctrl, elm)	\
-	GG_SIMPLEQ_INSERT_TAIL(&(ctrl)->features, elm, next)
-#define FEATURE_REMOVE(ctrl, elm)	\
-	GG_SIMPLEQ_REMOVE(&(ctrl)->features, elm, gic_featurelist, next)
-#define FEATURE_FOREACH(ctrl, elm)	\
-	GG_SIMPLEQ_FOREACH(elm, &(ctrl)->features, next)
-
 struct gic_feature {
 	char name[GIC_NAMELEN];			/* name of the feature */
 	char shortname[GIC_SHORTNAMELEN];	/* name of the feature */
@@ -159,14 +150,14 @@ struct gic_featurelist {
  * you might need to do for navigating a menu.
  */
 
-#define CONTROL_INIT(ctxt)		\
-	GG_SIMPLEQ_INIT(&(ctxt)->controls)
-#define CONTROL_INSERT(ctxt, elm)	\
-	GG_SIMPLEQ_INSERT_TAIL(&(ctxt)->controls, elm, next)
-#define CONTROL_REMOVE(ctxt, elm)	\
-	GG_SIMPLEQ_REMOVE(&(ctxt)->controls, elm, gic_controllist, next)
-#define CONTROL_FOREACH(ctxt, elm)	\
-	GG_SIMPLEQ_FOREACH(elm, &(ctxt)->controls, next)
+#define CONTROL_FEATURE_INIT(ctrl)		\
+	GG_SIMPLEQ_INIT(&(ctrl)->features)
+#define CONTROL_FEATURE_INSERT(ctrl, elm)	\
+	GG_SIMPLEQ_INSERT_TAIL(&(ctrl)->features, elm, next)
+#define CONTROL_FEATURE_REMOVE(ctrl, elm)	\
+	GG_SIMPLEQ_REMOVE(&(ctrl)->features, elm, gic_featurelist, next)
+#define CONTROL_FEATURE_FOREACH(ctrl, elm)	\
+	GG_SIMPLEQ_FOREACH(elm, &(ctrl)->features, next)
 
 struct gic_control {
 	char name[GIC_NAMELEN];			/* name of the control */
@@ -186,6 +177,15 @@ struct gic_controllist {
  * Contexts describe _all_ "Controls" that are applicable in a given state of
  * an application.
  */
+
+#define CONTEXT_CONTROL_INIT(ctxt)		\
+	GG_SIMPLEQ_INIT(&(ctxt)->controls)
+#define CONTEXT_CONTROL_INSERT(ctxt, elm)	\
+	GG_SIMPLEQ_INSERT_TAIL(&(ctxt)->controls, elm, next)
+#define CONTEXT_CONTROL_REMOVE(ctxt, elm)	\
+	GG_SIMPLEQ_REMOVE(&(ctxt)->controls, elm, gic_controllist, next)
+#define CONTEXT_CONTROL_FOREACH(ctxt, elm)	\
+	GG_SIMPLEQ_FOREACH(elm, &(ctxt)->controls, next)
 
 struct gic_context {
 	struct gic_context *next;	/* linked list of all available contexts for auto-destroy */
