@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.40 2007/10/12 00:01:08 cegger Exp $
+/* $Id: init.c,v 1.41 2007/10/12 21:54:42 cegger Exp $
 ******************************************************************************
 
    libgiigic - Init/Exit functions
@@ -345,7 +345,7 @@ int gicOpen(struct gg_stem *stem, const char *recognizers, void *argptr)
 				nameptr++;
 			}
 
-			snprintf(symname, GIC_SYMNAME_MAX+1, "%s%s",
+			snprintf(symname, sizeof(symname), "%s%s",
 				GIC_SYMNAME_PREFIX, nameptr);
 			extptr = strchr(symname, '.');
 			if (extptr) *extptr = '\0';
