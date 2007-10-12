@@ -98,8 +98,8 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  gic_handle_t gicOpen(const char *recognizers,...);
-  int gicClose(gic_handle_t hand);
+  int gicOpen(struct gg_stem *stem, const char *recognizers, void *argptr);
+  int gicClose(struct gg_stem *stem);
 
 
 Description
@@ -159,20 +159,22 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  int gicInputRegister(gic_handle_t hand,gii_input_t inp);
+  int gicInputRegister(struct gg_stem *stem, gii_input_t inp);
 
 
 Description
 -----------
 
-`gicInputRegister` registers a GII gii_input_t with the GIC instance. This is needed by some
-recognizers to be able to store their configuration in a portable way.
+`gicInputRegister` registers a GII gii_input_t with the GIC instance. This is
+needed by some recognizers to be able to store their configuration in a
+portable way.
 
 
 Return value
 ------------
 
-`gicInputRegister` returns `0` for success, otherwise an :man:`gg-error(3)` code.
+`gicInputRegister` returns `0` for success, otherwise an :man:`gg-error(3)`
+code.
 
 
 See Also
@@ -195,11 +197,11 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  int gicRecognizerDriverRegister(gic_handle_t hand,
+  int gicRecognizerDriverRegister(struct gg_stem *stem,
 				struct gic_recognizerdriver *driver);
-  int gicRecognizerDriverUnregister(gic_handle_t hand,
+  int gicRecognizerDriverUnregister(struct gg_stem *stem,
 				struct gic_recognizerdriver *driver);
-  struct gic_recognizerdriver *gicRecognizerDriverLookup(gic_handle_t hand,
+  struct gic_recognizerdriver *gicRecognizerDriverLookup(struct gg_stem *stem,
 				const char *name);
 
 
@@ -249,7 +251,7 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  int gicRecognizerWrite(gic_handle_t hand,
+  int gicRecognizerWrite(struct gg_stem *stem,
 			struct gic_recognizer *recognizer, FILE *file);
 
 
@@ -287,7 +289,7 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  int gicRecognizerTrain(gic_handle_t hand,
+  int gicRecognizerTrain(struct gg_stem *stem,
 			struct gic_recognizer **recognizerlist,
 			gii_event *event);
 
@@ -296,19 +298,19 @@ Synopsis
   #define gicRecognizerTrainStop(hand,x)  \
 			gicRecognizerTrain(hand,x,NULL)
 
-  int gicRecognizerTrainAdd(gic_handle_t hand,
+  int gicRecognizerTrainAdd(struct gg_stem *stem,
 			struct gic_recognizer **recognizerlist,
 			struct gic_recognizer *newone);
-  int gicRecognizerTrainMove(gic_handle_t hand,
+  int gicRecognizerTrainMove(struct gg_stem *stem,
 			struct gic_recognizer **recognizerlist,
 			struct gic_recognizer *newone);
-  int gicRecognizerFindConflict(gic_handle_t hand,
+  int gicRecognizerFindConflict(struct gg_stem *stem,
 			struct gic_recognizer *recognizer,
 			struct gic_recognizer *compare_to);
-  int gicRecognizerGetName(gic_handle_t hand,
+  int gicRecognizerGetName(struct gg_stem *stem,
 			struct gic_recognizer *recognizer,
 			char *string, size_t maxlen);
-  int gicRecognizerGetOpposite(gic_handle_t hand,
+  int gicRecognizerGetOpposite(struct gg_stem *stem,
 			struct gic_recognizer *recognizer,
 			struct gic_recognizer **opposite);
 
@@ -346,9 +348,9 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  int gicActionWrite(gic_handle_t hand,
+  int gicActionWrite(struct gg_stem *stem,
 		struct gic_actionlist *aclist, FILE *where);
-  int gicActionMapActions(gic_handle_t hand,
+  int gicActionMapActions(struct gg_stem *stem,
 		struct gic_actionlist *aclist, struct gic_actionlist *actions);
 
 
@@ -387,9 +389,9 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  struct gic_feature *gicFeatureAllocate(gic_handle_t hand,
+  struct gic_feature *gicFeatureAllocate(struct gg_stem *stem,
 			char *name,char *shortname);
-  void gicFeatureFree(gic_handle_t hand,
+  void gicFeatureFree(struct gg_stem *stem,
 			struct gic_feature *feature);
 
 
@@ -423,18 +425,18 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  int gicFeatureAttachRecognizerDriver(gic_handle_t hand,
+  int gicFeatureAttachRecognizerDriver(struct gg_stem *stem,
         struct gic_feature *feature, struct gic_recognizerdriver *driver,
         void *privdata);
-  int gicFeatureAttachRecognizer(gic_handle_t hand,
+  int gicFeatureAttachRecognizer(struct gg_stem *stem,
         struct gic_feature *feature, struct gic_recognizer *recognizer);
-  int gicFeatureDetachRecognizer(gic_handle_t hand,
+  int gicFeatureDetachRecognizer(struct gg_stem *stem,
         struct gic_feature *feature, struct gic_recognizer *recognizer);
-  struct gic_recognizer *gicFeatureGetRecognizer(gic_handle_t hand,
+  struct gic_recognizer *gicFeatureGetRecognizer(struct gg_stem *stem,
         struct gic_feature *feature, int number);
-  int gicFeatureNumRecognizers(gic_handle_t hand,
+  int gicFeatureNumRecognizers(struct gg_stem *stem,
         struct gic_feature *feature);
-  int gicFeatureGetName(gic_handle_t hand,
+  int gicFeatureGetName(struct gg_stem *stem,
         struct gic_feature *feature, char *string, size_t maxlen);
 
 
@@ -468,15 +470,15 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  typedef void (gicfunc_action)(gic_handle_t hand,
+  typedef void (gicfunc_action)(struct gg_stem *stem,
                      struct gic_actionlist *action, struct gic_feature *feature,
                      gic_state newstate, gic_flag flag, int recnum);
 
-  int gicFeatureAttachAction(gic_handle_t hand,
+  int gicFeatureAttachAction(struct gg_stem *stem,
         struct gic_feature *feature, gicfunc_action *action,
         void *privdata, char *name);
 
-  int gicFeatureDetachAction(gic_handle_t hand,
+  int gicFeatureDetachAction(struct gg_stem *stem,
         struct gic_feature *feature, gicfunc_action *action,
         void *privdata, char *name);
 
@@ -513,9 +515,9 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  int gicFeatureWrite(gic_handle_t hand,
+  int gicFeatureWrite(struct gg_stem *stem,
         struct gic_feature *feature, FILE *file);
-  struct gic_feature *gicFeatureRead(gic_handle_t hand,
+  struct gic_feature *gicFeatureRead(struct gg_stem *stem,
         FILE *file);
 
 
@@ -553,10 +555,10 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  int gicFeatureMapActions(gic_handle_t hand,
-        struct gic_feature *feature, gic_actionlist *actions);
+  int gicFeatureMapActions(struct gg_stem *stem,
+        struct gic_feature *feature, struct gic_actionlist *actions);
 
-  int gicFeatureFindConflict(gic_handle_t hand,
+  int gicFeatureFindConflict(struct gg_stem *stem,
         struct gic_feature *feature, struct gic_recognizer *rec,
         struct gic_recognizer **start_and_return);
 
@@ -595,11 +597,11 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  int gicFeatureActivate(gic_handle_t hand,
+  int gicFeatureActivate(struct gg_stem *stem,
         struct gic_feature *feature, gic_state newstate,
 	gic_flag flag, int recnum);
 
-  int gicFeatureHandleEvent(gic_handle_t hand,
+  int gicFeatureHandleEvent(struct gg_stem *stem,
         struct gic_feature *feature, gii_event *event);
 
 
@@ -639,31 +641,31 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  struct gic_control *gicControlAllocate(gic_handle_t hand,
+  struct gic_control *gicControlAllocate(struct gg_stem *stem,
         const char *name, const char *shortname);
-  void gicControlFree(gic_handle_t hand, struct gic_control *control);
-  int gicControlAttachFeature(gic_handle_t hand,
+  void gicControlFree(struct gg_stem *stem, struct gic_control *control);
+  int gicControlAttachFeature(struct gg_stem *stem,
         struct gic_control *control, struct gic_feature *feature);
-  int gicControlDetachFeature(gic_handle_t hand,
+  int gicControlDetachFeature(struct gg_stem *stem,
         struct gic_control *control, struct gic_feature *feature);
-  struct gic_feature *gicControlLookupFeature(gic_handle_t hand,
+  struct gic_feature *gicControlLookupFeature(struct gg_stem *stem,
         struct gic_control *context, const char *name);
-  struct gic_feature *gicControlGetFeature(gic_handle_t hand,
+  struct gic_feature *gicControlGetFeature(struct gg_stem *stem,
         struct gic_control *context, int number);
-  int gicControlNumFeatures(gic_handle_t hand,
+  int gicControlNumFeatures(struct gg_stem *stem,
         struct gic_control *context);
-  int gicControlGetName(gic_handle_t hand,
+  int gicControlGetName(struct gg_stem *stem,
         struct gic_control *control, char *string, size_t maxlen);
-  int gicControlWrite(gic_handle_t hand,
+  int gicControlWrite(struct gg_stem *stem,
         struct gic_control *control, FILE *file);
-  struct gic_control *gicControlRead(gic_handle_t hand, FILE *file);
-  int gicControlMapActions(gic_handle_t hand,
+  struct gic_control *gicControlRead(struct gg_stem *stem, FILE *file);
+  int gicControlMapActions(struct gg_stem *stem,
         struct gic_control *control, struct gic_actionlist *actions);
-  int gicControlFindConflict(gic_handle_t hand,
+  int gicControlFindConflict(struct gg_stem *stem,
         struct gic_control *control, struct gic_recognizer *feature,
         struct gic_recognizer **start_and_return, struct gic_feature **optional);
 
-  int gicControlHandleEvent(gic_handle_t hand,
+  int gicControlHandleEvent(struct gg_stem *stem,
         struct gic_control *control, gii_event *event);
 
 
@@ -738,30 +740,31 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  struct gic_context *gicContextAllocate(gic_handle_t hand, const char *name);
-  void gicContextFree(gic_handle_t hand, struct gic_context *context);
-  int gicContextAttachControl(gic_handle_t hand,
+  struct gic_context *gicContextAllocate(struct gg_stem *stem,
+					const char *name);
+  void gicContextFree(struct gg_stem *stem, struct gic_context *context);
+  int gicContextAttachControl(struct gg_stem *stem,
         struct gic_context *context, struct gic_control *control);
-  int gicContextDetachControl(gic_handle_t hand,
+  int gicContextDetachControl(struct gg_stem *stem,
         struct gic_context *context, struct gic_control *control);
-  struct gic_control *gicContextLookupControl(gic_handle_t hand,
+  struct gic_control *gicContextLookupControl(struct gg_stem *stem,
         struct gic_context *context, const char *name);
-  struct gic_control *gicContextGetControl(gic_handle_t hand,
+  struct gic_control *gicContextGetControl(struct gg_stem *stem,
         struct gic_context *context, int number);
-  int gicContextNumControls(gic_handle_t hand,
+  int gicContextNumControls(struct gg_stem *stem,
         struct gic_context *context);
-  int gicContextGetName(gic_handle_t hand,
+  int gicContextGetName(struct gg_stem *stem,
         struct gic_context *context, char *string, size_t maxlen);
-  int gicContextWrite(gic_handle_t hand,
+  int gicContextWrite(struct gg_stem *stem,
         struct gic_context *context, FILE *file);
-  struct gic_context *gicContextRead(gic_handle_t hand,FILE *file);
-  int gicContextMapActions(gic_handle_t hand,
+  struct gic_context *gicContextRead(struct gg_stem *stem, FILE *file);
+  int gicContextMapActions(struct gg_stem *stem,
         struct gic_context *context, struct gic_actionlist *actions);
-  int gicContextFindConflict(gic_handle_t hand,
+  int gicContextFindConflict(struct gg_stem *stem,
         struct gic_context *context, struct gic_recognizer *rec,
         struct gic_recognizer **start_and_return, struct gic_feature **optional);
 
-  int gicContextHandleEvent(gic_handle_t hand,
+  int gicContextHandleEvent(struct gg_stem *stem,
         struct gic_context *context, gii_event *event);
 
 
@@ -847,22 +850,21 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  struct gic_head *gicHeadAllocate(gic_handle_t hand, const char *name);
-  void gicHeadFree(gic_handle_t hand, struct gic_head *head);
-  int gicHeadAttachContext(gic_handle_t hand,
+  struct gic_head *gicHeadAllocate(struct gg_stem *stem, const char *name);
+  void gicHeadFree(struct gg_stem *stem, struct gic_head *head);
+  int gicHeadAttachContext(struct gg_stem *stem,
         struct gic_head *head, struct gic_context *context);
-  int gicHeadDetachContext(gic_handle_t hand,
+  int gicHeadDetachContext(struct gg_stem *stem,
         struct gic_head *head, struct gic_context *context);
-  struct gic_context *gicHeadLookupContext(gic_handle_t hand,
+  struct gic_context *gicHeadLookupContext(struct gg_stem *stem,
         struct gic_head *head, const char *name);
-  struct gic_context *gicHeadGetContext(gic_handle_t hand,
+  struct gic_context *gicHeadGetContext(struct gg_stem *stem,
         struct gic_head *head, int number);
-  int gicHeadNumContexts(gic_handle_t hand,
-        struct gic_head *head);
-  int gicHeadWrite(gic_handle_t hand,
+  int gicHeadNumContexts(struct gg_stem *stem, struct gic_head *head);
+  int gicHeadWrite(struct gg_stem *stem,
         struct gic_head *head, FILE *file);
-  struct gic_head *gicHeadRead(gic_handle_t hand, FILE *file);
-  int gicHeadMapActions(gic_handle_t hand,
+  struct gic_head *gicHeadRead(struct gg_stem *stem, FILE *file);
+  int gicHeadMapActions(struct gg_stem *stem,
         struct gic_head *head, struct gic_actionlist *actions);
 
 
@@ -939,7 +941,7 @@ Synopsis
 
   #include <ggi/gicaction_lazy.h>
 
-  void gicActionLazyAction(gic_handle_t hand,
+  void gicActionLazyAction(struct gg_stem *stem,
                 struct gic_actionlist *action, struct gic_feature *feature,
 		gic_state newstate, gic_flag flag, int recnum);
   gic_state gicActionLazyGetstate(struct gicActionActionLazyData *data);
