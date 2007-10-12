@@ -1,4 +1,4 @@
-/* $Id: recognizer.c,v 1.11 2007/04/09 12:07:12 cegger Exp $
+/* $Id: recognizer.c,v 1.12 2007/10/12 00:01:08 cegger Exp $
 ******************************************************************************
 
    LibGIC - Recognizers
@@ -44,7 +44,7 @@ int _gicRecognizerDriverRegister(struct gic_handle *hand,
 	listitem->handle = handle;
 	listitem->driver = driver;
 
-	GG_SLIST_INSERT_HEAD(&hand->reclist, listitem, next);
+	RECOGNIZER_INSERT(hand, listitem);
 	return 0;
 }
 
@@ -67,10 +67,9 @@ int gicRecognizerDriverUnregister(struct gg_stem *stem,
 	hnd = GIC_HANDLE(stem);
 	LIB_ASSERT(hnd != NULL, "! invalid gic handle");
 
-	GG_SLIST_FOREACH(listitem, &hnd->reclist, next) {
+	RECOGNIZER_FOREACH(hnd, listitem) {
 		if (listitem->driver == driver) {
-			GG_SLIST_REMOVE(&hnd->reclist, listitem,
-					gic_recognizerlist, next);
+			RECOGNIZER_REMOVE(hnd, listitem);
 
 			if (listitem->handle)
 				ggDelScope(listitem->handle);
@@ -91,7 +90,7 @@ struct gic_recognizerdriver *gicRecognizerDriverLookup(struct gg_stem *stem,
 	hnd = GIC_HANDLE(stem);
 	LIB_ASSERT(hnd != NULL, "! invalid gic handle");
 
-	GG_SLIST_FOREACH(listitem, &hnd->reclist, next) {
+	RECOGNIZER_FOREACH(hnd, listitem) {
 		if (0 == strcmp(listitem->driver->drivername, name)) {
 			return listitem->driver;
 		}
@@ -137,9 +136,8 @@ int gicRecognizerTrain(struct gg_stem *stem,
 		}
 		*recognizerlist = NULL;
 	}
-	GG_SLIST_FOREACH(listitem2, &hnd->reclist, next) {
-		rc1 =
-		    listitem2->driver->train(stem, recognizerlist, event);
+	RECOGNIZER_FOREACH(hnd, listitem2) {
+		rc1 = listitem2->driver->train(stem, recognizerlist, event);
 		if (rc1 < 0)
 			return rc1;
 		else
