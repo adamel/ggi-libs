@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.16 2007/10/12 23:17:02 cegger Exp $
+/* $Id: gic_structs.h,v 1.17 2007/10/12 23:31:47 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -188,8 +188,7 @@ struct gic_controllist {
 	GG_SIMPLEQ_FOREACH(elm, &(ctxt)->controls, next)
 
 struct gic_context {
-	struct gic_context *next;	/* linked list of all available contexts for auto-destroy */
-	char name[GIC_NAMELEN];			/* name of the context */
+	char name[GIC_NAMELEN]; /* name of the context */
 	/* list of attached controls */
 	GG_SIMPLEQ_HEAD(, gic_controllist) controls;
 };
