@@ -6,8 +6,10 @@
 .nf
 #include <ggi/gic_structs.h>
 
+#define GIC_NAMELEN           65
+
 struct gic_head {
-      char name[65];                  /* name of the context */
+      char name[GIC_NAMELEN];         /* name of the context */
       gic_contextlist *contexts;      /* lists of attached contexts */
 };
 .fi

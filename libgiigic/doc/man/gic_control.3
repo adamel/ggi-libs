@@ -6,10 +6,14 @@
 .nf
 #include <ggi/gic_struct.h>
 
+#define GIC_NAMELEN           65
+#define GIC_SHORTNAMELEN      5
+
 struct gic_control {
-      char name[65];                  /* name of the control *
-      char shortname[5];              /* short name of the control */
-      gic_featurelist *features;      /* list of attached features */
+      char name[GIC_NAMELEN];         /* name of the control *
+      char shortname[GIC_SHORTNAMELEN];       /* short name of the control */
+      /* list of attached features */
+      GG_SIMPLEQ_HEAD(, gic_featurelist) features;
 };
 
 struct gic_controllist {

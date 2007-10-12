@@ -6,9 +6,11 @@
 .nf
 #include <ggi/gic_structs.h>
 
+#define GIC_NAMELEN   65
+
 struct gic_context {
       struct gic_context *next;       /* linked list of all available contexts for auto-destroy */
-      char name[65];                  /* name of the context */
+      char name[GIC_NAMELEN];         /* name of the context */
       gic_controllist *controls;      /* list of controls */
 };
 

@@ -7,14 +7,14 @@
 #include <ggi/gic_structs.h>
 
 struct gic_feature {
-      char name[65];                  /* name of the feature */
-      char shortname[5];              /* name of the feature */
+      char name[GIC_NAMELEN];         /* name of the feature */
+      char shortname[GIC_SHORTNAMELEN];/* name of the feature */
       gic_recognizer *recognizers;    /* list of attached recognizers */
       gic_actionlist *actions;        /* list of attached actions */
 };
 
 struct gic_featurelist {
-      struct gic_featurelist *next;
+      GG_SIMPLEQ_ENTRY(gic_featurelist) next;
       gic_feature *feature;
 };
 .fi
