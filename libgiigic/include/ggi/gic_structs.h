@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.9 2007/04/09 10:52:31 cegger Exp $
+/* $Id: gic_structs.h,v 1.10 2007/10/12 00:01:08 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -82,25 +82,32 @@ struct gic_feature;	/* forward declaration */
 
 struct gic_recognizerdriver {
 
-	const  char *drivername;	/* DLL responsible for this control */
-	int	  (*check)         (struct gg_stem *stem, struct gic_recognizer *ctrl,gii_event *event, struct gic_feature *feature,int recnum);
-	int	  (*get_name)      (struct gg_stem *stem, struct gic_recognizer *ctrl,char *string, size_t maxlen);
+	const char *drivername;	/* DLL responsible for this control */
+	int (*check)(struct gg_stem *stem, struct gic_recognizer *ctrl,
+		gii_event *event, struct gic_feature *feature, int recnum);
+	int (*get_name)(struct gg_stem *stem, struct gic_recognizer *ctrl,
+		char *string, size_t maxlen);
 
-	int	  (*write_pvtdata) (struct gg_stem *stem, struct gic_recognizer *ctrl,char *string,int maxlen);
-	int	  (*read_pvtdata)  (struct gg_stem *stem, struct gic_recognizer *ctrl,const char *string);
-	void	  (*free_pvtdata)  (struct gg_stem *stem, struct gic_recognizer *ctrl);
+	int (*write_pvtdata)(struct gg_stem *stem, struct gic_recognizer *ctrl,
+		char *string, int maxlen);
+	int (*read_pvtdata)(struct gg_stem *stem, struct gic_recognizer *ctrl,
+		const char *string);
+	void (*free_pvtdata)(struct gg_stem *stem, struct gic_recognizer *ctrl);
 
-	int	  (*train)         (struct gg_stem *stem, struct gic_recognizer **ctrl,gii_event *event);
-	int	  (*check_conflict)(struct gg_stem *stem, struct gic_recognizer *ctrl,struct gic_recognizer *otherctrl);
-	int	  (*get_opposite)  (struct gg_stem *stem, struct gic_recognizer *recognizer,struct gic_recognizer **opposite);
-
+	int (*train)(struct gg_stem *stem, struct gic_recognizer **ctrl,
+		gii_event *event);
+	int (*check_conflict)(struct gg_stem *stem, struct gic_recognizer *ctrl,
+		struct gic_recognizer *otherctrl);
+	int (*get_opposite)(struct gg_stem *stem,
+		struct gic_recognizer *recognizer,
+		struct gic_recognizer **opposite);
 };
 
 struct gic_recognizer {
-	struct gic_recognizer	*next;
+	struct gic_recognizer *next;
 	struct gic_recognizerdriver *driver;
 	void *privdata;
-	gic_state	confidence;	/* For training */
+	gic_state confidence;	/* For training */
 };
 
 /* callback function */
@@ -111,7 +118,7 @@ typedef void (gicfunc_action)(struct gg_stem *stem,
 		gic_state newstate, gic_flag flag, int recnum);
 
 struct gic_actionlist {
-	struct gic_actionlist	*next;
+	struct gic_actionlist *next;
 	const char *name;
 	gicfunc_action *action;
 	void *privdata;
@@ -142,13 +149,13 @@ struct gic_featurelist {
  */
 
 struct gic_control {
-	char 	name[65];			/* name of the control */
-	char 	shortname[5];			/* name of the control */
+	char name[65];			/* name of the control */
+	char shortname[5];			/* name of the control */
 	struct gic_featurelist *features;	/* list of attached features */
 };
 
 struct gic_controllist {
-	struct gic_controllist	*next;
+	struct gic_controllist *next;
 	struct gic_control *control;
 };
 
@@ -160,7 +167,7 @@ struct gic_controllist {
 
 struct gic_context {
 	struct gic_context *next;	/* linked list of all available contexts for auto-destroy */
-	char 	name[65];			/* name of the context */
+	char name[65];			/* name of the context */
 	struct gic_controllist *controls;	/* list of attached controls */
 };
 
@@ -177,8 +184,8 @@ struct gic_contextlist {
  */
 
 struct gic_head {
-	char 		 name[65];	/* name of the context */
-	struct gic_contextlist *contexts;	/* list of attached contexts */
+	char name[65]; /* name of the context */
+	struct gic_contextlist *contexts; /* list of attached contexts */
 };
 
 #endif /* _GGI_GIC_STRUCTS_H */

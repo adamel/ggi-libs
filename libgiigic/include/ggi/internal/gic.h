@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.5 2006/12/29 17:07:24 cegger Exp $
+/* $Id: gic.h,v 1.6 2007/10/12 00:01:08 cegger Exp $
 ******************************************************************************
 
    LibGII internals
@@ -34,12 +34,12 @@
 
 struct gic_recognizerlist {
 	GG_SLIST_ENTRY(gic_recognizerlist) next;
-	struct gic_recognizerdriver	*driver;
-	void 				*handle;
+	struct gic_recognizerdriver *driver;
+	void *handle;
 };
 
 struct gic_handle {
-	struct gg_module	*input;
+	struct gg_module *input;
 	GG_SLIST_HEAD(, gic_recognizerlist) reclist;
 };
 
