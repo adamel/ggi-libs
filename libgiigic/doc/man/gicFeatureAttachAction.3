@@ -6,15 +6,15 @@
 .nf
 #include <ggi/gic.h>
 
-typedef void (gicfunc_action)(gic_handle_t hand,
+typedef void (gicfunc_action)(struct gg_stem *stem,
                    struct gic_actionlist *action, struct gic_feature *feature,
                    gic_state newstate, gic_flag flag, int recnum);
 
-int gicFeatureAttachAction(gic_handle_t hand,
+int gicFeatureAttachAction(struct gg_stem *stem,
       struct gic_feature *feature, gicfunc_action *action,
       void *privdata, char *name);
 
-int gicFeatureDetachAction(gic_handle_t hand,
+int gicFeatureDetachAction(struct gg_stem *stem,
       struct gic_feature *feature, gicfunc_action *action,
       void *privdata, char *name);
 .fi

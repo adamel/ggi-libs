@@ -6,9 +6,9 @@
 .nf
 #include <ggi/gic.h>
 
-struct gic_feature *gicFeatureAllocate(gic_handle_t hand,
+struct gic_feature *gicFeatureAllocate(struct gg_stem *stem,
                       char *name,char *shortname);
-void gicFeatureFree(gic_handle_t hand,
+void gicFeatureFree(struct gg_stem *stem,
                       struct gic_feature *feature);
 .fi
 

@@ -6,30 +6,31 @@
 .nf
 #include <ggi/gic.h>
 
-struct gic_context *gicContextAllocate(gic_handle_t hand, const char *name);
-void gicContextFree(gic_handle_t hand, struct gic_context *context);
-int gicContextAttachControl(gic_handle_t hand,
+struct gic_context *gicContextAllocate(struct gg_stem *stem,
+                                      const char *name);
+void gicContextFree(struct gg_stem *stem, struct gic_context *context);
+int gicContextAttachControl(struct gg_stem *stem,
       struct gic_context *context, struct gic_control *control);
-int gicContextDetachControl(gic_handle_t hand,
+int gicContextDetachControl(struct gg_stem *stem,
       struct gic_context *context, struct gic_control *control);
-struct gic_control *gicContextLookupControl(gic_handle_t hand,
+struct gic_control *gicContextLookupControl(struct gg_stem *stem,
       struct gic_context *context, const char *name);
-struct gic_control *gicContextGetControl(gic_handle_t hand,
+struct gic_control *gicContextGetControl(struct gg_stem *stem,
       struct gic_context *context, int number);
-int gicContextNumControls(gic_handle_t hand,
+int gicContextNumControls(struct gg_stem *stem,
       struct gic_context *context);
-int gicContextGetName(gic_handle_t hand,
+int gicContextGetName(struct gg_stem *stem,
       struct gic_context *context, char *string, size_t maxlen);
-int gicContextWrite(gic_handle_t hand,
+int gicContextWrite(struct gg_stem *stem,
       struct gic_context *context, FILE *file);
-struct gic_context *gicContextRead(gic_handle_t hand,FILE *file);
-int gicContextMapActions(gic_handle_t hand,
+struct gic_context *gicContextRead(struct gg_stem *stem, FILE *file);
+int gicContextMapActions(struct gg_stem *stem,
       struct gic_context *context, struct gic_actionlist *actions);
-int gicContextFindConflict(gic_handle_t hand,
+int gicContextFindConflict(struct gg_stem *stem,
       struct gic_context *context, struct gic_recognizer *rec,
       struct gic_recognizer **start_and_return, struct gic_feature **optional);
 
-int gicContextHandleEvent(gic_handle_t hand,
+int gicContextHandleEvent(struct gg_stem *stem,
       struct gic_context *context, gii_event *event);
 .fi
 

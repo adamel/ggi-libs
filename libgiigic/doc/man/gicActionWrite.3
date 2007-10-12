@@ -6,9 +6,9 @@
 .nf
 #include <ggi/gic.h>
 
-int gicActionWrite(gic_handle_t hand,
+int gicActionWrite(struct gg_stem *stem,
               struct gic_actionlist *aclist, FILE *where);
-int gicActionMapActions(gic_handle_t hand,
+int gicActionMapActions(struct gg_stem *stem,
               struct gic_actionlist *aclist, struct gic_actionlist *actions);
 .fi
 

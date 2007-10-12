@@ -6,11 +6,11 @@
 .nf
 #include <ggi/gic.h>
 
-int gicFeatureActivate(gic_handle_t hand,
+int gicFeatureActivate(struct gg_stem *stem,
       struct gic_feature *feature, gic_state newstate,
       gic_flag flag, int recnum);
 
-int gicFeatureHandleEvent(gic_handle_t hand,
+int gicFeatureHandleEvent(struct gg_stem *stem,
       struct gic_feature *feature, gii_event *event);
 .fi
 

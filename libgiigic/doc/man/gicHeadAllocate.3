@@ -6,22 +6,21 @@
 .nf
 #include <ggi/gic.h>
 
-struct gic_head *gicHeadAllocate(gic_handle_t hand, const char *name);
-void gicHeadFree(gic_handle_t hand, struct gic_head *head);
-int gicHeadAttachContext(gic_handle_t hand,
+struct gic_head *gicHeadAllocate(struct gg_stem *stem, const char *name);
+void gicHeadFree(struct gg_stem *stem, struct gic_head *head);
+int gicHeadAttachContext(struct gg_stem *stem,
       struct gic_head *head, struct gic_context *context);
-int gicHeadDetachContext(gic_handle_t hand,
+int gicHeadDetachContext(struct gg_stem *stem,
       struct gic_head *head, struct gic_context *context);
-struct gic_context *gicHeadLookupContext(gic_handle_t hand,
+struct gic_context *gicHeadLookupContext(struct gg_stem *stem,
       struct gic_head *head, const char *name);
-struct gic_context *gicHeadGetContext(gic_handle_t hand,
+struct gic_context *gicHeadGetContext(struct gg_stem *stem,
       struct gic_head *head, int number);
-int gicHeadNumContexts(gic_handle_t hand,
-      struct gic_head *head);
-int gicHeadWrite(gic_handle_t hand,
+int gicHeadNumContexts(struct gg_stem *stem, struct gic_head *head);
+int gicHeadWrite(struct gg_stem *stem,
       struct gic_head *head, FILE *file);
-struct gic_head *gicHeadRead(gic_handle_t hand, FILE *file);
-int gicHeadMapActions(gic_handle_t hand,
+struct gic_head *gicHeadRead(struct gg_stem *stem, FILE *file);
+int gicHeadMapActions(struct gg_stem *stem,
       struct gic_head *head, struct gic_actionlist *actions);
 .fi
 

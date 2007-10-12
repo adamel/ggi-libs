@@ -6,10 +6,10 @@
 .nf
 #include <ggi/gic.h>
 
-int gicFeatureMapActions(gic_handle_t hand,
-      struct gic_feature *feature, gic_actionlist *actions);
+int gicFeatureMapActions(struct gg_stem *stem,
+      struct gic_feature *feature, struct gic_actionlist *actions);
 
-int gicFeatureFindConflict(gic_handle_t hand,
+int gicFeatureFindConflict(struct gg_stem *stem,
       struct gic_feature *feature, struct gic_recognizer *rec,
       struct gic_recognizer **start_and_return);
 .fi

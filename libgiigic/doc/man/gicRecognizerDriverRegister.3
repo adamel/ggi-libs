@@ -6,11 +6,11 @@
 .nf
 #include <ggi/gic.h>
 
-int gicRecognizerDriverRegister(gic_handle_t hand,
+int gicRecognizerDriverRegister(struct gg_stem *stem,
                               struct gic_recognizerdriver *driver);
-int gicRecognizerDriverUnregister(gic_handle_t hand,
+int gicRecognizerDriverUnregister(struct gg_stem *stem,
                               struct gic_recognizerdriver *driver);
-struct gic_recognizerdriver *gicRecognizerDriverLookup(gic_handle_t hand,
+struct gic_recognizerdriver *gicRecognizerDriverLookup(struct gg_stem *stem,
                               const char *name);
 .fi
 

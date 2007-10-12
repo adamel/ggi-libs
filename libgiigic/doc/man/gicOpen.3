@@ -6,8 +6,8 @@
 .nf
 #include <ggi/gic.h>
 
-gic_handle_t gicOpen(const char *recognizers,...);
-int gicClose(gic_handle_t hand);
+int gicOpen(struct gg_stem *stem, const char *recognizers, void *argptr);
+int gicClose(struct gg_stem *stem);
 .fi
 
 .SH DESCRIPTION

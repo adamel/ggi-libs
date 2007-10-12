@@ -6,18 +6,18 @@
 .nf
 #include <ggi/gic.h>
 
-int gicFeatureAttachRecognizerDriver(gic_handle_t hand,
+int gicFeatureAttachRecognizerDriver(struct gg_stem *stem,
       struct gic_feature *feature, struct gic_recognizerdriver *driver,
       void *privdata);
-int gicFeatureAttachRecognizer(gic_handle_t hand,
+int gicFeatureAttachRecognizer(struct gg_stem *stem,
       struct gic_feature *feature, struct gic_recognizer *recognizer);
-int gicFeatureDetachRecognizer(gic_handle_t hand,
+int gicFeatureDetachRecognizer(struct gg_stem *stem,
       struct gic_feature *feature, struct gic_recognizer *recognizer);
-struct gic_recognizer *gicFeatureGetRecognizer(gic_handle_t hand,
+struct gic_recognizer *gicFeatureGetRecognizer(struct gg_stem *stem,
       struct gic_feature *feature, int number);
-int gicFeatureNumRecognizers(gic_handle_t hand,
+int gicFeatureNumRecognizers(struct gg_stem *stem,
       struct gic_feature *feature);
-int gicFeatureGetName(gic_handle_t hand,
+int gicFeatureGetName(struct gg_stem *stem,
       struct gic_feature *feature, char *string, size_t maxlen);
 .fi
 

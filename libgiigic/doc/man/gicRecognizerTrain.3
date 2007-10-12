@@ -6,7 +6,7 @@
 .nf
 #include <ggi/gic.h>
 
-int gicRecognizerTrain(gic_handle_t hand,
+int gicRecognizerTrain(struct gg_stem *stem,
                       struct gic_recognizer **recognizerlist,
                       gii_event *event);
 
@@ -15,19 +15,19 @@ int gicRecognizerTrain(gic_handle_t hand,
 #define gicRecognizerTrainStop(hand,x)  \e
                       gicRecognizerTrain(hand,x,NULL)
 
-int gicRecognizerTrainAdd(gic_handle_t hand,
+int gicRecognizerTrainAdd(struct gg_stem *stem,
                       struct gic_recognizer **recognizerlist,
                       struct gic_recognizer *newone);
-int gicRecognizerTrainMove(gic_handle_t hand,
+int gicRecognizerTrainMove(struct gg_stem *stem,
                       struct gic_recognizer **recognizerlist,
                       struct gic_recognizer *newone);
-int gicRecognizerFindConflict(gic_handle_t hand,
+int gicRecognizerFindConflict(struct gg_stem *stem,
                       struct gic_recognizer *recognizer,
                       struct gic_recognizer *compare_to);
-int gicRecognizerGetName(gic_handle_t hand,
+int gicRecognizerGetName(struct gg_stem *stem,
                       struct gic_recognizer *recognizer,
                       char *string, size_t maxlen);
-int gicRecognizerGetOpposite(gic_handle_t hand,
+int gicRecognizerGetOpposite(struct gg_stem *stem,
                       struct gic_recognizer *recognizer,
                       struct gic_recognizer **opposite);
 .fi

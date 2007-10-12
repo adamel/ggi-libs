@@ -6,9 +6,9 @@
 .nf
 #include <ggi/gic.h>
 
-int gicFeatureWrite(gic_handle_t hand,
+int gicFeatureWrite(struct gg_stem *stem,
       struct gic_feature *feature, FILE *file);
-struct gic_feature *gicFeatureRead(gic_handle_t hand,
+struct gic_feature *gicFeatureRead(struct gg_stem *stem,
       FILE *file);
 .fi
 
