@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.7 2007/10/12 20:10:14 cegger Exp $
+/* $Id: gic.h,v 1.8 2007/10/12 22:17:53 cegger Exp $
 ******************************************************************************
 
    LibGII internals
@@ -32,13 +32,13 @@
 #include <ggi/gic.h>
 #include <ggi/gg-queue.h>
 
-#define RECOGNIZER_INIT(hand)		\
+#define RECOGNIZER_DRIVER_INIT(hand)		\
 	GG_SLIST_INIT(&(hand)->reclist)
-#define RECOGNIZER_INSERT(hand, elm)	\
+#define RECOGNIZER_DRIVER_INSERT(hand, elm)	\
 	GG_SLIST_INSERT_HEAD(&(hand)->reclist, elm, next)
-#define RECOGNIZER_REMOVE(hand, elm)	\
+#define RECOGNIZER_DRIVER_REMOVE(hand, elm)	\
 	GG_SLIST_REMOVE(&(hand)->reclist, elm, gic_recognizerlist, next)
-#define RECOGNIZER_FOREACH(hand, elm)	\
+#define RECOGNIZER_DRIVER_FOREACH(hand, elm)	\
 	GG_SLIST_FOREACH(elm, &(hand)->reclist, next)
 
 struct gic_recognizerlist {
