@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.12 2007/10/12 20:30:47 cegger Exp $
+/* $Id: gic_structs.h,v 1.13 2007/10/12 21:26:14 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -132,6 +132,15 @@ struct gic_actionlist {
 #define GIC_NAMELEN		65
 #define GIC_SHORTNAMELEN	5
 
+#define FEATURE_INIT(ctrl)		\
+	GG_SIMPLEQ_INIT(&(ctrl)->features)
+#define FEATURE_INSERT(ctrl, elm)	\
+	GG_SIMPLEQ_INSERT_TAIL(&(ctrl)->features, elm, next)
+#define FEATURE_REMOVE(ctrl, elm)	\
+	GG_SIMPLEQ_REMOVE(&(ctrl)->features, elm, gic_featurelist, next)
+#define FEATURE_FOREACH(ctrl, elm)	\
+	GG_SIMPLEQ_FOREACH(elm, &(ctrl)->features, next)
+
 struct gic_feature {
 	char name[GIC_NAMELEN];			/* name of the feature */
 	char shortname[GIC_SHORTNAMELEN];	/* name of the feature */
@@ -172,7 +181,8 @@ struct gic_controllist {
 struct gic_context {
 	struct gic_context *next;	/* linked list of all available contexts for auto-destroy */
 	char name[GIC_NAMELEN];			/* name of the context */
-	struct gic_controllist *controls;	/* list of attached controls */
+	/* list of attached controls */
+	struct gic_controllist *controls;
 };
 
 struct gic_contextlist {
