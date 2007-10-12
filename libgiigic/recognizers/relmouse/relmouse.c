@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.14 2007/10/12 00:01:09 cegger Exp $
+/* $Id: relmouse.c,v 1.15 2007/10/12 20:40:58 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -317,8 +317,7 @@ static int relmouse_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
 	default:
 		break;
 	}
-	strncpy(string,hlpstr,maxlen);
-	string[maxlen-1] = '\0';
+	ggstrlcpy(string, hlpstr, maxlen);
 	return 0;
 }
 
