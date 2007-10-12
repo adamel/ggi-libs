@@ -1,4 +1,4 @@
-/* $Id: gic_confmgr.h,v 1.6 2006/10/05 07:42:03 pekberg Exp $
+/* $Id: gic_confmgr.h,v 1.7 2007/04/09 10:52:31 cegger Exp $
 ******************************************************************************
 
    Config Manager for LibGIC.
@@ -37,8 +37,8 @@ __BEGIN_DECLS
  * the way your program renders boxes & text in these styles.
  */
 
-typedef enum confmgr_style
-{
+enum confmgr_style {
+
 	/* The background, which generally appears in the places that
 	 * text doesn't :).  Note that text is never drawn using this
 	 * style (or any other style below which contains `BACKGROUND').
@@ -96,15 +96,15 @@ typedef enum confmgr_style
 	 */
 	CONFMGR_STYLE_TEST_BACKGROUND
 
-} confmgr_style;
+};
 
 
 /* Sounds.  You can also enhance the "look and feel" of the config
  * manager by the way your program generates these sounds.
  */
 
-typedef enum confmgr_sound
-{
+enum confmgr_sound {
+
 	/* Initial and final sounds, which occur at the very beginning
 	 * and at the very end of running the config manager,
 	 * respectively.
@@ -152,7 +152,7 @@ typedef enum confmgr_sound
 	 */
 	CONFMGR_SOUND_INVALID
 	
-} confmgr_sound;
+};
 
 
 /* Fonts.  There are two different font sizes, big and small, although a
@@ -160,12 +160,10 @@ typedef enum confmgr_sound
  * on the style given to draw_text().
  */
 
-typedef enum confmgr_font
-{
+enum confmgr_font {
 	CONFMGR_FONT_SMALL,
 	CONFMGR_FONT_BIG
-
-} confmgr_font;
+};
 
 
 /* Flags. */
@@ -179,17 +177,13 @@ typedef enum confmgr_font
 
 /* Some helper structures */
 
-typedef struct confmgr_coord
-{
+struct confmgr_coord {
 	int x, y;	
+};
 
-} confmgr_coord;
-
-typedef struct confmgr_border
-{
+struct confmgr_border {
 	int left, right, top, bottom;
-
-} confmgr_border;
+};
 
 
 /* Info.  This structure defines the interface between the program and
@@ -197,8 +191,7 @@ typedef struct confmgr_border
  * manager uses to read events and draw it's screen.
  */
 
-typedef struct confmgr_info
-{
+struct confmgr_info {
 	/* The LibGIC handle to which all the rest belongs.
 	 */
 	struct gg_stem *stem;
@@ -206,7 +199,7 @@ typedef struct confmgr_info
 	/* The LibGIC head, whose contexts, controls & features will be
 	 * managed by the config manager.
 	 */
-	gic_head *head;
+	struct gic_head *head;
 
 	/* Private fields, one for the application, and one for the
 	 * config manager itself.
@@ -217,13 +210,13 @@ typedef struct confmgr_info
 	/* Screen size.  Note that the config manager will never try to
 	 * draw anything outside the bounds of the screen.
 	 */
-	confmgr_coord screen_size;
+	struct confmgr_coord screen_size;
 
 	/* Character sizes.  Note that text is assumed to be drawn
 	 * monospaced.
 	 */
-	confmgr_coord small_size;
-	confmgr_coord big_size;
+	struct confmgr_coord small_size;
+	struct confmgr_coord big_size;
 
 	/* Max Lengths.  These define how many characters that the
 	 * context, control, feature & binding items can contain.
@@ -237,23 +230,23 @@ typedef struct confmgr_info
 	/* Gaps.  These defined how much space to leave between
 	 * sections, items (including menu items) and bindings.
 	 */
-	confmgr_coord section_gap;
-	confmgr_coord item_gap;
-	confmgr_coord binding_gap;
+	struct confmgr_coord section_gap;
+	struct confmgr_coord item_gap;
+	struct confmgr_coord binding_gap;
 
 	/* Borders.  These define how far in from the background area to
 	 * render the foreground stuff.
 	 */
-	confmgr_border section_border;
-	confmgr_border menu_border;
-	confmgr_border message_border;
+	struct confmgr_border section_border;
+	struct confmgr_border menu_border;
+	struct confmgr_border message_border;
 
 	/* Boxes.  These define how much bigger to make boxes that
 	 * contain text.
 	 */
-	confmgr_border heading_box;
-	confmgr_border item_box;
-	confmgr_border binding_box;
+	struct confmgr_border heading_box;
+	struct confmgr_border item_box;
+	struct confmgr_border binding_box;
 
 	/* Flags, used to tweak various things.  Set to 0 to get the
 	 * default behaviour.
@@ -276,7 +269,7 @@ typedef struct confmgr_info
 	 * (x, y) and of the given size (w, h).
 	 */
 	void (* draw_box)(struct confmgr_info *info,
-	                  confmgr_style style,
+	                  enum confmgr_style style,
 	                  int x, int y, int w, int h);
 	
 	/* Draw some text, using the given style & font, at the given
@@ -285,8 +278,8 @@ typedef struct confmgr_info
 	 * with the same style.
 	 */
 	void (* draw_text)(struct confmgr_info *info,
-	                   confmgr_style style,
-			   confmgr_font font,
+	                   enum confmgr_style style,
+			   enum confmgr_font font,
 	                   int x, int y, const char *text);
 
 	/* Draw a status-like bar, which shows the user visually the
@@ -306,9 +299,9 @@ typedef struct confmgr_info
 	/* Make a sound, of the given type.
 	 */
 	void (* make_sound)(struct confmgr_info *info,
-	                    confmgr_sound sound);
+	                    enum confmgr_sound sound);
 
-} confmgr_info;
+};
 
 
 /* The main function.
@@ -323,7 +316,7 @@ typedef struct confmgr_info
  * defined below.
  */
 
-GIIGICAPIFUNC int gicConfigManager(confmgr_info *info);
+GIIGICAPIFUNC int gicConfigManager(struct confmgr_info *info);
 
 
 /* Return codes

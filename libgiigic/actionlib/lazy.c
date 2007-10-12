@@ -1,4 +1,4 @@
-/* $Id: lazy.c,v 1.2 2004/09/18 12:06:58 cegger Exp $
+/* $Id: lazy.c,v 1.3 2007/04/09 10:52:27 cegger Exp $
  * lazy.c - Author 1999 Andreas Beck   becka@ggi-project.org
  *
  * This is an example action library for the very lazy. It implements the
@@ -15,7 +15,7 @@
 #include <ggi/gic.h>
 #include <ggi/gicaction_lazy.h>
 
-static void gicActionLazyRecalc(gicActionLazyData *data)
+static void gicActionLazyRecalc(struct gicActionLazyData *data)
 {
 	int x;
 	data->current=GIC_STATE_MIN;
@@ -28,9 +28,11 @@ static void gicActionLazyRecalc(gicActionLazyData *data)
 /* 
  * The LazyAction. Bind this to all recognizers you want to use it for.
  */
-void gicActionLazyAction(struct gg_stem *stem, gic_actionlist *action,gic_feature *feature,gic_state newstate,gic_flag flag,int recnum)
+void gicActionLazyAction(struct gg_stem *stem, struct gic_actionlist *action,
+			struct gic_feature *feature, gic_state newstate,
+			gic_flag flag, int recnum)
 {
-	gicActionLazyData *data=action->privdata;
+	struct gicActionLazyData *data=action->privdata;
 
 	if ( flag & GIC_FLAG_PULSE )	{
 
@@ -56,7 +58,7 @@ void gicActionLazyAction(struct gg_stem *stem, gic_actionlist *action,gic_featur
 	return;
 }
 
-gic_state gicActionLazyGetstate(gicActionLazyData *data)
+gic_state gicActionLazyGetstate(struct gicActionLazyData *data)
 {
 	gic_state hlp;
 
@@ -68,7 +70,7 @@ gic_state gicActionLazyGetstate(gicActionLazyData *data)
 	return data->current;
 }
 
-void gicActionLazyReset(gicActionLazyData *data)
+void gicActionLazyReset(struct gicActionLazyData *data)
 {
 	int x;
 	data->current=data->pulse=GIC_STATE_MIN;

@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.8 2006/10/05 16:32:15 cegger Exp $
+/* $Id: gic_structs.h,v 1.9 2007/04/09 10:52:31 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -80,7 +80,7 @@ enum gic_conflict {
 struct gic_recognizer;
 struct gic_feature;	/* forward declaration */
 
-typedef struct gic_recognizerdriver {
+struct gic_recognizerdriver {
 
 	const  char *drivername;	/* DLL responsible for this control */
 	int	  (*check)         (struct gg_stem *stem, struct gic_recognizer *ctrl,gii_event *event, struct gic_feature *feature,int recnum);
@@ -94,40 +94,46 @@ typedef struct gic_recognizerdriver {
 	int	  (*check_conflict)(struct gg_stem *stem, struct gic_recognizer *ctrl,struct gic_recognizer *otherctrl);
 	int	  (*get_opposite)  (struct gg_stem *stem, struct gic_recognizer *recognizer,struct gic_recognizer **opposite);
 
-} gic_recognizerdriver;
+};
 
-typedef struct gic_recognizer {
+struct gic_recognizer {
 	struct gic_recognizer	*next;
-	gic_recognizerdriver	*driver;
+	struct gic_recognizerdriver *driver;
 	void *privdata;
 	gic_state	confidence;	/* For training */
-} gic_recognizer;
+};
 
-typedef struct gic_actionlist {
+/* callback function */
+struct gic_actionlist;
+struct gic_feature;
+typedef void (gicfunc_action)(struct gg_stem *stem,
+		struct gic_actionlist *action, struct gic_feature *feature,
+		gic_state newstate, gic_flag flag, int recnum);
+
+struct gic_actionlist {
 	struct gic_actionlist	*next;
 	const char *name;
-	void (*action)(struct gg_stem *stem, struct gic_actionlist *action,
-			struct gic_feature *feature, gic_state newstate,gic_flag flag,int recnum);
+	gicfunc_action *action;
 	void *privdata;
-} gic_actionlist;
+};
 
 /*
  * Stage 4: Features.
- * Features are individual "moves" that control something. They can have multiple
- * actions and recognizers attached.
+ * Features are individual "moves" that control something.
+ * They can have multiple actions and recognizers attached.
  */
 
-typedef struct gic_feature {
+struct gic_feature {
 	char name[65];				/* name of the feature */
 	char shortname[5];			/* name of the feature */
-	gic_recognizer	*recognizers;		/* list of attached recognizers */
-	gic_actionlist	*actions;		/* list of attached actions */
-} gic_feature;
+	struct gic_recognizer *recognizers;	/* list of attached recognizers */
+	struct gic_actionlist *actions;		/* list of attached actions */
+};
 
-typedef struct gic_featurelist {
-	struct gic_featurelist	*next;
-	gic_feature	*feature;
-} gic_featurelist;
+struct gic_featurelist {
+	struct gic_featurelist *next;
+	struct gic_feature *feature;
+};
 
 /*
  * Stage 3: Controls.
@@ -135,16 +141,16 @@ typedef struct gic_featurelist {
  * you might need to do for navigating a menu.
  */
 
-typedef struct gic_control {
+struct gic_control {
 	char 	name[65];			/* name of the control */
 	char 	shortname[5];			/* name of the control */
-	gic_featurelist		*features;	/* list of attached features */
-} gic_control;
+	struct gic_featurelist *features;	/* list of attached features */
+};
 
-typedef struct gic_controllist {
+struct gic_controllist {
 	struct gic_controllist	*next;
-	gic_control	*control;
-} gic_controllist;
+	struct gic_control *control;
+};
 
 /*
  * Stage 2: Contexts.
@@ -152,16 +158,16 @@ typedef struct gic_controllist {
  * an application.
  */
 
-typedef struct gic_context {
-	struct gic_context	*next;	/* linked list of all available contexts for auto-destroy */
+struct gic_context {
+	struct gic_context *next;	/* linked list of all available contexts for auto-destroy */
 	char 	name[65];			/* name of the context */
-	gic_controllist		*controls;	/* list of attached controls */
-} gic_context;
+	struct gic_controllist *controls;	/* list of attached controls */
+};
 
-typedef struct gic_contextlist {
-	struct gic_contextlist	*next;
-	gic_context	*context;
-} gic_contextlist;
+struct gic_contextlist {
+	struct gic_contextlist *next;
+	struct gic_context *context;
+};
 
 /*
  * Stage 1: Heads.
@@ -170,9 +176,9 @@ typedef struct gic_contextlist {
  * allowing to save configuration with a single call.
  */
 
-typedef struct gic_head {
+struct gic_head {
 	char 		 name[65];	/* name of the context */
-	gic_contextlist	*contexts;	/* list of attached contexts */
-} gic_head;
+	struct gic_contextlist *contexts;	/* list of attached contexts */
+};
 
 #endif /* _GGI_GIC_STRUCTS_H */

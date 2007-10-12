@@ -1,4 +1,4 @@
-/* $Id: ggidemo.c,v 1.15 2007/04/09 13:57:53 cegger Exp $
+/* $Id: ggidemo.c,v 1.16 2007/04/09 15:59:27 cegger Exp $
  * ggidemo.c - written in 1999 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGIC's functions and can be used as a
@@ -397,7 +397,7 @@ static void highlight_face(struct gg_stem *stem, Polygon3D *poly)
 
 /* Read an event. Simple, if you use LibGII or LibGGI.
  */
-static int my_cfmgr_read_event(confmgr_info *info, gii_event *event, 
+static int my_cfmgr_read_event(struct confmgr_info *info, gii_event *event, 
 		struct timeval *timeout)
 {
 	if (giiEventPoll(info->stem, emAll, timeout)) {
@@ -414,7 +414,7 @@ static int my_cfmgr_read_event(confmgr_info *info, gii_event *event,
  * have a look at the snazzy manager code.
  */
 static void my_cfmgr_set_color(struct gg_stem *stem,
-				confmgr_style style, int is_box)
+				enum confmgr_style style, int is_box)
 {
 	ggi_pixel bg, fg;
 
@@ -458,8 +458,8 @@ static void my_cfmgr_set_color(struct gg_stem *stem,
 
 /* Callback to draw a box in a given style.
  */
-static void my_cfmgr_draw_box(confmgr_info *info,
-                        confmgr_style style,
+static void my_cfmgr_draw_box(struct confmgr_info *info,
+                        enum confmgr_style style,
 			int x, int y, int w, int h)
 {
 	my_cfmgr_set_color(info->stem, style, 1);
@@ -468,9 +468,9 @@ static void my_cfmgr_draw_box(confmgr_info *info,
 
 /* Callback to draw some text.
  */
-static void my_cfmgr_draw_text(confmgr_info *info,
-                         confmgr_style style,
-                         confmgr_font font,
+static void my_cfmgr_draw_text(struct confmgr_info *info,
+                         enum confmgr_style style,
+                         enum confmgr_font font,
 			 int x, int y, const char *text)
 {
 	my_cfmgr_set_color(info->stem, style, 0);
@@ -480,7 +480,7 @@ static void my_cfmgr_draw_text(confmgr_info *info,
 /* That's for the test mode. Draw a bar filled up to the
  * degree to which state is active.
  */
-static void my_cfmgr_draw_bar(confmgr_info *info,
+static void my_cfmgr_draw_bar(struct confmgr_info *info,
 			gic_state state,
 			int x, int y, int w, int h)
 {
@@ -510,7 +510,7 @@ static void my_cfmgr_draw_bar(confmgr_info *info,
 /* Do all changes that were requested up to now.
  * Handy for targets that are asynchronous in nature.
  */
-static void my_cfmgr_flush(confmgr_info *info)
+static void my_cfmgr_flush(struct confmgr_info *info)
 {
 	ggiFlush(info->stem);
 }
@@ -518,8 +518,8 @@ static void my_cfmgr_flush(confmgr_info *info)
 /* Most actions you do in the config manager give a callback here,
  * so that you can make some noise.
  */
-static void my_cfmgr_make_sound(confmgr_info *info,
-                          confmgr_sound sound)
+static void my_cfmgr_make_sound(struct confmgr_info *info,
+                          enum confmgr_sound sound)
 {
 	/* DUMMY */
 }
@@ -527,7 +527,7 @@ static void my_cfmgr_make_sound(confmgr_info *info,
 /* This struct describes the properties of the screen and the renderers
  * that shall be used by teh configmanager.
  */
-static confmgr_info my_cfmgr_info =
+static struct confmgr_info my_cfmgr_info =
 {
 	NULL,		 /* handle to be used for LibGIC: filled in later */
 
@@ -572,12 +572,12 @@ static confmgr_info my_cfmgr_info =
 /* We are lazy. We just handle all that action stuff using the default
  * "lazy" action library.
  */
-gicActionLazyData menu_next,menu_prev,menu_activate,menu_break;
+struct gicActionLazyData menu_next,menu_prev,menu_activate,menu_break;
 
 /* 
  * The menu system for our simple application.
  */
-static int main_menu(struct gg_stem *stem, gic_context *menucon)
+static int main_menu(struct gg_stem *stem, struct gic_context *menucon)
 {
 	int xstart,ystart;
 	int x,curpos,rc,err,reset;
@@ -709,8 +709,8 @@ static int main_menu(struct gg_stem *stem, gic_context *menucon)
 
 /* Emergency exits that shut down everything anyway :
  */
-static void boss_action(struct gg_stem *stem, gic_actionlist *action,
-			gic_feature *feature, gic_state newstate,
+static void boss_action(struct gg_stem *stem, struct gic_actionlist *action,
+			struct gic_feature *feature, gic_state newstate,
 			gic_flag flag, int recnum)
 {
 	gicClose(stem);
@@ -728,15 +728,16 @@ static void boss_action(struct gg_stem *stem, gic_actionlist *action,
 enum directions {XPLUS,XMINUS,YPLUS,YMINUS,ZPLUS,ZMINUS,ZOOMIN,ZOOMOUT,STOP,LAST};
 int directions[LAST]={XPLUS,XMINUS,YPLUS,YMINUS,ZPLUS,ZMINUS,ZOOMIN,ZOOMOUT,STOP};
 
-static void lazy_action(struct gg_stem *stem, gic_actionlist *action,
-			gic_feature *feature, gic_state newstate,
+static void lazy_action(struct gg_stem *stem, struct gic_actionlist *action,
+			struct gic_feature *feature, gic_state newstate,
 			gic_flag flag, int recnum)
 {
 	gicActionLazyAction(stem, action, feature, newstate, flag, recnum);
 }
 
-static void turn_action(struct gg_stem *stem, gic_actionlist *action,
-			gic_feature *feature, gic_state newstate,gic_flag flag,int recnum)
+static void turn_action(struct gg_stem *stem, struct gic_actionlist *action,
+			struct gic_feature *feature, gic_state newstate,
+			gic_flag flag, int recnum)
 {
 	switch(*((int *)action->privdata)) {
 	case XPLUS:
@@ -784,11 +785,12 @@ static void turn_action(struct gg_stem *stem, gic_actionlist *action,
  */
 #define CHEATCOOKIE 0x68b9d7f0
 
-static void cheat_action(struct gg_stem *stem, gic_actionlist *action,
-			gic_feature *feature, gic_state newstate,gic_flag flag,int recnum)
+static void cheat_action(struct gg_stem *stem, struct gic_actionlist *action,
+			struct gic_feature *feature, gic_state newstate,
+			gic_flag flag, int recnum)
 {
 #if 0
-	printf("Cheat: %08x\n",newstate);  /* Use that to find out the cookie ... */
+	printf("Cheat: %08x\n", newstate);  /* Use that to find out the cookie ... */
 #endif
 	if (newstate!=CHEATCOOKIE) return;
 
@@ -810,8 +812,9 @@ struct globalstate {
 	0,0,1,1,0,0
 };
 
-static void action_toggle(struct gg_stem *stem, gic_actionlist *action,
-			gic_feature *feature, gic_state newstate,gic_flag flag,int recnum)
+static void action_toggle(struct gg_stem *stem, struct gic_actionlist *action,
+			struct gic_feature *feature, gic_state newstate,
+			gic_flag flag, int recnum)
 {
 #if 0
 	printf("toggle for %p %p %p : %x\n",
@@ -830,7 +833,7 @@ static void action_toggle(struct gg_stem *stem, gic_actionlist *action,
  * frame.
  */
 
-gicActionLazyData strafe_left,strafe_right;
+struct gicActionLazyData strafe_left,strafe_right;
 
 /* As one cannot reliably save function mappings, you need a table for 
  * mapping between action-names (like "mynextaction") and the functions
@@ -839,7 +842,7 @@ gicActionLazyData strafe_left,strafe_right;
  * essentially call the same action function.
  */
 
-gic_actionlist actionmapping[]= {
+struct gic_actionlist actionmapping[]= {
 	/* The game context stuff */
 	{NULL,"boss",		boss_action,		NULL},
 	{NULL,"cheat",		cheat_action,		NULL},
@@ -911,17 +914,17 @@ int main(int argc, const char * const argv[])
 		{GGI_AUTO,GGI_AUTO}     /* Font size */
 	};
 
-	/* gic_head is a type that stores a collection of different
+	/* struct gic_head is a type that stores a collection of different
 	 * "contexts". A typical application will have several contexts,
 	 * as you will want different actions to be invoked, when you
 	 * are using the cursors inside say the game engine or in a
 	 * configuration menu.
 	 */
-/*gic*/	gic_head	*head;
+/*gic*/	struct gic_head *head;
 
 	/* This demo features two such contexts:
 	 */
-/*gic*/	gic_context	*menu,*game;
+/*gic*/	struct gic_context	*menu,*game;
 
 	/* The "real" LibGIC configuration info is read from a file.
 	 * Note, that LIbGIC configuration info is human-readable, line

@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.15 2007/04/09 10:52:31 cegger Exp $
+/* $Id: gic.h,v 1.16 2007/10/11 22:04:21 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -94,11 +94,11 @@ GIIGICAPIFUNC int gicInputRegister(struct gg_stem *stem, struct gg_module *inp);
  */
 
 GIIGICAPIFUNC int gicRecognizerDriverRegister(
-	struct gg_stem *stem,gic_recognizerdriver *driver);
+	struct gg_stem *stem, struct gic_recognizerdriver *driver);
 GIIGICAPIFUNC int gicRecognizerDriverUnregister(
-	struct gg_stem *stem,gic_recognizerdriver *driver);
-GIIGICAPIFUNC gic_recognizerdriver *gicRecognizerDriverLookup(
-	struct gg_stem *stem,const char *name);
+	struct gg_stem *stem, struct gic_recognizerdriver *driver);
+GIIGICAPIFUNC struct gic_recognizerdriver *gicRecognizerDriverLookup(
+	struct gg_stem *stem, const char *name);
 
 /*
  * Stage 5: Recognizers
@@ -106,32 +106,33 @@ GIIGICAPIFUNC gic_recognizerdriver *gicRecognizerDriverLookup(
  */
 
 GIIGICAPIFUNC int gicRecognizerWrite(
-	struct gg_stem *stem,gic_recognizer *recognizer, FILE *file);
+	struct gg_stem *stem, struct gic_recognizer *recognizer, FILE *file);
 GIIGICAPIFUNC int gicRecognizerTrain(
-	struct gg_stem *stem,gic_recognizer **recognizerlist,gii_event *event);
+	struct gg_stem *stem, struct gic_recognizer **recognizerlist,
+	gii_event *event);
 
 #define	gicRecognizerTrainStart(hand,x) gicRecognizerTrain(hand,x,NULL)
 #define	gicRecognizerTrainStop(hand,x)  gicRecognizerTrain(hand,x,NULL)
 
 GIIGICAPIFUNC int gicRecognizerTrainAdd(struct gg_stem *stem,
-	gic_recognizer **recognizerlist,gic_recognizer *newone);
+	struct gic_recognizer **recognizerlist, struct gic_recognizer *newone);
 GIIGICAPIFUNC int gicRecognizerTrainMove(struct gg_stem *stem,
-	gic_recognizer **recognizerlist,gic_recognizer *newone);
+	struct gic_recognizer **recognizerlist, struct gic_recognizer *newone);
 GIIGICAPIFUNC int gicRecognizerFindConflict(struct gg_stem *stem,
-	gic_recognizer *recognizer, gic_recognizer *compare_to);
+	struct gic_recognizer *recognizer, struct gic_recognizer *compare_to);
 GIIGICAPIFUNC int gicRecognizerGetName(struct gg_stem *stem,
-	gic_recognizer *recognizer, char *string, size_t maxlen);
+	struct gic_recognizer *recognizer, char *string, size_t maxlen);
 GIIGICAPIFUNC int gicRecognizerGetOpposite(struct gg_stem *stem,
-	gic_recognizer *recognizer,gic_recognizer **opposite);
+	struct gic_recognizer *recognizer, struct gic_recognizer **opposite);
 
 /*
  * Stage 5B: Actions
  * the functions called, when features get active
  */
 GIIGICAPIFUNC int gicActionWrite(struct gg_stem *stem,
-	gic_actionlist *aclist,FILE *where);
+	struct gic_actionlist *aclist, FILE *where);
 GIIGICAPIFUNC int gicActionMapActions(struct gg_stem *stem,
-	gic_actionlist *aclist, gic_actionlist *actions);
+	struct gic_actionlist *aclist, struct gic_actionlist *actions);
 
 /*
  * Stage 4: Features.
@@ -139,57 +140,54 @@ GIIGICAPIFUNC int gicActionMapActions(struct gg_stem *stem,
  * They can have multiple actions and recognizers attached.
  */
 
-GIIGICAPIFUNC gic_feature *gicFeatureAllocate(struct gg_stem *stem,
+GIIGICAPIFUNC struct gic_feature *gicFeatureAllocate(struct gg_stem *stem,
 	const char *name,const char *shortname);
 GIIGICAPIFUNC void gicFeatureFree(struct gg_stem *stem,
-	gic_feature *feature);
+	struct gic_feature *feature);
 
 GIIGICAPIFUNC int gicFeatureAttachRecognizerDriver(struct gg_stem *stem,
-	gic_feature *feature, gic_recognizerdriver *driver,void *privdata);
+	struct gic_feature *feature, struct gic_recognizerdriver *driver,
+	void *privdata);
 GIIGICAPIFUNC int gicFeatureAttachRecognizer(struct gg_stem *stem,
-	gic_feature *feature, gic_recognizer *recognizer);
+	struct gic_feature *feature, struct gic_recognizer *recognizer);
 GIIGICAPIFUNC int gicFeatureDetachRecognizer(struct gg_stem *stem,
-	gic_feature *feature, gic_recognizer *recognizer);
-GIIGICAPIFUNC gic_recognizer *gicFeatureGetRecognizer(struct gg_stem *stem,
-	gic_feature *feature, int number);
+	struct gic_feature *feature, struct gic_recognizer *recognizer);
+GIIGICAPIFUNC struct gic_recognizer *gicFeatureGetRecognizer(struct gg_stem *stem,
+	struct gic_feature *feature, int number);
 GIIGICAPIFUNC int gicFeatureNumRecognizers(struct gg_stem *stem,
-	gic_feature *feature);
+	struct gic_feature *feature);
 GIIGICAPIFUNC int gicFeatureGetName(struct gg_stem *stem,
-	gic_feature *feature, char *string, size_t maxlen);
-
-/* callback function */
-typedef void (gicfunc_action)(struct gg_stem *stem, gic_actionlist *action,
-		gic_feature *feature, gic_state newstate,
-		gic_flag flag, int recnum);
+	struct gic_feature *feature, char *string, size_t maxlen);
 
 GIIGICAPIFUNC int gicFeatureAttachAction(struct gg_stem *stem,
-	gic_feature *feature, gicfunc_action *action,
+	struct gic_feature *feature, gicfunc_action *action,
 	void *privdata, const char *name);
 GIIGICAPIFUNC int gicFeatureDetachAction(struct gg_stem *stem,
-	gic_feature *feature, gicfunc_action *action,
+	struct gic_feature *feature, gicfunc_action *action,
 	void *privdata, const char *name);
 
 GIIGICAPIFUNC int gicFeatureWrite(struct gg_stem *stem,
-	gic_feature *feature, FILE *file);
-GIIGICAPIFUNC gic_feature *gicFeatureRead(struct gg_stem *stem,
+	struct gic_feature *feature, FILE *file);
+GIIGICAPIFUNC struct gic_feature *gicFeatureRead(struct gg_stem *stem,
 	FILE *file);
 
 GIIGICAPIFUNC int gicFeatureMapActions(struct gg_stem *stem,
-	gic_feature *feature, gic_actionlist *actions);
+	struct gic_feature *feature, struct gic_actionlist *actions);
 GIIGICAPIFUNC int gicFeatureFindConflict(struct gg_stem *stem,
-	gic_feature *feature, gic_recognizer *rec,
-	gic_recognizer **start_and_return);
+	struct gic_feature *feature, struct gic_recognizer *rec,
+	struct gic_recognizer **start_and_return);
 
 /* "Fake" a feature activation. Pretty much like a SendEvent.
  */
 GIIGICAPIFUNC int gicFeatureActivate(struct gg_stem *stem,
-	gic_feature *feature, gic_state newstate, gic_flag flag, int recnum);
+	struct gic_feature *feature, gic_state newstate,
+	gic_flag flag, int recnum);
 
 /* Check for a feature activation. Tries all recognizers. RC is number of 
  * activations, i.e. zero for an unmatched event.
  */
 GIIGICAPIFUNC int gicFeatureHandleEvent(struct gg_stem *stem,
-	gic_feature *feature, gii_event *event);
+	struct gic_feature *feature, gii_event *event);
 
 /*
  * Stage 3: Controls.
@@ -197,35 +195,37 @@ GIIGICAPIFUNC int gicFeatureHandleEvent(struct gg_stem *stem,
  * you might need to do for navigating a menu.
  */
 
-GIIGICAPIFUNC gic_control *gicControlAllocate(struct gg_stem *stem,
+GIIGICAPIFUNC struct gic_control *gicControlAllocate(struct gg_stem *stem,
 	const char *name, const char *shortname);
-GIIGICAPIFUNC void gicControlFree(struct gg_stem *stem, gic_control *control);
+GIIGICAPIFUNC void gicControlFree(struct gg_stem *stem,
+	struct gic_control *control);
 GIIGICAPIFUNC int gicControlAttachFeature(struct gg_stem *stem,
-	gic_control *control, gic_feature *feature);
+	struct gic_control *control, struct gic_feature *feature);
 GIIGICAPIFUNC int gicControlDetachFeature(struct gg_stem *stem,
-	gic_control *control, gic_feature *feature);
-GIIGICAPIFUNC gic_feature *gicControlLookupFeature(struct gg_stem *stem,
-	gic_control *context, const char *name);
-GIIGICAPIFUNC gic_feature *gicControlGetFeature(struct gg_stem *stem,
-	gic_control *context, int number);
+	struct gic_control *control, struct gic_feature *feature);
+GIIGICAPIFUNC struct gic_feature *gicControlLookupFeature(struct gg_stem *stem,
+	struct gic_control *context, const char *name);
+GIIGICAPIFUNC struct gic_feature *gicControlGetFeature(struct gg_stem *stem,
+	struct gic_control *context, int number);
 GIIGICAPIFUNC int gicControlNumFeatures(struct gg_stem *stem,
-	gic_control *context);
+	struct gic_control *context);
 GIIGICAPIFUNC int gicControlGetName(struct gg_stem *stem,
-	gic_control *control, char *string, size_t maxlen);
+	struct gic_control *control, char *string, size_t maxlen);
 GIIGICAPIFUNC int gicControlWrite(struct gg_stem *stem,
-	gic_control *control, FILE *file);
-GIIGICAPIFUNC gic_control *gicControlRead(struct gg_stem *stem, FILE *file);
+	struct gic_control *control, FILE *file);
+GIIGICAPIFUNC struct gic_control *gicControlRead(struct gg_stem *stem,
+	FILE *file);
 GIIGICAPIFUNC int gicControlMapActions(struct gg_stem *stem,
-	gic_control *control,gic_actionlist *actions);
+	struct gic_control *control, struct gic_actionlist *actions);
 GIIGICAPIFUNC int gicControlFindConflict(struct gg_stem *stem,
-	gic_control *control, gic_recognizer *feature,
-	gic_recognizer **start_and_return, gic_feature **optional);
+	struct gic_control *control, struct gic_recognizer *feature,
+	struct gic_recognizer **start_and_return, struct gic_feature **optional);
 
 /* Check for a control activation. Loops through all features.
  * RC is number of total activations, i.e. zero for an unmatched event.
  */
 GIIGICAPIFUNC int gicControlHandleEvent(struct gg_stem *stem,
-	gic_control *control, gii_event *event);
+	struct gic_control *control, gii_event *event);
 
 /*
  * Stage 2: Contexts.
@@ -233,35 +233,37 @@ GIIGICAPIFUNC int gicControlHandleEvent(struct gg_stem *stem,
  * an application.
  */
 
-GIIGICAPIFUNC gic_context *gicContextAllocate(struct gg_stem *stem,
-						const char *name);
-GIIGICAPIFUNC void gicContextFree(struct gg_stem *stem, gic_context *context);
+GIIGICAPIFUNC struct gic_context *gicContextAllocate(struct gg_stem *stem,
+	const char *name);
+GIIGICAPIFUNC void gicContextFree(struct gg_stem *stem,
+	struct gic_context *context);
 GIIGICAPIFUNC int gicContextAttachControl(struct gg_stem *stem,
-	gic_context *context, gic_control *control);
+	struct gic_context *context, struct gic_control *control);
 GIIGICAPIFUNC int gicContextDetachControl(struct gg_stem *stem,
-	gic_context *context, gic_control *control);
-GIIGICAPIFUNC gic_control *gicContextLookupControl(struct gg_stem *stem,
-	gic_context *context, const char *name);
-GIIGICAPIFUNC gic_control *gicContextGetControl(struct gg_stem *stem,
-	gic_context *context, int number);
+	struct gic_context *context, struct gic_control *control);
+GIIGICAPIFUNC struct gic_control *gicContextLookupControl(struct gg_stem *stem,
+	struct gic_context *context, const char *name);
+GIIGICAPIFUNC struct gic_control *gicContextGetControl(struct gg_stem *stem,
+	struct gic_context *context, int number);
 GIIGICAPIFUNC int gicContextNumControls(struct gg_stem *stem,
-	gic_context *context);
+	struct gic_context *context);
 GIIGICAPIFUNC int gicContextGetName(struct gg_stem *stem,
-	gic_context *context, char *string, size_t maxlen);
+	struct gic_context *context, char *string, size_t maxlen);
 GIIGICAPIFUNC int gicContextWrite(struct gg_stem *stem,
-	gic_context *context, FILE *file);
-GIIGICAPIFUNC gic_context *gicContextRead(struct gg_stem *stem, FILE *file);
+	struct gic_context *context, FILE *file);
+GIIGICAPIFUNC struct gic_context *gicContextRead(struct gg_stem *stem,
+	FILE *file);
 GIIGICAPIFUNC int gicContextMapActions(struct gg_stem *stem,
-	gic_context *context, gic_actionlist *actions);
+	struct gic_context *context, struct gic_actionlist *actions);
 GIIGICAPIFUNC int gicContextFindConflict(struct gg_stem *stem,
-	gic_context *context,gic_recognizer *rec,
-	gic_recognizer **start_and_return, gic_feature **optional);
+	struct gic_context *context, struct gic_recognizer *rec,
+	struct gic_recognizer **start_and_return, struct gic_feature **optional);
 
 /* Check for a context activation. Loops through all controls and features.
  * RC is number of total activations, i.e. zero for an unmatched event.
  */
 GIIGICAPIFUNC int gicContextHandleEvent(struct gg_stem *stem,
-	gic_context *context, gii_event *event);
+	struct gic_context *context, gii_event *event);
 
 /*
  * Stage 1: Heads.
@@ -270,26 +272,26 @@ GIIGICAPIFUNC int gicContextHandleEvent(struct gg_stem *stem,
  * allowing to save configuration with a single call.
  */
 
-GIIGICAPIFUNC gic_head    *gicHeadAllocate     (struct gg_stem *stem,
-	char *name);
-GIIGICAPIFUNC void         gicHeadFree         (struct gg_stem *stem,
-	gic_head *head);
-GIIGICAPIFUNC int          gicHeadAttachContext(struct gg_stem *stem,
-	gic_head *head,gic_context *context);
-GIIGICAPIFUNC int          gicHeadDetachContext(struct gg_stem *stem,
-	gic_head *head,gic_context *context);
-GIIGICAPIFUNC gic_context *gicHeadLookupContext(struct gg_stem *stem,
-	gic_head *head,const char *name);
-GIIGICAPIFUNC gic_context *gicHeadGetContext   (struct gg_stem *stem,
-	gic_head *head,int number);
-GIIGICAPIFUNC int          gicHeadNumContexts  (struct gg_stem *stem,
-	gic_head *head);
-GIIGICAPIFUNC int          gicHeadWrite        (struct gg_stem *stem,
-	gic_head *head,FILE *file);
-GIIGICAPIFUNC gic_head    *gicHeadRead         (struct gg_stem *stem,
+GIIGICAPIFUNC struct gic_head *gicHeadAllocate(struct gg_stem *stem,
+	const char *name);
+GIIGICAPIFUNC void gicHeadFree(struct gg_stem *stem,
+	struct gic_head *head);
+GIIGICAPIFUNC int gicHeadAttachContext(struct gg_stem *stem,
+	struct gic_head *head, struct gic_context *context);
+GIIGICAPIFUNC int gicHeadDetachContext(struct gg_stem *stem,
+	struct gic_head *head, struct gic_context *context);
+GIIGICAPIFUNC struct gic_context *gicHeadLookupContext(struct gg_stem *stem,
+	struct gic_head *head, const char *name);
+GIIGICAPIFUNC struct gic_context *gicHeadGetContext(struct gg_stem *stem,
+	struct gic_head *head, int number);
+GIIGICAPIFUNC int gicHeadNumContexts(struct gg_stem *stem,
+	struct gic_head *head);
+GIIGICAPIFUNC int gicHeadWrite(struct gg_stem *stem,
+	struct gic_head *head, FILE *file);
+GIIGICAPIFUNC struct gic_head *gicHeadRead(struct gg_stem *stem,
 	FILE *file);
-GIIGICAPIFUNC int          gicHeadMapActions   (struct gg_stem *stem,
-	gic_head *head,gic_actionlist *actions);
+GIIGICAPIFUNC int gicHeadMapActions(struct gg_stem *stem,
+	struct gic_head *head, struct gic_actionlist *actions);
 
 /* 
  * Miscellaneous:

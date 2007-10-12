@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.15 2006/10/05 16:31:13 cegger Exp $
+/* $Id: keys.c,v 1.16 2007/04/09 10:52:32 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -50,30 +50,32 @@ struct keypress {
 static char modemap[NUM_MODES] = "LBS";
 
 
-static int key_check(struct gg_stem *stem, gic_recognizer *ctrl,
-		gii_event *event,gic_feature *feature,int recnum);
+static int key_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
+		gii_event *event, struct gic_feature *feature, int recnum);
 
-static int key_get_name(struct gg_stem *stem, gic_recognizer *ctrl,
-		char *string,size_t maxlen);
+static int key_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
+		char *string, size_t maxlen);
 
-static int key_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
-			char *string,int maxlen);
+static int key_write_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
+			char *string, int maxlen);
 
-static int key_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
+static int key_read_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
 			const char *string);
 
-static void key_free_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl);
+static void key_free_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl);
 
-static int key_train(struct gg_stem *stem, gic_recognizer **ctrl,gii_event *event);
+static int key_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
+			gii_event *event);
 
-static int key_check_conflict(struct gg_stem *stem, gic_recognizer *ctrl,
-			gic_recognizer *ctrl2);
+static int key_check_conflict(struct gg_stem *stem, struct gic_recognizer *ctrl,
+			struct gic_recognizer *ctrl2);
 
-static int key_get_opposite(struct gg_stem *stem, gic_recognizer *recognizer,
-				gic_recognizer **opposite);
+static int key_get_opposite(struct gg_stem *stem,
+			struct gic_recognizer *recognizer,
+			struct gic_recognizer **opposite);
 
 
-static gic_recognizerdriver mycontrols= {
+static struct gic_recognizerdriver mycontrols= {
 	"Key",
 	key_check,
 	key_get_name,
@@ -105,8 +107,8 @@ static int chkkey(struct keypress *kp,gii_event *event)
 	return 0;
 }
 
-static int key_check(struct gg_stem *stem, gic_recognizer *ctrl,
-		gii_event *event,gic_feature *feature,int recnum)
+static int key_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
+		gii_event *event, struct gic_feature *feature, int recnum)
 {
 	DPRINT_LIBS("Keys: Check with %p,%p.\n",ctrl,event);
 	switch(event->any.type) {
@@ -127,9 +129,10 @@ static int key_check(struct gg_stem *stem, gic_recognizer *ctrl,
 	return 0;
 }
 
-static int keys_register(struct gg_stem *stem, gic_recognizer **ctrl,struct keypress *kp,gic_state state)
+static int keys_register(struct gg_stem *stem, struct gic_recognizer **ctrl,
+			struct keypress *kp, gic_state state)
 {
-	gic_recognizer *rl;
+	struct gic_recognizer *rl;
 	struct keypress *mkp;
 	
 	for (rl=*ctrl; rl != NULL; rl=rl->next) {
@@ -148,9 +151,11 @@ static int keys_register(struct gg_stem *stem, gic_recognizer **ctrl,struct keyp
 		}
 	}
 
-	rl = malloc(sizeof(gic_recognizer));
-	if (rl == NULL) return GGI_ENOMEM;
-	mkp = malloc(sizeof(struct keypress));
+	rl = calloc(1, sizeof(struct gic_recognizer));
+	if (rl == NULL)
+		return GGI_ENOMEM;
+
+	mkp = calloc(1, sizeof(struct keypress));
 	if (mkp == NULL) {
 		free(rl);
 		return GGI_ENOMEM;
@@ -171,7 +176,8 @@ static struct trainingstate {
 #define CONFIDENCE(percent)  \
 	(GIC_STATE_MIN + (GIC_STATE_MAX-GIC_STATE_MIN)/100 * (percent))
 
-static int key_train(struct gg_stem *stem, gic_recognizer **ctrl,gii_event *event)
+static int key_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
+			gii_event *event)
 {
 	struct keypress kp;
 	int rc;
@@ -231,7 +237,7 @@ static int key_train(struct gg_stem *stem, gic_recognizer **ctrl,gii_event *even
  * value is the appropriate value of the corresponding field.
  */
  
-static int key_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
+static int key_write_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
 			char *string,int maxlen)
 {
 	struct keypress *keyp=ctrl->privdata;
@@ -240,12 +246,12 @@ static int key_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 		*string='\0';
 		return GGI_ENOSPACE;
 	}
-	sprintf(string,"%c %04x",modemap[keyp->mode],keyp->value);
+	snprintf(string, maxlen, "%c %04x",modemap[keyp->mode],keyp->value);
 
 	return 0;
 }
 
-static int key_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
+static int key_read_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
 			const char *string)
 {
 	struct keypress *keyp;
@@ -265,7 +271,7 @@ static int key_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 	return 0;
 }
 
-static void key_free_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl)
+static void key_free_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl)
 {
 	struct keypress *keyp=ctrl->privdata;
 
@@ -436,7 +442,8 @@ static const char *name_of_key(uint32_t value, int is_label, int want_short)
 	return namebuf;
 }
 
-static int key_get_name(struct gg_stem *stem, gic_recognizer *ctrl,char *string,size_t maxlen)
+static int key_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
+			char *string,size_t maxlen)
 {
 	struct keypress *keyp=ctrl->privdata;
 	char hlpstr[30];
@@ -469,8 +476,8 @@ static int key_get_name(struct gg_stem *stem, gic_recognizer *ctrl,char *string,
 	return 0;
 }
 
-static int key_check_conflict(struct gg_stem *stem, gic_recognizer *ctrl,
-			gic_recognizer *ctrl2)
+static int key_check_conflict(struct gg_stem *stem, struct gic_recognizer *ctrl,
+			struct gic_recognizer *ctrl2)
 {
 	struct keypress *keyp =ctrl ->privdata;
 	struct keypress *keyp2=ctrl2->privdata;
@@ -484,16 +491,17 @@ static int key_check_conflict(struct gg_stem *stem, gic_recognizer *ctrl,
 	return GIC_C_NOCONFLICT;
 }
 
-static int key_get_opposite(struct gg_stem *stem, gic_recognizer *recognizer,
-				gic_recognizer **opposite)
+static int key_get_opposite(struct gg_stem *stem,
+			struct gic_recognizer *recognizer,
+			struct gic_recognizer **opposite)
 {
 	return GGI_ENOMATCH;	/* FIXME */
 }
 
 
-EXPORTFUNC gic_recognizerdriver *GICdl_keys(void);
+EXPORTFUNC struct gic_recognizerdriver *GICdl_keys(void);
 
-gic_recognizerdriver *GICdl_keys(void)
+struct gic_recognizerdriver *GICdl_keys(void)
 {
 	return &mycontrols;
 }

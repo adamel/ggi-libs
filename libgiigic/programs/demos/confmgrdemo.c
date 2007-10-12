@@ -1,4 +1,4 @@
-/* $Id: confmgrdemo.c,v 1.6 2007/04/09 11:33:19 cegger Exp $
+/* $Id: confmgrdemo.c,v 1.7 2007/04/09 16:01:36 cegger Exp $
  * confmgrdemo.c
  *
  * 1999 Andrew Apted  <andrew@ggi-project.org>
@@ -58,7 +58,7 @@ static void setup_colors(void)
 }
 
 
-static int my_read_event(confmgr_info *info, gii_event *event, 
+static int my_read_event(struct confmgr_info *info, gii_event *event, 
 			 struct timeval *timeout)
 {
 	if (giiEventPoll(vis, emAll, timeout)) {
@@ -69,7 +69,7 @@ static int my_read_event(confmgr_info *info, gii_event *event,
 	return 0;
 }
 
-static void my_set_color(confmgr_style style, int is_box)
+static void my_set_color(enum confmgr_style style, int is_box)
 {
 	ggi_pixel bg, fg;
 
@@ -121,8 +121,8 @@ static void my_set_color(confmgr_style style, int is_box)
 	}
 }
 
-static void my_draw_box(confmgr_info *info,
-                        confmgr_style style,
+static void my_draw_box(struct confmgr_info *info,
+                        enum confmgr_style style,
 			int x, int y, int w, int h)
 {
 	my_set_color(style, 1);
@@ -130,9 +130,9 @@ static void my_draw_box(confmgr_info *info,
 	ggiDrawBox(vis, x, y, w, h);
 }
 
-static void my_draw_text(confmgr_info *info,
-                         confmgr_style style,
-                         confmgr_font font,
+static void my_draw_text(struct confmgr_info *info,
+                         enum confmgr_style style,
+                         enum confmgr_font font,
 			 int x, int y, const char *text)
 {
 	my_set_color(style, 0);
@@ -140,7 +140,7 @@ static void my_draw_text(confmgr_info *info,
 	ggiPuts(vis, x, y, text);
 }
 
-static void my_draw_bar(confmgr_info *info,
+static void my_draw_bar(struct confmgr_info *info,
 			gic_state state,
 			int x, int y, int w, int h)
 {
@@ -167,13 +167,13 @@ static void my_draw_bar(confmgr_info *info,
 	}
 }
 
-static void my_flush(confmgr_info *info)
+static void my_flush(struct confmgr_info *info)
 {
 	ggiFlush(vis);
 }
 
-static void my_make_sound(confmgr_info *info,
-                          confmgr_sound sound)
+static void my_make_sound(struct confmgr_info *info,
+                          enum confmgr_sound sound)
 {
 	switch (sound) {
 
@@ -186,7 +186,7 @@ static void my_make_sound(confmgr_info *info,
 }
 
 
-static confmgr_info my_info =
+static struct confmgr_info my_info =
 {
 	NULL,		 /* handle: filled in later */
 

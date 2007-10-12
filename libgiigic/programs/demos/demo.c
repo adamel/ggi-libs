@@ -1,4 +1,4 @@
-/* $Id: demo.c,v 1.9 2007/04/09 13:46:13 cegger Exp $
+/* $Id: demo.c,v 1.10 2007/04/09 15:57:47 cegger Exp $
  * demo.c - Author 1999 Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGII's functions and can be used as a
@@ -16,10 +16,10 @@
 
 /* We use that to show the names of all recognizers bound to a feature.
  */
-static void showRecognizers(struct gg_stem *stem, gic_feature *feature)
+static void showRecognizers(struct gg_stem *stem, struct gic_feature *feature)
 {
 	int x;
-	gic_recognizer *rec;
+	struct gic_recognizer *rec;
 	char buffer[256];
 
 	for (x = 0; ; x++) {
@@ -39,8 +39,9 @@ static void showRecognizers(struct gg_stem *stem, gic_feature *feature)
  * posts program-events.
  *
  */
-static void my_action(struct gg_stem *stem, gic_actionlist *action,
-		gic_feature *feature, gic_state newstate,gic_flag flag,int recnum)
+static void my_action(struct gg_stem *stem, struct gic_actionlist *action,
+		struct gic_feature *feature, gic_state newstate,
+		gic_flag flag, int recnum)
 {
 	printf("my_action(%s) called with newstate=0x%x, privdata=%p, flag=%x.\n",
 		action->name,newstate,action->privdata,flag);
@@ -48,8 +49,9 @@ static void my_action(struct gg_stem *stem, gic_actionlist *action,
 	return;
 }
 
-static void my_action2(struct gg_stem *stem, gic_actionlist *action,
-		gic_feature *feature, gic_state newstate,gic_flag flag,int recnum)
+static void my_action2(struct gg_stem *stem, struct gic_actionlist *action,
+		struct gic_feature *feature, gic_state newstate,
+		gic_flag flag, int recnum)
 {
 	printf("my_action2(%s) called with newstate=0x%x, pridata=%p, flag=%x.\n",
 		action->name,newstate,action->privdata,flag);
@@ -64,7 +66,7 @@ static void my_action2(struct gg_stem *stem, gic_actionlist *action,
  * essentially call the same action function.
  */
 
-gic_actionlist actionmapping[] = {
+struct gic_actionlist actionmapping[] = {
 	{NULL,"mynextaction",	my_action,	NULL},
 	{NULL,"myprevaction",	my_action2,	(void *)0x12345678},
 	{NULL,NULL,NULL,NULL}
@@ -74,9 +76,9 @@ gic_actionlist actionmapping[] = {
 static void training(struct gg_stem *stem)
 {
 	int error;
-	gic_recognizer	*trainresult,*trainremain;
+	struct gic_recognizer	*trainresult,*trainremain;
 	gii_event	event;
-	gic_feature	bla;
+	struct gic_feature	bla;
 
 	trainresult=NULL;
 	error=gicRecognizerTrainStart(stem, &trainresult);
@@ -113,17 +115,17 @@ int main(void)
 	int err;
 	struct gg_stem *stem;
 
-	/* gic_head is a type that stores a collection of different
+	/* struct gic_head is a type that stores a collection of different
 	 * "contexts". A typical application will have several contexts,
 	 * as you will want different actions to be invoked, when you
 	 * are using the cursors inside say the game engine or in a
 	 * configuration menu.
 	 */
-	gic_head	*head;
+	struct gic_head *head;
 
 	/* This demo features two such contexts:
 	 */
-	gic_context	*menu,*game;
+	struct gic_context *menu,*game;
 
 	/* The "real" LibGIC configuration info is read from a file.
 	 * Note, that LIbGIC configuration info is human-readable, line

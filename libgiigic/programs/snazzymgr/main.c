@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.10 2007/04/09 16:03:11 cegger Exp $
+/* $Id: main.c,v 1.11 2007/04/09 16:32:40 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -60,9 +60,9 @@ static ggi_visual_t vis;
 static ggi_color palette[256];
 static ggi_pixel lookup [256];
 
-static confmgr_border T;  /* Title    */
-static confmgr_border F;  /* Filename */
-static confmgr_border M;  /* Middle   */
+static struct confmgr_border T;  /* Title    */
+static struct confmgr_border F;  /* Filename */
+static struct confmgr_border M;  /* Middle   */
 
 
 #define BLACK       0
@@ -91,7 +91,7 @@ static confmgr_border M;  /* Middle   */
 #define TITLE_IMG   220  /* to 247 inclusive */
 
 
-static int my_read_event(confmgr_info *info, gii_event *event, 
+static int my_read_event(struct confmgr_info *info, gii_event *event, 
 			 struct timeval *timeout)
 {
 	if (giiEventPoll(vis, emAll, timeout)) {
@@ -102,8 +102,8 @@ static int my_read_event(confmgr_info *info, gii_event *event,
 	return 0;
 }
 
-static void my_draw_box(confmgr_info *info,
-                        confmgr_style style,
+static void my_draw_box(struct confmgr_info *info,
+                        enum confmgr_style style,
 			int x, int y, int w, int h)
 {
 	x += M.left;
@@ -166,9 +166,9 @@ static void my_draw_box(confmgr_info *info,
 	}
 }
 
-static void my_draw_text(confmgr_info *info,
-                         confmgr_style style,
-                         confmgr_font font,
+static void my_draw_text(struct confmgr_info *info,
+                         enum confmgr_style style,
+                         enum confmgr_font font,
 			 int x, int y, const char *text)
 {
 	ggi_pixel colors[2];
@@ -229,7 +229,7 @@ static void my_draw_text(confmgr_info *info,
 		    font_tex, font_w, font_h, font_step, colors);
 }
 
-static void my_draw_bar(confmgr_info *info,
+static void my_draw_bar(struct confmgr_info *info,
 			gic_state state,
 			int x, int y, int w, int h)
 {
@@ -257,12 +257,12 @@ static void my_draw_bar(confmgr_info *info,
 	}
 }
 
-static void my_flush(confmgr_info *info)
+static void my_flush(struct confmgr_info *info)
 {
 	ggiFlush(vis);
 }
 
-static void my_make_sound(confmgr_info *info, confmgr_sound sound)
+static void my_make_sound(struct confmgr_info *info, enum confmgr_sound sound)
 {
 	switch (sound) {
 
@@ -282,7 +282,7 @@ static void my_make_sound(confmgr_info *info, confmgr_sound sound)
  * compensated for later on.
  */
  
-static confmgr_info my_info =
+static struct confmgr_info my_info =
 {
 	NULL,    /* handle: filled in later */
 
@@ -490,7 +490,7 @@ static void setup_filename(const char *filename)
 
 static void setup_info(void)
 {
-	/* fill in confmgr_info */
+	/* fill in struct confmgr_info */
 
 	M.left   = 12;
 	M.right  = T.left - 12;

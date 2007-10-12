@@ -1,4 +1,4 @@
-/* $Id: control.c,v 1.8 2007/04/09 10:52:30 cegger Exp $
+/* $Id: control.c,v 1.9 2007/10/11 22:07:15 cegger Exp $
 ******************************************************************************
 
    LibGIC - Controls
@@ -32,12 +32,13 @@
 #include <ggi/gg.h>
 
 
-gic_control *gicControlAllocate(struct gg_stem *stem, const char *name,
+struct gic_control *gicControlAllocate(struct gg_stem *stem, const char *name,
 				const char *shortname)
 {
-	gic_control *ret;
+	struct gic_control *ret;
 
-	if ((ret = malloc(sizeof(gic_control)))) {
+	ret = calloc(1, sizeof(struct gic_control));
+	if (ret != NULL) {
 		ggstrlcpy(ret->name, name, (size_t)(65));
 		ggstrlcpy(ret->shortname, shortname, (size_t)(5));
 		ret->features = NULL;
@@ -45,17 +46,17 @@ gic_control *gicControlAllocate(struct gg_stem *stem, const char *name,
 	return ret;
 }
 
-void gicControlFree(struct gg_stem *stem, gic_control * control)
+void gicControlFree(struct gg_stem *stem, struct gic_control * control)
 {
 	free(control);
 }
 
-int gicControlAttachFeature(struct gg_stem *stem, gic_control * control,
-			    gic_feature * feature)
+int gicControlAttachFeature(struct gg_stem *stem, struct gic_control * control,
+			    struct gic_feature * feature)
 {
-	gic_featurelist *listitem, *cur;
+	struct gic_featurelist *listitem, *cur;
 
-	cur = calloc(1, sizeof(gic_featurelist));
+	cur = calloc(1, sizeof(struct gic_featurelist));
 	if (cur == NULL) {
 		return GGI_ENOMEM;
 	}
@@ -76,10 +77,10 @@ int gicControlAttachFeature(struct gg_stem *stem, gic_control * control,
 	return 0;
 }
 
-int gicControlDetachFeature(struct gg_stem *stem, gic_control * control,
-			    gic_feature * feature)
+int gicControlDetachFeature(struct gg_stem *stem, struct gic_control * control,
+			    struct gic_feature * feature)
 {
-	gic_featurelist *listitem, **last;
+	struct gic_featurelist *listitem, **last;
 
 	for (listitem = *(last = &control->features);
 	     listitem != NULL; listitem = *(last = &listitem->next)) {
@@ -92,11 +93,11 @@ int gicControlDetachFeature(struct gg_stem *stem, gic_control * control,
 	return GGI_ENOMATCH;
 }
 
-gic_feature *gicControlLookupFeature(struct gg_stem *stem,
-				     gic_control * control,
+struct gic_feature *gicControlLookupFeature(struct gg_stem *stem,
+				     struct gic_control * control,
 				     const char *name)
 {
-	gic_featurelist *listitem;
+	struct gic_featurelist *listitem;
 
 	for (listitem = control->features;
 	     listitem != NULL; listitem = listitem->next) {
@@ -107,10 +108,11 @@ gic_feature *gicControlLookupFeature(struct gg_stem *stem,
 	return NULL;
 }
 
-gic_feature *gicControlGetFeature(struct gg_stem *stem, gic_control * control,
-				  int number)
+struct gic_feature *gicControlGetFeature(struct gg_stem *stem,
+				struct gic_control *control,
+				int number)
 {
-	gic_featurelist *listitem;
+	struct gic_featurelist *listitem;
 
 	for (listitem = control->features;
 	     listitem != NULL; listitem = listitem->next) {
@@ -120,10 +122,10 @@ gic_feature *gicControlGetFeature(struct gg_stem *stem, gic_control * control,
 	return NULL;
 }
 
-int gicControlNumFeatures(struct gg_stem *stem, gic_control * control)
+int gicControlNumFeatures(struct gg_stem *stem, struct gic_control * control)
 {
 	int count = 0;
-	gic_featurelist *listitem;
+	struct gic_featurelist *listitem;
 
 	for (listitem = control->features;
 	     listitem != NULL; listitem = listitem->next) {
@@ -132,10 +134,10 @@ int gicControlNumFeatures(struct gg_stem *stem, gic_control * control)
 	return count;
 }
 
-int gicControlHandleEvent(struct gg_stem *stem, gic_control * control,
+int gicControlHandleEvent(struct gg_stem *stem, struct gic_control * control,
 			  gii_event * event)
 {
-	gic_featurelist *listitem;
+	struct gic_featurelist *listitem;
 	int rc = 0;
 
 	/* Check all features ... */
@@ -147,9 +149,10 @@ int gicControlHandleEvent(struct gg_stem *stem, gic_control * control,
 	return rc;
 }
 
-int gicControlWrite(struct gg_stem *stem, gic_control * control, FILE * where)
+int gicControlWrite(struct gg_stem *stem, struct gic_control *control,
+		FILE *where)
 {
-	gic_featurelist *listitem;
+	struct gic_featurelist *listitem;
 
 	fprintf(where, "gic:    Control \"%s\" \"%s\"\n",
 		control->name, control->shortname);
@@ -162,10 +165,10 @@ int gicControlWrite(struct gg_stem *stem, gic_control * control, FILE * where)
 	return 0;
 }
 
-gic_control *gicControlRead(struct gg_stem *stem, FILE * where)
+struct gic_control *gicControlRead(struct gg_stem *stem, FILE * where)
 {
-	gic_control *control;
-	gic_feature *feature;
+	struct gic_control *control;
+	struct gic_feature *feature;
 	char buffer[1024], *hlp, *hlp2;
 
 	fgets(buffer, (int)sizeof(buffer), where);
@@ -195,10 +198,10 @@ gic_control *gicControlRead(struct gg_stem *stem, FILE * where)
 	return NULL;
 }
 
-int gicControlMapActions(struct gg_stem *stem, gic_control * control,
-			 gic_actionlist * actions)
+int gicControlMapActions(struct gg_stem *stem, struct gic_control * control,
+			 struct gic_actionlist * actions)
 {
-	gic_featurelist *listitem;
+	struct gic_featurelist *listitem;
 
 	for (listitem = control->features; listitem != NULL;
 	     listitem = listitem->next) {
@@ -208,12 +211,12 @@ int gicControlMapActions(struct gg_stem *stem, gic_control * control,
 	return 0;
 }
 
-int gicControlFindConflict(struct gg_stem *stem, gic_control * control,
-			   gic_recognizer * rec,
-			   gic_recognizer ** start_and_return,
-			   gic_feature ** optional)
+int gicControlFindConflict(struct gg_stem *stem, struct gic_control * control,
+			   struct gic_recognizer * rec,
+			   struct gic_recognizer ** start_and_return,
+			   struct gic_feature ** optional)
 {
-	gic_featurelist *listitem;
+	struct gic_featurelist *listitem;
 	int rc;
 
 	for (listitem = control->features; listitem != NULL;
@@ -229,7 +232,7 @@ int gicControlFindConflict(struct gg_stem *stem, gic_control * control,
 	return 0;
 }
 
-int gicControlGetName(struct gg_stem *stem, gic_control * control,
+int gicControlGetName(struct gg_stem *stem, struct gic_control * control,
 		      char *string, size_t maxlen)
 {
 	ggstrlcpy(string, control->name, maxlen);

@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.38 2007/04/09 16:17:31 cegger Exp $
+/* $Id: init.c,v 1.39 2007/10/11 22:02:17 cegger Exp $
 ******************************************************************************
 
    libgiigic - Init/Exit functions
@@ -312,8 +312,8 @@ int gicOpen(struct gg_stem *stem, const char *recognizers, void *argptr)
 	ggConfigIterTarget(&target);
 	GG_ITER_FOREACH(&target) {
 		struct gg_scope *handle;
-		gic_recognizerdriver *(*init) (void);
-		gic_recognizerdriver *driver;
+		struct gic_recognizerdriver *(*init) (void);
+		struct gic_recognizerdriver *driver;
 
 		DPRINT_LIBS("target match says: %s:(%s)\n",
 			target.target, target.options);
@@ -354,7 +354,7 @@ int gicOpen(struct gg_stem *stem, const char *recognizers, void *argptr)
 
 		DPRINT_LIBS("get symbol '%s'\n", symname);
 
-		init = (gic_recognizerdriver *(*)(void))ggFromScope(handle, symname);
+		init = (struct gic_recognizerdriver *(*)(void))ggFromScope(handle, symname);
 
 		DPRINT_LIBS("init=%p\n", init);
 

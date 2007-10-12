@@ -1,4 +1,4 @@
-/* $Id: head.c,v 1.6 2007/02/13 21:35:08 cegger Exp $
+/* $Id: head.c,v 1.7 2007/04/09 10:52:30 cegger Exp $
 ******************************************************************************
 
    LibGIC - Heads
@@ -33,28 +33,29 @@
 #include <ggi/gg.h>
 
 
-gic_head *gicHeadAllocate(struct gg_stem *stem, char *name)
+struct gic_head *gicHeadAllocate(struct gg_stem *stem, const char *name)
 {
-	gic_head *ret;
+	struct gic_head *ret;
 
-	if ((ret = malloc(sizeof(gic_head)))) {
+	ret = calloc(1, sizeof(struct gic_head));
+	if (ret != NULL) {
 		ggstrlcpy(ret->name, name, (size_t)(65));
 		ret->contexts = NULL;
 	}
 	return ret;
 }
 
-void gicHeadFree(struct gg_stem *stem, gic_head * head)
+void gicHeadFree(struct gg_stem *stem, struct gic_head * head)
 {
 	free(head);
 }
 
-int gicHeadAttachContext(struct gg_stem *stem, gic_head * head,
-			 gic_context * context)
+int gicHeadAttachContext(struct gg_stem *stem, struct gic_head * head,
+			 struct gic_context * context)
 {
-	gic_contextlist *listitem, *cur;
+	struct gic_contextlist *listitem, *cur;
 
-	cur = calloc((size_t)(1), sizeof(gic_contextlist));
+	cur = calloc((size_t)(1), sizeof(struct gic_contextlist));
 	if (cur == NULL) {
 		return GGI_ENOMEM;
 	}
@@ -75,10 +76,10 @@ int gicHeadAttachContext(struct gg_stem *stem, gic_head * head,
 	return 0;
 }
 
-int gicHeadDetachContext(struct gg_stem *stem, gic_head * head,
-			 gic_context * context)
+int gicHeadDetachContext(struct gg_stem *stem, struct gic_head * head,
+			 struct gic_context * context)
 {
-	gic_contextlist *listitem, **last;
+	struct gic_contextlist *listitem, **last;
 
 	for (listitem = head->contexts, last = &head->contexts;
 	     listitem != NULL; listitem = *(last = &listitem->next)) {
@@ -91,10 +92,11 @@ int gicHeadDetachContext(struct gg_stem *stem, gic_head * head,
 	return GGI_ENOMATCH;
 }
 
-gic_context *gicHeadLookupContext(struct gg_stem *stem, gic_head * head,
-				  const char *name)
+struct gic_context *gicHeadLookupContext(struct gg_stem *stem,
+				struct gic_head * head,
+				const char *name)
 {
-	gic_contextlist *listitem;
+	struct gic_contextlist *listitem;
 
 	for (listitem = head->contexts;
 	     listitem != NULL; listitem = listitem->next) {
@@ -105,10 +107,11 @@ gic_context *gicHeadLookupContext(struct gg_stem *stem, gic_head * head,
 	return NULL;
 }
 
-gic_context *gicHeadGetContext(struct gg_stem *stem, gic_head * head,
-			       int number)
+struct gic_context *gicHeadGetContext(struct gg_stem *stem,
+				struct gic_head * head,
+				int number)
 {
-	gic_contextlist *listitem;
+	struct gic_contextlist *listitem;
 
 	for (listitem = head->contexts;
 	     listitem != NULL; listitem = listitem->next) {
@@ -118,10 +121,10 @@ gic_context *gicHeadGetContext(struct gg_stem *stem, gic_head * head,
 	return NULL;
 }
 
-int gicHeadNumContexts(struct gg_stem *stem, gic_head * head)
+int gicHeadNumContexts(struct gg_stem *stem, struct gic_head * head)
 {
 	int count = 0;
-	gic_contextlist *listitem;
+	struct gic_contextlist *listitem;
 
 	for (listitem = head->contexts;
 	     listitem != NULL; listitem = listitem->next) {
@@ -130,9 +133,9 @@ int gicHeadNumContexts(struct gg_stem *stem, gic_head * head)
 	return count;
 }
 
-int gicHeadWrite(struct gg_stem *stem, gic_head * head, FILE * where)
+int gicHeadWrite(struct gg_stem *stem, struct gic_head * head, FILE * where)
 {
-	gic_contextlist *listitem;
+	struct gic_contextlist *listitem;
 	int rc;
 
 	rc = fprintf(where, "gic:Head \"%s\"\n", head->name);
@@ -149,10 +152,10 @@ int gicHeadWrite(struct gg_stem *stem, gic_head * head, FILE * where)
 	return 0;
 }
 
-gic_head *gicHeadRead(struct gg_stem *stem, FILE * where)
+struct gic_head *gicHeadRead(struct gg_stem *stem, FILE * where)
 {
-	gic_context *context;
-	gic_head *head;
+	struct gic_context *context;
+	struct gic_head *head;
 	char buffer[1024], *hlp;
 
 	fgets(buffer, (int)sizeof(buffer), where);
@@ -175,10 +178,10 @@ gic_head *gicHeadRead(struct gg_stem *stem, FILE * where)
 	return NULL;
 }
 
-int gicHeadMapActions(struct gg_stem *stem, gic_head * head,
-		      gic_actionlist * actions)
+int gicHeadMapActions(struct gg_stem *stem, struct gic_head * head,
+		      struct gic_actionlist * actions)
 {
-	gic_contextlist *listitem;
+	struct gic_contextlist *listitem;
 
 	for (listitem = head->contexts; listitem != NULL;
 	     listitem = listitem->next) {

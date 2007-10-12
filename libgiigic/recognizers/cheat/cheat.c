@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.11 2005/09/15 15:03:17 cegger Exp $
+/* $Id: cheat.c,v 1.12 2007/04/09 10:52:31 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.
@@ -55,32 +55,32 @@ struct cheatpress
 	uint32_t keybuf[MAXKEYS];
 };
 
-static int cheat_check(struct gg_stem *stem, gic_recognizer *ctrl,
-		gii_event *event,gic_feature *feature,int recnum);
+static int cheat_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
+		gii_event *event, struct gic_feature *feature, int recnum);
 
-static int cheat_get_name(struct gg_stem *stem, gic_recognizer *ctrl,
-		char *string,size_t maxlen);
+static int cheat_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
+		char *string, size_t maxlen);
 
-static int cheat_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
+static int cheat_write_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
 			char *string,int maxlen);
 
-static int cheat_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
+static int cheat_read_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
 			const char *string);
 
-static void cheat_free_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl);
+static void cheat_free_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl);
 
-static int cheat_train(struct gg_stem *stem, gic_recognizer **ctrl,
+static int cheat_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
 		gii_event *event);
 
-static int cheat_check_conflict(struct gg_stem *stem, gic_recognizer *ctrl,
-		gic_recognizer *ctrl2);
+static int cheat_check_conflict(struct gg_stem *stem, struct gic_recognizer *ctrl,
+		struct gic_recognizer *ctrl2);
 
-static int cheat_get_opposite (struct gg_stem *stem, gic_recognizer *recognizer,
-		gic_recognizer **opposite);
+static int cheat_get_opposite (struct gg_stem *stem, struct gic_recognizer *recognizer,
+		struct gic_recognizer **opposite);
 
 
 
-static gic_recognizerdriver mycontrols = {
+static struct gic_recognizerdriver mycontrols = {
 	"Cheat",
 	cheat_check,
 	cheat_get_name,
@@ -109,7 +109,7 @@ static uint32_t crc_add(uint32_t oldval,uint32_t add,uint32_t poly)
 }
 
 static int chkcheat(struct gg_stem *stem, struct cheatpress *kp,
-		uint32_t newlabel,gic_feature *feature,int recnum)
+		uint32_t newlabel, struct gic_feature *feature,int recnum)
 {
 	uint32_t crc1,crc2;
 	int x;
@@ -145,8 +145,8 @@ static int chkcheat(struct gg_stem *stem, struct cheatpress *kp,
 	return 0;
 }
 
-static int cheat_check(struct gg_stem *stem, gic_recognizer *ctrl,
-		gii_event *event,gic_feature *feature,int recnum)
+static int cheat_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
+		gii_event *event, struct gic_feature *feature, int recnum)
 {
 	DPRINT_LIBS("Cheat: Check with %p,%p.\n",ctrl,event);
 	switch(event->any.type) {
@@ -158,9 +158,9 @@ static int cheat_check(struct gg_stem *stem, gic_recognizer *ctrl,
 
 static struct cheatpress trainingstate;
 
-static int cheat_register(struct gg_stem *stem, gic_recognizer **ctrl)
+static int cheat_register(struct gg_stem *stem, struct gic_recognizer **ctrl)
 {
-	gic_recognizer *rl;
+	struct gic_recognizer *rl;
 	struct cheatpress *mkp;
 
 	for(rl=*ctrl;rl!=NULL;rl=rl->next) {
@@ -171,16 +171,17 @@ static int cheat_register(struct gg_stem *stem, gic_recognizer **ctrl)
 		}
 	}
 
-	rl = malloc(sizeof(gic_recognizer));
-	if (rl == NULL) return GGI_ENOMEM;
+	rl = calloc(1, sizeof(struct gic_recognizer));
+	if (rl == NULL)
+		return GGI_ENOMEM;
 
-	mkp = malloc(sizeof(struct cheatpress));
+	mkp = calloc(1, sizeof(struct cheatpress));
 	if (mkp == NULL) {
 		free(rl);
 		return GGI_ENOMEM;
 	}
 	
-	memcpy(mkp,&trainingstate,sizeof(trainingstate));
+	memcpy(mkp,&trainingstate, sizeof(trainingstate));
 	rl->driver=&mycontrols;
 	rl->confidence=GIC_STATE_MIN;	/* We are pretty unlikely to be meant */
 	rl->privdata=mkp;
@@ -188,7 +189,8 @@ static int cheat_register(struct gg_stem *stem, gic_recognizer **ctrl)
 	return 1;
 }
 
-static int    cheat_train(struct gg_stem *stem, gic_recognizer **ctrl,gii_event *event)
+static int cheat_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
+			gii_event *event)
 {
 	int x;
 
@@ -228,7 +230,7 @@ static int    cheat_train(struct gg_stem *stem, gic_recognizer **ctrl,gii_event 
  * value is the appropriate value of the corresponding field.
  */
  
-static int cheat_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
+static int cheat_write_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
 			char *string,int maxlen)
 {
 	struct cheatpress *cheatp=ctrl->privdata;
@@ -237,12 +239,13 @@ static int cheat_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 		*string='\0';
 		return GGI_ENOSPACE;
 	}
-	sprintf(string,"%2d %08x %08x",cheatp->numkeys,cheatp->seed,cheatp->check1);
+	snprintf(string, maxlen, "%2d %08x %08x",
+		cheatp->numkeys, cheatp->seed, cheatp->check1);
 
 	return 0;
 }
 
-static int cheat_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
+static int cheat_read_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
 			const char *string)
 {
 	struct cheatpress *cheatp;
@@ -253,7 +256,7 @@ static int cheat_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 	return 0;
 }
 
-static void cheat_free_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl)
+static void cheat_free_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl)
 {
 	struct cheatpress *cheatp=ctrl->privdata;
 
@@ -262,7 +265,7 @@ static void cheat_free_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl)
 	return;
 }
 
-static int cheat_get_name(struct gg_stem *stem, gic_recognizer *ctrl,
+static int cheat_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
 		char *string,size_t maxlen)
 {
 /*	struct cheatpress *cheatp=ctrl->privdata;*/
@@ -271,22 +274,24 @@ static int cheat_get_name(struct gg_stem *stem, gic_recognizer *ctrl,
 	return 0;
 }
 
-static int cheat_check_conflict(struct gg_stem *stem, gic_recognizer *ctrl,
-		gic_recognizer *ctrl2)
+static int cheat_check_conflict(struct gg_stem *stem,
+		struct gic_recognizer *ctrl,
+		struct gic_recognizer *ctrl2)
 {
 	return GIC_C_NOCONFLICT;	/* Cheats never conflict - well, we can't check it :-)  */
 }
 
-static int cheat_get_opposite (struct gg_stem *stem, gic_recognizer *recognizer,
-		gic_recognizer **opposite)
+static int cheat_get_opposite(struct gg_stem *stem,
+		struct gic_recognizer *recognizer,
+		struct gic_recognizer **opposite)
 {
 	return GGI_ENOMATCH;	/* Cheats have no natural opposite */
 }
 
 
-EXPORTFUNC gic_recognizerdriver *GICdl_cheat(void);
+EXPORTFUNC struct gic_recognizerdriver *GICdl_cheat(void);
 
-gic_recognizerdriver *GICdl_cheat(void)
+struct gic_recognizerdriver *GICdl_cheat(void)
 {
 	trainingstate.seed=rand();
 	return &mycontrols;

@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.19 2006/12/29 11:58:35 cegger Exp $
+/* $Id: valuator.c,v 1.20 2007/04/09 10:52:32 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -37,39 +37,44 @@
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 
-struct valuator
-{ 
+struct valuator { 
 	uint32_t device;
 	uint32_t axisnum;
 	int32_t min,max;
 };
 
 
-static int valuator_check(struct gg_stem *stem, gic_recognizer *ctrl,
-		gii_event *event,gic_feature *feature,int recnum);
+static int valuator_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
+		gii_event *event, struct gic_feature *feature,int recnum);
 
-static int valuator_get_name(struct gg_stem *stem, gic_recognizer *ctrl,
+static int valuator_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
 			char *string,size_t maxlen);
 
-static int valuator_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
-				char *string,int maxlen);
+static int valuator_write_pvtdata(struct gg_stem *stem,
+			struct gic_recognizer *ctrl,
+			char *string,int maxlen);
 
-static int valuator_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
-				const char *string);
+static int valuator_read_pvtdata(struct gg_stem *stem,
+			struct gic_recognizer *ctrl,
+			const char *string);
 
-static void valuator_free_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl);
+static void valuator_free_pvtdata(struct gg_stem *stem,
+			struct gic_recognizer *ctrl);
 
-static int valuator_train(struct gg_stem *stem, gic_recognizer **ctrl,gii_event *event);
+static int valuator_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
+			gii_event *event);
 
-static int valuator_check_conflict(struct gg_stem *stem, gic_recognizer *ctrl,
-			gic_recognizer *ctrl2);
+static int valuator_check_conflict(struct gg_stem *stem,
+			struct gic_recognizer *ctrl,
+			struct gic_recognizer *ctrl2);
 
-static int valuator_get_opposite (struct gg_stem *stem, gic_recognizer *recognizer,
-			gic_recognizer **opposite);
+static int valuator_get_opposite (struct gg_stem *stem,
+			struct gic_recognizer *recognizer,
+			struct gic_recognizer **opposite);
 
 
 
-static gic_recognizerdriver mycontrols= {
+static struct gic_recognizerdriver mycontrols= {
 	"Valuator",
 	valuator_check,
 	valuator_get_name,
@@ -112,7 +117,7 @@ static enum rangeret rangecomp(int32_t mi1,int32_t ma1,int32_t mi2,int32_t ma2)
 }
 
 static int getvaluator(struct gg_stem *stem, struct valuator *kp,gii_event *event,
-			gic_feature *feature,int recnum)
+			struct gic_feature *feature,int recnum)
 {
 	int32_t myval;
 	gic_state state;
@@ -144,8 +149,8 @@ static int getvaluator(struct gg_stem *stem, struct valuator *kp,gii_event *even
 	return 1;
 }
 
-static int valuator_check(struct gg_stem *stem, gic_recognizer *ctrl,
-		gii_event *event,gic_feature *feature,int recnum)
+static int valuator_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
+		gii_event *event, struct gic_feature *feature,int recnum)
 {
 	DPRINT_LIBS("Valuator: Check with %p,%p.\n",ctrl,event);
 
@@ -159,9 +164,10 @@ static int valuator_check(struct gg_stem *stem, gic_recognizer *ctrl,
 	return 0;
 }
 
-static int valuator_register(struct gg_stem *stem, gic_recognizer **ctrl,gii_event *event)
+static int valuator_register(struct gg_stem *stem, struct gic_recognizer **ctrl,
+		gii_event *event)
 {
-	gic_recognizer *rl;
+	struct gic_recognizer *rl;
 	struct valuator *mkp;
 	unsigned int axisnum;
 	int rc;
@@ -182,9 +188,11 @@ static int valuator_register(struct gg_stem *stem, gic_recognizer **ctrl,gii_eve
 		}
 	
 		if (!rl) {	/* Nothing found - attach a new one. */
-			rl = malloc(sizeof(gic_recognizer));
-			if (rl == NULL) return GGI_ENOMEM;
-			mkp = malloc(sizeof(struct valuator));
+			rl = calloc(1, sizeof(struct gic_recognizer));
+			if (rl == NULL)
+				return GGI_ENOMEM;
+
+			mkp = calloc(1, sizeof(struct valuator));
 			if (mkp == NULL) {
 				free(rl);
 				return GGI_ENOMEM;
@@ -211,7 +219,8 @@ static int valuator_register(struct gg_stem *stem, gic_recognizer **ctrl,gii_eve
 	return 1;
 }
 
-static int valuator_train(struct gg_stem *stem, gic_recognizer **ctrl,gii_event *event)
+static int valuator_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
+		gii_event *event)
 {
 	int rc;
 	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
@@ -237,7 +246,8 @@ static int valuator_train(struct gg_stem *stem, gic_recognizer **ctrl,gii_event 
  * axisnumber min max (hex, 8 digits) device (string)
  */
  
-static int valuator_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
+static int valuator_write_pvtdata(struct gg_stem *stem,
+				struct gic_recognizer *ctrl,
 				char *string,int maxlen)
 {
 	struct valuator *valuatorp = ctrl->privdata;
@@ -272,7 +282,8 @@ static int valuator_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 	return 0;
 }
 
-static int valuator_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
+static int valuator_read_pvtdata(struct gg_stem *stem,
+				struct gic_recognizer *ctrl,
 				const char *string)
 {
 	struct valuator *valuatorp;
@@ -335,7 +346,8 @@ static int valuator_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 	return 0;
 }
 
-static void valuator_free_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl)
+static void valuator_free_pvtdata(struct gg_stem *stem,
+			struct gic_recognizer *ctrl)
 {
 	struct valuator *valuatorp = ctrl->privdata;
 
@@ -345,7 +357,8 @@ static void valuator_free_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl)
 	return;
 }
 
-static int valuator_get_name(struct gg_stem *stem, gic_recognizer *ctrl,
+static int valuator_get_name(struct gg_stem *stem,
+			struct gic_recognizer *ctrl,
 			char *string, size_t maxlen)
 {
 	struct valuator *valuatorp=ctrl->privdata;
@@ -371,7 +384,8 @@ static int valuator_get_name(struct gg_stem *stem, gic_recognizer *ctrl,
 	return 0;
 }
 
-static int valuator_check_conflict(struct gg_stem *stem, gic_recognizer *ctrl,gic_recognizer *ctrl2)
+static int valuator_check_conflict(struct gg_stem *stem,
+		struct gic_recognizer *ctrl, struct gic_recognizer *ctrl2)
 {
 	struct valuator *valuatorp =ctrl ->privdata;
 	struct valuator *valuatorp2=ctrl2->privdata;
@@ -399,16 +413,17 @@ static int valuator_check_conflict(struct gg_stem *stem, gic_recognizer *ctrl,gi
 	return GIC_C_NOCONFLICT;
 }
 
-static int valuator_get_opposite (struct gg_stem *stem, gic_recognizer *recognizer,
-			gic_recognizer **opposite)
+static int valuator_get_opposite (struct gg_stem *stem,
+			struct gic_recognizer *recognizer,
+			struct gic_recognizer **opposite)
 {
 	return GGI_ENOMATCH;	/* FIXME */
 }
 
 
-EXPORTFUNC gic_recognizerdriver *GICdl_valuator(void);
+EXPORTFUNC struct gic_recognizerdriver *GICdl_valuator(void);
 
-gic_recognizerdriver *GICdl_valuator(void)
+struct gic_recognizerdriver *GICdl_valuator(void)
 {
 	return &mycontrols;
 }

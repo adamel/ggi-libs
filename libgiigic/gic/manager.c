@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.6 2005/06/20 06:49:34 cegger Exp $
+/* $Id: manager.c,v 1.7 2007/04/09 10:52:30 cegger Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -40,16 +40,16 @@
 #define MIN(a, b)  ((a) < (b) ? (a) : (b))
 #endif
 
-typedef enum refresh_mode {
+enum refresh_mode {
 	REFRESH_NONE = 0,
 	REFRESH_CUR_BIND = 1,	/* redraw current feature's bindings */
 	REFRESH_BINDINGS = 2,	/* redraw all bindings */
 	REFRESH_ITEMS = 3,	/* redraw items (& bindings) */
 	REFRESH_HEADING = 4,	/* redraw heading & items */
 	REFRESH_SECTION = 5	/* redraw whole section */
-} RefreshMode;
+};
 
-typedef struct little_window {
+struct little_window {
 	int x, y, w, h;		/* bounding box */
 
 	int total;		/* total number of whatsits */
@@ -57,17 +57,17 @@ typedef struct little_window {
 	int start;		/* first one currently on screen */
 	int room;		/* how many will fit on screen */
 
-	RefreshMode refresh;	/* need refresh ? */
+	enum refresh_mode refresh;	/* need refresh ? */
 
-} LittleWin;
+};
 
 #define SECTIONKIND_NR  3
 
-typedef enum section_kind {
+enum section_kind {
 	CM_CONTEXT = 0,
 	CM_CONTROL,
 	CM_FEATURE
-} SectionKind;
+};
 
 typedef int ActionInfo;
 
@@ -75,26 +75,26 @@ typedef int ActionInfo;
 #define ACTINFO_STATE  0x01
 #define ACTINFO_PULSE  0x02
 
-typedef struct manager_priv {
+struct manager_priv {
 	/* Head used for controlling the config manager.
 	 */
-	gic_head *head;
+	struct gic_head *head;
 
 	/* Contexts used by the config manager.
 	 */
-	gic_context *browsing;
-	gic_context *training;
-	gic_context *testing;
+	struct gic_context *browsing;
+	struct gic_context *training;
+	struct gic_context *testing;
 
-	SectionKind section;
+	enum section_kind section;
 
-	LittleWin context_w;
-	gic_context *context_p;
-	LittleWin control_w;
-	gic_control *control_p;
-	LittleWin feature_w;
-	gic_feature *feature_p;
-	LittleWin binding_w;
+	struct little_window context_w;
+	struct gic_context *context_p;
+	struct little_window control_w;
+	struct gic_control *control_p;
+	struct little_window feature_w;
+	struct gic_feature *feature_p;
+	struct little_window binding_w;
 
 	ActionInfo do_quit, do_train, do_test, do_cancel, do_delete,
 	    move_up, move_down, move_left, move_right,
@@ -102,19 +102,19 @@ typedef struct manager_priv {
 
 	/* Stuff needed for TRAIN mode.
 	 */
-	gic_recognizer *train_rec;
+	struct gic_recognizer *train_rec;
 
 	/* Stuff needed for TEST mode.
 	 */
-	gic_feature *test_feature;
+	struct gic_feature *test_feature;
 
 	gic_state test_pulse;
 	gic_state test_state;
 
-} ManagerPriv;
+};
 
-static void CM_action(struct gg_stem *stem, gic_actionlist * action,
-		      gic_feature * feature, gic_state newstate,
+static void CM_action(struct gg_stem *stem, struct gic_actionlist * action,
+		      struct gic_feature * feature, gic_state newstate,
 		      gic_flag flag, int recnum)
 {
 	ActionInfo *info = (ActionInfo *) action->privdata;
@@ -135,13 +135,13 @@ static void CM_action(struct gg_stem *stem, gic_actionlist * action,
 	*info |= (newstate >= GIC_STATE_MIDDLE) ? ACTINFO_STATE : 0;
 }
 
-static void TEST_action(struct gg_stem *stem, gic_actionlist * action,
-			gic_feature * feature, gic_state newstate,
+static void TEST_action(struct gg_stem *stem, struct gic_actionlist * action,
+			struct gic_feature * feature, gic_state newstate,
 			gic_flag flag, int recnum)
 {
-	confmgr_info *info = (confmgr_info *) action->privdata;
+	struct confmgr_info *info = (struct confmgr_info *) action->privdata;
 
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *)info->manager_priv;
 
 	if (flag & GIC_FLAG_PULSE) {
 		priv->test_pulse = newstate;
@@ -160,12 +160,12 @@ static void TEST_action(struct gg_stem *stem, gic_actionlist * action,
 /* ---------------------------------------------------------------------- */
 
 
-static gic_state test_feature(confmgr_info * info, gic_feature * f,
+static gic_state test_feature(struct confmgr_info * info, struct gic_feature * f,
 			      gii_event * ev)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *)info->manager_priv;
 
-	gic_recognizer *rec;
+	struct gic_recognizer *rec;
 	int number;
 
 	gic_state cur = GIC_NOACTION;
@@ -193,13 +193,14 @@ static gic_state test_feature(confmgr_info * info, gic_feature * f,
 	return cur;
 }
 
-static void empty_box(confmgr_info * info, LittleWin * lw)
+static void empty_box(struct confmgr_info * info, struct little_window * lw)
 {
 	info->draw_box(info, CONFMGR_STYLE_BACKGROUND,
 		       lw->x, lw->y, lw->w, lw->h);
 }
 
-static void clear_box(confmgr_info * info, LittleWin * lw, int cur)
+static void clear_box(struct confmgr_info *info, struct little_window *lw,
+			int cur)
 {
 	info->draw_box(info, (cur && (info->flags &
 				      CONFMGR_FLAG_HIGHLIGHT_SECTION)) ?
@@ -237,7 +238,7 @@ static void space_out_str(char *str, size_t max, size_t space)
 	str[space] = 0;
 }
 
-static void flush_input(confmgr_info * info)
+static void flush_input(struct confmgr_info *info)
 {
 	for (;;) {
 		gii_event ev;
@@ -250,7 +251,7 @@ static void flush_input(confmgr_info * info)
 	}
 }
 
-static int move_in_window(LittleWin * w, int amount)
+static int move_in_window(struct little_window* w, int amount)
 {
 	int new_cur = w->current + amount;
 	int changed = 0;
@@ -284,9 +285,9 @@ static int move_in_window(LittleWin * w, int amount)
 /* ---------------------------------------------------------------------- */
 
 
-static void initial_context(confmgr_info * info)
+static void initial_context(struct confmgr_info *info)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *)info->manager_priv;
 
 	priv->context_w.x = 0;
 	priv->context_w.y = 0;
@@ -312,9 +313,9 @@ static void initial_context(confmgr_info * info)
 					    priv->context_w.current);
 }
 
-static void initial_control(confmgr_info * info)
+static void initial_control(struct confmgr_info *info)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *)info->manager_priv;
 
 	priv->control_w.x = 0;
 	priv->control_w.y = priv->context_w.y + priv->context_w.h +
@@ -348,9 +349,9 @@ static void initial_control(confmgr_info * info)
 				 priv->control_w.current);
 }
 
-static void initial_feature(confmgr_info * info)
+static void initial_feature(struct confmgr_info *info)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *)info->manager_priv;
 
 	priv->feature_w.x = 0;
 	priv->feature_w.y = priv->control_w.y + priv->control_w.h +
@@ -393,9 +394,9 @@ static void initial_feature(confmgr_info * info)
 				 priv->feature_w.current);
 }
 
-static void initial_binding(confmgr_info * info)
+static void initial_binding(struct confmgr_info *info)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *)info->manager_priv;
 
 	if (priv->feature_w.total == 0) {
 		priv->binding_w.total = 0;
@@ -426,9 +427,9 @@ static void initial_binding(confmgr_info * info)
 /* ---------------------------------------------------------------------- */
 
 
-static void draw_contexts(confmgr_info * info)
+static void draw_contexts(struct confmgr_info *info)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *)info->manager_priv;
 
 	int i;
 	int x = priv->context_w.x + info->section_border.left;
@@ -457,7 +458,7 @@ static void draw_contexts(confmgr_info * info)
 
 			char buf[100];
 
-			gic_context *cur =
+			struct gic_context *cur =
 			    gicHeadGetContext(info->stem, info->head, i);
 
 			if ((i < priv->context_w.start) ||
@@ -487,9 +488,9 @@ static void draw_contexts(confmgr_info * info)
 	priv->context_w.refresh = REFRESH_NONE;
 }
 
-static void draw_controls(confmgr_info * info)
+static void draw_controls(struct confmgr_info *info)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *)info->manager_priv;
 
 	int i;
 	int x = priv->control_w.x + info->section_border.left;
@@ -528,7 +529,7 @@ static void draw_controls(confmgr_info * info)
 
 			char buf[100];
 
-			gic_control *cur =
+			struct gic_control *cur =
 			    gicContextGetControl(info->stem,
 						 priv->context_p, i);
 
@@ -559,10 +560,10 @@ static void draw_controls(confmgr_info * info)
 	priv->control_w.refresh = REFRESH_NONE;
 }
 
-static void draw_bindings(confmgr_info * info, gic_feature * f,
+static void draw_bindings(struct confmgr_info *info, struct gic_feature * f,
 			  int y, int cur_feature)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *)info->manager_priv;
 
 	int i;
 	int total_b = gicFeatureNumRecognizers(info->stem, f);
@@ -575,7 +576,7 @@ static void draw_bindings(confmgr_info * info, gic_feature * f,
 
 		char buf[100];
 
-		gic_recognizer *cur =
+		struct gic_recognizer *cur =
 		    gicFeatureGetRecognizer(info->stem, f, i);
 
 		if ((i < priv->binding_w.start) ||
@@ -611,9 +612,9 @@ static void draw_bindings(confmgr_info * info, gic_feature * f,
 	}
 }
 
-static void draw_features(confmgr_info * info, gic_state * states)
+static void draw_features(struct confmgr_info *info, gic_state * states)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *)info->manager_priv;
 
 	int i;
 	int x = priv->feature_w.x + info->section_border.left;
@@ -666,7 +667,7 @@ static void draw_features(confmgr_info * info, gic_state * states)
 			int is_cur = (i == priv->feature_w.current) &&
 			    (states == NULL);
 
-			gic_feature *cur =
+			struct gic_feature *cur =
 			    gicControlGetFeature(info->stem,
 						 priv->control_p, i);
 
@@ -737,9 +738,9 @@ static void draw_features(confmgr_info * info, gic_state * states)
 /* ---------------------------------------------------------------------- */
 
 
-static void move_section(confmgr_info * info, int amount)
+static void move_section(struct confmgr_info *info, int amount)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *)info->manager_priv;
 
 	int new_s = priv->section + amount;
 
@@ -806,9 +807,9 @@ static void move_section(confmgr_info * info, int amount)
 	(*info->flush) (info);
 }
 
-static void move_context(confmgr_info * info, int amount)
+static void move_context(struct confmgr_info *info, int amount)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *) info->manager_priv;
 
 	if (priv->context_w.total == 0) {
 		return;
@@ -834,9 +835,9 @@ static void move_context(confmgr_info * info, int amount)
 	(*info->flush) (info);
 }
 
-static void move_control(confmgr_info * info, int amount)
+static void move_control(struct confmgr_info *info, int amount)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *) info->manager_priv;
 
 	if (priv->control_w.total == 0) {
 		return;
@@ -861,9 +862,9 @@ static void move_control(confmgr_info * info, int amount)
 	(*info->flush) (info);
 }
 
-static void move_feature(confmgr_info * info, int amount)
+static void move_feature(struct confmgr_info *info, int amount)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *) info->manager_priv;
 
 	if (priv->feature_w.total == 0) {
 		return;
@@ -895,9 +896,9 @@ static void move_feature(confmgr_info * info, int amount)
 	(*info->flush) (info);
 }
 
-static void move_binding(confmgr_info * info, int amount)
+static void move_binding(struct confmgr_info *info, int amount)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *) info->manager_priv;
 
 	switch (move_in_window(&priv->binding_w, amount)) {
 
@@ -923,11 +924,11 @@ static void move_binding(confmgr_info * info, int amount)
 /* ---------------------------------------------------------------------- */
 
 
-static void delete_binding(confmgr_info * info)
+static void delete_binding(struct confmgr_info *info)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *) info->manager_priv;
 
-	gic_recognizer *rec;
+	struct gic_recognizer *rec;
 
 	if (priv->feature_w.total == 0) {
 		(*info->make_sound) (info, CONFMGR_SOUND_INVALID);
@@ -959,12 +960,12 @@ static void delete_binding(confmgr_info * info)
 /* ---------------------------------------------------------------------- */
 
 
-static void do_training(confmgr_info * info)
+static void do_training(struct confmgr_info *info)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *) info->manager_priv;
 
-	gic_recognizer *trainresult = NULL;
-	gic_recognizer *rec;
+	struct gic_recognizer *trainresult = NULL;
+	struct gic_recognizer *rec;
 
 	if (priv->binding_w.total == 0) {
 		(*info->make_sound) (info, CONFMGR_SOUND_INVALID);
@@ -1041,14 +1042,14 @@ static void do_training(confmgr_info * info)
 /* ---------------------------------------------------------------------- */
 
 
-static void do_testing(confmgr_info * info)
+static void do_testing(struct confmgr_info *info)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *) info->manager_priv;
 
 	int i;
 
 	gic_state *states;
-	gic_feature *cur;
+	struct gic_feature *cur;
 
 	if (priv->feature_w.total == 0) {
 		(*info->make_sound) (info, CONFMGR_SOUND_INVALID);
@@ -1127,7 +1128,7 @@ static void do_testing(confmgr_info * info)
 /* ---------------------------------------------------------------------- */
 
 
-static void setup_action(gic_actionlist * cur, const char *name, int *data)
+static void setup_action(struct gic_actionlist * cur, const char *name, int *data)
 {
 	cur->next = NULL;
 	cur->name = name;
@@ -1137,11 +1138,11 @@ static void setup_action(gic_actionlist * cur, const char *name, int *data)
 	*data = ACTINFO_NONE;
 }
 
-static void setup_all_actions(confmgr_info * info)
+static void setup_all_actions(struct confmgr_info *info)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *)info->manager_priv;
 
-	gic_actionlist actionmap[12];
+	struct gic_actionlist actionmap[12];
 
 	setup_action(actionmap + 0, "quit", &priv->do_quit);
 	setup_action(actionmap + 1, "train", &priv->do_train);
@@ -1161,9 +1162,9 @@ static void setup_all_actions(confmgr_info * info)
 	gicHeadMapActions(info->stem, priv->head, actionmap);
 }
 
-static int setup_confmgr_config(confmgr_info * info, const char *filename)
+static int setup_confmgr_config(struct confmgr_info *info, const char *filename)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *)info->manager_priv;
 
 	FILE *fp;
 
@@ -1205,9 +1206,9 @@ static int setup_confmgr_config(confmgr_info * info, const char *filename)
 	return 0;
 }
 
-static int setup_test_feature(confmgr_info * info)
+static int setup_test_feature(struct confmgr_info *info)
 {
-	ManagerPriv *priv = (ManagerPriv *) info->manager_priv;
+	struct manager_priv *priv = (struct manager_priv *) info->manager_priv;
 
 	priv->test_feature =
 	    gicFeatureAllocate(info->stem, "Test Feature", "test");
@@ -1225,22 +1226,22 @@ static int setup_test_feature(confmgr_info * info)
 /* ---------------------------------------------------------------------- */
 
 
-int gicConfigManager(confmgr_info * info)
+int gicConfigManager(struct confmgr_info *info)
 {
-	ManagerPriv *priv;
+	struct manager_priv *priv;
 
 	int err;
 
 
 	/* Allocate private stuff */
 
-	priv = info->manager_priv = malloc(sizeof(ManagerPriv));
+	priv = info->manager_priv = calloc(1, sizeof(struct manager_priv));
 
 	if (priv == NULL) {
 		return CONFMGR_ENOMEM;
 	}
 
-	memset(priv, 0, sizeof(ManagerPriv));
+	memset(priv, 0, sizeof(struct manager_priv));
 
 	priv->train_rec = NULL;
 

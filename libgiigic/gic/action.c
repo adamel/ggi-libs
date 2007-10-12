@@ -1,4 +1,4 @@
-/* $Id: action.c,v 1.5 2004/11/14 22:30:27 cegger Exp $
+/* $Id: action.c,v 1.6 2007/04/09 10:52:30 cegger Exp $
 ******************************************************************************
 
    LibGIC - Actions
@@ -29,7 +29,7 @@
 
 #include <ggi/internal/gic.h>
 
-int gicActionWrite(struct gg_stem *stem, gic_actionlist * aclist,
+int gicActionWrite(struct gg_stem *stem, struct gic_actionlist * aclist,
 		   FILE * where)
 {
 	fprintf(where, "gic:        Action \"%s\"\n", aclist->name);
@@ -37,8 +37,8 @@ int gicActionWrite(struct gg_stem *stem, gic_actionlist * aclist,
 	return 0;
 }
 
-int gicActionMapActions(struct gg_stem *stem, gic_actionlist * myact,
-			gic_actionlist * actions)
+int gicActionMapActions(struct gg_stem *stem, struct gic_actionlist * myact,
+			struct gic_actionlist * actions)
 {
 	for (; actions->name; actions++) {
 		if (actions->name == myact->name ||

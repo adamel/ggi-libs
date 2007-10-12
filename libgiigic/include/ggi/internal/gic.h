@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.4 2006/10/05 16:32:15 cegger Exp $
+/* $Id: gic.h,v 1.5 2006/12/29 17:07:24 cegger Exp $
 ******************************************************************************
 
    LibGII internals
@@ -44,7 +44,7 @@ struct gic_handle {
 };
 
 int _gicRecognizerDriverRegister(struct gic_handle *hand,
-		gic_recognizerdriver *driver,void *handle);
+		struct gic_recognizerdriver *driver, void *handle);
 
 
 #define GIC_HANDLE(stem) STEM_API_DATA(stem, (libgiigic), struct gic_handle *)

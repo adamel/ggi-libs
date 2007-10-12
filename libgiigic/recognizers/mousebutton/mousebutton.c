@@ -1,4 +1,4 @@
-/* $Id: mousebutton.c,v 1.12 2005/09/15 15:03:17 cegger Exp $
+/* $Id: mousebutton.c,v 1.13 2007/04/09 10:52:32 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrButtonPress Events.
@@ -36,38 +36,37 @@
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 
-typedef struct mousebutton_data
-{
+struct mousebutton_data {
 	int button;
-  
-} MouseButtonData;
+};
 
 
-static int mbutton_check(struct gg_stem *stem, gic_recognizer *ctrl,gii_event *event,
-			gic_feature *feature,int recnum);
+static int mbutton_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
+			gii_event *event,
+			struct gic_feature *feature,int recnum);
 
-static int mbutton_get_name(struct gg_stem *stem, gic_recognizer *ctrl,
+static int mbutton_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
 			char *string,size_t maxlen);
 
-static int mbutton_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
+static int mbutton_write_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
 			char *string,int maxlen);
 
-static int mbutton_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
+static int mbutton_read_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
 				const char *string);
 
-static void mbutton_free_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl);
+static void mbutton_free_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl);
 
-static int mbutton_train(struct gg_stem *stem, gic_recognizer **ctrl, gii_event *event);
+static int mbutton_train(struct gg_stem *stem, struct gic_recognizer **ctrl, gii_event *event);
 
-static int mbutton_check_conflict(struct gg_stem *stem, gic_recognizer *ctrl,
-			gic_recognizer *ctrl2);
+static int mbutton_check_conflict(struct gg_stem *stem, struct gic_recognizer *ctrl,
+			struct gic_recognizer *ctrl2);
 
-static int mbutton_get_opposite(struct gg_stem *stem, gic_recognizer *recognizer,
-			gic_recognizer **opposite);
+static int mbutton_get_opposite(struct gg_stem *stem, struct gic_recognizer *recognizer,
+			struct gic_recognizer **opposite);
 
 
 
-static gic_recognizerdriver mycontrols =
+static struct gic_recognizerdriver mycontrols =
 {
 	"MouseButton",
 	mbutton_check,
@@ -81,9 +80,10 @@ static gic_recognizerdriver mycontrols =
 };
 
 
-static int getbutton(struct gg_stem *stem, gic_recognizer *ctrl, gii_event *event,gic_feature *feature,int recnum)
+static int getbutton(struct gg_stem *stem, struct gic_recognizer *ctrl,
+		gii_event *event, struct gic_feature *feature, int recnum)
 {
-	MouseButtonData *but = ctrl->privdata;
+	struct mousebutton_data *but = ctrl->privdata;
 
 	DPRINT_LIBS("MouseButton: Button%s %d [want %d].\n",
 		(event->any.type == evPtrButtonPress) ?
@@ -98,8 +98,9 @@ static int getbutton(struct gg_stem *stem, gic_recognizer *ctrl, gii_event *even
 	return 1;
 }
 
-static int mbutton_check(struct gg_stem *stem, gic_recognizer *ctrl,gii_event *event,
-			gic_feature *feature,int recnum)
+static int mbutton_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
+			gii_event *event, struct gic_feature *feature,
+			int recnum)
 {
 	DPRINT_LIBS("MouseButton: Check with %p,%p.\n",ctrl,event);
 
@@ -111,14 +112,15 @@ static int mbutton_check(struct gg_stem *stem, gic_recognizer *ctrl,gii_event *e
 	return 0;
 }
 
-static int mbutton_register(struct gg_stem *stem, gic_recognizer **ctrl,MouseButtonData *but,gic_state state)
+static int mbutton_register(struct gg_stem *stem, struct gic_recognizer **ctrl,
+			struct mousebutton_data *but, gic_state state)
 {
-	gic_recognizer *new_rec, *rl;
-	MouseButtonData *new_but;
+	struct gic_recognizer *new_rec, *rl;
+	struct mousebutton_data *new_but;
 	
 	for (rl=*ctrl; rl != NULL; rl=rl->next) {
 
-		MouseButtonData *cur = (MouseButtonData *) rl->privdata;
+		struct mousebutton_data *cur = (struct mousebutton_data *)rl->privdata;
 
 		if (cur->button == but->button) {
 
@@ -134,15 +136,17 @@ static int mbutton_register(struct gg_stem *stem, gic_recognizer **ctrl,MouseBut
 		}
 	}
 
-	new_rec = malloc(sizeof(gic_recognizer));
-	if (new_rec == NULL) return GGI_ENOMEM;
-	new_but = malloc(sizeof(MouseButtonData));
+	new_rec = calloc(1, sizeof(struct gic_recognizer));
+	if (new_rec == NULL)
+		return GGI_ENOMEM;
+
+	new_but = calloc(1, sizeof(struct mousebutton_data));
 	if (new_but == NULL) {
 		free(new_rec);
 		return GGI_ENOMEM;
 	}
 	
-	memcpy(new_but, but, sizeof(MouseButtonData));
+	memcpy(new_but, but, sizeof(struct mousebutton_data));
 
 	new_rec->driver     = &mycontrols;
 	new_rec->confidence = state;
@@ -158,7 +162,7 @@ static struct trainingstate {
 	int got_button;  /* -1 when no current button */
 } trainingstate;
 
-static int mbutton_train(struct gg_stem *stem, gic_recognizer **ctrl, gii_event *event)
+static int mbutton_train(struct gg_stem *stem, struct gic_recognizer **ctrl, gii_event *event)
 {
 	int rc;
 	DPRINT_LIBS("MouseButton: Training with %p,%p.\n",ctrl,event);
@@ -188,7 +192,7 @@ static int mbutton_train(struct gg_stem *stem, gic_recognizer **ctrl, gii_event 
 	if ((event->any.type == evPtrButtonRelease) &&
 	    (event->pbutton.button = trainingstate.got_button)) {
 
-		MouseButtonData but;
+		struct mousebutton_data but;
 
 		but.button = trainingstate.got_button;
 
@@ -203,10 +207,10 @@ static int mbutton_train(struct gg_stem *stem, gic_recognizer **ctrl, gii_event 
 	return rc;
 }
  
-static int mbutton_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
+static int mbutton_write_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
 			char *string,int maxlen)
 {
-	MouseButtonData *but = ctrl->privdata;
+	struct mousebutton_data *but = ctrl->privdata;
 
 	if (maxlen < 20) {
 		*string='\0';
@@ -218,12 +222,12 @@ static int mbutton_write_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 	return 0;
 }
 
-static int mbutton_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
+static int mbutton_read_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
 				const char *string)
 {
-	MouseButtonData *but;
+	struct mousebutton_data *but;
 
-	but = ctrl->privdata = malloc(sizeof(MouseButtonData));
+	but = ctrl->privdata = calloc(1, sizeof(struct mousebutton_data ));
 	if (but == NULL) {
 		return GGI_ENOMEM;
 	}
@@ -233,9 +237,9 @@ static int mbutton_read_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl,
 	return 0;
 }
 
-static void mbutton_free_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl)
+static void mbutton_free_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl)
 {
-	MouseButtonData *but = ctrl->privdata;
+	struct mousebutton_data *but = ctrl->privdata;
 
 	free(but);
 	ctrl->privdata = NULL;
@@ -243,10 +247,10 @@ static void mbutton_free_pvtdata(struct gg_stem *stem, gic_recognizer *ctrl)
 	return;
 }
 
-static int mbutton_get_name(struct gg_stem *stem, gic_recognizer *ctrl,
+static int mbutton_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
 			char *string,size_t maxlen)
 {
-	MouseButtonData *but = ctrl->privdata;
+	struct mousebutton_data *but = ctrl->privdata;
 
 	char namebuf[40];
 	
@@ -267,11 +271,11 @@ static int mbutton_get_name(struct gg_stem *stem, gic_recognizer *ctrl,
 	return 0;
 }
 
-static int mbutton_check_conflict(struct gg_stem *stem, gic_recognizer *ctrl,
-			gic_recognizer *ctrl2)
+static int mbutton_check_conflict(struct gg_stem *stem, struct gic_recognizer *ctrl,
+			struct gic_recognizer *ctrl2)
 {
-	MouseButtonData *but1 = ctrl ->privdata;
-	MouseButtonData *but2 = ctrl2->privdata;
+	struct mousebutton_data *but1 = ctrl ->privdata;
+	struct mousebutton_data *but2 = ctrl2->privdata;
 
 	if (ctrl == ctrl2) {
 		return GIC_C_ISSAME;
@@ -288,16 +292,16 @@ static int mbutton_check_conflict(struct gg_stem *stem, gic_recognizer *ctrl,
 	return GIC_C_NOCONFLICT;
 }
 
-static int mbutton_get_opposite(struct gg_stem *stem, gic_recognizer *recognizer,
-			gic_recognizer **opposite)
+static int mbutton_get_opposite(struct gg_stem *stem, struct gic_recognizer *recognizer,
+			struct gic_recognizer **opposite)
 {
 	return GGI_ENOMATCH;	/* FIXME */
 }
 
 
-EXPORTFUNC gic_recognizerdriver *GICdl_mousebutton(void);
+EXPORTFUNC struct gic_recognizerdriver *GICdl_mousebutton(void);
 
-gic_recognizerdriver *GICdl_mousebutton(void)
+struct gic_recognizerdriver *GICdl_mousebutton(void)
 {
 	return &mycontrols;
 }

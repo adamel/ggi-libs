@@ -1,4 +1,4 @@
-/* $Id: recognizer.c,v 1.10 2007/04/09 10:52:31 cegger Exp $
+/* $Id: recognizer.c,v 1.11 2007/04/09 12:07:12 cegger Exp $
 ******************************************************************************
 
    LibGIC - Recognizers
@@ -32,12 +32,12 @@
 #include <ggi/internal/gic_debug.h>
 
 int _gicRecognizerDriverRegister(struct gic_handle *hand,
-				 gic_recognizerdriver * driver,
+				 struct gic_recognizerdriver * driver,
 				 void *handle)
 {
 	struct gic_recognizerlist *listitem;
 
-	listitem = calloc(1, sizeof(gic_recognizer));
+	listitem = calloc(1, sizeof(struct gic_recognizer));
 	if (listitem == NULL)
 		return GGI_ENOMEM;
 
@@ -49,7 +49,7 @@ int _gicRecognizerDriverRegister(struct gic_handle *hand,
 }
 
 int gicRecognizerDriverRegister(struct gg_stem *stem,
-				gic_recognizerdriver * driver)
+				struct gic_recognizerdriver * driver)
 {
 	struct gic_handle *hnd = GIC_HANDLE(stem);
 
@@ -59,7 +59,7 @@ int gicRecognizerDriverRegister(struct gg_stem *stem,
 }
 
 int gicRecognizerDriverUnregister(struct gg_stem *stem,
-				  gic_recognizerdriver * driver)
+				  struct gic_recognizerdriver * driver)
 {
 	struct gic_handle *hnd;
 	struct gic_recognizerlist *listitem;
@@ -82,7 +82,7 @@ int gicRecognizerDriverUnregister(struct gg_stem *stem,
 	return GGI_ENOMATCH;
 }
 
-gic_recognizerdriver *gicRecognizerDriverLookup(struct gg_stem *stem,
+struct gic_recognizerdriver *gicRecognizerDriverLookup(struct gg_stem *stem,
 						const char *name)
 {
 	struct gic_handle *hnd;
@@ -99,7 +99,7 @@ gic_recognizerdriver *gicRecognizerDriverLookup(struct gg_stem *stem,
 	return NULL;
 }
 
-int gicRecognizerWrite(struct gg_stem *stem, gic_recognizer * recognizer,
+int gicRecognizerWrite(struct gg_stem *stem, struct gic_recognizer * recognizer,
 		       FILE * where)
 {
 	char buffer[1024];
@@ -113,11 +113,12 @@ int gicRecognizerWrite(struct gg_stem *stem, gic_recognizer * recognizer,
 	return 0;
 }
 
-int gicRecognizerTrain(struct gg_stem *stem, gic_recognizer ** recognizerlist,
+int gicRecognizerTrain(struct gg_stem *stem,
+			struct gic_recognizer ** recognizerlist,
 		       gii_event * event)
 {
 	struct gic_handle *hnd;
-	gic_recognizer *listitem, *lastitem;
+	struct gic_recognizer *listitem, *lastitem;
 	struct gic_recognizerlist *listitem2;
 	int rc = 0;
 	int rc1;
@@ -148,10 +149,10 @@ int gicRecognizerTrain(struct gg_stem *stem, gic_recognizer ** recognizerlist,
 }
 
 int gicRecognizerTrainAdd(struct gg_stem *stem,
-			  gic_recognizer ** recognizerlist,
-			  gic_recognizer * newone)
+			  struct gic_recognizer ** recognizerlist,
+			  struct gic_recognizer * newone)
 {
-	gic_recognizer *listitem, **last;
+	struct gic_recognizer *listitem, **last;
 
 	for (listitem = *(last = recognizerlist);
 	     listitem != NULL; listitem = *(last = &listitem->next)) {
@@ -167,10 +168,10 @@ int gicRecognizerTrainAdd(struct gg_stem *stem,
 }
 
 int gicRecognizerTrainMove(struct gg_stem *stem,
-			   gic_recognizer ** recognizerlist,
-			   gic_recognizer * theone)
+			   struct gic_recognizer ** recognizerlist,
+			   struct gic_recognizer * theone)
 {
-	gic_recognizer *listitem, **last;
+	struct gic_recognizer *listitem, **last;
 
 	for (listitem = *(last = recognizerlist);
 	     listitem != NULL; listitem = *(last = &listitem->next)) {
@@ -184,14 +185,15 @@ int gicRecognizerTrainMove(struct gg_stem *stem,
 }
 
 int gicRecognizerFindConflict(struct gg_stem *stem,
-			      gic_recognizer * recognizer,
-			      gic_recognizer * compare_to)
+			      struct gic_recognizer * recognizer,
+			      struct gic_recognizer * compare_to)
 {
 	return recognizer->driver->check_conflict(stem, recognizer,
 						  compare_to);
 }
 
-int gicRecognizerGetName(struct gg_stem *stem, gic_recognizer * recognizer,
+int gicRecognizerGetName(struct gg_stem *stem,
+			 struct gic_recognizer *recognizer,
 			 char *string, size_t maxlen)
 {
 	return recognizer->driver->get_name(stem, recognizer, string,
@@ -199,8 +201,8 @@ int gicRecognizerGetName(struct gg_stem *stem, gic_recognizer * recognizer,
 }
 
 int gicRecognizerGetOpposite(struct gg_stem *stem,
-			     gic_recognizer * recognizer,
-			     gic_recognizer ** opposite)
+			     struct gic_recognizer * recognizer,
+			     struct gic_recognizer ** opposite)
 {
 	return recognizer->driver->get_opposite(stem, recognizer,
 						opposite);
