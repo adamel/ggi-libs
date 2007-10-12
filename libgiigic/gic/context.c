@@ -1,4 +1,4 @@
-/* $Id: context.c,v 1.10 2007/10/12 00:01:08 cegger Exp $
+/* $Id: context.c,v 1.11 2007/10/12 20:30:47 cegger Exp $
 ******************************************************************************
 
    LibGIC - Contexts
@@ -39,7 +39,7 @@ struct gic_context *gicContextAllocate(struct gg_stem *stem, const char *name)
 	ret = calloc(1, sizeof(struct gic_context));
 	if (ret != NULL) {
 		ggstrlcpy(ret->name, name, GIC_NAMELEN);
-		ret->controls = NULL;
+		CONTROL_INIT(ret);
 	}
 	return ret;
 }
@@ -52,38 +52,26 @@ void gicContextFree(struct gg_stem *stem, struct gic_context * context)
 int gicContextAttachControl(struct gg_stem *stem, struct gic_context * context,
 			    struct gic_control * control)
 {
-	struct gic_controllist *listitem, *cur;
+	struct gic_controllist *cur;
 
 	cur = calloc(1, sizeof(struct gic_controllist));
 	if (cur == NULL) {
 		return GGI_ENOMEM;
 	}
 
-	cur->next = NULL;
 	cur->control = control;
-
-	if (context->controls == NULL) {
-		context->controls = cur;
-		return 0;
-	}
-
-	for (listitem = context->controls;
-		listitem->next; listitem = listitem->next) {
-	}
-
-	listitem->next = cur;
+	CONTROL_INSERT(context, cur);
 	return 0;
 }
 
 int gicContextDetachControl(struct gg_stem *stem, struct gic_context * context,
 			    struct gic_control * control)
 {
-	struct gic_controllist *listitem, **last;
+	struct gic_controllist *listitem;
 
-	for (listitem = *(last = &context->controls);
-	     listitem != NULL; listitem = *(last = &listitem->next)) {
+	CONTROL_FOREACH(context, listitem) {
 		if (listitem->control == control) {
-			*last = listitem->next;
+			CONTROL_REMOVE(context, listitem);
 			free(listitem);
 			return 0;
 		}
@@ -97,8 +85,7 @@ struct gic_control *gicContextLookupControl(struct gg_stem *stem,
 {
 	struct gic_controllist *listitem;
 
-	for (listitem = context->controls;
-	     listitem != NULL; listitem = listitem->next) {
+	CONTROL_FOREACH(context, listitem) {
 		if (0 == strcmp(listitem->control->name, name)) {
 			return listitem->control;
 		}
@@ -112,8 +99,7 @@ struct gic_control *gicContextGetControl(struct gg_stem *stem,
 {
 	struct gic_controllist *listitem;
 
-	for (listitem = context->controls;
-	     listitem != NULL; listitem = listitem->next) {
+	CONTROL_FOREACH(context, listitem) {
 		if (number-- == 0)
 			return listitem->control;
 	}
@@ -125,8 +111,7 @@ int gicContextNumControls(struct gg_stem *stem, struct gic_context *context)
 	int count = 0;
 	struct gic_controllist *listitem;
 
-	for (listitem = context->controls;
-	     listitem != NULL; listitem = listitem->next) {
+	CONTROL_FOREACH(context, listitem) {
 		count++;
 	}
 	return count;
@@ -139,10 +124,8 @@ int gicContextHandleEvent(struct gg_stem *stem, struct gic_context *context,
 	int rc = 0;
 
 	/* Check all features ... */
-	for (listitem = context->controls; listitem != NULL;
-	     listitem = listitem->next) {
-		rc +=
-		    gicControlHandleEvent(stem, listitem->control, event);
+	CONTROL_FOREACH(context, listitem) {
+		rc += gicControlHandleEvent(stem, listitem->control, event);
 	}
 	return rc;
 }
@@ -156,8 +139,7 @@ int gicContextWrite(struct gg_stem *stem,
 	rc = fprintf(where, "gic:  Context \"%s\"\n", context->name);
 	if (rc < 0) return rc;
 
-	for (listitem = context->controls; listitem != NULL;
-	     listitem = listitem->next) {
+	CONTROL_FOREACH(context, listitem) {
 		gicControlWrite(stem, listitem->control, where);
 	}
 	rc = fprintf(where, "gic:  Context END\n");
@@ -197,8 +179,7 @@ int gicContextMapActions(struct gg_stem *stem, struct gic_context *context,
 {
 	struct gic_controllist *listitem;
 
-	for (listitem = context->controls; listitem != NULL;
-	     listitem = listitem->next) {
+	CONTROL_FOREACH(context, listitem) {
 		gicControlMapActions(stem, listitem->control, actions);
 	}
 
@@ -213,11 +194,10 @@ int gicContextFindConflict(struct gg_stem *stem, struct gic_context *context,
 	int rc;
 	struct gic_controllist *listitem;
 
-	for (listitem = context->controls; listitem != NULL;
-	     listitem = listitem->next) {
-		if ((rc =
-		     gicControlFindConflict(stem, listitem->control, rec,
-					    start_and_return, optional))) {
+	CONTROL_FOREACH(context, listitem) {
+		rc = gicControlFindConflict(stem, listitem->control, rec,
+					    start_and_return, optional);
+		if (rc) {
 			return rc;
 		}
 	}

@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.13 2007/10/12 21:26:14 cegger Exp $
+/* $Id: gic_structs.h,v 1.14 2007/10/12 22:33:27 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -159,6 +159,15 @@ struct gic_featurelist {
  * you might need to do for navigating a menu.
  */
 
+#define CONTROL_INIT(ctxt)		\
+	GG_SIMPLEQ_INIT(&(ctxt)->controls)
+#define CONTROL_INSERT(ctxt, elm)	\
+	GG_SIMPLEQ_INSERT_TAIL(&(ctxt)->controls, elm, next)
+#define CONTROL_REMOVE(ctxt, elm)	\
+	GG_SIMPLEQ_REMOVE(&(ctxt)->controls, elm, gic_controllist, next)
+#define CONTROL_FOREACH(ctxt, elm)	\
+	GG_SIMPLEQ_FOREACH(elm, &(ctxt)->controls, next)
+
 struct gic_control {
 	char name[GIC_NAMELEN];			/* name of the control */
 	char shortname[GIC_SHORTNAMELEN];	/* name of the control */
@@ -168,7 +177,7 @@ struct gic_control {
 };
 
 struct gic_controllist {
-	struct gic_controllist *next;
+	GG_SIMPLEQ_ENTRY(gic_controllist) next;
 	struct gic_control *control;
 };
 
@@ -182,7 +191,7 @@ struct gic_context {
 	struct gic_context *next;	/* linked list of all available contexts for auto-destroy */
 	char name[GIC_NAMELEN];			/* name of the context */
 	/* list of attached controls */
-	struct gic_controllist *controls;
+	GG_SIMPLEQ_HEAD(, gic_controllist) controls;
 };
 
 struct gic_contextlist {
