@@ -1,4 +1,4 @@
-/* $Id: feature.c,v 1.11 2007/10/11 22:05:14 cegger Exp $
+/* $Id: feature.c,v 1.12 2007/10/12 00:01:08 cegger Exp $
 ******************************************************************************
 
    LibGIC - Features
@@ -40,8 +40,8 @@ struct gic_feature *gicFeatureAllocate(struct gg_stem *stem, const char *name,
 
 	ret = calloc(1, sizeof(struct gic_feature));
 	if (ret != NULL) {
-		ggstrlcpy(ret->name, name, (size_t)(65));
-		ggstrlcpy(ret->shortname, shortname, (size_t)(5));
+		ggstrlcpy(ret->name, name, GIC_NAMELEN);
+		ggstrlcpy(ret->shortname, shortname, GIC_SHORTNAMELEN);
 		ret->recognizers = NULL;
 		ret->actions = NULL;
 	}

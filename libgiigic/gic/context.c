@@ -1,4 +1,4 @@
-/* $Id: context.c,v 1.9 2007/10/11 22:07:14 cegger Exp $
+/* $Id: context.c,v 1.10 2007/10/12 00:01:08 cegger Exp $
 ******************************************************************************
 
    LibGIC - Contexts
@@ -38,7 +38,7 @@ struct gic_context *gicContextAllocate(struct gg_stem *stem, const char *name)
 
 	ret = calloc(1, sizeof(struct gic_context));
 	if (ret != NULL) {
-		ggstrlcpy(ret->name, name, (size_t) 65);
+		ggstrlcpy(ret->name, name, GIC_NAMELEN);
 		ret->controls = NULL;
 	}
 	return ret;

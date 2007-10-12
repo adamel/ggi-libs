@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.10 2007/10/12 00:01:08 cegger Exp $
+/* $Id: gic_structs.h,v 1.11 2007/10/12 20:09:11 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -129,10 +129,12 @@ struct gic_actionlist {
  * Features are individual "moves" that control something.
  * They can have multiple actions and recognizers attached.
  */
+#define GIC_NAMELEN		65
+#define GIC_SHORTNAMELEN	5
 
 struct gic_feature {
-	char name[65];				/* name of the feature */
-	char shortname[5];			/* name of the feature */
+	char name[GIC_NAMELEN];			/* name of the feature */
+	char shortname[GIC_SHORTNAMELEN];	/* name of the feature */
 	struct gic_recognizer *recognizers;	/* list of attached recognizers */
 	struct gic_actionlist *actions;		/* list of attached actions */
 };
@@ -149,8 +151,8 @@ struct gic_featurelist {
  */
 
 struct gic_control {
-	char name[65];			/* name of the control */
-	char shortname[5];			/* name of the control */
+	char name[GIC_NAMELEN];			/* name of the control */
+	char shortname[GIC_SHORTNAMELEN];	/* name of the control */
 	struct gic_featurelist *features;	/* list of attached features */
 };
 
@@ -167,7 +169,7 @@ struct gic_controllist {
 
 struct gic_context {
 	struct gic_context *next;	/* linked list of all available contexts for auto-destroy */
-	char name[65];			/* name of the context */
+	char name[GIC_NAMELEN];			/* name of the context */
 	struct gic_controllist *controls;	/* list of attached controls */
 };
 
@@ -184,7 +186,7 @@ struct gic_contextlist {
  */
 
 struct gic_head {
-	char name[65]; /* name of the context */
+	char name[GIC_NAMELEN]; /* name of the context */
 	struct gic_contextlist *contexts; /* list of attached contexts */
 };
 

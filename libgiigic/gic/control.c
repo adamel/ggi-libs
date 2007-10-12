@@ -1,4 +1,4 @@
-/* $Id: control.c,v 1.9 2007/10/11 22:07:15 cegger Exp $
+/* $Id: control.c,v 1.10 2007/10/12 00:01:08 cegger Exp $
 ******************************************************************************
 
    LibGIC - Controls
@@ -39,8 +39,8 @@ struct gic_control *gicControlAllocate(struct gg_stem *stem, const char *name,
 
 	ret = calloc(1, sizeof(struct gic_control));
 	if (ret != NULL) {
-		ggstrlcpy(ret->name, name, (size_t)(65));
-		ggstrlcpy(ret->shortname, shortname, (size_t)(5));
+		ggstrlcpy(ret->name, name, GIC_NAMELEN);
+		ggstrlcpy(ret->shortname, shortname, GIC_SHORTNAMELEN);
 		ret->features = NULL;
 	}
 	return ret;

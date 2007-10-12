@@ -1,4 +1,4 @@
-/* $Id: head.c,v 1.7 2007/04/09 10:52:30 cegger Exp $
+/* $Id: head.c,v 1.8 2007/10/12 00:01:08 cegger Exp $
 ******************************************************************************
 
    LibGIC - Heads
@@ -39,7 +39,7 @@ struct gic_head *gicHeadAllocate(struct gg_stem *stem, const char *name)
 
 	ret = calloc(1, sizeof(struct gic_head));
 	if (ret != NULL) {
-		ggstrlcpy(ret->name, name, (size_t)(65));
+		ggstrlcpy(ret->name, name, GIC_NAMELEN);
 		ret->contexts = NULL;
 	}
 	return ret;
