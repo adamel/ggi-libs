@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.11 2007/04/09 16:32:40 cegger Exp $
+/* $Id: main.c,v 1.12 2007/10/12 00:01:09 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -467,7 +467,7 @@ static void setup_filename(const char *filename)
 
 	ggi_pixel filecols[2];
 
-	snprintf(buf, 512, "Config file: %s", filename);
+	snprintf(buf, sizeof(buf), "Config file: %s", filename);
 
 	filecols[0] = lookup[BLACK];
 	filecols[1] = lookup[WHITE];

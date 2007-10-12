@@ -1,4 +1,4 @@
-/* $Id: mousebutton.c,v 1.13 2007/04/09 10:52:32 cegger Exp $
+/* $Id: mousebutton.c,v 1.14 2007/10/12 00:01:09 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrButtonPress Events.
@@ -207,8 +207,9 @@ static int mbutton_train(struct gg_stem *stem, struct gic_recognizer **ctrl, gii
 	return rc;
 }
  
-static int mbutton_write_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			char *string,int maxlen)
+static int mbutton_write_pvtdata(struct gg_stem *stem,
+			struct gic_recognizer *ctrl,
+			char *string, int maxlen)
 {
 	struct mousebutton_data *but = ctrl->privdata;
 
@@ -217,7 +218,7 @@ static int mbutton_write_pvtdata(struct gg_stem *stem, struct gic_recognizer *ct
 		return GGI_ENOSPACE;
 	}
 
-	sprintf(string, "%d", but->button);
+	snprintf(string, maxlen, "%d", but->button);
 
 	return 0;
 }
@@ -256,14 +257,17 @@ static int mbutton_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
 	
 	if (maxlen>20) maxlen=20;
 
-	if (maxlen<=1) {
+	if (maxlen <= 1) {
 		/* The user must be Joking ... */
-	} else if (maxlen<=5) {
-		snprintf(namebuf, 40, "M%.*s%d", (int)(maxlen-2), "But",but->button);
-	} else if (maxlen<=9) {
-		snprintf(namebuf, 40, "%.*sBut%d", (int)(maxlen-4), "Mouse", but->button);
+	} else if (maxlen <= 5) {
+		snprintf(namebuf, sizeof(namebuf),
+			"M%.*s%d", (int)(maxlen-2), "But",but->button);
+	} else if (maxlen <= 9) {
+		snprintf(namebuf, sizeof(namebuf),
+			"%.*sBut%d", (int)(maxlen-4), "Mouse", but->button);
 	} else {
-		snprintf(namebuf, 40, "Mouse%.*s%d", (int)(maxlen-6), "Button", but->button);
+		snprintf(namebuf, sizeof(namebuf),
+			"Mouse%.*s%d", (int)(maxlen-6), "Button", but->button);
 	}
 	
 	ggstrlcpy(string, namebuf, maxlen);
@@ -271,7 +275,8 @@ static int mbutton_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
 	return 0;
 }
 
-static int mbutton_check_conflict(struct gg_stem *stem, struct gic_recognizer *ctrl,
+static int mbutton_check_conflict(struct gg_stem *stem,
+			struct gic_recognizer *ctrl,
 			struct gic_recognizer *ctrl2)
 {
 	struct mousebutton_data *but1 = ctrl ->privdata;
@@ -292,7 +297,8 @@ static int mbutton_check_conflict(struct gg_stem *stem, struct gic_recognizer *c
 	return GIC_C_NOCONFLICT;
 }
 
-static int mbutton_get_opposite(struct gg_stem *stem, struct gic_recognizer *recognizer,
+static int mbutton_get_opposite(struct gg_stem *stem,
+			struct gic_recognizer *recognizer,
 			struct gic_recognizer **opposite)
 {
 	return GGI_ENOMATCH;	/* FIXME */

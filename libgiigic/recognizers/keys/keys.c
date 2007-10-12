@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.16 2007/04/09 10:52:32 cegger Exp $
+/* $Id: keys.c,v 1.17 2007/10/12 00:01:09 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -300,19 +300,19 @@ static const char *name_of_key(uint32_t value, int is_label, int want_short)
 		}
 
 		if (c < 32) {
-			snprintf(namebuf, 40, " ^%c", c+64);
+			snprintf(namebuf, sizeof(namebuf), " ^%c", c+64);
 			return namebuf;
 		}
 
 		if (((0x21 <= c) && (c <= 0x7e)) ||
 		    ((0xA1 <= c) && (c <= 0xff)))
 		{
-			snprintf(namebuf, 40, " %c", c);
+			snprintf(namebuf, sizeof(namebuf), " %c", c);
 			return namebuf;
 		}
 
 	} else if (GII_KTYP(value) == GII_KT_FN) {
-		snprintf(namebuf, 40, "<F%d>", GII_KVAL(value));
+		snprintf(namebuf, sizeof(namebuf), "<F%d>", GII_KVAL(value));
 		return namebuf;
 	
 	} else if (GII_KTYP(value) == GII_KT_MOD) {
@@ -437,7 +437,7 @@ static const char *name_of_key(uint32_t value, int is_label, int want_short)
 
 	/* Last resort, use hex value... */
 
-	snprintf(namebuf, 40, "_%4x", value);
+	snprintf(namebuf, sizeof(namebuf), "_%4x", value);
 
 	return namebuf;
 }
@@ -452,19 +452,22 @@ static int key_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
 	switch(keyp->mode) {
 
 	    case LABEL:  
-		snprintf(hlpstr, 30, "L%s", name_of_key(keyp->value, 1, shrt));
+		snprintf(hlpstr, sizeof(hlpstr),
+			"L%s", name_of_key(keyp->value, 1, shrt));
 		break;
 
 	    case SYMBOL: 
 		*hlpstr='S'; 
-		snprintf(hlpstr, 30, "S%s", name_of_key(keyp->value, 0, shrt));
+		snprintf(hlpstr, sizeof(hlpstr),
+			"S%s", name_of_key(keyp->value, 0, shrt));
 		break;
 
 	    case BUTTON:
 		if (shrt) {
-			snprintf(hlpstr, 30, "B%d", keyp->value);
+			snprintf(hlpstr, sizeof(hlpstr), "B%d", keyp->value);
 		} else {
-			snprintf(hlpstr, 30, "Button%d", keyp->value);
+			snprintf(hlpstr, sizeof(hlpstr),
+				"Button%d", keyp->value);
 		}
 		break;
 
