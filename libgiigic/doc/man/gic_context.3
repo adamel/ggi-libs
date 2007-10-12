@@ -1,4 +1,4 @@
-.TH "gic_context" 3 "2004-11-16" "libgiigic-current" GGI
+.TH "gic_context" 3 "2007-10-12" "libgiigic-current" GGI
 .SH NAME
 \fBgic_context\fR : Group multiple controls
 .SH SYNOPSIS
@@ -6,16 +6,16 @@
 .nf
 #include <ggi/gic_structs.h>
 
-typedef struct gic_context {
+struct gic_context {
       struct gic_context *next;       /* linked list of all available contexts for auto-destroy */
       char name[65];                  /* name of the context */
       gic_controllist *controls;      /* list of controls */
-} gic_context;
+};
 
-typedef struct gic_contextlist {
+struct gic_contextlist {
       struct gic_contextlist *next;
       gic_context *context;
-} gic_contextlist;
+};
 .fi
 
 .SH DESCRIPTION

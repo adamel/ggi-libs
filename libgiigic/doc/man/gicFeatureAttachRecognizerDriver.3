@@ -1,4 +1,4 @@
-.TH "gicFeatureAttachRecognizerDriver" 3 "2007-04-27" "libgiigic-current" GGI
+.TH "gicFeatureAttachRecognizerDriver" 3 "2007-10-12" "libgiigic-current" GGI
 .SH NAME
 \fBgicFeatureAttachRecognizerDriver\fR, \fBgicFeatureAttachRecognizer\fR, \fBgicFeatureDetachRecognizer\fR, \fBgicFeatureGetRecognizer\fR, \fBgicFeatureNumRecognizers\fR, \fBgicFeatureGetName\fR : Bind Features with Recognizers
 .SH SYNOPSIS
@@ -7,17 +7,18 @@
 #include <ggi/gic.h>
 
 int gicFeatureAttachRecognizerDriver(gic_handle_t hand,
-      gic_feature *feature, gic_recognizerdriver *driver,void *privdata);
+      struct gic_feature *feature, struct gic_recognizerdriver *driver,
+      void *privdata);
 int gicFeatureAttachRecognizer(gic_handle_t hand,
-      gic_feature *feature, gic_recognizer *recognizer);
+      struct gic_feature *feature, struct gic_recognizer *recognizer);
 int gicFeatureDetachRecognizer(gic_handle_t hand,
-      gic_feature *feature, gic_recognizer *recognizer);
-gic_recognizer *gicFeatureGetRecognizer(gic_handle_t hand,
-      gic_feature *feature, int number);
+      struct gic_feature *feature, struct gic_recognizer *recognizer);
+struct gic_recognizer *gicFeatureGetRecognizer(gic_handle_t hand,
+      struct gic_feature *feature, int number);
 int gicFeatureNumRecognizers(gic_handle_t hand,
-      gic_feature *feature);
+      struct gic_feature *feature);
 int gicFeatureGetName(gic_handle_t hand,
-      gic_feature *feature, char *string, size_t maxlen);
+      struct gic_feature *feature, char *string, size_t maxlen);
 .fi
 
 .SH DESCRIPTION

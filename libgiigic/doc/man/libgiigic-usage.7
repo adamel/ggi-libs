@@ -1,4 +1,4 @@
-.TH "libgiigic-usage" 7 "2004-11-19" "libgiigic-current" GGI
+.TH "libgiigic-usage" 7 "2007-10-12" "libgiigic-current" GGI
 .SH NAME
 \fBlibgiigic-usage\fR : LibGIIGIC Overview
 .SH PURPOSE
@@ -108,13 +108,13 @@ config file between platforms etc. ?
 
 You don't. The next step is to reestablish the "action mapping" - a
 connection between a symbolic name of the action, and the actual callback
-function. This mapping is stored in a variable of type gic_actionlist.
+function. This mapping is stored in a variable of type struct gic_actionlist.
 
 A sample list would be:
 
 .nb
 .nf
-gic_actionlist actionmapping[]= {
+struct struct gic_actionlist actionmapping[] = {
       {NULL,"mynextaction",   my_action,      NULL},
       {NULL,"myprevaction",   my_action2,     (void *)0x12345678},
       {NULL,NULL,NULL,NULL}
@@ -172,8 +172,8 @@ Action functions have the following prototype:
 
 .nb
 .nf
-void my_action(gic_handle_t hand, gic_actionlist *action,
-      gic_feature *feature, gic_state newstate,gic_flag flag,
+void my_action(gic_handle_t hand, struct gic_actionlist *action,
+      struct gic_feature *feature, gic_state newstate, gic_flag flag,
       int recnum);
 .fi
 
@@ -183,8 +183,8 @@ why it was called.
 First of all it gets the gic_handle_t that triggered the action. This is
 useful, if you want to call LibGIIGIC functions within the callback.
 
-Then you get the gic_actionlist of the action that caused the callback to be
-actived. This datatype was already covered in the previous section.
+Then you get the struct gic_actionlist of the action that caused the callback
+to be actived. This datatype was already covered in the previous section.
 It's most common uses are differentiating calls to a common callback that
 serves multiple purposes. To achieve this, the most interesting entries are
 action->name and action->privdata, which will commonly be used to find out

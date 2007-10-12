@@ -1,4 +1,4 @@
-.TH "gicActionWrite" 3 "2007-04-27" "libgiigic-current" GGI
+.TH "gicActionWrite" 3 "2007-10-12" "libgiigic-current" GGI
 .SH NAME
 \fBgicActionWrite\fR, \fBgicActionMapActions\fR : Action handling
 .SH SYNOPSIS
@@ -7,9 +7,9 @@
 #include <ggi/gic.h>
 
 int gicActionWrite(gic_handle_t hand,
-              gic_actionlist *aclist, FILE *where);
+              struct gic_actionlist *aclist, FILE *where);
 int gicActionMapActions(gic_handle_t hand,
-              gic_actionlist *aclist, gic_actionlist *actions);
+              struct gic_actionlist *aclist, struct gic_actionlist *actions);
 .fi
 
 .SH DESCRIPTION

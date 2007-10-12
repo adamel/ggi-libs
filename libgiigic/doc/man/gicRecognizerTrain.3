@@ -1,4 +1,4 @@
-.TH "gicRecognizerTrain" 3 "2007-04-27" "libgiigic-current" GGI
+.TH "gicRecognizerTrain" 3 "2007-10-12" "libgiigic-current" GGI
 .SH NAME
 \fBgicRecognizerTrain\fR, \fBgicRecognizerTrainStart\fR, \fBgicRecognizerTrainStop\fR, \fBgicRecognizerTrainAdd\fR, \fBgicRecognizerTrainMove\fR, \fBgicRecognizerFindConflict\fR, \fBgicRecognizerGetName\fR, \fBgicRecognizerGetOpposite\fR : Train recognizers
 .SH SYNOPSIS
@@ -7,7 +7,7 @@
 #include <ggi/gic.h>
 
 int gicRecognizerTrain(gic_handle_t hand,
-                      gic_recognizer **recognizerlist,
+                      struct gic_recognizer **recognizerlist,
                       gii_event *event);
 
 #define gicRecognizerTrainStart(hand,x) \e
@@ -16,20 +16,20 @@ int gicRecognizerTrain(gic_handle_t hand,
                       gicRecognizerTrain(hand,x,NULL)
 
 int gicRecognizerTrainAdd(gic_handle_t hand,
-                      gic_recognizer **recognizerlist,
-                      gic_recognizer *newone);
+                      struct gic_recognizer **recognizerlist,
+                      struct gic_recognizer *newone);
 int gicRecognizerTrainMove(gic_handle_t hand,
-                      gic_recognizer **recognizerlist,
-                      gic_recognizer *newone);
+                      struct gic_recognizer **recognizerlist,
+                      struct gic_recognizer *newone);
 int gicRecognizerFindConflict(gic_handle_t hand,
-                      gic_recognizer *recognizer,
-                      gic_recognizer *compare_to);
+                      struct gic_recognizer *recognizer,
+                      struct gic_recognizer *compare_to);
 int gicRecognizerGetName(gic_handle_t hand,
-                      gic_recognizer *recognizer,
+                      struct gic_recognizer *recognizer,
                       char *string, size_t maxlen);
 int gicRecognizerGetOpposite(gic_handle_t hand,
-                      gic_recognizer *recognizer,
-                      gic_recognizer **opposite);
+                      struct gic_recognizer *recognizer,
+                      struct gic_recognizer **opposite);
 .fi
 
 .SH DESCRIPTION

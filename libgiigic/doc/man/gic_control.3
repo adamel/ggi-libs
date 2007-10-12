@@ -1,4 +1,4 @@
-.TH "gic_control" 3 "2004-11-16" "libgiigic-current" GGI
+.TH "gic_control" 3 "2007-10-12" "libgiigic-current" GGI
 .SH NAME
 \fBgic_control\fR : Group multiple features
 .SH SYNOPSIS
@@ -6,16 +6,16 @@
 .nf
 #include <ggi/gic_struct.h>
 
-typedef struct gic_control {
+struct gic_control {
       char name[65];                  /* name of the control *
       char shortname[5];              /* short name of the control */
       gic_featurelist *features;      /* list of attached features */
-} gic_control;
+};
 
-typedef struct gic_controllist {
+struct gic_controllist {
       struct gic_controllist *next;
       gic_control *control;
-} gic_controllist;
+};
 .fi
 
 .SH DESCRIPTION

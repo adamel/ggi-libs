@@ -1,4 +1,4 @@
-.TH "gicControlAllocate" 3 "2007-04-27" "libgiigic-current" GGI
+.TH "gicControlAllocate" 3 "2007-10-12" "libgiigic-current" GGI
 .SH NAME
 \fBgicControlAllocate\fR, \fBgicControlFree\fR, \fBgicControlAttachFeature\fR, \fBgicControlDetachFeature\fR, \fBgicControlLookupFeature\fR, \fBgicControlGetFeature\fR, \fBgicControlNumFeatures\fR, \fBgicControlGetName\fR, \fBgicControlWrite\fR, \fBgicControlRead\fR, \fBgicControlMapActions\fR, \fBgicControlFindConflict\fR, \fBgicControlHandleEvent\fR : Controls
 .SH SYNOPSIS
@@ -6,37 +6,37 @@
 .nf
 #include <ggi/gic.h>
 
-gic_control *gicControlAllocate(gic_handle_t hand,
-      char *name,char *shortname);
-void gicControlFree(gic_handle_t hand, gic_control *control);
+struct gic_control *gicControlAllocate(gic_handle_t hand,
+      const char *name, const char *shortname);
+void gicControlFree(gic_handle_t hand, struct gic_control *control);
 int gicControlAttachFeature(gic_handle_t hand,
-      gic_control *control,gic_feature *feature);
+      struct gic_control *control, struct gic_feature *feature);
 int gicControlDetachFeature(gic_handle_t hand,
-      gic_control *control,gic_feature *feature);
-gic_feature *gicControlLookupFeature(gic_handle_t hand,
-      gic_control *context,const char *name);
-gic_feature *gicControlGetFeature(gic_handle_t hand,
-      gic_control *context,int number);
+      struct gic_control *control, struct gic_feature *feature);
+struct gic_feature *gicControlLookupFeature(gic_handle_t hand,
+      struct gic_control *context, const char *name);
+struct gic_feature *gicControlGetFeature(gic_handle_t hand,
+      struct gic_control *context, int number);
 int gicControlNumFeatures(gic_handle_t hand,
-      gic_control *context);
+      struct gic_control *context);
 int gicControlGetName(gic_handle_t hand,
-      gic_control *control, char *string, size_t maxlen);
+      struct gic_control *control, char *string, size_t maxlen);
 int gicControlWrite(gic_handle_t hand,
-      gic_control *control,FILE *file);
-gic_control *gicControlRead(gic_handle_t hand, FILE *file);
+      struct gic_control *control, FILE *file);
+struct gic_control *gicControlRead(gic_handle_t hand, FILE *file);
 int gicControlMapActions(gic_handle_t hand,
-      gic_control *control,gic_actionlist *actions);
+      struct gic_control *control, struct gic_actionlist *actions);
 int gicControlFindConflict(gic_handle_t hand,
-      gic_control *control,gic_recognizer *feature,
-      gic_recognizer **start_and_return,gic_feature **optional);
+      struct gic_control *control, struct gic_recognizer *feature,
+      struct gic_recognizer **start_and_return, struct gic_feature **optional);
 
 int gicControlHandleEvent(gic_handle_t hand,
-      gic_control *control, gii_event *event);
+      struct gic_control *control, gii_event *event);
 .fi
 
 .SH DESCRIPTION
-A gic_control is LIBGIIGIC's notion of a collection of things that control a
-motion or similar.
+A struct gic_control is LIBGIIGIC's notion of a collection of things that
+control a motion or similar.
 
 Usually applications do not need to handle this themselves.
 

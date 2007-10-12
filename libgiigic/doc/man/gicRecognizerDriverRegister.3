@@ -1,4 +1,4 @@
-.TH "gicRecognizerDriverRegister" 3 "2007-04-27" "libgiigic-current" GGI
+.TH "gicRecognizerDriverRegister" 3 "2007-10-12" "libgiigic-current" GGI
 .SH NAME
 \fBgicRecognizerDriverRegister\fR, \fBgicRecognizerDriverUnregister\fR, \fBgicRecognizerDriverLookup\fR : Adjust Recognizers
 .SH SYNOPSIS
@@ -7,27 +7,30 @@
 #include <ggi/gic.h>
 
 int gicRecognizerDriverRegister(gic_handle_t hand,
-                              gic_recognizerdriver *driver);
+                              struct gic_recognizerdriver *driver);
 int gicRecognizerDriverUnregister(gic_handle_t hand,
-                              gic_recognizerdriver *driver);
-gic_recognizerdriver *gicRecognizerDriverLookup(gic_handle_t hand,
+                              struct gic_recognizerdriver *driver);
+struct gic_recognizerdriver *gicRecognizerDriverLookup(gic_handle_t hand,
                               const char *name);
 .fi
 
 .SH DESCRIPTION
-Recognizerdrivers. The work-monkeys. The recognizers given in \f(CWgicOpen(3)\fR are automatically
-open. But you might want to adjust that list.
+Recognizerdrivers. The work-monkeys. The recognizers given in
+\f(CWgicOpen(3)\fR are automatically open. But you might want to adjust that
+list.
 
-\fBgicRecognizerDriverRegister\fR registers additional recognizers into the gic_handle_t.
+\fBgicRecognizerDriverRegister\fR registers additional recognizers into the
+gic_handle_t.
 
-\fBgicRecognizerDriverUnregister\fR unregisters the given recognizer from the gic_handle_t.
+\fBgicRecognizerDriverUnregister\fR unregisters the given recognizer from the
+gic_handle_t.
 
 \fBgicRecognizerDriverLookup\fR searches for the recognizers with the given name.
 .SH RETURN VALUE
 \fBgicRecognizerDriverRegister\fR and \fBgicRecognizerDriverUnregister\fR return \fB0\fR for
 success, otherwise an \f(CWgg-error(3)\fR code.
 
-\fBgicRecognizerDriverLookup\fR returns a pointer to the recognizer if found, otherwise
-NULL.
+\fBgicRecognizerDriverLookup\fR returns a pointer to the recognizer if found,
+otherwise NULL.
 .SH SEE ALSO
 \f(CWgicOpen(3)\fR

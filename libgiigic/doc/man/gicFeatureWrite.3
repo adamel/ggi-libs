@@ -1,4 +1,4 @@
-.TH "gicFeatureWrite" 3 "2007-04-27" "libgiigic-current" GGI
+.TH "gicFeatureWrite" 3 "2007-10-12" "libgiigic-current" GGI
 .SH NAME
 \fBgicFeatureWrite\fR, \fBgicFeatureRead\fR : Load and Save Feature
 .SH SYNOPSIS
@@ -7,8 +7,8 @@
 #include <ggi/gic.h>
 
 int gicFeatureWrite(gic_handle_t hand,
-      gic_feature *feature, FILE *file);
-gic_feature *gicFeatureRead(gic_handle_t hand,
+      struct gic_feature *feature, FILE *file);
+struct gic_feature *gicFeatureRead(gic_handle_t hand,
       FILE *file);
 .fi
 

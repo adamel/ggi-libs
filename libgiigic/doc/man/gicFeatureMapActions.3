@@ -1,4 +1,4 @@
-.TH "gicFeatureMapActions" 3 "2007-04-27" "libgiigic-current" GGI
+.TH "gicFeatureMapActions" 3 "2007-10-12" "libgiigic-current" GGI
 .SH NAME
 \fBgicFeatureMapActions\fR, \fBgicFeatureFindConflict\fR : Feature mappings
 .SH SYNOPSIS
@@ -7,11 +7,11 @@
 #include <ggi/gic.h>
 
 int gicFeatureMapActions(gic_handle_t hand,
-      gic_feature *feature, gic_actionlist *actions);
+      struct gic_feature *feature, gic_actionlist *actions);
 
 int gicFeatureFindConflict(gic_handle_t hand,
-      gic_feature *feature, gic_recognizer *rec,
-      gic_recognizer **start_and_return);
+      struct gic_feature *feature, struct gic_recognizer *rec,
+      struct gic_recognizer **start_and_return);
 .fi
 
 .SH DESCRIPTION
