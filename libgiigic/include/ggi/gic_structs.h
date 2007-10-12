@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.15 2007/10/12 22:55:41 cegger Exp $
+/* $Id: gic_structs.h,v 1.16 2007/10/12 23:17:02 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -195,7 +195,7 @@ struct gic_context {
 };
 
 struct gic_contextlist {
-	struct gic_contextlist *next;
+	GG_SIMPLEQ_ENTRY(gic_contextlist) next;
 	struct gic_context *context;
 };
 
@@ -206,9 +206,19 @@ struct gic_contextlist {
  * allowing to save configuration with a single call.
  */
 
+#define HEAD_CONTEXT_INIT(head)		\
+	GG_SIMPLEQ_INIT(&(head)->contexts)
+#define HEAD_CONTEXT_INSERT(head, elm)	\
+	GG_SIMPLEQ_INSERT_TAIL(&(head)->contexts, elm, next)
+#define HEAD_CONTEXT_REMOVE(head, elm)	\
+	GG_SIMPLEQ_REMOVE(&(head)->contexts, elm, gic_contextlist, next)
+#define HEAD_CONTEXT_FOREACH(head, elm)	\
+	GG_SIMPLEQ_FOREACH(elm, &(head)->contexts, next)
+
 struct gic_head {
 	char name[GIC_NAMELEN]; /* name of the context */
-	struct gic_contextlist *contexts; /* list of attached contexts */
+	/* list of attached contexts */
+	GG_SIMPLEQ_HEAD(, gic_contextlist) contexts;
 };
 
 #endif /* _GGI_GIC_STRUCTS_H */
