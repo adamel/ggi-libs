@@ -196,22 +196,25 @@ Synopsis
   #include <ggi/gic.h>
 
   int gicRecognizerDriverRegister(gic_handle_t hand,
-				gic_recognizerdriver *driver);
+				struct gic_recognizerdriver *driver);
   int gicRecognizerDriverUnregister(gic_handle_t hand,
-				gic_recognizerdriver *driver);
-  gic_recognizerdriver *gicRecognizerDriverLookup(gic_handle_t hand,
+				struct gic_recognizerdriver *driver);
+  struct gic_recognizerdriver *gicRecognizerDriverLookup(gic_handle_t hand,
 				const char *name);
 
 
 Description
 -----------
 
-Recognizerdrivers. The work-monkeys. The recognizers given in :man:`gicOpen(3)` are automatically
-open. But you might want to adjust that list.
+Recognizerdrivers. The work-monkeys. The recognizers given in
+:man:`gicOpen(3)` are automatically open. But you might want to adjust that
+list.
 
-`gicRecognizerDriverRegister` registers additional recognizers into the gic_handle_t.
+`gicRecognizerDriverRegister` registers additional recognizers into the
+gic_handle_t.
 
-`gicRecognizerDriverUnregister` unregisters the given recognizer from the gic_handle_t.
+`gicRecognizerDriverUnregister` unregisters the given recognizer from the
+gic_handle_t.
 
 `gicRecognizerDriverLookup` searches for the recognizers with the given name.
 
@@ -222,8 +225,8 @@ Return value
 `gicRecognizerDriverRegister` and `gicRecognizerDriverUnregister` return `0` for
 success, otherwise an :man:`gg-error(3)` code.
 
-`gicRecognizerDriverLookup` returns a pointer to the recognizer if found, otherwise
-NULL.
+`gicRecognizerDriverLookup` returns a pointer to the recognizer if found,
+otherwise NULL.
 
 
 See Also
@@ -247,7 +250,7 @@ Synopsis
   #include <ggi/gic.h>
 
   int gicRecognizerWrite(gic_handle_t hand,
-			gic_recognizer *recognizer, FILE *file);
+			struct gic_recognizer *recognizer, FILE *file);
 
 
 Description
@@ -285,7 +288,7 @@ Synopsis
   #include <ggi/gic.h>
 
   int gicRecognizerTrain(gic_handle_t hand,
-			gic_recognizer **recognizerlist,
+			struct gic_recognizer **recognizerlist,
 			gii_event *event);
 
   #define gicRecognizerTrainStart(hand,x) \
@@ -294,20 +297,20 @@ Synopsis
 			gicRecognizerTrain(hand,x,NULL)
 
   int gicRecognizerTrainAdd(gic_handle_t hand,
-			gic_recognizer **recognizerlist,
-			gic_recognizer *newone);
+			struct gic_recognizer **recognizerlist,
+			struct gic_recognizer *newone);
   int gicRecognizerTrainMove(gic_handle_t hand,
-			gic_recognizer **recognizerlist,
-			gic_recognizer *newone);
+			struct gic_recognizer **recognizerlist,
+			struct gic_recognizer *newone);
   int gicRecognizerFindConflict(gic_handle_t hand,
-			gic_recognizer *recognizer,
-			gic_recognizer *compare_to);
+			struct gic_recognizer *recognizer,
+			struct gic_recognizer *compare_to);
   int gicRecognizerGetName(gic_handle_t hand,
-			gic_recognizer *recognizer,
+			struct gic_recognizer *recognizer,
 			char *string, size_t maxlen);
   int gicRecognizerGetOpposite(gic_handle_t hand,
-			gic_recognizer *recognizer,
-			gic_recognizer **opposite);
+			struct gic_recognizer *recognizer,
+			struct gic_recognizer **opposite);
 
 
 Description
@@ -344,9 +347,9 @@ Synopsis
   #include <ggi/gic.h>
 
   int gicActionWrite(gic_handle_t hand,
-		gic_actionlist *aclist, FILE *where);
+		struct gic_actionlist *aclist, FILE *where);
   int gicActionMapActions(gic_handle_t hand,
-		gic_actionlist *aclist, gic_actionlist *actions);
+		struct gic_actionlist *aclist, struct gic_actionlist *actions);
 
 
 Description
@@ -384,10 +387,10 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  gic_feature *gicFeatureAllocate(gic_handle_t hand,
+  struct gic_feature *gicFeatureAllocate(gic_handle_t hand,
 			char *name,char *shortname);
   void gicFeatureFree(gic_handle_t hand,
-			gic_feature *feature);
+			struct gic_feature *feature);
 
 
 Description
@@ -421,17 +424,18 @@ Synopsis
   #include <ggi/gic.h>
 
   int gicFeatureAttachRecognizerDriver(gic_handle_t hand,
-        gic_feature *feature, gic_recognizerdriver *driver,void *privdata);
+        struct gic_feature *feature, struct gic_recognizerdriver *driver,
+        void *privdata);
   int gicFeatureAttachRecognizer(gic_handle_t hand,
-        gic_feature *feature, gic_recognizer *recognizer);
+        struct gic_feature *feature, struct gic_recognizer *recognizer);
   int gicFeatureDetachRecognizer(gic_handle_t hand,
-        gic_feature *feature, gic_recognizer *recognizer);
-  gic_recognizer *gicFeatureGetRecognizer(gic_handle_t hand,
-        gic_feature *feature, int number);
+        struct gic_feature *feature, struct gic_recognizer *recognizer);
+  struct gic_recognizer *gicFeatureGetRecognizer(gic_handle_t hand,
+        struct gic_feature *feature, int number);
   int gicFeatureNumRecognizers(gic_handle_t hand,
-        gic_feature *feature);
+        struct gic_feature *feature);
   int gicFeatureGetName(gic_handle_t hand,
-        gic_feature *feature, char *string, size_t maxlen);
+        struct gic_feature *feature, char *string, size_t maxlen);
 
 
 Description
@@ -464,18 +468,16 @@ Synopsis
 
   #include <ggi/gic.h>
 
+  typedef void (gicfunc_action)(gic_handle_t hand,
+                     struct gic_actionlist *action, struct gic_feature *feature,
+                     gic_state newstate, gic_flag flag, int recnum);
+
   int gicFeatureAttachAction(gic_handle_t hand,
-        gic_feature *feature,
-        void (*action)(gic_handle_t hand, gic_actionlist *action,
-                gic_feature *feature,gic_state newstate,
-                gic_flag flag,int recnum),
+        struct gic_feature *feature, gicfunc_action *action,
         void *privdata, char *name);
 
   int gicFeatureDetachAction(gic_handle_t hand,
-        gic_feature *feature,
-        void (*action)(gic_handle_t hand, gic_actionlist *action,
-                gic_feature *feature,gic_state newstate,
-                gic_flag flag,int recnum),
+        struct gic_feature *feature, gicfunc_action *action,
         void *privdata, char *name);
 
 
@@ -484,7 +486,7 @@ Description
 
 `gicFeatureAttachAction()` and `gicFeatureDetachAction()` are used to bind an
 action (i.e. a callback function) to a feature. This is usually handled
-by higher layers, which map whole sets of actions using a gic_actionlist.
+by higher layers, which map whole sets of actions using a struct gic_actionlist.
 
 
 Return value
@@ -512,8 +514,8 @@ Synopsis
   #include <ggi/gic.h>
 
   int gicFeatureWrite(gic_handle_t hand,
-        gic_feature *feature, FILE *file);
-  gic_feature *gicFeatureRead(gic_handle_t hand,
+        struct gic_feature *feature, FILE *file);
+  struct gic_feature *gicFeatureRead(gic_handle_t hand,
         FILE *file);
 
 
@@ -552,11 +554,11 @@ Synopsis
   #include <ggi/gic.h>
 
   int gicFeatureMapActions(gic_handle_t hand,
-        gic_feature *feature, gic_actionlist *actions);
+        struct gic_feature *feature, gic_actionlist *actions);
 
   int gicFeatureFindConflict(gic_handle_t hand,
-        gic_feature *feature, gic_recognizer *rec,
-        gic_recognizer **start_and_return);
+        struct gic_feature *feature, struct gic_recognizer *rec,
+        struct gic_recognizer **start_and_return);
 
 
 Description
@@ -594,10 +596,11 @@ Synopsis
   #include <ggi/gic.h>
 
   int gicFeatureActivate(gic_handle_t hand,
-        gic_feature *feature,gic_state newstate,gic_flag flag,int recnum);
+        struct gic_feature *feature, gic_state newstate,
+	gic_flag flag, int recnum);
 
   int gicFeatureHandleEvent(gic_handle_t hand,
-        gic_feature *feature, gii_event *event);
+        struct gic_feature *feature, gii_event *event);
 
 
 Description
@@ -636,39 +639,39 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  gic_control *gicControlAllocate(gic_handle_t hand,
-        char *name,char *shortname);
-  void gicControlFree(gic_handle_t hand, gic_control *control);
+  struct gic_control *gicControlAllocate(gic_handle_t hand,
+        const char *name, const char *shortname);
+  void gicControlFree(gic_handle_t hand, struct gic_control *control);
   int gicControlAttachFeature(gic_handle_t hand,
-        gic_control *control,gic_feature *feature);
+        struct gic_control *control, struct gic_feature *feature);
   int gicControlDetachFeature(gic_handle_t hand,
-        gic_control *control,gic_feature *feature);
-  gic_feature *gicControlLookupFeature(gic_handle_t hand,
-        gic_control *context,const char *name);
-  gic_feature *gicControlGetFeature(gic_handle_t hand,
-        gic_control *context,int number);
+        struct gic_control *control, struct gic_feature *feature);
+  struct gic_feature *gicControlLookupFeature(gic_handle_t hand,
+        struct gic_control *context, const char *name);
+  struct gic_feature *gicControlGetFeature(gic_handle_t hand,
+        struct gic_control *context, int number);
   int gicControlNumFeatures(gic_handle_t hand,
-        gic_control *context);
+        struct gic_control *context);
   int gicControlGetName(gic_handle_t hand,
-        gic_control *control, char *string, size_t maxlen);
+        struct gic_control *control, char *string, size_t maxlen);
   int gicControlWrite(gic_handle_t hand,
-        gic_control *control,FILE *file);
-  gic_control *gicControlRead(gic_handle_t hand, FILE *file);
+        struct gic_control *control, FILE *file);
+  struct gic_control *gicControlRead(gic_handle_t hand, FILE *file);
   int gicControlMapActions(gic_handle_t hand,
-        gic_control *control,gic_actionlist *actions);
+        struct gic_control *control, struct gic_actionlist *actions);
   int gicControlFindConflict(gic_handle_t hand,
-        gic_control *control,gic_recognizer *feature,
-        gic_recognizer **start_and_return,gic_feature **optional);
+        struct gic_control *control, struct gic_recognizer *feature,
+        struct gic_recognizer **start_and_return, struct gic_feature **optional);
 
   int gicControlHandleEvent(gic_handle_t hand,
-        gic_control *control, gii_event *event);
+        struct gic_control *control, gii_event *event);
 
 
 Description
 -----------
 
-A gic_control is LIBGIIGIC's notion of a collection of things that control a
-motion or similar.
+A struct gic_control is LIBGIIGIC's notion of a collection of things that
+control a motion or similar.
 
 Usually applications do not need to handle this themselves.
 
@@ -735,37 +738,37 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  gic_context *gicContextAllocate(gic_handle_t hand,char *name);
-  void gicContextFree(gic_handle_t hand,gic_context *context);
+  struct gic_context *gicContextAllocate(gic_handle_t hand, const char *name);
+  void gicContextFree(gic_handle_t hand, struct gic_context *context);
   int gicContextAttachControl(gic_handle_t hand,
-        gic_context *context,gic_control *control);
+        struct gic_context *context, struct gic_control *control);
   int gicContextDetachControl(gic_handle_t hand,
-        gic_context *context,gic_control *control);
-  gic_control *gicContextLookupControl(gic_handle_t hand,
-        gic_context *context,const char *name);
-  gic_control *gicContextGetControl(gic_handle_t hand,
-        gic_context *context,int number);
+        struct gic_context *context, struct gic_control *control);
+  struct gic_control *gicContextLookupControl(gic_handle_t hand,
+        struct gic_context *context, const char *name);
+  struct gic_control *gicContextGetControl(gic_handle_t hand,
+        struct gic_context *context, int number);
   int gicContextNumControls(gic_handle_t hand,
-        gic_context *context);
+        struct gic_context *context);
   int gicContextGetName(gic_handle_t hand,
-        gic_context *context, char *string, size_t maxlen);
+        struct gic_context *context, char *string, size_t maxlen);
   int gicContextWrite(gic_handle_t hand,
-        gic_context *context,FILE *file);
-  gic_context *gicContextRead(gic_handle_t hand,FILE *file);
+        struct gic_context *context, FILE *file);
+  struct gic_context *gicContextRead(gic_handle_t hand,FILE *file);
   int gicContextMapActions(gic_handle_t hand,
-        gic_context *context,gic_actionlist *actions);
+        struct gic_context *context, struct gic_actionlist *actions);
   int gicContextFindConflict(gic_handle_t hand,
-        gic_context *context,gic_recognizer *rec,
-        gic_recognizer **start_and_return,gic_feature **optional);
+        struct gic_context *context, struct gic_recognizer *rec,
+        struct gic_recognizer **start_and_return, struct gic_feature **optional);
 
   int gicContextHandleEvent(gic_handle_t hand,
-        gic_context *context, gii_event *event);
+        struct gic_context *context, gii_event *event);
 
 
 Description
 -----------
 
-A gic_context is a collection of controls that make sense in a given
+A struct gic_context is a collection of controls that make sense in a given
 situation (context) of the application. A control is an abstract 
 object that usually describes a type of motion (e.g. sliding). 
 It can have multiple subobjects (called features) that can further
@@ -775,7 +778,7 @@ Most applications will not need to handle that themselves. `gicHeadRead`
 will provide all they need. For those that want to build up contexts
 themselves, the following functions are provided:
 
-To allocate a new gic_context, call `gicContextAllocate`. To free a
+To allocate a new struct gic_context, call `gicContextAllocate`. To free a
 context that is not needed anymore, call `gicContextFree`.
 
 `gicContextAttachControl` and `gicContextDetachControl` are used to 
@@ -844,33 +847,30 @@ Synopsis
 
   #include <ggi/gic.h>
 
-  gic_head    *gicHeadAllocate     (gic_handle_t hand,
-        char *name);
-  void         gicHeadFree         (gic_handle_t hand,
-        gic_head *head);
-  int          gicHeadAttachContext(gic_handle_t hand,
-        gic_head *head,gic_context *context);
-  int          gicHeadDetachContext(gic_handle_t hand,
-        gic_head *head,gic_context *context);
-  gic_context *gicHeadLookupContext(gic_handle_t hand,
-        gic_head *head,const char *name);
-  gic_context *gicHeadGetContext   (gic_handle_t hand,
-        gic_head *head,int number);
-  int          gicHeadNumContexts  (gic_handle_t hand,
-        gic_head *head);
-  int          gicHeadWrite        (gic_handle_t hand,
-        gic_head *head,FILE *file);
-  gic_head    *gicHeadRead         (gic_handle_t hand,
-        FILE *file);
-  int          gicHeadMapActions   (gic_handle_t hand,
-        gic_head *head,gic_actionlist *actions);
+  struct gic_head *gicHeadAllocate(gic_handle_t hand, const char *name);
+  void gicHeadFree(gic_handle_t hand, struct gic_head *head);
+  int gicHeadAttachContext(gic_handle_t hand,
+        struct gic_head *head, struct gic_context *context);
+  int gicHeadDetachContext(gic_handle_t hand,
+        struct gic_head *head, struct gic_context *context);
+  struct gic_context *gicHeadLookupContext(gic_handle_t hand,
+        struct gic_head *head, const char *name);
+  struct gic_context *gicHeadGetContext(gic_handle_t hand,
+        struct gic_head *head, int number);
+  int gicHeadNumContexts(gic_handle_t hand,
+        struct gic_head *head);
+  int gicHeadWrite(gic_handle_t hand,
+        struct gic_head *head, FILE *file);
+  struct gic_head *gicHeadRead(gic_handle_t hand, FILE *file);
+  int gicHeadMapActions(gic_handle_t hand,
+        struct gic_head *head, struct gic_actionlist *actions);
 
 
 Description
 -----------
 
-A gic_head is LIBGIIGIC's notion of a collection of contexts. Each context
-describes the mappings between inputs and actions for a given situation 
+A struct gic_head is LIBGIIGIC's notion of a collection of contexts. Each
+context describes the mappings between inputs and actions for a given situation 
 in a program.
 
 Thus a head usually describes all the contexts of a program that are
@@ -880,11 +880,11 @@ Usually a program will not have to bother with most functions as it will
 read its config via `gicHeadRead`. However when building apps that 
 can (re)build the configuration files, the other functions become useful.
 
-A gic_head is allocated using `gicHeadAllocate`, which takes the gic handle 
-it will be associated with and a name for the Head. It returns the allocated 
-head or NULL on failure.
+A struct gic_head is allocated using `gicHeadAllocate`, which takes the gic
+handle it will be associated with and a name for the Head. It returns the
+allocated head or NULL on failure.
 
-`gicHeadFree` frees an allocated gic_head.
+`gicHeadFree` frees an allocated struct gic_head.
 
 `gicHeadAttachContext` and `gicHeadDetachContext` are used to attach and
 detach contexts from a head. A context refers to a situation in a program
@@ -900,8 +900,8 @@ of contexts.
 `gicHeadWrite` can be used to write out a textual description of the head.
 This is usually used to write out a config file after it changed.
 
-`gicHeadRead` will read such a :p:`file`, allocate a gic_head and fill it with
-the read data. After that, you should call `gicHeadMapActions` to
+`gicHeadRead` will read such a :p:`file`, allocate a struct gic_head and fill
+it with the read data. After that, you should call `gicHeadMapActions` to
 reestablish the connection between the actions and the action callbacks.
 
 
@@ -939,10 +939,11 @@ Synopsis
 
   #include <ggi/gicaction_lazy.h>
 
-  void gicActionLazyAction(gic_handle_t hand, gic_actionlist *action, gic_feature *feature,
-			gic_state newstate, gic_flag flag, int recnum);
-  gic_state gicActionLazyGetstate(gicActionActionLazyData *data);
-  void gicActionLazyReset(gicActionLazyData *data);
+  void gicActionLazyAction(gic_handle_t hand,
+                struct gic_actionlist *action, struct gic_feature *feature,
+		gic_state newstate, gic_flag flag, int recnum);
+  gic_state gicActionLazyGetstate(struct gicActionActionLazyData *data);
+  void gicActionLazyReset(struct gicActionLazyData *data);
 
 Description
 -----------

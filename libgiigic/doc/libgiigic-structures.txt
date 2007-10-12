@@ -15,10 +15,10 @@ Synopsis
 
   #include <ggi/gic_structs.h>
 
-  typedef struct gic_head {
+  struct gic_head {
         char name[65];			/* name of the context */
         gic_contextlist *contexts;	/* lists of attached contexts */
-  } gic_head;
+  };
 
 
 Description
@@ -54,16 +54,16 @@ Synopsis
 
   #include <ggi/gic_structs.h>
 
-  typedef struct gic_context {
+  struct gic_context {
         struct gic_context *next;	/* linked list of all available contexts for auto-destroy */
         char name[65];			/* name of the context */
         gic_controllist *controls;	/* list of controls */
-  } gic_context;
+  };
 
-  typedef struct gic_contextlist {
+  struct gic_contextlist {
         struct gic_contextlist *next;
         gic_context *context;
-  } gic_contextlist;
+  };
 
 
 Description
@@ -101,16 +101,16 @@ Synopsis
 
   #include <ggi/gic_struct.h>
 
-  typedef struct gic_control {
+  struct gic_control {
         char name[65];			/* name of the control *
         char shortname[5];		/* short name of the control */
         gic_featurelist *features;	/* list of attached features */
-  } gic_control;
+  };
 
-  typedef struct gic_controllist {
+  struct gic_controllist {
         struct gic_controllist *next;
         gic_control *control;
-  } gic_controllist;
+  };
 
 
 Description
@@ -148,17 +148,17 @@ Synopsis
 
   #include <ggi/gic_structs.h>
 
-  typedef struct gic_feature {
+  struct gic_feature {
         char name[65];			/* name of the feature */
         char shortname[5];		/* name of the feature */
         gic_recognizer *recognizers;	/* list of attached recognizers */
         gic_actionlist *actions;	/* list of attached actions */
-  } gic_feature;
+  };
 
-  typedef struct gic_featurelist {
+  struct gic_featurelist {
         struct gic_featurelist *next;
         gic_feature *feature;
-  } gic_featurelist;
+  };
 
 
 Description
