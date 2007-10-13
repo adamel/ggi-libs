@@ -19,7 +19,8 @@ Synopsis
 
   struct gic_head {
         char name[GIC_NAMELEN];		/* name of the context */
-        gic_contextlist *contexts;	/* lists of attached contexts */
+	/* list of attached contexts */
+	GG_SIMPLEQ_HEAD(, gic_contextlist) contexts;
   };
 
 
@@ -59,14 +60,14 @@ Synopsis
   #define GIC_NAMELEN	65
 
   struct gic_context {
-        struct gic_context *next;	/* linked list of all available contexts for auto-destroy */
-        char name[GIC_NAMELEN];		/* name of the context */
-        gic_controllist *controls;	/* list of controls */
+	char name[GIC_NAMELEN];		/* name of the context */
+	/* list of attached controls */
+	GG_SIMPLEQ_HEAD(, gic_controllist) controls;
   };
 
   struct gic_contextlist {
-        struct gic_contextlist *next;
-        gic_context *context;
+	GG_SIMPLEQ_ENTRY(gic_contextlist) next;
+	struct gic_context *context;
   };
 
 
@@ -75,9 +76,6 @@ Description
 
 Contexts describe *all* "Controls" that are
 applicable in a given state of an application.
-
-:p:`next`
-   linked list of all available contexts for auto-destroying
 
 :p:`name`
    name of the context
@@ -116,8 +114,8 @@ Synopsis
   };
 
   struct gic_controllist {
-        struct gic_controllist *next;
-        gic_control *control;
+	GG_SIMPLEQ_ENTRY(gic_controllist) next;
+	struct gic_control *control;
   };
 
 
@@ -157,15 +155,19 @@ Synopsis
   #include <ggi/gic_structs.h>
 
   struct gic_feature {
-        char name[GIC_NAMELEN];		/* name of the feature */
-        char shortname[GIC_SHORTNAMELEN];/* name of the feature */
-        gic_recognizer *recognizers;	/* list of attached recognizers */
-        gic_actionlist *actions;	/* list of attached actions */
+	char name[GIC_NAMELEN];		/* name of the feature */
+	char shortname[GIC_SHORTNAMELEN];/* name of the feature */
+
+	/* list of attached recognizers */
+	GG_SIMPLEQ_HEAD(, gic_recognizer) recognizers;
+
+	/* list of attached actions */
+	GG_SIMPLEQ_HEAD(, gic_actionlist) actions;
   };
 
   struct gic_featurelist {
 	GG_SIMPLEQ_ENTRY(gic_featurelist) next;
-        gic_feature *feature;
+	struct gic_feature *feature;
   };
 
 
