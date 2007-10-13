@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.15 2007/10/12 20:40:58 cegger Exp $
+/* $Id: relmouse.c,v 1.16 2007/10/12 22:37:08 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -169,7 +169,7 @@ static int relmouse_register(struct gg_stem *stem, struct gic_recognizer **ctrl)
 		kp.mode=MWHEEL;kp.max=trainingstate.minw;
 	}
 
-	for(rl=*ctrl;rl!=NULL;rl=rl->next) {
+	for(rl=*ctrl;rl!=NULL; rl = GG_SIMPLEQ_NEXT(rl, next)) {
 		if (rl->driver==&mycontrols) {	/* We always attach one control max */
 			/* Update, we _must_ be better. */
 			memcpy(rl->privdata,&kp,sizeof(kp));

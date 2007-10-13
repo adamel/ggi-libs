@@ -1,4 +1,4 @@
-/* $Id: ggidemo.c,v 1.16 2007/04/09 15:59:27 cegger Exp $
+/* $Id: ggidemo.c,v 1.17 2007/10/12 00:01:09 cegger Exp $
  * ggidemo.c - written in 1999 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGIC's functions and can be used as a
@@ -844,31 +844,31 @@ struct gicActionLazyData strafe_left,strafe_right;
 
 struct gic_actionlist actionmapping[]= {
 	/* The game context stuff */
-	{NULL,"boss",		boss_action,		NULL},
-	{NULL,"cheat",		cheat_action,		NULL},
-	{NULL,"strafe_left",	lazy_action,		&strafe_left},
-	{NULL,"strafe_right",	lazy_action,		&strafe_right},
-	{NULL,"turn_up",	turn_action,		&directions[XPLUS]},
-	{NULL,"turn_down",	turn_action,		&directions[XMINUS]},
-	{NULL,"turn_left",	turn_action,		&directions[YPLUS]},
-	{NULL,"turn_right",	turn_action,		&directions[YMINUS]},
-	{NULL,"tilt_left",	turn_action,		&directions[ZPLUS]},
-	{NULL,"tilt_right",	turn_action,		&directions[ZMINUS]},
-	{NULL,"zoom_in",	turn_action,		&directions[ZOOMIN]},
-	{NULL,"zoom_out",	turn_action,		&directions[ZOOMOUT]},
-	{NULL,"stop",		turn_action,		&directions[STOP]},
-	{NULL,"autoactive",	action_toggle,		&globalstate.autoactive},
-	{NULL,"doalign",	action_toggle,		&globalstate.doalign},
-	{NULL,"backfaces",	action_toggle,		&globalstate.backfaces},
-	{NULL,"transparency",	action_toggle,		&globalstate.transparency},
-	{NULL,"quit",		action_toggle,		&globalstate.quit},
-	{NULL,"menu",		action_toggle,		&globalstate.wantmenu},
+	{{NULL},"boss",		boss_action,		NULL},
+	{{NULL},"cheat",	cheat_action,		NULL},
+	{{NULL},"strafe_left",	lazy_action,		&strafe_left},
+	{{NULL},"strafe_right",	lazy_action,		&strafe_right},
+	{{NULL},"turn_up",	turn_action,		&directions[XPLUS]},
+	{{NULL},"turn_down",	turn_action,		&directions[XMINUS]},
+	{{NULL},"turn_left",	turn_action,		&directions[YPLUS]},
+	{{NULL},"turn_right",	turn_action,		&directions[YMINUS]},
+	{{NULL},"tilt_left",	turn_action,		&directions[ZPLUS]},
+	{{NULL},"tilt_right",	turn_action,		&directions[ZMINUS]},
+	{{NULL},"zoom_in",	turn_action,		&directions[ZOOMIN]},
+	{{NULL},"zoom_out",	turn_action,		&directions[ZOOMOUT]},
+	{{NULL},"stop",		turn_action,		&directions[STOP]},
+	{{NULL},"autoactive",	action_toggle,		&globalstate.autoactive},
+	{{NULL},"doalign",	action_toggle,		&globalstate.doalign},
+	{{NULL},"backfaces",	action_toggle,		&globalstate.backfaces},
+	{{NULL},"transparency",	action_toggle,		&globalstate.transparency},
+	{{NULL},"quit",		action_toggle,		&globalstate.quit},
+	{{NULL},"menu",		action_toggle,		&globalstate.wantmenu},
 	/* The menu things */
-	{NULL,"menu_next",	lazy_action,		&menu_next},
-	{NULL,"menu_prev",	lazy_action,		&menu_prev},
-	{NULL,"menu_activate",	lazy_action,		&menu_activate},
-	{NULL,"menu_break",	lazy_action,		&menu_break},
-	{NULL,NULL,NULL,NULL}
+	{{NULL},"menu_next",	lazy_action,		&menu_next},
+	{{NULL},"menu_prev",	lazy_action,		&menu_prev},
+	{{NULL},"menu_activate",lazy_action,		&menu_activate},
+	{{NULL},"menu_break",	lazy_action,		&menu_break},
+	{{NULL},NULL,NULL,NULL}
 };
 
 /* Now for the main routine, which rotates a 3d cube and while doing so 

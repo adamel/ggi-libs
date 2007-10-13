@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.20 2007/04/09 10:52:32 cegger Exp $
+/* $Id: valuator.c,v 1.21 2007/10/12 00:01:10 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -178,7 +178,7 @@ static int valuator_register(struct gg_stem *stem, struct gic_recognizer **ctrl,
 		axisnum < event->val.first+event->val.count;
 		axisnum++)
 	{
-		for(rl=*ctrl;rl!=NULL;rl=rl->next) {
+		for(rl=*ctrl;rl!=NULL; rl = GG_SIMPLEQ_NEXT(rl, next)) {
 			if (rl->driver==&mycontrols) {
 				mkp=rl->privdata;
 				if ( mkp->axisnum == axisnum &&

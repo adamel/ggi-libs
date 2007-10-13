@@ -1,4 +1,4 @@
-/* $Id: feature.c,v 1.12 2007/10/12 00:01:08 cegger Exp $
+/* $Id: feature.c,v 1.13 2007/10/12 20:30:48 cegger Exp $
 ******************************************************************************
 
    LibGIC - Features
@@ -42,8 +42,8 @@ struct gic_feature *gicFeatureAllocate(struct gg_stem *stem, const char *name,
 	if (ret != NULL) {
 		ggstrlcpy(ret->name, name, GIC_NAMELEN);
 		ggstrlcpy(ret->shortname, shortname, GIC_SHORTNAMELEN);
-		ret->recognizers = NULL;
-		ret->actions = NULL;
+		FEATURE_RECOGNIZER_INIT(ret);
+		FEATURE_ACTION_INIT(ret);
 	}
 	return ret;
 }
@@ -57,20 +57,7 @@ int gicFeatureAttachRecognizer(struct gg_stem *stem,
 			       struct gic_feature * feature,
 			       struct gic_recognizer * reclist)
 {
-	struct gic_recognizer *listitem;
-
-	reclist->next = NULL;
-
-	if (feature->recognizers == NULL) {
-		feature->recognizers = reclist;
-		return 0;
-	}
-
-	for (listitem = feature->recognizers;
-	     listitem->next; listitem = listitem->next) {
-	}
-
-	listitem->next = reclist;
+	FEATURE_RECOGNIZER_INSERT(feature, reclist);
 	return 0;
 }
 
@@ -115,14 +102,11 @@ int gicFeatureDetachRecognizer(struct gg_stem *stem,
 				struct gic_feature * feature,
 				struct gic_recognizer * rec)
 {
-	struct gic_recognizer *listitem, **last = &feature->recognizers;
+	struct gic_recognizer *listitem;
 
-	for (listitem = feature->recognizers;
-	     listitem != NULL;
-	     last = &listitem->next, listitem = listitem->next) {
-
+	FEATURE_RECOGNIZER_FOREACH(feature, listitem) {
 		if (listitem == rec) {
-			*last = listitem->next;
+			FEATURE_RECOGNIZER_REMOVE(feature, listitem);
 			free(listitem);
 			return 0;
 		}
@@ -136,8 +120,7 @@ struct gic_recognizer *gicFeatureGetRecognizer(struct gg_stem *stem,
 {
 	struct gic_recognizer *listitem;
 
-	for (listitem = feature->recognizers;
-	     listitem != NULL; listitem = listitem->next) {
+	FEATURE_RECOGNIZER_FOREACH(feature, listitem) {
 		if (number-- == 0)
 			return listitem;
 	}
@@ -149,8 +132,7 @@ int gicFeatureNumRecognizers(struct gg_stem *stem, struct gic_feature * feature)
 	int count = 0;
 	struct gic_recognizer *listitem;
 
-	for (listitem = feature->recognizers;
-	     listitem != NULL; listitem = listitem->next) {
+	FEATURE_RECOGNIZER_FOREACH(feature, listitem) {
 		count++;
 	}
 	return count;
@@ -167,8 +149,7 @@ int gicFeatureFindConflict(struct gg_stem *stem, struct gic_feature * feature,
 	if (*start_and_return == NULL)
 		have_seen = 1;	/* Start condition. */
 
-	for (listitem = feature->recognizers;
-	     listitem != NULL; listitem = listitem->next) {
+	FEATURE_RECOGNIZER_FOREACH(feature, listitem) {
 		if (have_seen
 		    && (rc =
 			gicRecognizerFindConflict(stem, rec, listitem))) {
@@ -192,11 +173,10 @@ int gicFeatureAttachAction(struct gg_stem *stem, struct gic_feature * feature,
 		return GGI_ENOMEM;
 	}
 
-	listitem->next = feature->actions;
 	listitem->action = action;
 	listitem->privdata = privdata;
 	listitem->name = name;
-	feature->actions = listitem;
+	FEATURE_ACTION_INSERT(feature, listitem);
 
 	return 0;
 }
@@ -205,15 +185,15 @@ int gicFeatureDetachAction(struct gg_stem *stem, struct gic_feature * feature,
 			   gicfunc_action *action,
 			   void *privdata, const char *name)
 {
-	struct gic_actionlist *listitem, **last;
+	struct gic_actionlist *listitem;
 
-	for (listitem = *(last = &feature->actions);
-	     listitem != NULL; listitem = *(last = &listitem->next)) {
+	FEATURE_ACTION_FOREACH(feature, listitem) {
 		if (listitem->action == action
 		    && listitem->privdata == privdata
 		    && (listitem->name == name || name == NULL
-			|| strcmp(listitem->name, name) == 0)) {
-			*last = listitem->next;
+			|| strcmp(listitem->name, name) == 0))
+		{
+			FEATURE_ACTION_REMOVE(feature, listitem);
 			free(listitem);
 			return 0;
 		}
@@ -227,8 +207,7 @@ int gicFeatureActivate(struct gg_stem *stem, struct gic_feature * feature,
 	struct gic_actionlist *listitem;
 
 	/* Call all actions ... */
-	for (listitem = feature->actions; listitem != NULL;
-	     listitem = listitem->next) {
+	FEATURE_ACTION_FOREACH(feature, listitem) {
 		listitem->action(stem, listitem, feature, newstate, flag,
 				 recnum);
 	}
@@ -239,15 +218,15 @@ int gicFeatureHandleEvent(struct gg_stem *stem, struct gic_feature * feature,
 			  gii_event * event)
 {
 	struct gic_recognizer *listitem;
-	int number;
+	int number = 0;
 	int rc = 0;
 
 	/* Call all recognizers. If they want, THEY call FeatureActivate ... */
-	for (listitem = feature->recognizers, number = 0;
-	     listitem != NULL; listitem = listitem->next, number++) {
+	FEATURE_RECOGNIZER_FOREACH(feature, listitem) {
 		if (listitem->driver->
 		    check(stem, listitem, event, feature, number))
 			rc++;
+		number++;
 	}
 	return rc;
 }
@@ -261,13 +240,11 @@ int gicFeatureWrite(struct gg_stem *stem,
 	fprintf(where, "gic:      Feature \"%s\" \"%s\"\n",
 		feature->name, feature->shortname);
 
-	for (listitem = feature->recognizers; listitem != NULL;
-	     listitem = listitem->next) {
+	FEATURE_RECOGNIZER_FOREACH(feature, listitem) {
 		gicRecognizerWrite(stem, listitem, where);
 	}
 
-	for (listitem2 = feature->actions; listitem2 != NULL;
-	     listitem2 = listitem2->next) {
+	FEATURE_ACTION_FOREACH(feature, listitem2) {
 		gicActionWrite(stem, listitem2, where);
 	}
 
@@ -367,8 +344,7 @@ int gicFeatureMapActions(struct gg_stem *stem, struct gic_feature * feature,
 {
 	struct gic_actionlist *listitem;
 
-	for (listitem = feature->actions; listitem != NULL;
-	     listitem = listitem->next) {
+	FEATURE_ACTION_FOREACH(feature, listitem) {
 		gicActionMapActions(stem, listitem, actions);
 	}
 

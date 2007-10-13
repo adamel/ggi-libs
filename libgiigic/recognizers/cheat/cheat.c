@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.12 2007/04/09 10:52:31 cegger Exp $
+/* $Id: cheat.c,v 1.13 2007/10/12 00:01:09 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.
@@ -163,7 +163,7 @@ static int cheat_register(struct gg_stem *stem, struct gic_recognizer **ctrl)
 	struct gic_recognizer *rl;
 	struct cheatpress *mkp;
 
-	for(rl=*ctrl;rl!=NULL;rl=rl->next) {
+	for(rl=*ctrl;rl!=NULL;rl=GG_SIMPLEQ_NEXT(rl,next)) {
 		if (rl->driver==&mycontrols) {	/* We always attach one control max */
 			/* Update, we _must_ be better. */
 			memcpy(rl->privdata,&trainingstate,sizeof(trainingstate));

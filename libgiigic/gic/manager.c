@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.7 2007/04/09 10:52:30 cegger Exp $
+/* $Id: manager.c,v 1.8 2007/10/12 00:01:08 cegger Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -160,19 +160,17 @@ static void TEST_action(struct gg_stem *stem, struct gic_actionlist * action,
 /* ---------------------------------------------------------------------- */
 
 
-static gic_state test_feature(struct confmgr_info * info, struct gic_feature * f,
-			      gii_event * ev)
+static gic_state test_feature(struct confmgr_info * info,
+			struct gic_feature *f, gii_event * ev)
 {
 	struct manager_priv *priv = (struct manager_priv *)info->manager_priv;
 
 	struct gic_recognizer *rec;
-	int number;
+	int number = 0;
 
 	gic_state cur = GIC_NOACTION;
 
-	for (rec = f->recognizers, number = 0;
-	     rec != NULL; rec = rec->next, number++) {
-
+	FEATURE_RECOGNIZER_FOREACH(f, rec) {
 		priv->test_pulse = GIC_NOACTION;
 		priv->test_state = GIC_NOACTION;
 
@@ -180,14 +178,17 @@ static gic_state test_feature(struct confmgr_info * info, struct gic_feature * f
 				   priv->test_feature, number);
 
 		if ((priv->test_pulse != GIC_NOACTION) &&
-		    ((cur == GIC_NOACTION) || (priv->test_pulse > cur))) {
+		    ((cur == GIC_NOACTION) || (priv->test_pulse > cur)))
+		{
 			cur = priv->test_pulse;
 		}
 
 		if ((priv->test_state != GIC_NOACTION) &&
-		    ((cur == GIC_NOACTION) || (priv->test_state > cur))) {
+		    ((cur == GIC_NOACTION) || (priv->test_state > cur)))
+		{
 			cur = priv->test_state;
 		}
+		number++;
 	}
 
 	return cur;
@@ -1022,7 +1023,7 @@ static void do_training(struct confmgr_info *info)
 		}
 		gicFeatureAttachRecognizer(info->stem, priv->feature_p,
 					   trainresult);
-		trainresult = trainresult->next;
+		trainresult = FEATURE_RECOGNIZER_NEXT(trainresult);
 	}
 
 	gicRecognizerTrainStop(info->stem, &trainresult);
@@ -1130,7 +1131,7 @@ static void do_testing(struct confmgr_info *info)
 
 static void setup_action(struct gic_actionlist * cur, const char *name, int *data)
 {
-	cur->next = NULL;
+	GG_SIMPLEQ_NEXT(cur, next) = NULL;
 	cur->name = name;
 	cur->action = &CM_action;
 	cur->privdata = data;

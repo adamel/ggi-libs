@@ -1,4 +1,4 @@
-/* $Id: demo.c,v 1.10 2007/04/09 15:57:47 cegger Exp $
+/* $Id: demo.c,v 1.11 2007/10/12 00:01:09 cegger Exp $
  * demo.c - Author 1999 Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGII's functions and can be used as a
@@ -67,9 +67,9 @@ static void my_action2(struct gg_stem *stem, struct gic_actionlist *action,
  */
 
 struct gic_actionlist actionmapping[] = {
-	{NULL,"mynextaction",	my_action,	NULL},
-	{NULL,"myprevaction",	my_action2,	(void *)0x12345678},
-	{NULL,NULL,NULL,NULL}
+	{{NULL},"mynextaction",	my_action,	NULL},
+	{{NULL},"myprevaction",	my_action2,	(void *)0x12345678},
+	{{NULL},NULL,NULL,NULL}
 };
 
 #if 0	/* Defined, but unused */

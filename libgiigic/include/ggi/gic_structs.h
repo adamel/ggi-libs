@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.17 2007/10/12 23:31:47 cegger Exp $
+/* $Id: gic_structs.h,v 1.18 2007/10/12 23:36:52 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -104,7 +104,7 @@ struct gic_recognizerdriver {
 };
 
 struct gic_recognizer {
-	struct gic_recognizer *next;
+	GG_SIMPLEQ_ENTRY(gic_recognizer) next;
 	struct gic_recognizerdriver *driver;
 	void *privdata;
 	gic_state confidence;	/* For training */
@@ -118,25 +118,50 @@ typedef void (gicfunc_action)(struct gg_stem *stem,
 		gic_state newstate, gic_flag flag, int recnum);
 
 struct gic_actionlist {
-	struct gic_actionlist *next;
+	GG_SIMPLEQ_ENTRY(gic_actionlist) next;
 	const char *name;
 	gicfunc_action *action;
 	void *privdata;
 };
+
+#define GIC_NAMELEN		65
+#define GIC_SHORTNAMELEN	5
 
 /*
  * Stage 4: Features.
  * Features are individual "moves" that control something.
  * They can have multiple actions and recognizers attached.
  */
-#define GIC_NAMELEN		65
-#define GIC_SHORTNAMELEN	5
+
+#define FEATURE_RECOGNIZER_INIT(feat)		\
+	GG_SIMPLEQ_INIT(&(feat)->recognizers)
+#define FEATURE_RECOGNIZER_INSERT(feat, elm)	\
+	GG_SIMPLEQ_INSERT_TAIL(&(feat)->recognizers, elm, next)
+#define FEATURE_RECOGNIZER_REMOVE(feat, elm)	\
+	GG_SIMPLEQ_REMOVE(&(feat)->recognizers, elm, gic_recognizer, next)
+#define FEATURE_RECOGNIZER_FOREACH(feat, elm)	\
+	GG_SIMPLEQ_FOREACH(elm, &(feat)->recognizers, next)
+#define FEATURE_RECOGNIZER_NEXT(rec)		\
+	GG_SIMPLEQ_NEXT(rec, next)
+
+#define FEATURE_ACTION_INIT(feat)		\
+	GG_SIMPLEQ_INIT(&(feat)->actions)
+#define FEATURE_ACTION_INSERT(feat, elm)	\
+	GG_SIMPLEQ_INSERT_TAIL(&(feat)->actions, elm, next)
+#define FEATURE_ACTION_REMOVE(feat, elm)	\
+	GG_SIMPLEQ_REMOVE(&(feat)->actions, elm, gic_actionlist, next)
+#define FEATURE_ACTION_FOREACH(feat, elm)	\
+	GG_SIMPLEQ_FOREACH(elm, &(feat)->actions, next)
 
 struct gic_feature {
 	char name[GIC_NAMELEN];			/* name of the feature */
 	char shortname[GIC_SHORTNAMELEN];	/* name of the feature */
-	struct gic_recognizer *recognizers;	/* list of attached recognizers */
-	struct gic_actionlist *actions;		/* list of attached actions */
+
+	/* list of attached recognizers */
+	GG_SIMPLEQ_HEAD(, gic_recognizer) recognizers;
+	
+	/* list of attached actions */
+	GG_SIMPLEQ_HEAD(, gic_actionlist) actions;
 };
 
 struct gic_featurelist {

@@ -1,4 +1,4 @@
-/* $Id: recognizer.c,v 1.13 2007/10/12 22:17:54 cegger Exp $
+/* $Id: recognizer.c,v 1.14 2007/10/12 23:07:50 cegger Exp $
 ******************************************************************************
 
    LibGIC - Recognizers
@@ -131,7 +131,7 @@ int gicRecognizerTrain(struct gg_stem *stem,
 			if (listitem->privdata)
 				free(listitem->privdata);
 			lastitem = listitem;
-			listitem = listitem->next;
+			listitem = GG_SIMPLEQ_NEXT(listitem, next);
 			free(lastitem);
 		}
 		*recognizerlist = NULL;
@@ -153,15 +153,17 @@ int gicRecognizerTrainAdd(struct gg_stem *stem,
 	struct gic_recognizer *listitem, **last;
 
 	for (listitem = *(last = recognizerlist);
-	     listitem != NULL; listitem = *(last = &listitem->next)) {
+	     listitem != NULL;
+	     listitem = *(last = &(GG_SIMPLEQ_NEXT(listitem, next))))
+	{
 		if (listitem->confidence < newone->confidence) {
 			*last = newone;
-			newone->next = listitem;
+			GG_SIMPLEQ_NEXT(newone, next) = listitem;
 			return 0;
 		}
 	}
 	*last = newone;
-	newone->next = NULL;
+	GG_SIMPLEQ_NEXT(newone, next) = NULL;
 	return 0;
 }
 
@@ -172,9 +174,11 @@ int gicRecognizerTrainMove(struct gg_stem *stem,
 	struct gic_recognizer *listitem, **last;
 
 	for (listitem = *(last = recognizerlist);
-	     listitem != NULL; listitem = *(last = &listitem->next)) {
+	     listitem != NULL;
+	     listitem = *(last = &(GG_SIMPLEQ_NEXT(listitem, next))))
+	{
 		if (listitem == theone) {
-			*last = theone->next;
+			*last = GG_SIMPLEQ_NEXT(theone, next);
 			return gicRecognizerTrainAdd(stem, recognizerlist,
 						     theone);
 		}
