@@ -1,4 +1,4 @@
-.TH "gic_context" 3 "2007-10-12" "libgiigic-current" GGI
+.TH "gic_context" 3 "2007-10-13" "libgiigic-current" GGI
 .SH NAME
 \fBgic_context\fR : Group multiple controls
 .SH SYNOPSIS
@@ -9,24 +9,20 @@
 #define GIC_NAMELEN   65
 
 struct gic_context {
-      struct gic_context *next;       /* linked list of all available contexts for auto-destroy */
       char name[GIC_NAMELEN];         /* name of the context */
-      gic_controllist *controls;      /* list of controls */
+      /* list of attached controls */
+      GG_SIMPLEQ_HEAD(, gic_controllist) controls;
 };
 
 struct gic_contextlist {
-      struct gic_contextlist *next;
-      gic_context *context;
+      GG_SIMPLEQ_ENTRY(gic_contextlist) next;
+      struct gic_context *context;
 };
 .fi
 
 .SH DESCRIPTION
 Contexts describe \fIall\fR "Controls" that are
 applicable in a given state of an application.
-.TP
-\fInext\fR
-linked list of all available contexts for auto-destroying
-
 .TP
 \fIname\fR
 name of the context

@@ -1,4 +1,4 @@
-.TH "gic_head" 3 "2007-10-12" "libgiigic-current" GGI
+.TH "gic_head" 3 "2007-10-13" "libgiigic-current" GGI
 .SH NAME
 \fBgic_head\fR : Group multiple contexts
 .SH SYNOPSIS
@@ -10,7 +10,8 @@
 
 struct gic_head {
       char name[GIC_NAMELEN];         /* name of the context */
-      gic_contextlist *contexts;      /* lists of attached contexts */
+      /* list of attached contexts */
+      GG_SIMPLEQ_HEAD(, gic_contextlist) contexts;
 };
 .fi
 

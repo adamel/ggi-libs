@@ -1,4 +1,4 @@
-.TH "gic_control" 3 "2007-10-12" "libgiigic-current" GGI
+.TH "gic_control" 3 "2007-10-13" "libgiigic-current" GGI
 .SH NAME
 \fBgic_control\fR : Group multiple features
 .SH SYNOPSIS
@@ -17,8 +17,8 @@ struct gic_control {
 };
 
 struct gic_controllist {
-      struct gic_controllist *next;
-      gic_control *control;
+      GG_SIMPLEQ_ENTRY(gic_controllist) next;
+      struct gic_control *control;
 };
 .fi
 
