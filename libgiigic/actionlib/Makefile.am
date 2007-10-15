@@ -11,3 +11,5 @@ libgicaction_la_LDFLAGS = ${extra_libraries} -version-info 0:1 -no-undefined \
 #libgicaction_la_LIBADD = -lgg -lgic
 
 EXTRA_DIST = EXPSYMS
+
+MAINTAINERCLEANFILES = Makefile.in

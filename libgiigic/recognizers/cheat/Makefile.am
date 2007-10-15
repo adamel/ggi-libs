@@ -7,3 +7,5 @@ noinst_LTLIBRARIES = libcheat.la
 libcheat_la_SOURCES = cheat.c
 
 EXTRA_DIST = EXPSYMS
+
+MAINTAINERCLEANFILES = Makefile.in

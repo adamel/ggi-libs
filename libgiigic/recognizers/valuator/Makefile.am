@@ -8,3 +8,5 @@ noinst_LTLIBRARIES = libvaluator.la
 libvaluator_la_SOURCES = valuator.c
 
 EXTRA_DIST = EXPSYMS
+
+MAINTAINERCLEANFILES = Makefile.in

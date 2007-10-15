@@ -19,3 +19,5 @@ snazzymgr_LDADD = $(top_builddir)/gic/libgiigic.la \
 	-lggi -lgii -lgg -lm
 
 EXTRA_DIST = snazzy.h configmanager.gic
+
+MAINTAINERCLEANFILES = Makefile.in

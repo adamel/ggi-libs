@@ -8,3 +8,5 @@ noinst_LTLIBRARIES = librelmouse.la
 librelmouse_la_SOURCES = relmouse.c
 
 EXTRA_DIST = EXPSYMS
+
+MAINTAINERCLEANFILES = Makefile.in

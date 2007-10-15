@@ -8,3 +8,5 @@ noinst_LTLIBRARIES = libkeys.la
 libkeys_la_SOURCES = keys.c
 
 EXTRA_DIST = EXPSYMS
+
+MAINTAINERCLEANFILES = Makefile.in
