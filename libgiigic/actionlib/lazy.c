@@ -1,4 +1,4 @@
-/* $Id: lazy.c,v 1.3 2007/04/09 10:52:27 cegger Exp $
+/* $Id: lazy.c,v 1.4 2007/10/12 00:01:08 cegger Exp $
  * lazy.c - Author 1999 Andreas Beck   becka@ggi-project.org
  *
  * This is an example action library for the very lazy. It implements the
@@ -13,6 +13,7 @@
  */
 
 #include <ggi/gic.h>
+#include <ggi/internal/gic_structs.h>
 #include <ggi/gicaction_lazy.h>
 
 static void gicActionLazyRecalc(struct gicActionLazyData *data)
@@ -28,11 +29,11 @@ static void gicActionLazyRecalc(struct gicActionLazyData *data)
 /* 
  * The LazyAction. Bind this to all recognizers you want to use it for.
  */
-void gicActionLazyAction(struct gg_stem *stem, struct gic_actionlist *action,
+void gicActionLazyAction(struct gg_stem *stem, struct gic_action *action,
 			struct gic_feature *feature, gic_state newstate,
 			gic_flag flag, int recnum)
 {
-	struct gicActionLazyData *data=action->privdata;
+	struct gicActionLazyData *data = action->name;
 
 	if ( flag & GIC_FLAG_PULSE )	{
 

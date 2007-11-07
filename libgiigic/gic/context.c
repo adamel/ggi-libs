@@ -1,4 +1,4 @@
-/* $Id: context.c,v 1.12 2007/10/12 22:55:41 cegger Exp $
+/* $Id: context.c,v 1.13 2007/10/12 23:17:02 cegger Exp $
 ******************************************************************************
 
    LibGIC - Contexts
@@ -32,7 +32,8 @@
 #include <ggi/gg.h>
 
 
-struct gic_context *gicContextAllocate(struct gg_stem *stem, const char *name)
+static struct gic_context *gicContextAllocate(struct gg_stem *stem,
+						const char *name)
 {
 	struct gic_context *ret;
 
@@ -44,13 +45,15 @@ struct gic_context *gicContextAllocate(struct gg_stem *stem, const char *name)
 	return ret;
 }
 
-void gicContextFree(struct gg_stem *stem, struct gic_context * context)
+static void gicContextFree(struct gg_stem *stem,
+			struct gic_context *context)
 {
 	free(context);
 }
 
-int gicContextAttachControl(struct gg_stem *stem, struct gic_context * context,
-			    struct gic_control * control)
+static int gicContextAttachControl(struct gg_stem *stem,
+				struct gic_context *context,
+				struct gic_control *control)
 {
 	struct gic_controllist *cur;
 
@@ -64,8 +67,9 @@ int gicContextAttachControl(struct gg_stem *stem, struct gic_context * context,
 	return 0;
 }
 
-int gicContextDetachControl(struct gg_stem *stem, struct gic_context * context,
-			    struct gic_control * control)
+static int gicContextDetachControl(struct gg_stem *stem,
+				struct gic_context *context,
+				struct gic_control * control)
 {
 	struct gic_controllist *listitem;
 
@@ -79,7 +83,7 @@ int gicContextDetachControl(struct gg_stem *stem, struct gic_context * context,
 	return GGI_ENOMATCH;
 }
 
-struct gic_control *gicContextLookupControl(struct gg_stem *stem,
+static struct gic_control *gicContextLookupControl(struct gg_stem *stem,
 				     struct gic_context *context,
 				     const char *name)
 {
@@ -175,7 +179,7 @@ struct gic_context *gicContextRead(struct gg_stem *stem, FILE * where)
 }
 
 int gicContextMapActions(struct gg_stem *stem, struct gic_context *context,
-			 struct gic_actionlist * actions)
+			 struct gic_action actions[])
 {
 	struct gic_controllist *listitem;
 
@@ -186,10 +190,11 @@ int gicContextMapActions(struct gg_stem *stem, struct gic_context *context,
 	return 0;
 }
 
-int gicContextFindConflict(struct gg_stem *stem, struct gic_context *context,
-			   struct gic_recognizer *rec,
-			   struct gic_recognizer ** start_and_return,
-			   struct gic_feature ** optional)
+static int gicContextFindConflict(struct gg_stem *stem,
+				struct gic_context *context,
+				struct gic_recognizer *rec,
+				struct gic_recognizer **start_and_return,
+				struct gic_feature **optional)
 {
 	int rc;
 	struct gic_controllist *listitem;
@@ -204,8 +209,9 @@ int gicContextFindConflict(struct gg_stem *stem, struct gic_context *context,
 	return 0;
 }
 
-int gicContextGetName(struct gg_stem *stem, struct gic_context *context,
-		      char *string, size_t maxlen)
+int gicContextGetName(struct gg_stem *stem,
+			struct gic_context *context,
+			char *string, size_t maxlen)
 {
 	ggstrlcpy(string, context->name, maxlen);
 

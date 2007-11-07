@@ -1,4 +1,4 @@
-/* $Id: ggidemo.c,v 1.17 2007/10/12 00:01:09 cegger Exp $
+/* $Id: ggidemo.c,v 1.18 2007/10/13 00:54:58 cegger Exp $
  * ggidemo.c - written in 1999 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGIC's functions and can be used as a
@@ -709,7 +709,7 @@ static int main_menu(struct gg_stem *stem, struct gic_context *menucon)
 
 /* Emergency exits that shut down everything anyway :
  */
-static void boss_action(struct gg_stem *stem, struct gic_actionlist *action,
+static void boss_action(struct gg_stem *stem, struct gic_action *action,
 			struct gic_feature *feature, gic_state newstate,
 			gic_flag flag, int recnum)
 {
@@ -728,18 +728,18 @@ static void boss_action(struct gg_stem *stem, struct gic_actionlist *action,
 enum directions {XPLUS,XMINUS,YPLUS,YMINUS,ZPLUS,ZMINUS,ZOOMIN,ZOOMOUT,STOP,LAST};
 int directions[LAST]={XPLUS,XMINUS,YPLUS,YMINUS,ZPLUS,ZMINUS,ZOOMIN,ZOOMOUT,STOP};
 
-static void lazy_action(struct gg_stem *stem, struct gic_actionlist *action,
+static void lazy_action(struct gg_stem *stem, struct gic_action *action,
 			struct gic_feature *feature, gic_state newstate,
 			gic_flag flag, int recnum)
 {
 	gicActionLazyAction(stem, action, feature, newstate, flag, recnum);
 }
 
-static void turn_action(struct gg_stem *stem, struct gic_actionlist *action,
+static void turn_action(struct gg_stem *stem, struct gic_action *action,
 			struct gic_feature *feature, gic_state newstate,
 			gic_flag flag, int recnum)
 {
-	switch(*((int *)action->privdata)) {
+	switch(*((int *)gicActionGetData(stem, action))) {
 	case XPLUS:
 		turn_add(1,2,-M_PI/180.0*newstate/GIC_STATE_MAX);
 		break;
@@ -785,7 +785,7 @@ static void turn_action(struct gg_stem *stem, struct gic_actionlist *action,
  */
 #define CHEATCOOKIE 0x68b9d7f0
 
-static void cheat_action(struct gg_stem *stem, struct gic_actionlist *action,
+static void cheat_action(struct gg_stem *stem, struct gic_action *action,
 			struct gic_feature *feature, gic_state newstate,
 			gic_flag flag, int recnum)
 {
@@ -812,7 +812,7 @@ struct globalstate {
 	0,0,1,1,0,0
 };
 
-static void action_toggle(struct gg_stem *stem, struct gic_actionlist *action,
+static void action_toggle(struct gg_stem *stem, struct gic_action *action,
 			struct gic_feature *feature, gic_state newstate,
 			gic_flag flag, int recnum)
 {
@@ -820,8 +820,8 @@ static void action_toggle(struct gg_stem *stem, struct gic_actionlist *action,
 	printf("toggle for %p %p %p : %x\n",
 		(void *)hand, (void *)action, (void *)feature, newstate);
 #endif
-	if (newstate>GIC_STATE_MIDDLE)
-		*((int *)action->privdata)=!*((int *)action->privdata);
+	if (newstate > GIC_STATE_MIDDLE)
+		*((int *)gicActionGetData(stem, action)) = !*((int *)gicActionGetData(stem, action));
 }
 
 /* Programming model 3: Use a predefined action handling system. The "lazy"
@@ -842,33 +842,33 @@ struct gicActionLazyData strafe_left,strafe_right;
  * essentially call the same action function.
  */
 
-struct gic_actionlist actionmapping[]= {
+struct gic_action actionmapping[] = {
 	/* The game context stuff */
-	{{NULL},"boss",		boss_action,		NULL},
-	{{NULL},"cheat",	cheat_action,		NULL},
-	{{NULL},"strafe_left",	lazy_action,		&strafe_left},
-	{{NULL},"strafe_right",	lazy_action,		&strafe_right},
-	{{NULL},"turn_up",	turn_action,		&directions[XPLUS]},
-	{{NULL},"turn_down",	turn_action,		&directions[XMINUS]},
-	{{NULL},"turn_left",	turn_action,		&directions[YPLUS]},
-	{{NULL},"turn_right",	turn_action,		&directions[YMINUS]},
-	{{NULL},"tilt_left",	turn_action,		&directions[ZPLUS]},
-	{{NULL},"tilt_right",	turn_action,		&directions[ZMINUS]},
-	{{NULL},"zoom_in",	turn_action,		&directions[ZOOMIN]},
-	{{NULL},"zoom_out",	turn_action,		&directions[ZOOMOUT]},
-	{{NULL},"stop",		turn_action,		&directions[STOP]},
-	{{NULL},"autoactive",	action_toggle,		&globalstate.autoactive},
-	{{NULL},"doalign",	action_toggle,		&globalstate.doalign},
-	{{NULL},"backfaces",	action_toggle,		&globalstate.backfaces},
-	{{NULL},"transparency",	action_toggle,		&globalstate.transparency},
-	{{NULL},"quit",		action_toggle,		&globalstate.quit},
-	{{NULL},"menu",		action_toggle,		&globalstate.wantmenu},
+	{"boss",		boss_action,		NULL},
+	{"cheat",	cheat_action,		NULL},
+	{"strafe_left",	lazy_action,		&strafe_left},
+	{"strafe_right",	lazy_action,		&strafe_right},
+	{"turn_up",	turn_action,		&directions[XPLUS]},
+	{"turn_down",	turn_action,		&directions[XMINUS]},
+	{"turn_left",	turn_action,		&directions[YPLUS]},
+	{"turn_right",	turn_action,		&directions[YMINUS]},
+	{"tilt_left",	turn_action,		&directions[ZPLUS]},
+	{"tilt_right",	turn_action,		&directions[ZMINUS]},
+	{"zoom_in",	turn_action,		&directions[ZOOMIN]},
+	{"zoom_out",	turn_action,		&directions[ZOOMOUT]},
+	{"stop",		turn_action,		&directions[STOP]},
+	{"autoactive",	action_toggle,		&globalstate.autoactive},
+	{"doalign",	action_toggle,		&globalstate.doalign},
+	{"backfaces",	action_toggle,		&globalstate.backfaces},
+	{"transparency",	action_toggle,		&globalstate.transparency},
+	{"quit",		action_toggle,		&globalstate.quit},
+	{"menu",		action_toggle,		&globalstate.wantmenu},
 	/* The menu things */
-	{{NULL},"menu_next",	lazy_action,		&menu_next},
-	{{NULL},"menu_prev",	lazy_action,		&menu_prev},
-	{{NULL},"menu_activate",lazy_action,		&menu_activate},
-	{{NULL},"menu_break",	lazy_action,		&menu_break},
-	{{NULL},NULL,NULL,NULL}
+	{"menu_next",	lazy_action,		&menu_next},
+	{"menu_prev",	lazy_action,		&menu_prev},
+	{"menu_activate",lazy_action,		&menu_activate},
+	{"menu_break",	lazy_action,		&menu_break},
+	{NULL,NULL,NULL}
 };
 
 /* Now for the main routine, which rotates a 3d cube and while doing so 

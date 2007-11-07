@@ -1,4 +1,4 @@
-/* $Id: head.c,v 1.9 2007/10/12 20:30:48 cegger Exp $
+/* $Id: head.c,v 1.10 2007/10/12 23:31:47 cegger Exp $
 ******************************************************************************
 
    LibGIC - Heads
@@ -33,7 +33,7 @@
 #include <ggi/gg.h>
 
 
-struct gic_head *gicHeadAllocate(struct gg_stem *stem, const char *name)
+static struct gic_head *gicHeadAllocate(struct gg_stem *stem, const char *name)
 {
 	struct gic_head *ret;
 
@@ -45,12 +45,12 @@ struct gic_head *gicHeadAllocate(struct gg_stem *stem, const char *name)
 	return ret;
 }
 
-void gicHeadFree(struct gg_stem *stem, struct gic_head * head)
+static void gicHeadFree(struct gg_stem *stem, struct gic_head * head)
 {
 	free(head);
 }
 
-int gicHeadAttachContext(struct gg_stem *stem, struct gic_head * head,
+static int gicHeadAttachContext(struct gg_stem *stem, struct gic_head * head,
 			 struct gic_context * context)
 {
 	struct gic_contextlist *cur;
@@ -65,8 +65,8 @@ int gicHeadAttachContext(struct gg_stem *stem, struct gic_head * head,
 	return 0;
 }
 
-int gicHeadDetachContext(struct gg_stem *stem, struct gic_head * head,
-			 struct gic_context * context)
+static int gicHeadDetachContext(struct gg_stem *stem, struct gic_head *head,
+			 struct gic_context *context)
 {
 	struct gic_contextlist *listitem;
 
@@ -163,7 +163,7 @@ struct gic_head *gicHeadRead(struct gg_stem *stem, FILE * where)
 }
 
 int gicHeadMapActions(struct gg_stem *stem, struct gic_head * head,
-		      struct gic_actionlist * actions)
+		      struct gic_action actions[])
 {
 	struct gic_contextlist *listitem;
 

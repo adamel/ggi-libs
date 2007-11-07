@@ -1,4 +1,4 @@
-/* $Id: control.c,v 1.13 2007/10/12 22:33:27 cegger Exp $
+/* $Id: control.c,v 1.14 2007/10/12 23:17:02 cegger Exp $
 ******************************************************************************
 
    LibGIC - Controls
@@ -32,8 +32,8 @@
 #include <ggi/gg.h>
 
 
-struct gic_control *gicControlAllocate(struct gg_stem *stem, const char *name,
-				const char *shortname)
+static struct gic_control *gicControlAllocate(struct gg_stem *stem,
+				const char *name, const char *shortname)
 {
 	struct gic_control *ret;
 
@@ -46,13 +46,14 @@ struct gic_control *gicControlAllocate(struct gg_stem *stem, const char *name,
 	return ret;
 }
 
-void gicControlFree(struct gg_stem *stem, struct gic_control * control)
+static void gicControlFree(struct gg_stem *stem, struct gic_control *control)
 {
 	free(control);
 }
 
-int gicControlAttachFeature(struct gg_stem *stem, struct gic_control * control,
-			    struct gic_feature * feature)
+static int gicControlAttachFeature(struct gg_stem *stem,
+				struct gic_control *control,
+				struct gic_feature *feature)
 {
 	struct gic_featurelist *cur;
 
@@ -66,8 +67,9 @@ int gicControlAttachFeature(struct gg_stem *stem, struct gic_control * control,
 	return 0;
 }
 
-int gicControlDetachFeature(struct gg_stem *stem, struct gic_control * control,
-			    struct gic_feature * feature)
+static int gicControlDetachFeature(struct gg_stem *stem,
+				struct gic_control *control,
+				struct gic_feature *feature)
 {
 	struct gic_featurelist *listitem;
 
@@ -82,7 +84,7 @@ int gicControlDetachFeature(struct gg_stem *stem, struct gic_control * control,
 	return GGI_ENOMATCH;
 }
 
-struct gic_feature *gicControlLookupFeature(struct gg_stem *stem,
+static struct gic_feature *gicControlLookupFeature(struct gg_stem *stem,
 				     struct gic_control * control,
 				     const char *name)
 {
@@ -182,7 +184,7 @@ struct gic_control *gicControlRead(struct gg_stem *stem, FILE * where)
 }
 
 int gicControlMapActions(struct gg_stem *stem, struct gic_control * control,
-			 struct gic_actionlist * actions)
+			 struct gic_action actions[])
 {
 	struct gic_featurelist *listitem;
 

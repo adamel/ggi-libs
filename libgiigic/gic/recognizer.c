@@ -1,4 +1,4 @@
-/* $Id: recognizer.c,v 1.14 2007/10/12 23:07:50 cegger Exp $
+/* $Id: recognizer.c,v 1.15 2007/10/13 00:54:58 cegger Exp $
 ******************************************************************************
 
    LibGIC - Recognizers
@@ -200,6 +200,12 @@ int gicRecognizerGetName(struct gg_stem *stem,
 {
 	return recognizer->driver->get_name(stem, recognizer, string,
 					    maxlen);
+}
+
+struct gic_recognizer *gicRecognizerGetNext(struct gg_stem *stem,
+			struct gic_recognizer *recognizer)
+{
+	return GG_SIMPLEQ_NEXT(recognizer, next);
 }
 
 int gicRecognizerGetOpposite(struct gg_stem *stem,

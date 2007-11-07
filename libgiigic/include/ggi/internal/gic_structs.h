@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.18 2007/10/12 23:36:52 cegger Exp $
+/* $Id: gic_structs.h,v 1.19 2007/10/13 00:54:58 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -25,22 +25,9 @@
 ******************************************************************************
 */
 
-#ifndef _GGI_GIC_STRUCTS_H
-#define _GGI_GIC_STRUCTS_H
+#ifndef _GGI_INTERNAL_GIC_STRUCTS_H
+#define _GGI_INTERNAL_GIC_STRUCTS_H
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <ggi/gii-events.h>
-
-typedef int32_t gic_state;
-#define GIC_STATE_MIN (0)
-#define GIC_STATE_MAX (0x7fffffff)
-#define GIC_STATE_MIDDLE ((GIC_STATE_MIN+GIC_STATE_MAX)/2)
-#define GIC_NOACTION  (-1)
-
-typedef uint32_t gic_flag;
-#define GIC_FLAG_MUSTKNOWMASK	0x0000ffff
-#define GIC_FLAG_PULSE		0x00000001	/* This event is "pulsed" */
 
 /* We support several "levels" of conflict.
  */
@@ -110,18 +97,9 @@ struct gic_recognizer {
 	gic_state confidence;	/* For training */
 };
 
-/* callback function */
-struct gic_actionlist;
-struct gic_feature;
-typedef void (gicfunc_action)(struct gg_stem *stem,
-		struct gic_actionlist *action, struct gic_feature *feature,
-		gic_state newstate, gic_flag flag, int recnum);
-
 struct gic_actionlist {
+	struct gic_action action;
 	GG_SIMPLEQ_ENTRY(gic_actionlist) next;
-	const char *name;
-	gicfunc_action *action;
-	void *privdata;
 };
 
 #define GIC_NAMELEN		65

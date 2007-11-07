@@ -1,4 +1,4 @@
-/* $Id: feature.c,v 1.13 2007/10/12 20:30:48 cegger Exp $
+/* $Id: feature.c,v 1.14 2007/10/13 00:54:58 cegger Exp $
 ******************************************************************************
 
    LibGIC - Features
@@ -48,10 +48,12 @@ struct gic_feature *gicFeatureAllocate(struct gg_stem *stem, const char *name,
 	return ret;
 }
 
-void gicFeatureFree(struct gg_stem *stem, struct gic_feature * feature)
+#if 0
+static void gicFeatureFree(struct gg_stem *stem, struct gic_feature *feature)
 {
 	free(feature);
 }
+#endif
 
 int gicFeatureAttachRecognizer(struct gg_stem *stem,
 			       struct gic_feature * feature,
@@ -83,13 +85,13 @@ static int gicFeatureDetachRecognizerdriver(struct gg_stem *stem,
 					    struct gic_recognizerdriver *driver,
 					    void *privdata)
 {
-	struct gic_recognizer *listitem, **last;
+	struct gic_recognizer *listitem;
 
-	for (listitem = *(last = &feature->recognizers);
-	     listitem != NULL; listitem = *(last = &listitem->next)) {
+	FEATURE_RECOGNIZER_FOREACH(feature, listitem) {
 		if (listitem->driver == driver &&
-		    listitem->privdata == privdata) {
-			*last = listitem->next;
+		    listitem->privdata == privdata)
+		{
+			FEATURE_RECOGNIZER_REMOVE(feature, listitem);
 			free(listitem);
 			return 0;
 		}
@@ -173,25 +175,27 @@ int gicFeatureAttachAction(struct gg_stem *stem, struct gic_feature * feature,
 		return GGI_ENOMEM;
 	}
 
-	listitem->action = action;
-	listitem->privdata = privdata;
-	listitem->name = name;
+	listitem->action.func_action = action;
+	listitem->action.privdata = privdata;
+	listitem->action.name = name;
 	FEATURE_ACTION_INSERT(feature, listitem);
 
 	return 0;
 }
 
-int gicFeatureDetachAction(struct gg_stem *stem, struct gic_feature * feature,
-			   gicfunc_action *action,
-			   void *privdata, const char *name)
+#if 0
+static int gicFeatureDetachAction(struct gg_stem *stem,
+			struct gic_feature *feature,
+			gicfunc_action *action,
+			void *privdata, const char *name)
 {
 	struct gic_actionlist *listitem;
 
 	FEATURE_ACTION_FOREACH(feature, listitem) {
-		if (listitem->action == action
-		    && listitem->privdata == privdata
-		    && (listitem->name == name || name == NULL
-			|| strcmp(listitem->name, name) == 0))
+		if (listitem->action.func_action == action
+		    && listitem->action.privdata == privdata
+		    && (listitem->action.name == name || name == NULL
+			|| strcmp(listitem->action.name, name) == 0))
 		{
 			FEATURE_ACTION_REMOVE(feature, listitem);
 			free(listitem);
@@ -200,6 +204,7 @@ int gicFeatureDetachAction(struct gg_stem *stem, struct gic_feature * feature,
 	}
 	return GGI_ENOMATCH;
 }
+#endif
 
 int gicFeatureActivate(struct gg_stem *stem, struct gic_feature * feature,
 		       gic_state newstate, gic_flag flag, int recnum)
@@ -208,8 +213,9 @@ int gicFeatureActivate(struct gg_stem *stem, struct gic_feature * feature,
 
 	/* Call all actions ... */
 	FEATURE_ACTION_FOREACH(feature, listitem) {
-		listitem->action(stem, listitem, feature, newstate, flag,
-				 recnum);
+		listitem->action.func_action(stem, &listitem->action,
+				feature, newstate, flag,
+				recnum);
 	}
 	return 0;
 }
@@ -253,7 +259,7 @@ int gicFeatureWrite(struct gg_stem *stem,
 	return 0;
 }
 
-static void default_action(struct gg_stem *stem, struct gic_actionlist * action,
+static void default_action(struct gg_stem *stem, struct gic_action *action,
 			   struct gic_feature * feature, int newstate,
 			   gic_flag flag, int recnum)
 {
@@ -340,7 +346,7 @@ struct gic_feature *gicFeatureRead(struct gg_stem *stem, FILE * where)
 }
 
 int gicFeatureMapActions(struct gg_stem *stem, struct gic_feature * feature,
-			 struct gic_actionlist * actions)
+			 struct gic_action actions[])
 {
 	struct gic_actionlist *listitem;
 

@@ -1,4 +1,4 @@
-/* $Id: action.c,v 1.6 2007/04/09 10:52:30 cegger Exp $
+/* $Id: action.c,v 1.7 2007/10/12 00:01:08 cegger Exp $
 ******************************************************************************
 
    LibGIC - Actions
@@ -29,24 +29,38 @@
 
 #include <ggi/internal/gic.h>
 
-int gicActionWrite(struct gg_stem *stem, struct gic_actionlist * aclist,
-		   FILE * where)
+
+const char *gicActionGetName(struct gg_stem *stem, struct gic_action *ac)
 {
-	fprintf(where, "gic:        Action \"%s\"\n", aclist->name);
+	return ac->name;
+}
+
+void *gicActionGetData(struct gg_stem *stem, struct gic_action *ac)
+{
+	return ac->privdata;
+}
+
+
+int gicActionWrite(struct gg_stem *stem,
+	struct gic_actionlist *aclist, FILE *where)
+{
+	fprintf(where, "gic:        Action \"%s\"\n",
+		gicActionGetName(stem, &aclist->action));
 	fprintf(where, "gic:        Action END\n");
 	return 0;
 }
 
 int gicActionMapActions(struct gg_stem *stem, struct gic_actionlist * myact,
-			struct gic_actionlist * actions)
+			struct gic_action actions[])
 {
-	for (; actions->name; actions++) {
-		if (actions->name == myact->name ||
-		    strcmp(actions->name, myact->name) == 0) {
-			myact->action = actions->action;
-			myact->privdata = actions->privdata;
+	for (; gicActionGetName(stem, actions); actions++) {
+		if (gicActionGetName(stem, actions) == gicActionGetName(stem, &myact->action) ||
+		    strcmp(gicActionGetName(stem, actions), gicActionGetName(stem, &myact->action)) == 0) {
+			myact->action.func_action = actions->func_action;
+			myact->action.privdata = actions->privdata;
 			return 0;
 		}
 	}
 	return GGI_ENOMATCH;
 }
+

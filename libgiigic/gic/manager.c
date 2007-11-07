@@ -1,4 +1,4 @@
-/* $Id: manager.c,v 1.8 2007/10/12 00:01:08 cegger Exp $
+/* $Id: manager.c,v 1.9 2007/10/13 00:54:58 cegger Exp $
 ******************************************************************************
 
    LibGIC - Config Manager
@@ -113,7 +113,7 @@ struct manager_priv {
 
 };
 
-static void CM_action(struct gg_stem *stem, struct gic_actionlist * action,
+static void CM_action(struct gg_stem *stem, struct gic_action *action,
 		      struct gic_feature * feature, gic_state newstate,
 		      gic_flag flag, int recnum)
 {
@@ -135,7 +135,7 @@ static void CM_action(struct gg_stem *stem, struct gic_actionlist * action,
 	*info |= (newstate >= GIC_STATE_MIDDLE) ? ACTINFO_STATE : 0;
 }
 
-static void TEST_action(struct gg_stem *stem, struct gic_actionlist * action,
+static void TEST_action(struct gg_stem *stem, struct gic_action *action,
 			struct gic_feature * feature, gic_state newstate,
 			gic_flag flag, int recnum)
 {
@@ -1129,11 +1129,10 @@ static void do_testing(struct confmgr_info *info)
 /* ---------------------------------------------------------------------- */
 
 
-static void setup_action(struct gic_actionlist * cur, const char *name, int *data)
+static void setup_action(struct gic_action *cur, const char *name, int *data)
 {
-	GG_SIMPLEQ_NEXT(cur, next) = NULL;
 	cur->name = name;
-	cur->action = &CM_action;
+	cur->func_action = &CM_action;
 	cur->privdata = data;
 
 	*data = ACTINFO_NONE;
@@ -1143,7 +1142,7 @@ static void setup_all_actions(struct confmgr_info *info)
 {
 	struct manager_priv *priv = (struct manager_priv *)info->manager_priv;
 
-	struct gic_actionlist actionmap[12];
+	struct gic_action actionmap[12];
 
 	setup_action(actionmap + 0, "quit", &priv->do_quit);
 	setup_action(actionmap + 1, "train", &priv->do_train);

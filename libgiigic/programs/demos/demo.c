@@ -1,4 +1,4 @@
-/* $Id: demo.c,v 1.11 2007/10/12 00:01:09 cegger Exp $
+/* $Id: demo.c,v 1.12 2007/10/13 00:54:58 cegger Exp $
  * demo.c - Author 1999 Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGII's functions and can be used as a
@@ -39,22 +39,24 @@ static void showRecognizers(struct gg_stem *stem, struct gic_feature *feature)
  * posts program-events.
  *
  */
-static void my_action(struct gg_stem *stem, struct gic_actionlist *action,
+static void my_action(struct gg_stem *stem, struct gic_action *action,
 		struct gic_feature *feature, gic_state newstate,
 		gic_flag flag, int recnum)
 {
 	printf("my_action(%s) called with newstate=0x%x, privdata=%p, flag=%x.\n",
-		action->name,newstate,action->privdata,flag);
+		gicActionGetName(stem, action), newstate,
+		gicActionGetData(stem, action), flag);
 	showRecognizers(stem, feature);
 	return;
 }
 
-static void my_action2(struct gg_stem *stem, struct gic_actionlist *action,
+static void my_action2(struct gg_stem *stem, struct gic_action *action,
 		struct gic_feature *feature, gic_state newstate,
 		gic_flag flag, int recnum)
 {
 	printf("my_action2(%s) called with newstate=0x%x, pridata=%p, flag=%x.\n",
-		action->name,newstate,action->privdata,flag);
+		gicActionGetName(stem, action), newstate,
+		gicActionGetData(stem, action), flag);
 	showRecognizers(stem, feature);
 	return;
 }
@@ -66,42 +68,46 @@ static void my_action2(struct gg_stem *stem, struct gic_actionlist *action,
  * essentially call the same action function.
  */
 
-struct gic_actionlist actionmapping[] = {
-	{{NULL},"mynextaction",	my_action,	NULL},
-	{{NULL},"myprevaction",	my_action2,	(void *)0x12345678},
-	{{NULL},NULL,NULL,NULL}
+struct gic_action actionmapping[] = {
+	{"mynextaction",	my_action,	NULL},
+	{"myprevaction",	my_action2,	(void *)0x12345678},
+	{NULL,NULL,NULL}
 };
 
 #if 0	/* Defined, but unused */
 static void training(struct gg_stem *stem)
 {
 	int error;
-	struct gic_recognizer	*trainresult,*trainremain;
+	struct gic_recognizer	*trainresult, *trainremain;
 	gii_event	event;
 	struct gic_feature	bla;
 
 	trainresult=NULL;
 	error=gicRecognizerTrainStart(stem, &trainresult);
-	printf("gicRecognizerTrain init returned: %d,%p.\n",error,trainresult);
+	printf("gicRecognizerTrain init returned: %d,%p.\n",
+		error, (void *)trainresult);
 
 	event.any.type=evKeyPress;
 	event.key.sym=0x41;
 	event.key.label=0x40;
 	error=gicRecognizerTrain(stem, &trainresult,&event);
-	printf("gicRecognizerTrain event returned: %d,%p.\n",error,trainresult);
+	printf("gicRecognizerTrain event returned: %d,%p.\n",
+		error, (void *)trainresult);
 
 	event.any.type=evKeyRelease;
 	event.key.sym=0x41;
 	event.key.label=0x40;
 	error=gicRecognizerTrain(stem, &trainresult,&event);
-	printf("gicRecognizerTrain event returned: %d,%p.\n",error,trainresult);
+	printf("gicRecognizerTrain event returned: %d,%p.\n",
+		error, (void *)trainresult);
 
-	trainremain=trainresult->next;
+	trainremain = gicRecognizerGetNext(stem, trainresult);
 	error=gicFeatureAttachRecognizer(stem, &bla,trainresult);
 	printf("Attached found recognizer to prev: %d.\n",error);
 
 	error=gicRecognizerTrainStop(stem, &trainremain);
-	printf("gicRecognizerTrain init (freeing unused entries ...) returned: %d,%p.\n",error,trainremain);
+	printf("gicRecognizerTrain init (freeing unused entries ...) returned: %d,%p.\n",
+		error, (void *)trainremain);
 
 }
 #endif

@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.13 2007/10/12 00:01:09 cegger Exp $
+/* $Id: cheat.c,v 1.14 2007/10/13 00:54:58 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.
@@ -114,15 +114,10 @@ static int chkcheat(struct gg_stem *stem, struct cheatpress *kp,
 	uint32_t crc1,crc2;
 	int x;
 
-#if 0 /* Foo? */
-	DPRINT_LIBS("Cheat: cheatEvent L%04x,B%04xS%04x [want %c,%04x].\n",
-		event->cheat.label,event->cheat.button,event->cheat.sym,
-		modemap[kp->mode],kp->value);
-#endif
-
 	/* Copy up the key-remember array. 
 	 */
-	memmove(&kp->keybuf[0],&kp->keybuf[1],(kp->numkeys-1)*sizeof(kp->keybuf[0]));
+	memmove(&kp->keybuf[0], &kp->keybuf[1],
+		(kp->numkeys-1) * sizeof(kp->keybuf[0]));
 	kp->keybuf[kp->numkeys-1]=newlabel;
 	
 	crc1 = crc2 = CRC_INIT;
