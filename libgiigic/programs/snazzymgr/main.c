@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.15 2007/11/09 23:07:17 cegger Exp $
+/* $Id: main.c,v 1.16 2007/11/09 23:15:33 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -379,7 +379,7 @@ static void setup_colors(struct gg_stem *stem, ggi_mode *mode)
 
 	if (GT_SCHEME(mode->graphtype) == GT_PALETTE) {
 		
-		if (GT_DEPTH(mode->graphtype >= 8)) {
+		if (GT_DEPTH(mode->graphtype) >= 8) {
 			ggiSetPalette(stem, GGI_PALETTE_DONTCARE, 256, palette);
 		} else {
 			ggiSetColorfulPalette(stem);
