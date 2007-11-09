@@ -1,4 +1,4 @@
-/* $Id: util.c,v 1.4 2005/06/20 07:03:43 cegger Exp $
+/* $Id: util.c,v 1.5 2005/07/30 16:57:37 cegger Exp $
 ******************************************************************************
 
    Utility functions for the Snazzy Config Manager.
@@ -96,7 +96,7 @@ void draw_image(ggi_visual_t vis, int x, int y, int w, int h,
 		uint16_t *buf2 = (uint16_t *) line_buffer;
 		uint32_t *buf4 = (uint32_t *) line_buffer;
 
-		switch ((GT_SIZE(mode.graphtype) + 7) / 8) {
+		switch (GT_ByPP(mode.graphtype)) {
 
 		case 1: for (ww=0; ww < w; ww++) {
 				*buf1++ = colors[img[iy*iw + (ix+ww)%iw]];
