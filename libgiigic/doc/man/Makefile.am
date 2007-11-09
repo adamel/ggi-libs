@@ -7,7 +7,6 @@ man_MANS = \
            gicExit.3 \
            gicOpen.3 \
            gicClose.3 \
-           gicInputRegister.3 \
            gicRecognizerDriverRegister.3 \
            gicRecognizerDriverUnregister.3 \
            gicRecognizerDriverLookup.3 \
