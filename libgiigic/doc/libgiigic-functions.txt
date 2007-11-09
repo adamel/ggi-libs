@@ -146,44 +146,6 @@ See Also
 
 
 
-Associate a gii handle with gic
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-.. manpage:: 3 gicInputRegister
-
-
-Synopsis
---------
-
-::
-
-  #include <ggi/gic.h>
-
-  int gicInputRegister(struct gg_stem *stem, gii_input_t inp);
-
-
-Description
------------
-
-`gicInputRegister` registers a GII gii_input_t with the GIC instance. This is
-needed by some recognizers to be able to store their configuration in a
-portable way.
-
-
-Return value
-------------
-
-`gicInputRegister` returns `0` for success, otherwise an :man:`gg-error(3)`
-code.
-
-
-See Also
---------
-
-:man:`gicOpen(3)`
-
-
-
 Adjust Recognizers
 ~~~~~~~~~~~~~~~~~~
 
