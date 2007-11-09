@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.16 2007/11/09 23:15:33 cegger Exp $
+/* $Id: main.c,v 1.17 2007/11/09 23:17:39 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -54,8 +54,10 @@ static unsigned char *big_font   = NULL;
 static unsigned char *small_font = NULL;
 
 
-static ggi_color palette[256];
-static ggi_pixel lookup [256];
+#define PAL_SIZE	256
+
+static ggi_color palette[PAL_SIZE];
+static ggi_pixel lookup [PAL_SIZE];
 
 static struct confmgr_border T;  /* Title    */
 static struct confmgr_border F;  /* Filename */
@@ -351,7 +353,7 @@ static void setup_colors(struct gg_stem *stem, ggi_mode *mode)
 	set_one_color(BR_YELLOW, 0xffff, 0xffff, 0x0000);
 	set_one_color(BR_WHITE,  0xffff, 0xffff, 0xffff);
 
-	for (i=16; i < 256; i++) {
+	for (i=16; i < PAL_SIZE; i++) {
 		set_one_color(i, 0, 0, 0);
 	}
 	
@@ -380,13 +382,14 @@ static void setup_colors(struct gg_stem *stem, ggi_mode *mode)
 	if (GT_SCHEME(mode->graphtype) == GT_PALETTE) {
 		
 		if (GT_DEPTH(mode->graphtype) >= 8) {
-			ggiSetPalette(stem, GGI_PALETTE_DONTCARE, 256, palette);
+			ggiSetPalette(stem, GGI_PALETTE_DONTCARE,
+				PAL_SIZE, palette);
 		} else {
 			ggiSetColorfulPalette(stem);
 		}
 	}
 
-	for (i=0; i < 256; i++) {
+	for (i=0; i < PAL_SIZE; i++) {
 		lookup[i] = ggiMapColor(stem, palette+i);
 	}
 }
