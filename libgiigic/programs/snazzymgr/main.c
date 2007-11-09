@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.14 2007/11/09 22:43:55 cegger Exp $
+/* $Id: main.c,v 1.15 2007/11/09 23:07:17 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -53,8 +53,6 @@ static unsigned char *ggi_tex    = NULL;
 static unsigned char *big_font   = NULL;
 static unsigned char *small_font = NULL;
 
-
-static ggi_mode mode;
 
 static ggi_color palette[256];
 static ggi_pixel lookup [256];
@@ -331,7 +329,7 @@ static void set_one_color(int i, int r, int g, int b)
 	palette[i].b = b;
 }
 
-static void setup_colors(struct gg_stem *stem)
+static void setup_colors(struct gg_stem *stem, ggi_mode *mode)
 {
 	int i;
 
@@ -379,9 +377,9 @@ static void setup_colors(struct gg_stem *stem)
 		set_one_color(TITLE_IMG+i+1, k1, k2, k2);
 	}
 
-	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
+	if (GT_SCHEME(mode->graphtype) == GT_PALETTE) {
 		
-		if (GT_DEPTH(mode.graphtype >= 8)) {
+		if (GT_DEPTH(mode->graphtype >= 8)) {
 			ggiSetPalette(stem, GGI_PALETTE_DONTCARE, 256, palette);
 		} else {
 			ggiSetColorfulPalette(stem);
@@ -402,19 +400,19 @@ static void setup_textures(void)
 	small_font = decode_image(coded_smallfont, 224, 240);
 }
 
-static void setup_title(struct gg_stem *stem)
+static void setup_title(struct gg_stem *stem, ggi_mode *mode)
 {
 	const char *title;
 	float y_0, y_1, y_2;
 	float f_0, f_1, f_2;
 	int x_scale, y_scale;
-	int max_right = mode.virt.x / 10;
+	int max_right = mode->virt.x / 10;
 
 	/* select the title that takes up the most room */
 
-	y_0 = (float) mode.virt.y / (float) ((strlen(SNAZ0)+1) * 17);
-	y_1 = (float) mode.virt.y / (float) ((strlen(SNAZ1)+1) * 17);
-	y_2 = (float) mode.virt.y / (float) ((strlen(SNAZ2)+1) * 17);
+	y_0 = (float) mode->virt.y / (float) ((strlen(SNAZ0)+1) * 17);
+	y_1 = (float) mode->virt.y / (float) ((strlen(SNAZ1)+1) * 17);
+	y_2 = (float) mode->virt.y / (float) ((strlen(SNAZ2)+1) * 17);
 
 	f_0 = y_0 - (float) (int) y_0;
 	f_1 = y_1 - (float) (int) y_1;
@@ -426,11 +424,11 @@ static void setup_title(struct gg_stem *stem)
 
 	/* calculate scales */
 
-	y_scale = mode.virt.y / (strlen(title)+1) / 17;
+	y_scale = mode->virt.y / (strlen(title)+1) / 17;
 
 	if (y_scale == 0) {
 		title = SNAZ0;
-		y_scale = mode.virt.y / (strlen(title)+1) / 17;
+		y_scale = mode->virt.y / (strlen(title)+1) / 17;
 	}
 
 	if (y_scale == 0) {
@@ -443,10 +441,10 @@ static void setup_title(struct gg_stem *stem)
 		x_scale = 1;
 	}
 	
-	T.right  = mode.virt.x;
+	T.right  = mode->virt.x;
 	T.left   = T.right - MAX(x_scale*30, max_right);
 	T.top    = 0;
-	T.bottom = mode.virt.y;
+	T.bottom = mode->virt.y;
 	
 	draw_image(stem, T.left, T.top, T.right-T.left, T.bottom-T.top,
 		   ggi_tex, T.left, T.top, 256, 256,
@@ -459,7 +457,8 @@ static void setup_title(struct gg_stem *stem)
 			   lookup + TITLE_IMG + 0);
 }
 
-static void setup_filename(struct gg_stem *stem, const char *filename)
+static void setup_filename(struct gg_stem *stem, ggi_mode *mode,
+			const char *filename)
 {
 	char buf[512];
 
@@ -473,7 +472,7 @@ static void setup_filename(struct gg_stem *stem, const char *filename)
 	F.left   = 0;
 	F.right  = T.left;
 	F.top    = 0;
-	F.bottom = MAX(30, mode.virt.y / 12);
+	F.bottom = MAX(30, mode->virt.y / 12);
 
 	draw_image(stem, F.left, F.top, F.right-F.left, F.bottom-F.top,
 		   ggi_tex, F.left, F.top, 256, 256,
@@ -486,14 +485,14 @@ static void setup_filename(struct gg_stem *stem, const char *filename)
 		    filecols);
 }
 
-static void setup_info(struct gg_stem *stem)
+static void setup_info(struct gg_stem *stem, ggi_mode *mode)
 {
 	/* fill in struct confmgr_info */
 
 	M.left   = 12;
 	M.right  = T.left - 12;
 	M.top    = F.bottom + 10;
-	M.bottom = mode.virt.y - 10;
+	M.bottom = mode->virt.y - 10;
 	
 	my_info.screen_size.x = M.right  - M.left;
 	my_info.screen_size.y = M.bottom - M.top;
@@ -502,9 +501,9 @@ static void setup_info(struct gg_stem *stem)
 
 	/* Choose wider boxes when in larger modes */
 
-	if (mode.virt.x > 640) {
+	if (mode->virt.x > 640) {
 	
-		int diff = mode.virt.x - 640;
+		int diff = mode->virt.x - 640;
 		
 		my_info.context_max += diff / 100;
 		my_info.control_max += diff / 100;
@@ -515,9 +514,9 @@ static void setup_info(struct gg_stem *stem)
 		my_info.binding_gap.x += diff / 80;
 	}
 
-	if (mode.virt.y > 480) {
+	if (mode->virt.y > 480) {
 	
-		int diff = mode.virt.x - 480;
+		int diff = mode->virt.x - 480;
 		
 		my_info.item_gap.y    += diff / 80;
 		my_info.binding_gap.y += diff / 80;
@@ -532,6 +531,7 @@ int main(int argc, const char * const argv[])
 	const char *filename = "configmanager.gic";
 	
 	struct gg_stem *stem;
+	ggi_mode mode;
 
 	
 	/* handle args */
@@ -584,11 +584,11 @@ int main(int argc, const char * const argv[])
 		ggPanic("Unable to set mode.\n");
 	}
 	
-	setup_colors(stem);
+	setup_colors(stem, &mode);
 	setup_textures();
-	setup_title(stem);
-	setup_filename(stem, filename);
-	setup_info(stem);
+	setup_title(stem, &mode);
+	setup_filename(stem, &mode, filename);
+	setup_info(stem, &mode);
 
 	ggiFlush(stem);
 
