@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.13 2007/10/12 20:44:44 cegger Exp $
+/* $Id: main.c,v 1.14 2007/11/09 22:43:55 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -55,7 +55,6 @@ static unsigned char *small_font = NULL;
 
 
 static ggi_mode mode;
-static ggi_visual_t vis;
 
 static ggi_color palette[256];
 static ggi_pixel lookup [256];
@@ -94,8 +93,8 @@ static struct confmgr_border M;  /* Middle   */
 static int my_read_event(struct confmgr_info *info, gii_event *event, 
 			 struct timeval *timeout)
 {
-	if (giiEventPoll(vis, emAll, timeout)) {
-		giiEventRead(vis, event, emAll);
+	if (giiEventPoll(info->stem, emAll, timeout)) {
+		giiEventRead(info->stem, event, emAll);
 		return 1;
 	}
 
@@ -113,55 +112,55 @@ static void my_draw_box(struct confmgr_info *info,
 
 	    case CONFMGR_STYLE_SECTION_BACKGROUND:
 	    case CONFMGR_STYLE_TEST_BACKGROUND:
-		draw_image(vis, x, y, w, h,
+		draw_image(info->stem, x, y, w, h,
 			   ggi_tex, x, y, 256, 256, lookup + BLUE_IMG + 0);
 		break;
 
 	    case CONFMGR_STYLE_SECTION_HIGHLIGHT:
-		draw_image(vis, x, y, w, h,
+		draw_image(info->stem, x, y, w, h,
 			   ggi_tex, x, y, 256, 256, lookup + BLUE_IMG + 8);
 		break;
 
 	    case CONFMGR_STYLE_HEADING_HIGHLIGHT:
-		draw_image(vis, x, y, w, h,
+		draw_image(info->stem, x, y, w, h,
 			   ggi_tex, x, y, 256, 256, lookup + BLUE_IMG + 8);
 		break;
 
 	    case CONFMGR_STYLE_ITEM_TEXT:
-		draw_image(vis, x, y, w, h,
+		draw_image(info->stem, x, y, w, h,
 			   smooth_tex, x, y, 128, 128, lookup + BROWN_IMG + 0);
 		break;
 
 	    case CONFMGR_STYLE_ITEM_CURRENT:
-		draw_image(vis, x, y, w, h,
+		draw_image(info->stem, x, y, w, h,
 			   smooth_tex, x, y, 128, 128, lookup + BROWN_IMG + 13);
 		break;
 
 	    case CONFMGR_STYLE_ITEM_HIGHLIGHT:
-		draw_image(vis, x, y, w, h,
+		draw_image(info->stem, x, y, w, h,
 			   smooth_tex, x, y, 128, 128, lookup + BROWN_IMG + 13);
 		break;
 
 	    case CONFMGR_STYLE_BINDING_TEXT:
-		draw_image(vis, x, y, w, h,
+		draw_image(info->stem, x, y, w, h,
 			   smooth_tex, x, y, 128, 128, lookup + PURPLE_IMG + 0);
 		break;
 
 	    case CONFMGR_STYLE_BINDING_CURRENT:
-		draw_image(vis, x, y, w, h,
+		draw_image(info->stem, x, y, w, h,
 			   smooth_tex, x, y, 128, 128, lookup + PURPLE_IMG + 13);
 		break;
 
 	    case CONFMGR_STYLE_BINDING_HIGHLIGHT:
-		draw_image(vis, x, y, w, h,
+		draw_image(info->stem, x, y, w, h,
 			   smooth_tex, x, y, 128, 128, lookup + PURPLE_IMG + 13);
 		break;
 
 	    case CONFMGR_STYLE_BACKGROUND:
     
 	    default:
-	        ggiSetGCForeground(vis, lookup[BLACK]);
-		ggiDrawBox(vis, x, y, w, h);
+	        ggiSetGCForeground(info->stem, lookup[BLACK]);
+		ggiDrawBox(info->stem, x, y, w, h);
 		break;
 	}
 }
@@ -225,7 +224,7 @@ static void my_draw_text(struct confmgr_info *info,
 	x += M.left;
 	y += M.top;
 
-	draw_string(vis, x, y, (const unsigned char *) text, 
+	draw_string(info->stem, x, y, (const unsigned char *) text, 
 		    font_tex, font_w, font_h, font_step, colors);
 }
 
@@ -248,18 +247,18 @@ static void my_draw_bar(struct confmgr_info *info,
 	
 	part = (int) (frac * (float) w);
 	
-	draw_image(vis, x, y, w, h, rough_tex, x, y, 128, 128, 
+	draw_image(info->stem, x, y, w, h, rough_tex, x, y, 128, 128, 
 		   lookup + BAR_IMG + 0);
 
 	if (part > 0) {
-		draw_image(vis, x, y, part, h, rough_tex, x, y, 128, 128, 
+		draw_image(info->stem, x, y, part, h, rough_tex, x, y, 128, 128, 
 			   lookup + BAR_IMG + 13);
 	}
 }
 
 static void my_flush(struct confmgr_info *info)
 {
-	ggiFlush(vis);
+	ggiFlush(info->stem);
 }
 
 static void my_make_sound(struct confmgr_info *info, enum confmgr_sound sound)
@@ -332,7 +331,7 @@ static void set_one_color(int i, int r, int g, int b)
 	palette[i].b = b;
 }
 
-static void setup_colors(void)
+static void setup_colors(struct gg_stem *stem)
 {
 	int i;
 
@@ -383,15 +382,14 @@ static void setup_colors(void)
 	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
 		
 		if (GT_DEPTH(mode.graphtype >= 8)) {
-
-			ggiSetPalette(vis, GGI_PALETTE_DONTCARE, 256, palette);
+			ggiSetPalette(stem, GGI_PALETTE_DONTCARE, 256, palette);
 		} else {
-			ggiSetColorfulPalette(vis);
+			ggiSetColorfulPalette(stem);
 		}
 	}
 
 	for (i=0; i < 256; i++) {
-		lookup[i] = ggiMapColor(vis, palette+i);
+		lookup[i] = ggiMapColor(stem, palette+i);
 	}
 }
 
@@ -404,7 +402,7 @@ static void setup_textures(void)
 	small_font = decode_image(coded_smallfont, 224, 240);
 }
 
-static void setup_title(void)
+static void setup_title(struct gg_stem *stem)
 {
 	const char *title;
 	float y_0, y_1, y_2;
@@ -450,18 +448,18 @@ static void setup_title(void)
 	T.top    = 0;
 	T.bottom = mode.virt.y;
 	
-	draw_image(vis, T.left, T.top, T.right-T.left, T.bottom-T.top,
+	draw_image(stem, T.left, T.top, T.right-T.left, T.bottom-T.top,
 		   ggi_tex, T.left, T.top, 256, 256,
 		   lookup + BROWN_IMG + 0);
 
-	draw_snazzy_string(vis, (T.left+T.right)/2 - x_scale*12,
+	draw_snazzy_string(stem, (T.left+T.right)/2 - x_scale*12,
 			   (int)((T.top + T.bottom - strlen(title)*17*y_scale)/2), 
 			   x_scale, y_scale, (const unsigned char *) title, 
 			   big_font, 17, 26, smooth_tex, 128, 128, 
 			   lookup + TITLE_IMG + 0);
 }
 
-static void setup_filename(const char *filename)
+static void setup_filename(struct gg_stem *stem, const char *filename)
 {
 	char buf[512];
 
@@ -477,18 +475,18 @@ static void setup_filename(const char *filename)
 	F.top    = 0;
 	F.bottom = MAX(30, mode.virt.y / 12);
 
-	draw_image(vis, F.left, F.top, F.right-F.left, F.bottom-F.top,
+	draw_image(stem, F.left, F.top, F.right-F.left, F.bottom-F.top,
 		   ggi_tex, F.left, F.top, 256, 256,
 		   lookup + BROWN_IMG + 0);
 
-	ggiSetGCClipping(vis, F.left, F.top, F.right, F.bottom);
+	ggiSetGCClipping(stem, F.left, F.top, F.right, F.bottom);
 
-	draw_string(vis, F.left+12, (F.top+F.bottom)/2-14, 
+	draw_string(stem, F.left+12, (F.top+F.bottom)/2-14, 
 		    (const unsigned char *) buf, small_font, 14, 20, 1, 
 		    filecols);
 }
 
-static void setup_info(void)
+static void setup_info(struct gg_stem *stem)
 {
 	/* fill in struct confmgr_info */
 
@@ -500,7 +498,7 @@ static void setup_info(void)
 	my_info.screen_size.x = M.right  - M.left;
 	my_info.screen_size.y = M.bottom - M.top;
 	
-	ggiSetGCClipping(vis, M.left, M.top, M.right, M.bottom);
+	ggiSetGCClipping(stem, M.left, M.top, M.right, M.bottom);
 
 	/* Choose wider boxes when in larger modes */
 
@@ -558,7 +556,7 @@ int main(int argc, const char * const argv[])
 		ggPanic("Couldn't open default recognizers\n");
 	}
 
-	my_info.stem = vis = stem;
+	my_info.stem = stem;
 
 	/* read in config file */
 
@@ -575,24 +573,24 @@ int main(int argc, const char * const argv[])
 	}
 	
 	/* now open a LibGGI visual */
-
-	ggiOpen(vis, NULL);
+	ggiOpen(stem, NULL);
 	
-	ggiSetFlags(vis, GGIFLAG_ASYNC);
+	ggiSetFlags(stem, GGIFLAG_ASYNC);
 
 	ggiParseMode("", &mode);
 
-	if (ggiSetMode(vis, &mode) != 0) {
+	ggiCheckMode(stem, &mode);
+	if (ggiSetMode(stem, &mode) != 0) {
 		ggPanic("Unable to set mode.\n");
 	}
 	
-	setup_colors();
+	setup_colors(stem);
 	setup_textures();
-	setup_title();
-	setup_filename(filename);
-	setup_info();
+	setup_title(stem);
+	setup_filename(stem, filename);
+	setup_info(stem);
 
-	ggiFlush(vis);
+	ggiFlush(stem);
 
 	/* invoke the config manager */
 
