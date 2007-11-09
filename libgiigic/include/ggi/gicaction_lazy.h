@@ -1,4 +1,4 @@
-/* $Id: gicaction_lazy.h,v 1.9 2007/10/12 00:01:08 cegger Exp $
+/* $Id: gicaction_lazy.h,v 1.10 2007/11/07 21:26:35 cegger Exp $
  * lazy.h - (c) 1999 Andreas Beck   becka@ggi-project.org
  *
  *   This software is placed in the public domain and can be used freely
@@ -18,17 +18,21 @@
 #define MAXRECOGNIZERS 32
 
 struct gicActionLazyData {
-
 	gic_state	current;
 	gic_state	pulse;
 	
 	gic_state	array[MAXRECOGNIZERS];
 };
 
-GIIGICACTIONAPIFUNC void gicActionLazyAction(struct gg_stem *stem,
+GIIGICACTIONAPIFUNC void
+gicActionLazyAction(struct gg_stem *stem,
 	struct gic_action *action, struct gic_feature *feature,
 	gic_state newstate, gic_flag flag, int recnum);
-GIIGICACTIONAPIFUNC gic_state gicActionLazyGetstate(struct gicActionLazyData *data);
-GIIGICACTIONAPIFUNC void gicActionLazyReset(struct gicActionLazyData *data);
+
+GIIGICACTIONAPIFUNC gic_state
+gicActionLazyGetstate(struct gicActionLazyData *data);
+
+GIIGICACTIONAPIFUNC void
+gicActionLazyReset(struct gicActionLazyData *data);
 
 #endif /* _GGI_GICACTION_LAZY_H */
