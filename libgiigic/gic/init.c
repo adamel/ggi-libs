@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.43 2007/10/12 22:17:54 cegger Exp $
+/* $Id: init.c,v 1.44 2007/10/12 23:07:50 cegger Exp $
 ******************************************************************************
 
    libgiigic - Init/Exit functions
@@ -389,16 +389,5 @@ int gicClose(struct gg_stem *stem)
 	/* XXX TODO Unregister recognizers... */
 
 	free(hnd);
-	return 0;
-}
-
-
-int gicInputRegister(struct gg_stem *stem, struct gg_module *inp)
-{
-	struct gic_handle *hnd;
-
-	hnd = GIC_HANDLE(stem);
-	LIB_ASSERT(hnd != NULL, "! invalid gic handle");
-	hnd->input = inp;
 	return 0;
 }

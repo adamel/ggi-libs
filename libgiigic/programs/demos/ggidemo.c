@@ -1,4 +1,4 @@
-/* $Id: ggidemo.c,v 1.18 2007/10/13 00:54:58 cegger Exp $
+/* $Id: ggidemo.c,v 1.19 2007/11/07 21:26:35 cegger Exp $
  * ggidemo.c - written in 1999 by Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGIC's functions and can be used as a
@@ -1070,9 +1070,6 @@ int main(int argc, const char * const argv[])
 	 * As long as you use LibGII/LibGGI for input, you should call 
 	 * that. If you don't - tough luck.
 	 */
-#if 0
-/*gic*/	gicInputRegister(handle, ggiJoinInputs(stem, NULL));
-#endif
 
 	/* Read in the config file. It it is not there, create it from the
 	 * compiled in default. Yes - it _is_ that simple.

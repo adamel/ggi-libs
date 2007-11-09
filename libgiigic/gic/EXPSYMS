@@ -15,7 +15,6 @@ gicFeatureActivate
 gicFeatureAttachRecognizer
 gicFeatureAttachRecognizerDriver
 gicFeatureGetRecognizer
-gicInputRegister
 gicHeadLookupContext
 gicHeadMapActions
 gicHeadRead

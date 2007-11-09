@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.17 2007/10/12 00:01:08 cegger Exp $
+/* $Id: gic.h,v 1.18 2007/11/07 21:26:34 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -109,11 +109,6 @@ GIIGICAPIFUNC int gicClose(struct gg_stem *stem);
 /*
  * Miscellaneous stuff that can be associated to a GIC handle:
  */
-
-/* Register a GII gii_input_t with the GIC instance. This is needed by some
- * recognizers to be able to store their configuration in a portable way.
- */
-GIIGICAPIFUNC int gicInputRegister(struct gg_stem *stem, struct gg_module *inp);
 
 /*
  * Recognizerdrivers. The work-monkeys. The recognizers given in

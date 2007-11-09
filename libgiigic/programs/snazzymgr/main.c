@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.12 2007/10/12 00:01:09 cegger Exp $
+/* $Id: main.c,v 1.13 2007/10/12 20:44:44 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -586,10 +586,6 @@ int main(int argc, const char * const argv[])
 		ggPanic("Unable to set mode.\n");
 	}
 	
-#if 0
-	gicInputRegister(stem, ggiJoinInputs(vis,NULL));
-#endif
-
 	setup_colors();
 	setup_textures();
 	setup_title();
