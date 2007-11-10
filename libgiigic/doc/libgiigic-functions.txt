@@ -174,11 +174,10 @@ Recognizerdrivers. The work-monkeys. The recognizers given in
 :man:`gicOpen(3)` are automatically open. But you might want to adjust that
 list.
 
-`gicRecognizerDriverRegister` registers additional recognizers into the
-gic_handle_t.
+`gicRecognizerDriverRegister` registers additional recognizers. Multiple
+registrations are not allowed and result in an error.
 
-`gicRecognizerDriverUnregister` unregisters the given recognizer from the
-gic_handle_t.
+`gicRecognizerDriverUnregister` unregisters the given recognizer.
 
 `gicRecognizerDriverLookup` searches for the recognizers with the given name.
 
