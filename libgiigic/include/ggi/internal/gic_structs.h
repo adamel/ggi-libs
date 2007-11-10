@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.2 2007/11/10 09:10:28 cegger Exp $
+/* $Id: gic_structs.h,v 1.3 2007/11/10 10:23:48 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -67,27 +67,42 @@ enum gic_conflict {
 struct gic_recognizer;
 struct gic_feature;	/* forward declaration */
 
-struct gic_recognizerdriver {
+typedef int (gicdriverfunc_check)(struct gg_stem *stem,
+		struct gic_recognizer *ctrl, gii_event *event,
+		struct gic_feature *feature, int recnum);
+typedef int (gicdriverfunc_getname)(struct gg_stem *stem,
+		struct gic_recognizer *ctrl, char *string, size_t maxlen);
 
-	const char *drivername;	/* DLL responsible for this control */
-	int (*check)(struct gg_stem *stem, struct gic_recognizer *ctrl,
-		gii_event *event, struct gic_feature *feature, int recnum);
-	int (*get_name)(struct gg_stem *stem, struct gic_recognizer *ctrl,
-		char *string, size_t maxlen);
+typedef int (gicdriverfunc_writedata)(struct gg_stem *stem,
+		struct gic_recognizer *ctrl, char *string, size_t maxlen);
+typedef int (gicdriverfunc_readdata)(struct gg_stem *stem,
+		struct gic_recognizer *ctrl, const char *string);
+typedef void (gicdriverfunc_freedata)(struct gg_stem *stem,
+		struct gic_recognizer *ctrl);
 
-	int (*write_pvtdata)(struct gg_stem *stem, struct gic_recognizer *ctrl,
-		char *string, size_t maxlen);
-	int (*read_pvtdata)(struct gg_stem *stem, struct gic_recognizer *ctrl,
-		const char *string);
-	void (*free_pvtdata)(struct gg_stem *stem, struct gic_recognizer *ctrl);
-
-	int (*train)(struct gg_stem *stem, struct gic_recognizer **ctrl,
-		gii_event *event);
-	int (*check_conflict)(struct gg_stem *stem, struct gic_recognizer *ctrl,
-		struct gic_recognizer *otherctrl);
-	int (*get_opposite)(struct gg_stem *stem,
+typedef int (gicdriverfunc_train)(struct gg_stem *stem,
+		struct gic_recognizer **ctrl, gii_event *event);
+typedef int (gicdriverfunc_checkconflict)(struct gg_stem *stem,
+		struct gic_recognizer *ctrl, struct gic_recognizer *otherctrl);
+typedef int (gicdriverfunc_getopposite)(struct gg_stem *stem,
 		struct gic_recognizer *recognizer,
 		struct gic_recognizer **opposite);
+
+
+struct gic_recognizerdriver {
+	/* DLL responsible for this control */
+	const char *drivername;
+
+	gicdriverfunc_check *check;
+	gicdriverfunc_getname *get_name;
+
+	gicdriverfunc_writedata *write_pvtdata;
+	gicdriverfunc_readdata *read_pvtdata;
+	gicdriverfunc_freedata *free_pvtdata;
+
+	gicdriverfunc_train *train;
+	gicdriverfunc_checkconflict *check_conflict;
+	gicdriverfunc_getopposite *get_opposite;
 };
 
 
