@@ -7,7 +7,7 @@
 #include <ggi/gic.h>
 
 typedef void (gicfunc_action)(struct gg_stem *stem,
-                   struct gic_actionlist *action, struct gic_feature *feature,
+                   struct gic_action *action, struct gic_feature *feature,
                    gic_state newstate, gic_flag flag, int recnum);
 
 int gicFeatureAttachAction(struct gg_stem *stem,

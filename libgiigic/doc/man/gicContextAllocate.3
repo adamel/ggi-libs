@@ -25,7 +25,7 @@ int gicContextWrite(struct gg_stem *stem,
       struct gic_context *context, FILE *file);
 struct gic_context *gicContextRead(struct gg_stem *stem, FILE *file);
 int gicContextMapActions(struct gg_stem *stem,
-      struct gic_context *context, struct gic_actionlist *actions);
+      struct gic_context *context, struct gic_action actions[]);
 int gicContextFindConflict(struct gg_stem *stem,
       struct gic_context *context, struct gic_recognizer *rec,
       struct gic_recognizer **start_and_return, struct gic_feature **optional);

@@ -25,7 +25,7 @@ int gicControlWrite(struct gg_stem *stem,
       struct gic_control *control, FILE *file);
 struct gic_control *gicControlRead(struct gg_stem *stem, FILE *file);
 int gicControlMapActions(struct gg_stem *stem,
-      struct gic_control *control, struct gic_actionlist *actions);
+      struct gic_control *control, struct gic_action actions[]);
 int gicControlFindConflict(struct gg_stem *stem,
       struct gic_control *control, struct gic_recognizer *feature,
       struct gic_recognizer **start_and_return, struct gic_feature **optional);

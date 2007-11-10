@@ -21,7 +21,7 @@ int gicHeadWrite(struct gg_stem *stem,
       struct gic_head *head, FILE *file);
 struct gic_head *gicHeadRead(struct gg_stem *stem, FILE *file);
 int gicHeadMapActions(struct gg_stem *stem,
-      struct gic_head *head, struct gic_actionlist *actions);
+      struct gic_head *head, struct gic_action actions[]);
 .fi
 
 .SH DESCRIPTION
