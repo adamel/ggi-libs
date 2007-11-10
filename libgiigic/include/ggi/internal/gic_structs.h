@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.3 2007/11/10 10:23:48 cegger Exp $
+/* $Id: gic_structs.h,v 1.4 2007/11/10 14:23:22 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -104,6 +104,8 @@ struct gic_recognizerdriver {
 	gicdriverfunc_checkconflict *check_conflict;
 	gicdriverfunc_getopposite *get_opposite;
 };
+
+typedef struct gic_recognizerdriver *(gicdriverfunc_init)(void);
 
 
 #define RECOGNIZER_DRIVER_INIT(hand)		\
