@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.1 2007/11/07 21:26:35 cegger Exp $
+/* $Id: gic_structs.h,v 1.2 2007/11/10 09:10:28 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -90,6 +90,17 @@ struct gic_recognizerdriver {
 		struct gic_recognizer **opposite);
 };
 
+
+#define RECOGNIZER_DRIVER_INIT(hand)		\
+	GG_SLIST_INIT(&(hand)->reclist)
+#define RECOGNIZER_DRIVER_INSERT(hand, elm)	\
+	GG_SLIST_INSERT_HEAD(&(hand)->reclist, elm, next)
+#define RECOGNIZER_DRIVER_REMOVE(hand, elm)	\
+	GG_SLIST_REMOVE(&(hand)->reclist, elm, gic_recognizerlist, next)
+#define RECOGNIZER_DRIVER_FOREACH(hand, elm)	\
+	GG_SLIST_FOREACH(elm, &(hand)->reclist, next)
+
+
 struct gic_recognizer {
 	GG_SIMPLEQ_ENTRY(gic_recognizer) next;
 	struct gic_recognizerdriver *driver;
@@ -97,10 +108,16 @@ struct gic_recognizer {
 	gic_state confidence;	/* For training */
 };
 
-struct gic_actionlist {
-	struct gic_action action;
-	GG_SIMPLEQ_ENTRY(gic_actionlist) next;
+struct gic_recognizerlist {
+	GG_SLIST_ENTRY(gic_recognizerlist) next;
+	struct gic_recognizerdriver *driver;
+	void *handle;
 };
+
+struct gic_handle {
+	GG_SLIST_HEAD(, gic_recognizerlist) reclist;
+};
+
 
 #define GIC_NAMELEN		65
 #define GIC_SHORTNAMELEN	5
@@ -130,6 +147,11 @@ struct gic_actionlist {
 	GG_SIMPLEQ_REMOVE(&(feat)->actions, elm, gic_actionlist, next)
 #define FEATURE_ACTION_FOREACH(feat, elm)	\
 	GG_SIMPLEQ_FOREACH(elm, &(feat)->actions, next)
+
+struct gic_actionlist {
+	struct gic_action action;
+	GG_SIMPLEQ_ENTRY(gic_actionlist) next;
+};
 
 struct gic_feature {
 	char name[GIC_NAMELEN];			/* name of the feature */
