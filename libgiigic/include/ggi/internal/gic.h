@@ -1,4 +1,4 @@
-/* $Id: gic.h,v 1.9 2007/10/12 23:07:51 cegger Exp $
+/* $Id: gic.h,v 1.10 2007/11/07 21:26:35 cegger Exp $
 ******************************************************************************
 
    LibGII internals
@@ -49,7 +49,6 @@ struct gic_recognizerlist {
 };
 
 struct gic_handle {
-	struct gg_module *input;
 	GG_SLIST_HEAD(, gic_recognizerlist) reclist;
 };
 
