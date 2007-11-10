@@ -312,7 +312,7 @@ Synopsis
   int gicActionWrite(struct gg_stem *stem,
 		struct gic_actionlist *aclist, FILE *where);
   int gicActionMapActions(struct gg_stem *stem,
-		struct gic_actionlist *aclist, struct gic_actionlist *actions);
+		struct gic_actionlist *aclist, struct gic_action actions[]);
 
 
 Description
@@ -432,7 +432,7 @@ Synopsis
   #include <ggi/gic.h>
 
   typedef void (gicfunc_action)(struct gg_stem *stem,
-                     struct gic_actionlist *action, struct gic_feature *feature,
+                     struct gic_action *action, struct gic_feature *feature,
                      gic_state newstate, gic_flag flag, int recnum);
 
   int gicFeatureAttachAction(struct gg_stem *stem,
@@ -517,7 +517,7 @@ Synopsis
   #include <ggi/gic.h>
 
   int gicFeatureMapActions(struct gg_stem *stem,
-        struct gic_feature *feature, struct gic_actionlist *actions);
+        struct gic_feature *feature, struct gic_action actions[]);
 
   int gicFeatureFindConflict(struct gg_stem *stem,
         struct gic_feature *feature, struct gic_recognizer *rec,
@@ -621,7 +621,7 @@ Synopsis
         struct gic_control *control, FILE *file);
   struct gic_control *gicControlRead(struct gg_stem *stem, FILE *file);
   int gicControlMapActions(struct gg_stem *stem,
-        struct gic_control *control, struct gic_actionlist *actions);
+        struct gic_control *control, struct gic_action actions[]);
   int gicControlFindConflict(struct gg_stem *stem,
         struct gic_control *control, struct gic_recognizer *feature,
         struct gic_recognizer **start_and_return, struct gic_feature **optional);
@@ -720,7 +720,7 @@ Synopsis
         struct gic_context *context, FILE *file);
   struct gic_context *gicContextRead(struct gg_stem *stem, FILE *file);
   int gicContextMapActions(struct gg_stem *stem,
-        struct gic_context *context, struct gic_actionlist *actions);
+        struct gic_context *context, struct gic_action actions[]);
   int gicContextFindConflict(struct gg_stem *stem,
         struct gic_context *context, struct gic_recognizer *rec,
         struct gic_recognizer **start_and_return, struct gic_feature **optional);
@@ -826,7 +826,7 @@ Synopsis
         struct gic_head *head, FILE *file);
   struct gic_head *gicHeadRead(struct gg_stem *stem, FILE *file);
   int gicHeadMapActions(struct gg_stem *stem,
-        struct gic_head *head, struct gic_actionlist *actions);
+        struct gic_head *head, struct gic_action actions[]);
 
 
 Description
@@ -903,7 +903,7 @@ Synopsis
   #include <ggi/gicaction_lazy.h>
 
   void gicActionLazyAction(struct gg_stem *stem,
-                struct gic_actionlist *action, struct gic_feature *feature,
+                struct gic_action *action, struct gic_feature *feature,
 		gic_state newstate, gic_flag flag, int recnum);
   gic_state gicActionLazyGetstate(struct gicActionActionLazyData *data);
   void gicActionLazyReset(struct gicActionLazyData *data);
