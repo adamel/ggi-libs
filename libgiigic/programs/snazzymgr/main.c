@@ -1,4 +1,4 @@
-/* $Id: main.c,v 1.17 2007/11/09 23:17:39 cegger Exp $
+/* $Id: main.c,v 1.18 2007/11/09 23:43:56 cegger Exp $
 ******************************************************************************
 
    The Snazzy Config Manager
@@ -59,9 +59,9 @@ static unsigned char *small_font = NULL;
 static ggi_color palette[PAL_SIZE];
 static ggi_pixel lookup [PAL_SIZE];
 
-static struct confmgr_border T;  /* Title    */
-static struct confmgr_border F;  /* Filename */
-static struct confmgr_border M;  /* Middle   */
+static struct confmgr_border title_border;  /* Title    */
+static struct confmgr_border filename_border;  /* Filename */
+static struct confmgr_border middle_border;  /* Middle   */
 
 
 #define BLACK       0
@@ -105,8 +105,8 @@ static void my_draw_box(struct confmgr_info *info,
                         enum confmgr_style style,
 			int x, int y, int w, int h)
 {
-	x += M.left;
-	y += M.top;
+	x += middle_border.left;
+	y += middle_border.top;
 
 	switch (style) {
 
@@ -221,8 +221,8 @@ static void my_draw_text(struct confmgr_info *info,
 		    (int)((font_w+font_step) * strlen(text)), 
 		    font_h);
 
-	x += M.left;
-	y += M.top;
+	x += middle_border.left;
+	y += middle_border.top;
 
 	draw_string(info->stem, x, y, (const unsigned char *) text, 
 		    font_tex, font_w, font_h, font_step, colors);
@@ -235,8 +235,8 @@ static void my_draw_bar(struct confmgr_info *info,
 	float frac;
 	int part;
 
-	x += M.left;
-	y += M.top;
+	x += middle_border.left;
+	y += middle_border.top;
 
 	if (state == GIC_NOACTION) {
 		state = GIC_STATE_MIN;
@@ -444,20 +444,23 @@ static void setup_title(struct gg_stem *stem, ggi_mode *mode)
 		x_scale = 1;
 	}
 	
-	T.right  = mode->virt.x;
-	T.left   = T.right - MAX(x_scale*30, max_right);
-	T.top    = 0;
-	T.bottom = mode->virt.y;
+	title_border.right  = mode->virt.x;
+	title_border.left   = title_border.right - MAX(x_scale*30, max_right);
+	title_border.top    = 0;
+	title_border.bottom = mode->virt.y;
 	
-	draw_image(stem, T.left, T.top, T.right-T.left, T.bottom-T.top,
-		   ggi_tex, T.left, T.top, 256, 256,
-		   lookup + BROWN_IMG + 0);
+	draw_image(stem, title_border.left, title_border.top,
+		title_border.right - title_border.left,
+		title_border.bottom - title_border.top,
+		ggi_tex, title_border.left, title_border.top, 256, 256,
+		lookup + BROWN_IMG + 0);
 
-	draw_snazzy_string(stem, (T.left+T.right)/2 - x_scale*12,
-			   (int)((T.top + T.bottom - strlen(title)*17*y_scale)/2), 
-			   x_scale, y_scale, (const unsigned char *) title, 
-			   big_font, 17, 26, smooth_tex, 128, 128, 
-			   lookup + TITLE_IMG + 0);
+	draw_snazzy_string(stem,
+		(title_border.left + title_border.right)/2 - x_scale*12,
+		(int)((title_border.top + title_border.bottom - strlen(title)*17*y_scale)/2), 
+		x_scale, y_scale, (const unsigned char *) title, 
+		big_font, 17, 26, smooth_tex, 128, 128, 
+		lookup + TITLE_IMG + 0);
 }
 
 static void setup_filename(struct gg_stem *stem, ggi_mode *mode,
@@ -472,35 +475,44 @@ static void setup_filename(struct gg_stem *stem, ggi_mode *mode,
 	filecols[0] = lookup[BLACK];
 	filecols[1] = lookup[WHITE];
 	
-	F.left   = 0;
-	F.right  = T.left;
-	F.top    = 0;
-	F.bottom = MAX(30, mode->virt.y / 12);
+	filename_border.left   = 0;
+	filename_border.right  = title_border.left;
+	filename_border.top    = 0;
+	filename_border.bottom = MAX(30, mode->virt.y / 12);
 
-	draw_image(stem, F.left, F.top, F.right-F.left, F.bottom-F.top,
-		   ggi_tex, F.left, F.top, 256, 256,
-		   lookup + BROWN_IMG + 0);
+	draw_image(stem,
+		filename_border.left, filename_border.top,
+		filename_border.right - filename_border.left,
+		filename_border.bottom - filename_border.top,
+		ggi_tex, filename_border.left, filename_border.top,
+		256, 256, lookup + BROWN_IMG + 0);
 
-	ggiSetGCClipping(stem, F.left, F.top, F.right, F.bottom);
+	ggiSetGCClipping(stem,
+		filename_border.left, filename_border.top,
+		filename_border.right, filename_border.bottom);
 
-	draw_string(stem, F.left+12, (F.top+F.bottom)/2-14, 
-		    (const unsigned char *) buf, small_font, 14, 20, 1, 
-		    filecols);
+	draw_string(stem,
+		filename_border.left + 12,
+		(filename_border.top + filename_border.bottom)/2-14, 
+		(const unsigned char *) buf, small_font, 14, 20, 1, 
+		filecols);
 }
 
 static void setup_info(struct gg_stem *stem, ggi_mode *mode)
 {
 	/* fill in struct confmgr_info */
 
-	M.left   = 12;
-	M.right  = T.left - 12;
-	M.top    = F.bottom + 10;
-	M.bottom = mode->virt.y - 10;
+	middle_border.left   = 12;
+	middle_border.right  = title_border.left - 12;
+	middle_border.top    = filename_border.bottom + 10;
+	middle_border.bottom = mode->virt.y - 10;
 	
-	my_info.screen_size.x = M.right  - M.left;
-	my_info.screen_size.y = M.bottom - M.top;
+	my_info.screen_size.x = middle_border.right  - middle_border.left;
+	my_info.screen_size.y = middle_border.bottom - middle_border.top;
 	
-	ggiSetGCClipping(stem, M.left, M.top, M.right, M.bottom);
+	ggiSetGCClipping(stem,
+		middle_border.left, middle_border.top,
+		middle_border.right, middle_border.bottom);
 
 	/* Choose wider boxes when in larger modes */
 
