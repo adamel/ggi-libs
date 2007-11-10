@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.14 2007/10/13 00:54:58 cegger Exp $
+/* $Id: cheat.c,v 1.15 2007/11/07 21:26:35 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.
@@ -61,8 +61,9 @@ static int cheat_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
 static int cheat_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
 		char *string, size_t maxlen);
 
-static int cheat_write_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			char *string,int maxlen);
+static int cheat_write_pvtdata(struct gg_stem *stem,
+		struct gic_recognizer *ctrl,
+		char *string, size_t maxlen);
 
 static int cheat_read_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
 			const char *string);
@@ -225,10 +226,11 @@ static int cheat_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
  * value is the appropriate value of the corresponding field.
  */
  
-static int cheat_write_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			char *string,int maxlen)
+static int cheat_write_pvtdata(struct gg_stem *stem,
+			struct gic_recognizer *ctrl,
+			char *string, size_t maxlen)
 {
-	struct cheatpress *cheatp=ctrl->privdata;
+	struct cheatpress *cheatp = ctrl->privdata;
 
 	if (maxlen < 20) {
 		*string='\0';

@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.21 2007/10/12 00:01:10 cegger Exp $
+/* $Id: valuator.c,v 1.22 2007/10/13 00:54:59 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -52,7 +52,7 @@ static int valuator_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
 
 static int valuator_write_pvtdata(struct gg_stem *stem,
 			struct gic_recognizer *ctrl,
-			char *string,int maxlen);
+			char *string, size_t maxlen);
 
 static int valuator_read_pvtdata(struct gg_stem *stem,
 			struct gic_recognizer *ctrl,
@@ -248,7 +248,7 @@ static int valuator_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
  
 static int valuator_write_pvtdata(struct gg_stem *stem,
 				struct gic_recognizer *ctrl,
-				char *string,int maxlen)
+				char *string, size_t maxlen)
 {
 	struct valuator *valuatorp = ctrl->privdata;
 	struct gii_cmddata_devinfo devinfo;

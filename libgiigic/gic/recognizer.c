@@ -1,4 +1,4 @@
-/* $Id: recognizer.c,v 1.15 2007/10/13 00:54:58 cegger Exp $
+/* $Id: recognizer.c,v 1.16 2007/11/07 21:26:34 cegger Exp $
 ******************************************************************************
 
    LibGIC - Recognizers
@@ -105,7 +105,7 @@ int gicRecognizerWrite(struct gg_stem *stem, struct gic_recognizer * recognizer,
 	fprintf(where, "gic:        Recognizer \"%s\"\n",
 		recognizer->driver->drivername);
 	recognizer->driver->write_pvtdata(stem, recognizer, buffer,
-					  (int)sizeof(buffer));
+					  sizeof(buffer));
 	fprintf(where, "gic:          \"%s\"\n", buffer);
 	fprintf(where, "gic:        Recognizer END\n");
 

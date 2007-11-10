@@ -1,4 +1,4 @@
-/* $Id: gic_structs.h,v 1.19 2007/10/13 00:54:58 cegger Exp $
+/* $Id: gic_structs.h,v 1.1 2007/11/07 21:26:35 cegger Exp $
 ******************************************************************************
 
    Generic Input Configuration library for GII.
@@ -76,7 +76,7 @@ struct gic_recognizerdriver {
 		char *string, size_t maxlen);
 
 	int (*write_pvtdata)(struct gg_stem *stem, struct gic_recognizer *ctrl,
-		char *string, int maxlen);
+		char *string, size_t maxlen);
 	int (*read_pvtdata)(struct gg_stem *stem, struct gic_recognizer *ctrl,
 		const char *string);
 	void (*free_pvtdata)(struct gg_stem *stem, struct gic_recognizer *ctrl);

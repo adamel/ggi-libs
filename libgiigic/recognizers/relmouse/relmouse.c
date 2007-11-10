@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.16 2007/10/12 22:37:08 cegger Exp $
+/* $Id: relmouse.c,v 1.17 2007/10/13 00:54:59 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -54,7 +54,7 @@ static int relmouse_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
 
 static int relmouse_write_pvtdata(struct gg_stem *stem,
 				struct gic_recognizer *ctrl,
-				char *string,int maxlen);
+				char *string, size_t maxlen);
 
 static int relmouse_read_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
 				const char *string);
@@ -248,7 +248,7 @@ static int relmouse_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
  
 static int relmouse_write_pvtdata(struct gg_stem *stem,
 				struct gic_recognizer *ctrl,
-				char *string,int maxlen)
+				char *string, size_t maxlen)
 {
 	struct relmouse *relmousep=ctrl->privdata;
 

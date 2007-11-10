@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.18 2007/10/12 20:44:44 cegger Exp $
+/* $Id: keys.c,v 1.19 2007/10/13 00:54:59 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -57,7 +57,7 @@ static int key_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
 		char *string, size_t maxlen);
 
 static int key_write_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			char *string, int maxlen);
+			char *string, size_t maxlen);
 
 static int key_read_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
 			const char *string);
@@ -238,7 +238,7 @@ static int key_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
  */
  
 static int key_write_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			char *string,int maxlen)
+			char *string, size_t maxlen)
 {
 	struct keypress *keyp=ctrl->privdata;
 

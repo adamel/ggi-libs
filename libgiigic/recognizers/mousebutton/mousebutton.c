@@ -1,4 +1,4 @@
-/* $Id: mousebutton.c,v 1.15 2007/10/12 20:44:44 cegger Exp $
+/* $Id: mousebutton.c,v 1.16 2007/10/13 00:54:59 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrButtonPress Events.
@@ -48,8 +48,9 @@ static int mbutton_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
 static int mbutton_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
 			char *string,size_t maxlen);
 
-static int mbutton_write_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			char *string,int maxlen);
+static int mbutton_write_pvtdata(struct gg_stem *stem,
+			struct gic_recognizer *ctrl,
+			char *string, size_t maxlen);
 
 static int mbutton_read_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
 				const char *string);
@@ -209,7 +210,7 @@ static int mbutton_train(struct gg_stem *stem, struct gic_recognizer **ctrl, gii
  
 static int mbutton_write_pvtdata(struct gg_stem *stem,
 			struct gic_recognizer *ctrl,
-			char *string, int maxlen)
+			char *string, size_t maxlen)
 {
 	struct mousebutton_data *but = ctrl->privdata;
 
