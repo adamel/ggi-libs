@@ -1,4 +1,4 @@
-/* $Id: gic_confmgr.h,v 1.7 2007/04/09 10:52:31 cegger Exp $
+/* $Id: gic_confmgr.h,v 1.8 2007/10/12 00:01:08 cegger Exp $
 ******************************************************************************
 
    Config Manager for LibGIC.
@@ -251,7 +251,7 @@ struct confmgr_info {
 	/* Flags, used to tweak various things.  Set to 0 to get the
 	 * default behaviour.
 	 */
-	int flags;
+	uint32_t flags;
 
 
 	/*---- Callback API ----*/
