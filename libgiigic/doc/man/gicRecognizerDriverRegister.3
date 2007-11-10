@@ -1,4 +1,4 @@
-.TH "gicRecognizerDriverRegister" 3 "2007-11-09" "libgiigic-current" GGI
+.TH "gicRecognizerDriverRegister" 3 "2007-11-10" "libgiigic-current" GGI
 .SH NAME
 \fBgicRecognizerDriverRegister\fR, \fBgicRecognizerDriverUnregister\fR, \fBgicRecognizerDriverLookup\fR : Adjust Recognizers
 .SH SYNOPSIS
@@ -19,11 +19,10 @@ Recognizerdrivers. The work-monkeys. The recognizers given in
 \f(CWgicOpen(3)\fR are automatically open. But you might want to adjust that
 list.
 
-\fBgicRecognizerDriverRegister\fR registers additional recognizers into the
-gic_handle_t.
+\fBgicRecognizerDriverRegister\fR registers additional recognizers. Multiple
+registrations are not allowed and result in an error.
 
-\fBgicRecognizerDriverUnregister\fR unregisters the given recognizer from the
-gic_handle_t.
+\fBgicRecognizerDriverUnregister\fR unregisters the given recognizer.
 
 \fBgicRecognizerDriverLookup\fR searches for the recognizers with the given name.
 .SH RETURN VALUE
