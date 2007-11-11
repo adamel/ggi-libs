@@ -1,4 +1,4 @@
-/* $Id: gic_confmgr.h,v 1.8 2007/10/12 00:01:08 cegger Exp $
+/* $Id: gic_confmgr.h,v 1.9 2007/11/10 17:05:14 cegger Exp $
 ******************************************************************************
 
    Config Manager for LibGIC.
@@ -191,6 +191,25 @@ struct confmgr_border {
  * manager uses to read events and draw it's screen.
  */
 
+/* Callback API function pointer types
+ */
+struct confmgr_info;
+typedef int (gicfunc_confmgr_readevent)(struct confmgr_info *info,
+			gii_event *event,
+			struct timeval *timeout);
+typedef void (gicfunc_confmgr_drawbox)(struct confmgr_info *info,
+			enum confmgr_style style,
+			int x, int y, int w, int h);
+typedef void (gicfunc_confmgr_drawtext)(struct confmgr_info *info,
+			enum confmgr_style style,
+			enum confmgr_font font,
+			int x, int y, const char *text);
+typedef void (gicfunc_confmgr_drawbar)(struct confmgr_info *info,
+			gic_state state, int x, int y, int w, int h);
+typedef void (gicfunc_confmgr_flush)(struct confmgr_info *info);
+typedef void (gicfunc_confmgr_makesound)(struct confmgr_info *info,
+			enum confmgr_sound sound);
+
 struct confmgr_info {
 	/* The LibGIC handle to which all the rest belongs.
 	 */
@@ -262,25 +281,19 @@ struct confmgr_info {
 	 * indefinitely if timeout is NULL.  It should return 1 if an
 	 * event was read, otherwise 0.
 	 */
-	int (* read_event)(struct confmgr_info *info, gii_event *event,
-			   struct timeval *timeout);
+	gicfunc_confmgr_readevent *read_event;
 
 	/* Draw a box, using the given style, at the given coordinates
 	 * (x, y) and of the given size (w, h).
 	 */
-	void (* draw_box)(struct confmgr_info *info,
-	                  enum confmgr_style style,
-	                  int x, int y, int w, int h);
+	gicfunc_confmgr_drawbox *draw_box;
 	
 	/* Draw some text, using the given style & font, at the given
 	 * coordinates (x, y).  The background of the text should be
 	 * solid, matching the result of draw_box() over the same area
 	 * with the same style.
 	 */
-	void (* draw_text)(struct confmgr_info *info,
-	                   enum confmgr_style style,
-			   enum confmgr_font font,
-	                   int x, int y, const char *text);
+	gicfunc_confmgr_drawtext *draw_text;
 
 	/* Draw a status-like bar, which shows the user visually the
 	 * given state (from GIC_STATE_MIN to GIC_STATE_MAX).  The bar
@@ -288,19 +301,16 @@ struct confmgr_info {
 	 * assumed, that bar always moves horizontally (i.e. no tall
 	 * skinny bars).  Note that `state' may be GIC_NOACTION.
 	 */
-	void (* draw_bar)(struct confmgr_info *info,
-			  gic_state state, int x, int y, int w, int h);
+	gicfunc_confmgr_drawbar *draw_bar;
 
 	/* Flush: this call should ensure that anything drawn so far by
 	 * the above routines is made visible.
 	 */
-	void (* flush)(struct confmgr_info *info);
+	gicfunc_confmgr_flush *flush;
 
 	/* Make a sound, of the given type.
 	 */
-	void (* make_sound)(struct confmgr_info *info,
-	                    enum confmgr_sound sound);
-
+	gicfunc_confmgr_makesound *make_sound;
 };
 
 
