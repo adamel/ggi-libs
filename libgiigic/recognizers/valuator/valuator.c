@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.22 2007/10/13 00:54:59 cegger Exp $
+/* $Id: valuator.c,v 1.23 2007/11/10 09:10:32 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -226,18 +226,21 @@ static int valuator_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
 	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
 
 	rc=0;
-	if (event) {
-		DPRINT_LIBS("Keys: Analyzing event ...\n");
-		if (event->any.type==evValRelative||
-		    event->any.type==evValAbsolute ) {	
-			/* O.K. match. Remember the stats */
-			DPRINT_LIBS("Keys: Remembering last valuator ...\n");
-			rc+=valuator_register(stem, ctrl, event);
-			return rc;
-		}
-	} else {
+	if (!event) {
 		DPRINT_LIBS("Keys: Initialized training state.\n");
+		goto out;
 	}
+
+	DPRINT_LIBS("Keys: Analyzing event ...\n");
+	if (event->any.type==evValRelative||
+	    event->any.type==evValAbsolute ) {	
+		/* O.K. match. Remember the stats */
+		DPRINT_LIBS("Keys: Remembering last valuator ...\n");
+		rc+=valuator_register(stem, ctrl, event);
+		return rc;
+	}
+
+out:
 	return rc;
 }
 
