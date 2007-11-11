@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.15 2007/11/07 21:26:35 cegger Exp $
+/* $Id: cheat.c,v 1.16 2007/11/10 09:10:28 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.
@@ -192,30 +192,33 @@ static int cheat_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
 
 	DPRINT_LIBS("Cheat: Training with %p,%p.\n",ctrl,event);
 
-	if (event) {
-		DPRINT_LIBS("Cheat: Analyzing event ...\n");
-		if (event->any.type==evKeyPress) {	/* O.K. remember the press */
-			if (trainingstate.numkeys<MAXKEYS) {
-				trainingstate.keybuf[trainingstate.numkeys++]=
-					event->key.label;
-				trainingstate.check1=CRC_INIT;
-				for(x=0;x<trainingstate.numkeys;x++) {
-					trainingstate.check1=
-						crc_add(trainingstate.check1,
-							trainingstate.keybuf[x],POLY1);
-				}
+	if (!event) {
+		trainingstate.numkeys = 0;
+		DPRINT_LIBS("Cheat: Initialized training state.\n");
+		goto out;
+	}
+
+	DPRINT_LIBS("Cheat: Analyzing event ...\n");
+	if (event->any.type==evKeyPress) {	/* O.K. remember the press */
+		if (trainingstate.numkeys<MAXKEYS) {
+			trainingstate.keybuf[trainingstate.numkeys++]=
+				event->key.label;
+			trainingstate.check1=CRC_INIT;
+			for(x=0;x<trainingstate.numkeys;x++) {
 				trainingstate.check1=
 					crc_add(trainingstate.check1,
-						trainingstate.seed,POLY1);
+						trainingstate.keybuf[x],POLY1);
 			}
-			DPRINT_LIBS("Cheat: %2d %08x %08x\n",trainingstate.numkeys,
-				trainingstate.seed,trainingstate.check1);
-			return cheat_register(stem, ctrl);
+			trainingstate.check1=
+				crc_add(trainingstate.check1,
+					trainingstate.seed,POLY1);
 		}
-	} else {
-		trainingstate.numkeys=0;
-		DPRINT_LIBS("Cheat: Initialized training state.\n");
+		DPRINT_LIBS("Cheat: %2d %08x %08x\n",trainingstate.numkeys,
+			trainingstate.seed,trainingstate.check1);
+		return cheat_register(stem, ctrl);
 	}
+
+out:
 	return 0;
 }
 
