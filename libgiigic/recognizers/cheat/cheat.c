@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.16 2007/11/10 09:10:28 cegger Exp $
+/* $Id: cheat.c,v 1.17 2007/11/11 07:24:28 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.
@@ -55,43 +55,9 @@ struct cheatpress
 	uint32_t keybuf[MAXKEYS];
 };
 
-static int cheat_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
-		gii_event *event, struct gic_feature *feature, int recnum);
 
-static int cheat_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
-		char *string, size_t maxlen);
-
-static int cheat_write_pvtdata(struct gg_stem *stem,
-		struct gic_recognizer *ctrl,
-		char *string, size_t maxlen);
-
-static int cheat_read_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			const char *string);
-
-static void cheat_free_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl);
-
-static int cheat_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
-		gii_event *event);
-
-static int cheat_check_conflict(struct gg_stem *stem, struct gic_recognizer *ctrl,
-		struct gic_recognizer *ctrl2);
-
-static int cheat_get_opposite (struct gg_stem *stem, struct gic_recognizer *recognizer,
-		struct gic_recognizer **opposite);
-
-
-
-static struct gic_recognizerdriver mycontrols = {
-	"Cheat",
-	cheat_check,
-	cheat_get_name,
-	cheat_write_pvtdata,
-	cheat_read_pvtdata,
-	cheat_free_pvtdata,
-	cheat_train,
-	cheat_check_conflict,
-	cheat_get_opposite,
-};
+static struct gic_recognizerdriver mycontrols;
+static struct cheatpress trainingstate;
 
 
 static uint32_t crc_add(uint32_t oldval,uint32_t add,uint32_t poly)
@@ -151,8 +117,6 @@ static int cheat_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
 	}
 	return 0;
 }
-
-static struct cheatpress trainingstate;
 
 static int cheat_register(struct gg_stem *stem, struct gic_recognizer **ctrl)
 {
@@ -287,6 +251,19 @@ static int cheat_get_opposite(struct gg_stem *stem,
 {
 	return GGI_ENOMATCH;	/* Cheats have no natural opposite */
 }
+
+
+static struct gic_recognizerdriver mycontrols = {
+	"Cheat",
+	cheat_check,
+	cheat_get_name,
+	cheat_write_pvtdata,
+	cheat_read_pvtdata,
+	cheat_free_pvtdata,
+	cheat_train,
+	cheat_check_conflict,
+	cheat_get_opposite,
+};
 
 
 EXPORTFUNC struct gic_recognizerdriver *GICdl_cheat(void);
