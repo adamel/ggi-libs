@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.20 2007/11/10 09:10:28 cegger Exp $
+/* $Id: keys.c,v 1.21 2007/11/11 07:26:50 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -48,44 +48,16 @@ struct keypress {
 };
 
 static char modemap[NUM_MODES] = "LBS";
+static struct gic_recognizerdriver mycontrols;
 
+static struct trainingstate {
+	int label;
+	int button;
+	int sym;
+} trainingstate;
 
-static int key_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
-		gii_event *event, struct gic_feature *feature, int recnum);
-
-static int key_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
-		char *string, size_t maxlen);
-
-static int key_write_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			char *string, size_t maxlen);
-
-static int key_read_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			const char *string);
-
-static void key_free_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl);
-
-static int key_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
-			gii_event *event);
-
-static int key_check_conflict(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			struct gic_recognizer *ctrl2);
-
-static int key_get_opposite(struct gg_stem *stem,
-			struct gic_recognizer *recognizer,
-			struct gic_recognizer **opposite);
-
-
-static struct gic_recognizerdriver mycontrols= {
-	"Key",
-	key_check,
-	key_get_name,
-	key_write_pvtdata,
-	key_read_pvtdata,
-	key_free_pvtdata,
-	key_train,
-	key_check_conflict,
-	key_get_opposite,
-};
+#define CONFIDENCE(percent)  \
+	(GIC_STATE_MIN + (GIC_STATE_MAX-GIC_STATE_MIN)/100 * (percent))
 
 
 static int chkkey(struct keypress *kp,gii_event *event)
@@ -169,12 +141,6 @@ static int keys_register(struct gg_stem *stem, struct gic_recognizer **ctrl,
 	return 1;
 }
 
-static struct trainingstate {
-	int label,button,sym;
-} trainingstate;
-
-#define CONFIDENCE(percent)  \
-	(GIC_STATE_MIN + (GIC_STATE_MAX-GIC_STATE_MIN)/100 * (percent))
 
 static int key_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
 			gii_event *event)
@@ -503,6 +469,18 @@ static int key_get_opposite(struct gg_stem *stem,
 {
 	return GGI_ENOMATCH;	/* FIXME */
 }
+
+static struct gic_recognizerdriver mycontrols= {
+	"Key",
+	key_check,
+	key_get_name,
+	key_write_pvtdata,
+	key_read_pvtdata,
+	key_free_pvtdata,
+	key_train,
+	key_check_conflict,
+	key_get_opposite,
+};
 
 
 EXPORTFUNC struct gic_recognizerdriver *GICdl_keys(void);
