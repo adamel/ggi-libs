@@ -1,4 +1,4 @@
-/* $Id: mousebutton.c,v 1.16 2007/10/13 00:54:59 cegger Exp $
+/* $Id: mousebutton.c,v 1.17 2007/11/10 09:10:29 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrButtonPress Events.
@@ -41,44 +41,12 @@ struct mousebutton_data {
 };
 
 
-static int mbutton_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			gii_event *event,
-			struct gic_feature *feature,int recnum);
+static struct gic_recognizerdriver mycontrols;
 
-static int mbutton_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			char *string,size_t maxlen);
+static struct trainingstate {
+	int got_button;  /* -1 when no current button */
+} trainingstate;
 
-static int mbutton_write_pvtdata(struct gg_stem *stem,
-			struct gic_recognizer *ctrl,
-			char *string, size_t maxlen);
-
-static int mbutton_read_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
-				const char *string);
-
-static void mbutton_free_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl);
-
-static int mbutton_train(struct gg_stem *stem, struct gic_recognizer **ctrl, gii_event *event);
-
-static int mbutton_check_conflict(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			struct gic_recognizer *ctrl2);
-
-static int mbutton_get_opposite(struct gg_stem *stem, struct gic_recognizer *recognizer,
-			struct gic_recognizer **opposite);
-
-
-
-static struct gic_recognizerdriver mycontrols =
-{
-	"MouseButton",
-	mbutton_check,
-	mbutton_get_name,
-	mbutton_write_pvtdata,
-	mbutton_read_pvtdata,
-	mbutton_free_pvtdata,
-	mbutton_train,
-	mbutton_check_conflict,
-	mbutton_get_opposite
-};
 
 
 static int getbutton(struct gg_stem *stem, struct gic_recognizer *ctrl,
@@ -159,9 +127,6 @@ static int mbutton_register(struct gg_stem *stem, struct gic_recognizer **ctrl,
 }
 
 
-static struct trainingstate {
-	int got_button;  /* -1 when no current button */
-} trainingstate;
 
 static int mbutton_train(struct gg_stem *stem, struct gic_recognizer **ctrl, gii_event *event)
 {
@@ -305,6 +270,18 @@ static int mbutton_get_opposite(struct gg_stem *stem,
 	return GGI_ENOMATCH;	/* FIXME */
 }
 
+static struct gic_recognizerdriver mycontrols =
+{
+	"MouseButton",
+	mbutton_check,
+	mbutton_get_name,
+	mbutton_write_pvtdata,
+	mbutton_read_pvtdata,
+	mbutton_free_pvtdata,
+	mbutton_train,
+	mbutton_check_conflict,
+	mbutton_get_opposite
+};
 
 EXPORTFUNC struct gic_recognizerdriver *GICdl_mousebutton(void);
 
