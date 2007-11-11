@@ -1,4 +1,4 @@
-/* $Id: confmgrdemo.c,v 1.7 2007/04/09 16:01:36 cegger Exp $
+/* $Id: confmgrdemo.c,v 1.8 2007/10/12 00:01:09 cegger Exp $
  * confmgrdemo.c
  *
  * 1999 Andrew Apted  <andrew@ggi-project.org>
@@ -21,55 +21,54 @@
 #include <ggi/gic_confmgr.h>
 
 
-static ggi_visual_t vis;
-static ggi_mode     mode;
-
 static ggi_pixel black, grey, white, br_white,
 		 red, br_red, blue, br_blue,
 		 green, br_green, cyan, br_cyan,
 		 yellow, br_yellow;
 
 
-static ggi_pixel map_color(int r, int g, int b)
+static ggi_pixel map_color(struct gg_stem *stem, int r, int g, int b)
 {
 	ggi_color col;
 
 	col.r = r;  col.g = g;  col.b = b;
 
-	return ggiMapColor(vis, &col);
+	return ggiMapColor(stem, &col);
 }
 
-static void setup_colors(void)
+static void setup_colors(struct gg_stem *stem)
 {
-	black     = map_color(0x0000, 0x0000, 0x0000);
-	grey      = map_color(0x5555, 0x5555, 0x5555);
-	white     = map_color(0xaaaa, 0xaaaa, 0xaaaa);
-	br_white  = map_color(0xffff, 0xffff, 0xffff);
-	red       = map_color(0xaaaa, 0x0000, 0x0000);
-	br_red    = map_color(0xffff, 0x0000, 0x0000);
-	blue      = map_color(0x0000, 0x0000, 0xaaaa);
-	br_blue   = map_color(0x0000, 0x0000, 0xffff);
-	cyan      = map_color(0x0000, 0xaaaa, 0xaaaa);
-	br_cyan   = map_color(0x0000, 0xffff, 0xffff);
-	green     = map_color(0x0000, 0xaaaa, 0x0000);
-	br_green  = map_color(0x0000, 0xffff, 0x0000);
-	yellow    = map_color(0xaaaa, 0xaaaa, 0x0000);
-	br_yellow = map_color(0xffff, 0xffff, 0x0000);
+	black     = map_color(stem, 0x0000, 0x0000, 0x0000);
+	grey      = map_color(stem, 0x5555, 0x5555, 0x5555);
+	white     = map_color(stem, 0xaaaa, 0xaaaa, 0xaaaa);
+	br_white  = map_color(stem, 0xffff, 0xffff, 0xffff);
+	red       = map_color(stem, 0xaaaa, 0x0000, 0x0000);
+	br_red    = map_color(stem, 0xffff, 0x0000, 0x0000);
+	blue      = map_color(stem, 0x0000, 0x0000, 0xaaaa);
+	br_blue   = map_color(stem, 0x0000, 0x0000, 0xffff);
+	cyan      = map_color(stem, 0x0000, 0xaaaa, 0xaaaa);
+	br_cyan   = map_color(stem, 0x0000, 0xffff, 0xffff);
+	green     = map_color(stem, 0x0000, 0xaaaa, 0x0000);
+	br_green  = map_color(stem, 0x0000, 0xffff, 0x0000);
+	yellow    = map_color(stem, 0xaaaa, 0xaaaa, 0x0000);
+	br_yellow = map_color(stem, 0xffff, 0xffff, 0x0000);
 }
 
 
 static int my_read_event(struct confmgr_info *info, gii_event *event, 
 			 struct timeval *timeout)
 {
-	if (giiEventPoll(vis, emAll, timeout)) {
-		giiEventRead(vis, event, emAll);
+	if (giiEventPoll(info->stem, emAll, timeout)) {
+		giiEventRead(info->stem, event, emAll);
 		return 1;
 	}
 
 	return 0;
 }
 
-static void my_set_color(enum confmgr_style style, int is_box)
+static void my_set_color(struct gg_stem *stem,
+		enum confmgr_style style,
+		int is_box)
 {
 	ggi_pixel bg, fg;
 
@@ -114,10 +113,10 @@ static void my_set_color(enum confmgr_style style, int is_box)
 	}
 
 	if (is_box) {
-		ggiSetGCForeground(vis, bg);
+		ggiSetGCForeground(stem, bg);
 	} else {
-		ggiSetGCBackground(vis, bg);
-		ggiSetGCForeground(vis, fg);
+		ggiSetGCBackground(stem, bg);
+		ggiSetGCForeground(stem, fg);
 	}
 }
 
@@ -125,9 +124,8 @@ static void my_draw_box(struct confmgr_info *info,
                         enum confmgr_style style,
 			int x, int y, int w, int h)
 {
-	my_set_color(style, 1);
-
-	ggiDrawBox(vis, x, y, w, h);
+	my_set_color(info->stem, style, 1);
+	ggiDrawBox(info->stem, x, y, w, h);
 }
 
 static void my_draw_text(struct confmgr_info *info,
@@ -135,9 +133,8 @@ static void my_draw_text(struct confmgr_info *info,
                          enum confmgr_font font,
 			 int x, int y, const char *text)
 {
-	my_set_color(style, 0);
-
-	ggiPuts(vis, x, y, text);
+	my_set_color(info->stem, style, 0);
+	ggiPuts(info->stem, x, y, text);
 }
 
 static void my_draw_bar(struct confmgr_info *info,
@@ -148,8 +145,8 @@ static void my_draw_bar(struct confmgr_info *info,
 	int part;
 
 	if (state == GIC_NOACTION) {
-		ggiSetGCForeground(vis, blue);
-		ggiDrawBox(vis, x, y, w, h);
+		ggiSetGCForeground(info->stem, blue);
+		ggiDrawBox(info->stem, x, y, w, h);
 		return;
 	}
 
@@ -158,18 +155,18 @@ static void my_draw_bar(struct confmgr_info *info,
 	
 	part = (int) (frac * (float) w);
 	
-	ggiSetGCForeground(vis, red);
-	ggiDrawBox(vis, x, y, w, h);
+	ggiSetGCForeground(info->stem, red);
+	ggiDrawBox(info->stem, x, y, w, h);
 
 	if (part > 0) {
-		ggiSetGCForeground(vis, br_yellow);
-		ggiDrawBox(vis, x, y, part, h);
+		ggiSetGCForeground(info->stem, br_yellow);
+		ggiDrawBox(info->stem, x, y, part, h);
 	}
 }
 
 static void my_flush(struct confmgr_info *info)
 {
-	ggiFlush(vis);
+	ggiFlush(info->stem);
 }
 
 static void my_make_sound(struct confmgr_info *info,
@@ -230,10 +227,10 @@ int main(int argc, const char * const argv[])
 
 	const char *filename = "confmgrdemo.gic";
 	struct gg_stem *stem;
+	ggi_mode mode;
 
 	
 	/* handle args */
-
 	if (argc > 1) {
 		filename = argv[1];
 	}
@@ -251,7 +248,7 @@ int main(int argc, const char * const argv[])
 	}
 
 	gicOpen(stem, NULL, NULL);
-	my_info.stem = vis = stem;
+	my_info.stem = stem;
 
 	/* read in config file */
 
@@ -269,25 +266,24 @@ int main(int argc, const char * const argv[])
 	
 
 	/* now open a LibGGI visual */
-
-	ggiOpen(vis, NULL);
-	
-	ggiSetFlags(vis, GGIFLAG_ASYNC);
+	ggiOpen(stem, NULL);
+	ggiSetFlags(stem, GGIFLAG_ASYNC);
 
 	ggiParseMode("", &mode);
 
-	if (ggiSetMode(vis, &mode) != 0) {
+	ggiCheckMode(stem, &mode);
+	if (ggiSetMode(stem, &mode) != 0) {
 		ggPanic("Unable to set mode.\n");
 	}
 	
-	ggiSetColorfulPalette(vis);
+	ggiSetColorfulPalette(stem);
 
-	setup_colors();
+	setup_colors(stem);
 
 	my_info.screen_size.x = mode.virt.x;
 	my_info.screen_size.y = mode.virt.y;
 	
-	ggiGetCharSize(vis, &my_info.small_size.x,
+	ggiGetCharSize(stem, &my_info.small_size.x,
 	                    &my_info.small_size.y);
 
 	my_info.big_size    = my_info.small_size;
@@ -305,7 +301,7 @@ int main(int argc, const char * const argv[])
 
 	/* clean up */
 
-	ggiClose(vis);
+	ggiClose(stem);
 	gicClose(stem);
 	ggDelStem(stem);
 	ggExit();
