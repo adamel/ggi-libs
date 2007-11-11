@@ -1,4 +1,4 @@
-/* $Id: cheat.c,v 1.17 2007/11/11 07:24:28 cegger Exp $
+/* $Id: cheat.c,v 1.18 2007/11/11 08:34:52 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser keyboard cheats.
@@ -55,9 +55,28 @@ struct cheatpress
 	uint32_t keybuf[MAXKEYS];
 };
 
-
-static struct gic_recognizerdriver mycontrols;
 static struct cheatpress trainingstate;
+
+static gicdriverfunc_check cheat_check;
+static gicdriverfunc_getname cheat_get_name;
+static gicdriverfunc_writedata cheat_write_pvtdata;
+static gicdriverfunc_readdata cheat_read_pvtdata;
+static gicdriverfunc_freedata cheat_free_pvtdata;
+static gicdriverfunc_train cheat_train;
+static gicdriverfunc_checkconflict cheat_check_conflict;
+static gicdriverfunc_getopposite cheat_get_opposite;
+
+static struct gic_recognizerdriver mycontrols = {
+	"Cheat",
+	cheat_check,
+	cheat_get_name,
+	cheat_write_pvtdata,
+	cheat_read_pvtdata,
+	cheat_free_pvtdata,
+	cheat_train,
+	cheat_check_conflict,
+	cheat_get_opposite,
+};
 
 
 static uint32_t crc_add(uint32_t oldval,uint32_t add,uint32_t poly)
@@ -252,18 +271,6 @@ static int cheat_get_opposite(struct gg_stem *stem,
 	return GGI_ENOMATCH;	/* Cheats have no natural opposite */
 }
 
-
-static struct gic_recognizerdriver mycontrols = {
-	"Cheat",
-	cheat_check,
-	cheat_get_name,
-	cheat_write_pvtdata,
-	cheat_read_pvtdata,
-	cheat_free_pvtdata,
-	cheat_train,
-	cheat_check_conflict,
-	cheat_get_opposite,
-};
 
 
 EXPORTFUNC struct gic_recognizerdriver *GICdl_cheat(void);

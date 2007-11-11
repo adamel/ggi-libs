@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.18 2007/11/10 09:10:31 cegger Exp $
+/* $Id: relmouse.c,v 1.19 2007/11/11 07:29:33 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -44,35 +44,16 @@ struct relmouse {
 
 static char modemap[NUM_MODES]="XYZW";
 
+static gicdriverfunc_check relmouse_check;
+static gicdriverfunc_getname relmouse_get_name;
+static gicdriverfunc_writedata relmouse_write_pvtdata;
+static gicdriverfunc_readdata relmouse_read_pvtdata;
+static gicdriverfunc_freedata relmouse_free_pvtdata;
+static gicdriverfunc_train relmouse_train;
+static gicdriverfunc_checkconflict relmouse_check_conflict;
+static gicdriverfunc_getopposite relmouse_get_opposite;
 
-static int relmouse_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			gii_event *event, struct gic_feature *feature,
-			int recnum);
-
-static int relmouse_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			char *string, size_t maxlen);
-
-static int relmouse_write_pvtdata(struct gg_stem *stem,
-				struct gic_recognizer *ctrl,
-				char *string, size_t maxlen);
-
-static int relmouse_read_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
-				const char *string);
-
-static void relmouse_free_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl);
-
-static int relmouse_train(struct gg_stem *stem, struct gic_recognizer **ctrl,gii_event *event);
-
-static int relmouse_check_conflict(struct gg_stem *stem,
-				struct gic_recognizer *ctrl,
-				struct gic_recognizer *ctrl2);
-
-static int relmouse_get_opposite(struct gg_stem *stem,
-				struct gic_recognizer *recognizer,
-				struct gic_recognizer **opposite);
-
-
-static struct gic_recognizerdriver mycontrols= {
+static struct gic_recognizerdriver mycontrols = {
 	"RelMouse",
 	relmouse_check,
 	relmouse_get_name,
@@ -84,6 +65,10 @@ static struct gic_recognizerdriver mycontrols= {
 	relmouse_get_opposite
 };
 
+static struct trainingstate {
+	int maxx,maxy,maxz,maxw;
+	int minx,miny,minz,minw;
+} trainingstate;
 
 #define sign(x) ( x > 0 ? 1 : -1 )
 #define abs(x)  ( x > 0 ? x : -x )
@@ -134,10 +119,6 @@ static int relmouse_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
 	return 0;
 }
 
-static struct trainingstate {
-	int maxx,maxy,maxz,maxw;
-	int minx,miny,minz,minw;
-} trainingstate;
 
 static int relmouse_register(struct gg_stem *stem, struct gic_recognizer **ctrl)
 {
@@ -350,6 +331,7 @@ static int relmouse_get_opposite(struct gg_stem *stem,
 {
 	return GGI_ENOMATCH;	/* FIXME */
 }
+
 
 EXPORTFUNC struct gic_recognizerdriver *GICdl_relmouse(void);
 

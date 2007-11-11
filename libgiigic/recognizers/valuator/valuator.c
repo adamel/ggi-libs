@@ -1,4 +1,4 @@
-/* $Id: valuator.c,v 1.23 2007/11/10 09:10:32 cegger Exp $
+/* $Id: valuator.c,v 1.24 2007/11/11 07:32:05 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for Valuator Events.
@@ -44,37 +44,16 @@ struct valuator {
 };
 
 
-static int valuator_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
-		gii_event *event, struct gic_feature *feature,int recnum);
+static gicdriverfunc_check valuator_check;
+static gicdriverfunc_getname valuator_get_name;
+static gicdriverfunc_writedata valuator_write_pvtdata;
+static gicdriverfunc_readdata valuator_read_pvtdata;
+static gicdriverfunc_freedata valuator_free_pvtdata;
+static gicdriverfunc_train valuator_train;
+static gicdriverfunc_checkconflict valuator_check_conflict;
+static gicdriverfunc_getopposite valuator_get_opposite;
 
-static int valuator_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			char *string,size_t maxlen);
-
-static int valuator_write_pvtdata(struct gg_stem *stem,
-			struct gic_recognizer *ctrl,
-			char *string, size_t maxlen);
-
-static int valuator_read_pvtdata(struct gg_stem *stem,
-			struct gic_recognizer *ctrl,
-			const char *string);
-
-static void valuator_free_pvtdata(struct gg_stem *stem,
-			struct gic_recognizer *ctrl);
-
-static int valuator_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
-			gii_event *event);
-
-static int valuator_check_conflict(struct gg_stem *stem,
-			struct gic_recognizer *ctrl,
-			struct gic_recognizer *ctrl2);
-
-static int valuator_get_opposite (struct gg_stem *stem,
-			struct gic_recognizer *recognizer,
-			struct gic_recognizer **opposite);
-
-
-
-static struct gic_recognizerdriver mycontrols= {
+static struct gic_recognizerdriver mycontrols = {
 	"Valuator",
 	valuator_check,
 	valuator_get_name,
@@ -85,7 +64,6 @@ static struct gic_recognizerdriver mycontrols= {
 	valuator_check_conflict,
 	valuator_get_opposite
 };
-
 
 
 

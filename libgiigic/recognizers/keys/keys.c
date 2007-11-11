@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.21 2007/11/11 07:26:50 cegger Exp $
+/* $Id: keys.c,v 1.22 2007/11/11 08:40:12 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -48,7 +48,28 @@ struct keypress {
 };
 
 static char modemap[NUM_MODES] = "LBS";
-static struct gic_recognizerdriver mycontrols;
+
+static gicdriverfunc_check key_check;
+static gicdriverfunc_getname key_get_name;
+static gicdriverfunc_writedata key_write_pvtdata;
+static gicdriverfunc_readdata key_read_pvtdata;
+static gicdriverfunc_freedata key_free_pvtdata;
+static gicdriverfunc_train key_train;
+static gicdriverfunc_checkconflict key_check_conflict;
+static gicdriverfunc_getopposite key_get_opposite;
+
+static struct gic_recognizerdriver mycontrols = {
+	"Key",
+	key_check,
+	key_get_name,
+	key_write_pvtdata,
+	key_read_pvtdata,
+	key_free_pvtdata,
+	key_train,
+	key_check_conflict,
+	key_get_opposite,
+};
+
 
 static struct trainingstate {
 	int label;
@@ -469,18 +490,6 @@ static int key_get_opposite(struct gg_stem *stem,
 {
 	return GGI_ENOMATCH;	/* FIXME */
 }
-
-static struct gic_recognizerdriver mycontrols= {
-	"Key",
-	key_check,
-	key_get_name,
-	key_write_pvtdata,
-	key_read_pvtdata,
-	key_free_pvtdata,
-	key_train,
-	key_check_conflict,
-	key_get_opposite,
-};
 
 
 EXPORTFUNC struct gic_recognizerdriver *GICdl_keys(void);

@@ -1,4 +1,4 @@
-/* $Id: mousebutton.c,v 1.17 2007/11/10 09:10:29 cegger Exp $
+/* $Id: mousebutton.c,v 1.18 2007/11/11 08:47:11 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrButtonPress Events.
@@ -40,8 +40,27 @@ struct mousebutton_data {
 	int button;
 };
 
+static gicdriverfunc_check mbutton_check;
+static gicdriverfunc_getname mbutton_get_name;
+static gicdriverfunc_writedata mbutton_write_pvtdata;
+static gicdriverfunc_readdata mbutton_read_pvtdata;
+static gicdriverfunc_freedata mbutton_free_pvtdata;
+static gicdriverfunc_train mbutton_train;
+static gicdriverfunc_checkconflict mbutton_check_conflict;
+static gicdriverfunc_getopposite mbutton_get_opposite;
 
-static struct gic_recognizerdriver mycontrols;
+static struct gic_recognizerdriver mycontrols =
+{
+	"MouseButton",
+	mbutton_check,
+	mbutton_get_name,
+	mbutton_write_pvtdata,
+	mbutton_read_pvtdata,
+	mbutton_free_pvtdata,
+	mbutton_train,
+	mbutton_check_conflict,
+	mbutton_get_opposite
+};
 
 static struct trainingstate {
 	int got_button;  /* -1 when no current button */
@@ -270,18 +289,6 @@ static int mbutton_get_opposite(struct gg_stem *stem,
 	return GGI_ENOMATCH;	/* FIXME */
 }
 
-static struct gic_recognizerdriver mycontrols =
-{
-	"MouseButton",
-	mbutton_check,
-	mbutton_get_name,
-	mbutton_write_pvtdata,
-	mbutton_read_pvtdata,
-	mbutton_free_pvtdata,
-	mbutton_train,
-	mbutton_check_conflict,
-	mbutton_get_opposite
-};
 
 EXPORTFUNC struct gic_recognizerdriver *GICdl_mousebutton(void);
 
