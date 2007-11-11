@@ -1,4 +1,4 @@
-/* $Id: relmouse.c,v 1.17 2007/10/13 00:54:59 cegger Exp $
+/* $Id: relmouse.c,v 1.18 2007/11/10 09:10:31 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrRelative Events.
@@ -202,30 +202,7 @@ static int relmouse_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
 	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
 
 	rc=0;
-	if (event) {
-		DPRINT_LIBS("Keys: Analyzing event ...\n");
-		if (event->any.type==evPtrRelative) {	/* O.K. match. Remember the stats */
-			if (trainingstate.maxx<event->pmove.x)
-				trainingstate.maxx =event->pmove.x;
-			if (trainingstate.maxy<event->pmove.y)
-				trainingstate.maxy =event->pmove.y;
-			if (trainingstate.maxz<event->pmove.z)
-				trainingstate.maxz =event->pmove.z;
-			if (trainingstate.maxw<event->pmove.wheel)
-				trainingstate.maxw =event->pmove.wheel;
-			if (trainingstate.minx>event->pmove.x)
-				trainingstate.minx =event->pmove.x;
-			if (trainingstate.miny>event->pmove.y)
-				trainingstate.miny =event->pmove.y;
-			if (trainingstate.minz>event->pmove.z)
-				trainingstate.minz =event->pmove.z;
-			if (trainingstate.minw>event->pmove.wheel)
-				trainingstate.minw =event->pmove.wheel;
-			DPRINT_LIBS("Keys: Remembering last pressed relmouse ...\n");
-			rc+=relmouse_register(stem, ctrl);
-			return rc;
-		}
-	} else {
+	if (!event) {
 		trainingstate.maxx=
 		trainingstate.maxy=
 		trainingstate.maxz=
@@ -235,7 +212,33 @@ static int relmouse_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
 		trainingstate.minz=
 		trainingstate.minw=0;
 		DPRINT_LIBS("Keys: Initialized training state.\n");
+		goto out;
 	}
+
+	DPRINT_LIBS("Keys: Analyzing event ...\n");
+	if (event->any.type==evPtrRelative) {	/* O.K. match. Remember the stats */
+		if (trainingstate.maxx<event->pmove.x)
+			trainingstate.maxx =event->pmove.x;
+		if (trainingstate.maxy<event->pmove.y)
+			trainingstate.maxy =event->pmove.y;
+		if (trainingstate.maxz<event->pmove.z)
+			trainingstate.maxz =event->pmove.z;
+		if (trainingstate.maxw<event->pmove.wheel)
+			trainingstate.maxw =event->pmove.wheel;
+		if (trainingstate.minx>event->pmove.x)
+			trainingstate.minx =event->pmove.x;
+		if (trainingstate.miny>event->pmove.y)
+			trainingstate.miny =event->pmove.y;
+		if (trainingstate.minz>event->pmove.z)
+			trainingstate.minz =event->pmove.z;
+		if (trainingstate.minw>event->pmove.wheel)
+			trainingstate.minw =event->pmove.wheel;
+		DPRINT_LIBS("Keys: Remembering last pressed relmouse ...\n");
+		rc+=relmouse_register(stem, ctrl);
+		return rc;
+	}
+
+out:
 	return rc;
 }
 
