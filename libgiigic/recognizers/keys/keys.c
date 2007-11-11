@@ -1,4 +1,4 @@
-/* $Id: keys.c,v 1.19 2007/10/13 00:54:59 cegger Exp $
+/* $Id: keys.c,v 1.20 2007/11/10 09:10:28 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for KeyPress Events.
@@ -185,48 +185,51 @@ static int key_train(struct gg_stem *stem, struct gic_recognizer **ctrl,
 	DPRINT_LIBS("Keys: Training with %p,%p.\n",ctrl,event);
 
 	rc=0;
-	if (event) {
-		DPRINT_LIBS("Keys: Analyzing event ...\n");
-		switch(event->any.type) {
-		case evKeyPress:	/* O.K. remember the press */
-			trainingstate.label =event->key.label;
-			trainingstate.button=event->key.button;
-			trainingstate.sym   =event->key.sym;
-			DPRINT_LIBS("Keys: Remembering last pressed key ...\n");
-			return 0;
-		case evKeyRelease:
-			DPRINT_LIBS("Keys: Checking released key ...\n");
-			if ((unsigned)trainingstate.label == event->key.label &&
-			    trainingstate.label != GIIK_VOID)
-			{
-				kp.mode=LABEL;
-				kp.value=event->key.label;
-				rc+=keys_register(stem, ctrl,&kp,CONFIDENCE(100));
-				DPRINT_LIBS("Keys: register label mode ...\n");
-			}
-			if ((unsigned)trainingstate.sym == event->key.sym &&
-			    trainingstate.sym != GIIK_VOID)
-			{
-				kp.mode=SYMBOL;
-				kp.value=event->key.sym;
-				rc+=keys_register(stem, ctrl,&kp,CONFIDENCE(90));
-				DPRINT_LIBS("Keys: register symbol mode ...\n");
-			}
-			if ((unsigned)trainingstate.button == event->key.button &&
-			    trainingstate.button != GIIK_VOID)
-			{
-				kp.mode=BUTTON;
-				kp.value=event->key.button;
-				rc+=keys_register(stem, ctrl,&kp,CONFIDENCE(80));
-				DPRINT_LIBS("Keys: register button mode ...\n");
-			}
-		}
-	} else {
+	if (!event) {
 		trainingstate.sym=
 		trainingstate.label=
 		trainingstate.button=GIIK_VOID;
 		DPRINT_LIBS("Keys: Initialized training state.\n");
+		goto out;
 	}
+
+	DPRINT_LIBS("Keys: Analyzing event ...\n");
+	switch(event->any.type) {
+	case evKeyPress:	/* O.K. remember the press */
+		trainingstate.label =event->key.label;
+		trainingstate.button=event->key.button;
+		trainingstate.sym   =event->key.sym;
+		DPRINT_LIBS("Keys: Remembering last pressed key ...\n");
+		return 0;
+	case evKeyRelease:
+		DPRINT_LIBS("Keys: Checking released key ...\n");
+		if ((unsigned)trainingstate.label == event->key.label &&
+		    trainingstate.label != GIIK_VOID)
+		{
+			kp.mode=LABEL;
+			kp.value=event->key.label;
+			rc+=keys_register(stem, ctrl,&kp,CONFIDENCE(100));
+			DPRINT_LIBS("Keys: register label mode ...\n");
+		}
+		if ((unsigned)trainingstate.sym == event->key.sym &&
+		    trainingstate.sym != GIIK_VOID)
+		{
+			kp.mode=SYMBOL;
+			kp.value=event->key.sym;
+			rc+=keys_register(stem, ctrl,&kp,CONFIDENCE(90));
+			DPRINT_LIBS("Keys: register symbol mode ...\n");
+		}
+		if ((unsigned)trainingstate.button == event->key.button &&
+		    trainingstate.button != GIIK_VOID)
+		{
+			kp.mode=BUTTON;
+			kp.value=event->key.button;
+			rc+=keys_register(stem, ctrl,&kp,CONFIDENCE(80));
+			DPRINT_LIBS("Keys: register button mode ...\n");
+		}
+	}
+
+out:
 	return rc;
 }
 
