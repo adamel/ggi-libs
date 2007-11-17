@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.45 2007/11/09 22:43:54 cegger Exp $
+/* $Id: init.c,v 1.46 2007/11/10 15:56:40 cegger Exp $
 ******************************************************************************
 
    libgiigic - Init/Exit functions
@@ -113,21 +113,45 @@ static int
 giigic_attach(struct gg_api *api, struct gg_stem *stem)
 {
 	int rc;
+	struct gic_handle *gic;
 
 	DPRINT_CORE("giigic_attach(%p, %p) called\n", api, stem);
 
-	rc = giiAttach(stem);
-	if (rc < 0) {
-		return rc;
+	LIB_ASSERT(GIC_PRIV(stem) == NULL, "duplicate giigic attach");
+	gic = (struct gic_handle *)calloc(1, sizeof(struct gic_handle));
+	if (!gic) {
+		rc = GGI_ENOMEM;
+		goto err0;
 	}
 
+	rc = giiAttach(stem);
+	if (rc < 0) {
+		goto err1;
+	}
+
+	RECOGNIZER_DRIVER_INIT(gic);
+	GIC_PRIV(stem) = gic;
+
 	return GGI_OK;
+
+err1:
+	free(gic);
+err0:
+	return rc;
 }
 
 static void
 giigic_detach(struct gg_api *api, struct gg_stem *stem)
 {
+	struct gic_handle *gic;
+
 	DPRINT_CORE("_giigic_detach(%p, %p) called\n", api, stem);
+
+	gic = GIC_PRIV(stem);
+	LIB_ASSERT(gic != NULL, "giigic detach w/o giigic attach");
+
+	gicClose(stem);
+	free(gic);
 
 	giiDetach(stem);
 }
@@ -227,12 +251,19 @@ giigic_init(struct gg_api *api)
 	} while (0);
 #endif /* HAVE_CONFFILE */
 
-	giiInit();
-	//observer = ggObserve(libgii->channel, observe_visuals, NULL);
+	err = giiInit();
+	if (err < 0) {
+		goto err_giiinit;
+	}
+#if 0
+	observer = ggObserve(libgii->channel, observe_visuals, NULL);
+#endif
 
 	_giigicInitBuiltins();
 
 	return GGI_OK;
+
+err_giiinit:
 
 #ifndef HAVE_CONFFILE
 err1:
@@ -256,7 +287,9 @@ giigic_exit(struct gg_api *api)
 {
 	_giigicExitBuiltins();
 
-	//ggDelObserver(observer);
+#if 0
+	ggDelObserver(observer);
+#endif
 	giiExit();
 	ggFreeConfig(api->config);
 	api->config = NULL;
@@ -302,11 +335,8 @@ int gicOpen(struct gg_stem *stem, const char *recognizers, void *argptr)
 	if (!recognizers)
 		recognizers = "default";
 
-	gic = (struct gic_handle *)calloc(1, sizeof(struct gic_handle));
-	if (!gic) return GGI_ENOMEM;
-
-	RECOGNIZER_DRIVER_INIT(gic);
-	GIC_PRIV(stem) = gic;
+	gic = GIC_PRIV(stem);
+	LIB_ASSERT(gic != NULL, "gicOpen() before giigic attach");
 
 	target.input = recognizers;
 	target.config = giigic.config;
@@ -386,8 +416,7 @@ int gicClose(struct gg_stem *stem)
 	hnd = GIC_HANDLE(stem);
 	LIB_ASSERT(hnd != NULL, "! invalid gic handle");
 
-	/* XXX TODO Unregister recognizers... */
+	/* XXX TODO Unregister recognizers here */
 
-	free(hnd);
-	return 0;
+	return GGI_OK;
 }
