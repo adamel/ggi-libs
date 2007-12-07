@@ -36,7 +36,7 @@ struct gpf_handle_pipeline_t;
 
 #define HAVE_STRUCT_GPF
 
-#include <ggi/internal/internal.h>
+#include <ggi/internal/ggi.h>
 #include <ggi/gpf.h>
 #include <ggi/internal/gpf_pipe.h>
 #include <ggi/internal/gpf_types.h>
