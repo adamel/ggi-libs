@@ -1,4 +1,4 @@
-/* $Id: bse.h,v 1.3 2004/11/28 00:15:36 soyt Exp $
+/* $Id: bse.h,v 1.4 2004/12/21 09:28:56 cegger Exp $
 ******************************************************************************
 
    LibGGI BSE internals
@@ -30,7 +30,7 @@
 #ifndef _GGI_INTERNAL_BSE_H
 #define _GGI_INTERNAL_BSE_H
 
-#include <ggi/internal/internal.h>
+#include <ggi/internal/ggi.h>
 
 #define HAVE_STRUCT_BSE
 
