@@ -1,4 +1,4 @@
-/* $Id: bsetest.c,v 1.3 2003/07/14 17:04:29 cegger Exp $
+/* $Id: bsetest.c,v 1.4 2004/12/21 09:07:48 cegger Exp $
 ******************************************************************************
 
    Test program for the "BSE" i.e. BobSpriteEmusprite extension.
@@ -31,7 +31,6 @@
 #include "config.h"
 #include <ggi/gg.h>
 #include <ggi/ggi.h>
-#include <ggi/ggi_ext.h>
 
 #include <ggi/bse.h>
 

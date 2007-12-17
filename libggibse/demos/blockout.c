@@ -1,4 +1,4 @@
-/* $Id: blockout.c,v 1.3 2003/05/05 14:17:51 cegger Exp $
+/* $Id: blockout.c,v 1.4 2003/07/14 17:04:29 cegger Exp $
 ******************************************************************************
 
    Test program for the "BSE" i.e. BobSpriteEmusprite extension.
@@ -33,7 +33,6 @@
 
 #include <ggi/gg.h>
 #include <ggi/ggi.h>
-#include <ggi/ggi_ext.h>
 
 #include "config.h"
 #include <ggi/bse.h>
