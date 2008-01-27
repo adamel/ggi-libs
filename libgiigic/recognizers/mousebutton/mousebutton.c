@@ -1,4 +1,4 @@
-/* $Id: mousebutton.c,v 1.18 2007/11/11 08:47:11 cegger Exp $
+/* $Id: mousebutton.c,v 1.19 2007/11/11 09:17:31 cegger Exp $
 ******************************************************************************
 
    This LibGIC module is a very simple parser for PtrButtonPress Events.
@@ -49,8 +49,7 @@ static gicdriverfunc_train mbutton_train;
 static gicdriverfunc_checkconflict mbutton_check_conflict;
 static gicdriverfunc_getopposite mbutton_get_opposite;
 
-static struct gic_recognizerdriver mycontrols =
-{
+static struct gic_recognizerdriver mycontrols = {
 	"MouseButton",
 	mbutton_check,
 	mbutton_get_name,
@@ -63,34 +62,38 @@ static struct gic_recognizerdriver mycontrols =
 };
 
 static struct trainingstate {
-	int got_button;  /* -1 when no current button */
+	int got_button;		/* -1 when no current button */
 } trainingstate;
 
 
 
 static int getbutton(struct gg_stem *stem, struct gic_recognizer *ctrl,
-		gii_event *event, struct gic_feature *feature, int recnum)
+		     gii_event * event, struct gic_feature *feature,
+		     int recnum)
 {
 	struct mousebutton_data *but = ctrl->privdata;
 
 	DPRINT_LIBS("MouseButton: Button%s %d [want %d].\n",
-		(event->any.type == evPtrButtonPress) ?
-		"Press" : "Release", event->pbutton.button, but->button);
+		    (event->any.type == evPtrButtonPress) ?
+		    "Press" : "Release", event->pbutton.button,
+		    but->button);
 
-	if (event->pbutton.button != (unsigned)but->button) {
+	if (event->pbutton.button != (unsigned) but->button) {
 		return 0;
 	}
 
-	gicFeatureActivate(stem, feature,(event->any.type == evPtrButtonPress) ?
-		GIC_STATE_MAX : GIC_STATE_MIN , 0, recnum);
+	gicFeatureActivate(stem, feature,
+			   (event->any.type ==
+			    evPtrButtonPress) ? GIC_STATE_MAX :
+			   GIC_STATE_MIN, 0, recnum);
 	return 1;
 }
 
 static int mbutton_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			gii_event *event, struct gic_feature *feature,
-			int recnum)
+			 gii_event * event, struct gic_feature *feature,
+			 int recnum)
 {
-	DPRINT_LIBS("MouseButton: Check with %p,%p.\n",ctrl,event);
+	DPRINT_LIBS("MouseButton: Check with %p,%p.\n", ctrl, event);
 
 	if ((event->any.type == evPtrButtonPress) ||
 	    (event->any.type == evPtrButtonRelease)) {
@@ -100,23 +103,25 @@ static int mbutton_check(struct gg_stem *stem, struct gic_recognizer *ctrl,
 	return 0;
 }
 
-static int mbutton_register(struct gg_stem *stem, struct gic_recognizer **ctrl,
-			struct mousebutton_data *but, gic_state state)
+static int mbutton_register(struct gg_stem *stem,
+			    struct gic_recognizer **ctrl,
+			    struct mousebutton_data *but, gic_state state)
 {
 	struct gic_recognizer *new_rec, *rl;
 	struct mousebutton_data *new_but;
-	
-	for (rl=*ctrl; rl != NULL; rl = GG_SIMPLEQ_NEXT(rl, next)) {
 
-		struct mousebutton_data *cur = (struct mousebutton_data *)rl->privdata;
+	for (rl = *ctrl; rl != NULL; rl = GG_SIMPLEQ_NEXT(rl, next)) {
+
+		struct mousebutton_data *cur =
+		    (struct mousebutton_data *) rl->privdata;
 
 		if (cur->button == but->button) {
 
 			/* Duplicate entry -- just update the confidence
 			 * value.
 			 */
-			 if (state > rl->confidence) {
-			 	rl->confidence = state;
+			if (state > rl->confidence) {
+				rl->confidence = state;
 				/* !!! MOVE UP */
 			}
 
@@ -133,26 +138,27 @@ static int mbutton_register(struct gg_stem *stem, struct gic_recognizer **ctrl,
 		free(new_rec);
 		return GGI_ENOMEM;
 	}
-	
+
 	memcpy(new_but, but, sizeof(struct mousebutton_data));
 
-	new_rec->driver     = &mycontrols;
+	new_rec->driver = &mycontrols;
 	new_rec->confidence = state;
-	new_rec->privdata   = new_but;
-	
+	new_rec->privdata = new_but;
+
 	gicRecognizerTrainAdd(stem, ctrl, new_rec);
-	
+
 	return 1;
 }
 
 
 
-static int mbutton_train(struct gg_stem *stem, struct gic_recognizer **ctrl, gii_event *event)
+static int mbutton_train(struct gg_stem *stem,
+			 struct gic_recognizer **ctrl, gii_event * event)
 {
 	int rc;
-	DPRINT_LIBS("MouseButton: Training with %p,%p.\n",ctrl,event);
+	DPRINT_LIBS("MouseButton: Training with %p,%p.\n", ctrl, event);
 
-	rc=0;
+	rc = 0;
 	if (event == NULL) {
 
 		trainingstate.got_button = -1;
@@ -170,7 +176,7 @@ static int mbutton_train(struct gg_stem *stem, struct gic_recognizer **ctrl, gii
 
 		DPRINT_LIBS("MouseButton: Remembered button %d ...\n",
 			    trainingstate.got_button);
-		
+
 		return 0;
 	}
 
@@ -181,25 +187,25 @@ static int mbutton_train(struct gg_stem *stem, struct gic_recognizer **ctrl, gii
 
 		but.button = trainingstate.got_button;
 
-		rc+=mbutton_register(stem, ctrl, &but, GIC_STATE_MAX);
+		rc += mbutton_register(stem, ctrl, &but, GIC_STATE_MAX);
 
 		DPRINT_LIBS("MouseButton: Registered button %d ...\n",
 			    trainingstate.got_button);
-		
+
 		return rc;
 	}
 
 	return rc;
 }
- 
+
 static int mbutton_write_pvtdata(struct gg_stem *stem,
-			struct gic_recognizer *ctrl,
-			char *string, size_t maxlen)
+				 struct gic_recognizer *ctrl,
+				 char *string, size_t maxlen)
 {
 	struct mousebutton_data *but = ctrl->privdata;
 
 	if (maxlen < 20) {
-		*string='\0';
+		*string = '\0';
 		return GGI_ENOSPACE;
 	}
 
@@ -208,63 +214,70 @@ static int mbutton_write_pvtdata(struct gg_stem *stem,
 	return 0;
 }
 
-static int mbutton_read_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl,
+static int mbutton_read_pvtdata(struct gg_stem *stem,
+				struct gic_recognizer *ctrl,
 				const char *string)
 {
 	struct mousebutton_data *but;
 
-	but = ctrl->privdata = calloc(1, sizeof(struct mousebutton_data ));
+	but = ctrl->privdata = calloc(1, sizeof(struct mousebutton_data));
 	if (but == NULL) {
 		return GGI_ENOMEM;
 	}
-	
+
 	sscanf(string, "%i", &but->button);
 
 	return 0;
 }
 
-static void mbutton_free_pvtdata(struct gg_stem *stem, struct gic_recognizer *ctrl)
+static void mbutton_free_pvtdata(struct gg_stem *stem,
+				 struct gic_recognizer *ctrl)
 {
 	struct mousebutton_data *but = ctrl->privdata;
 
 	free(but);
 	ctrl->privdata = NULL;
-	
+
 	return;
 }
 
-static int mbutton_get_name(struct gg_stem *stem, struct gic_recognizer *ctrl,
-			char *string,size_t maxlen)
+static int mbutton_get_name(struct gg_stem *stem,
+			    struct gic_recognizer *ctrl, char *string,
+			    size_t maxlen)
 {
 	struct mousebutton_data *but = ctrl->privdata;
 
 	char namebuf[40];
-	
-	if (maxlen>20) maxlen=20;
+
+	if (maxlen > 20)
+		maxlen = 20;
 
 	if (maxlen <= 1) {
 		/* The user must be Joking ... */
 	} else if (maxlen <= 5) {
 		snprintf(namebuf, sizeof(namebuf),
-			"M%.*s%d", (int)(maxlen-2), "But",but->button);
+			 "M%.*s%d", (int) (maxlen - 2), "But",
+			 but->button);
 	} else if (maxlen <= 9) {
 		snprintf(namebuf, sizeof(namebuf),
-			"%.*sBut%d", (int)(maxlen-4), "Mouse", but->button);
+			 "%.*sBut%d", (int) (maxlen - 4), "Mouse",
+			 but->button);
 	} else {
 		snprintf(namebuf, sizeof(namebuf),
-			"Mouse%.*s%d", (int)(maxlen-6), "Button", but->button);
+			 "Mouse%.*s%d", (int) (maxlen - 6), "Button",
+			 but->button);
 	}
-	
+
 	ggstrlcpy(string, namebuf, maxlen);
 
 	return 0;
 }
 
 static int mbutton_check_conflict(struct gg_stem *stem,
-			struct gic_recognizer *ctrl,
-			struct gic_recognizer *ctrl2)
+				  struct gic_recognizer *ctrl,
+				  struct gic_recognizer *ctrl2)
 {
-	struct mousebutton_data *but1 = ctrl ->privdata;
+	struct mousebutton_data *but1 = ctrl->privdata;
 	struct mousebutton_data *but2 = ctrl2->privdata;
 
 	if (ctrl == ctrl2) {
@@ -283,8 +296,8 @@ static int mbutton_check_conflict(struct gg_stem *stem,
 }
 
 static int mbutton_get_opposite(struct gg_stem *stem,
-			struct gic_recognizer *recognizer,
-			struct gic_recognizer **opposite)
+				struct gic_recognizer *recognizer,
+				struct gic_recognizer **opposite)
 {
 	return GGI_ENOMATCH;	/* FIXME */
 }
