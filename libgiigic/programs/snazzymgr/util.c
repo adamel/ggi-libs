@@ -1,4 +1,4 @@
-/* $Id: util.c,v 1.5 2005/07/30 16:57:37 cegger Exp $
+/* $Id: util.c,v 1.6 2007/11/09 23:28:24 cegger Exp $
 ******************************************************************************
 
    Utility functions for the Snazzy Config Manager.
@@ -132,6 +132,7 @@ void draw_image(ggi_visual_t vis, int x, int y, int w, int h,
 		
 		ggiPutPixel(vis, x+ww, y+hh, 
 			colors[img[((iy+hh) % ih) * iw + (ix+ww) % iw]]);
+	}
 	}
 #endif
 }
