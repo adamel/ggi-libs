@@ -34,6 +34,7 @@
 #include <ggi/internal/gpf_helpers.h>
 #include <ggi/internal/gpf_dl.h>
 #include <ggi/internal/gpf_debug.h>
+#include <ggi/internal/gg_replace.h>	/* for snprintf */
 
 
 #define GPF_SYMNAME_MAX         255
@@ -72,7 +73,7 @@ static int _gpfLoadDL(const char *filename, const char *symprefix,
 		nameptr++;
 	}	/* if */
 
-	sprintf(symname, "%s%s", symprefix, nameptr);
+	snprintf(symname, sizeof(symname), "%s%s", symprefix, nameptr);
 	nameptr = strrchr(symname, '.');
 	if (nameptr) {
 		*nameptr = '\0';
