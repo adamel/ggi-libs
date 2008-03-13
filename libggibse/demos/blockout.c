@@ -1,4 +1,4 @@
-/* $Id: blockout.c,v 1.4 2003/07/14 17:04:29 cegger Exp $
+/* $Id: blockout.c,v 1.5 2007/12/17 22:26:26 cegger Exp $
 ******************************************************************************
 
    Test program for the "BSE" i.e. BobSpriteEmusprite extension.
@@ -801,7 +801,7 @@ static void load_sprites(struct sprites *sprites,ggi_visual_t vis)
 		col.b = 0x0000;
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 		ggiDrawBox(vis, 0, 0, 40, 20);
-		sprintf(buffer,"brick%d.ppm",x);
+		snprintf(buffer, sizeof(buffer), "brick%d.ppm",x);
 		loadppm(vis,0,0,buffer);	/* If that works, it's better ... */
 		ggiFlush(vis);
 
@@ -987,7 +987,7 @@ int main(void)
 		/*  */
 		ggiSetGCForeground(gamestate.vis.vis, 0);
 		ggiFillscreen(gamestate.vis.vis);
-		sprintf(buffer,"level%d.dat", level);
+		snprintf(buffer, sizeof(buffer), "level%d.dat", level);
 
 		if (load_level(&gamestate.blocks,buffer)) break;
 		if (gamestate.blocks.total == 0) break;
