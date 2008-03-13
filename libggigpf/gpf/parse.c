@@ -33,7 +33,7 @@
 #include <ggi/internal/gpf.h>
 #include <ggi/internal/gpf_internal.h>
 #include <ggi/internal/gpf_debug.h>
-
+#include <ggi/internal/gg_replace.h>	/* for snprintf */
 
 int _gpfParseArgs(const char *args, va_list *argptr, ...)
 {
@@ -157,7 +157,7 @@ int _gpfParseProtocol(const char *argf, va_list argptr,
 
 		if (argf == NULL || str == NULL) {
 			/* default protocol */
-			sprintf(protocol, "target");
+			strcpy(protocol, "target");
 			break;
 		} 	/* if */
 
