@@ -1,5 +1,9 @@
-AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggibse"' -DBUILDING_LIBBSE
-INCLUDES = -I$(top_srcdir)/include
+AM_CPPFLAGS =
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggibse"'
+AM_CPPFLAGS += -DBUILDING_LIBBSE
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
+
 libggibse_la_LIBADD = -lggiblt -lggiovl -lggigalloc -lggi
 
 lib_LTLIBRARIES = libggibse.la
