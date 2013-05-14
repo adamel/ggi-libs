@@ -1,3 +1,5 @@
+ACLOCAL_AMFLAGS = -I m4
+
 SUBDIRS = include gpf io proto pipe doc m4 demos
 
 ggiconfdatadir = $(sysconfdir)/$(ggi_subdir)
