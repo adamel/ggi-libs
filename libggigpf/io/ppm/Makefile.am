@@ -1,5 +1,8 @@
+AM_CPPFLAGS =
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggigpf.io.ppm"'
-INCLUDES = -I$(top_srcdir)/include
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
+
 ppm_la_LIBADD = $(top_builddir)/gpf/libggigpf.la -lggi -lgg
 ppm_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
         -export-symbols $(srcdir)/EXPSYMS
