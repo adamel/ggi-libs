@@ -2,8 +2,12 @@ builtins_libs =
 
 include $(srcdir)/builtins.am
 
-AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgiigic"' -DBUILDING_LIBGIC
-INCLUDES = -I$(top_srcdir)/include -I$(top_builddir)/include
+AM_CPPFLAGS =
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgiigic"'
+AM_CPPFLAGS += -DBUILDING_LIBGIC
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += -I$(top_builddir)/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
 
 lib_LTLIBRARIES = libgiigic.la
 libgiigic_la_LIBADD = $(builtins_libs) -lgg

@@ -1,5 +1,7 @@
+AM_CPPFLAGS =
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libgiigic.recognizer.relmouse"'
-INCLUDES = -I${top_srcdir}/include
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
 
 librelmouse_la_LIBADD =
 

@@ -1,5 +1,7 @@
+AM_CPPFLAGS =
 AM_CPPFLAGS += -DBUILDING_LIBGICACTION
-INCLUDES = -I${top_srcdir}/include
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
 
 lib_LTLIBRARIES = libgicaction.la
 

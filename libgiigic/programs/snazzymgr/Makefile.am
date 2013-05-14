@@ -1,4 +1,7 @@
-INCLUDES = -I$(top_srcdir)/include
+AM_CPPFLAGS =
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
+
 LDADD = $(top_builddir)/gic/libgiigic.la -lgii -lgg
 
 if USE_LIBGGI

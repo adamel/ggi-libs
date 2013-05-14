@@ -1,4 +1,6 @@
-INCLUDES = -I${top_srcdir}/include
+AM_CPPFLAGS =
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
 
 bin_PROGRAMS = gic2c
 
