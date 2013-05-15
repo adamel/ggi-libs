@@ -33,8 +33,6 @@ man_MANS = \
            gicFeatureDetachAction.3 \
            gicFeatureWrite.3 \
            gicFeatureRead.3 \
-           gicFeatureWrite.3 \
-           gicFeatureRead.3 \
            gicFeatureMapActions.3 \
            gicFeatureFindConflict.3 \
            gicFeatureActivate.3 \
